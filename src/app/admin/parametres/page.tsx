@@ -24,7 +24,11 @@ export default async function AdminSettingsPage() {
     }));
 
   return <section className="mx-auto max-w-6xl space-y-6">
-    <header><h1 className="text-xl font-bold">Centre de configuration Revant</h1><p className="mt-1 text-sm text-black/55">Configuration réellement enregistrée dans Supabase. Les valeurs privées et secrets ne sont jamais affichés.</p></header>
+    <header>
+      <h1 className="text-xl font-bold">Centre de configuration Revant</h1>
+      <p className="mt-1 text-sm text-black/55">Configuration réellement enregistrée dans Supabase. Les valeurs privées et secrets ne sont jamais affichés.</p>
+      <Link href="/admin/categories" className="mt-4 inline-flex rounded-xl bg-[#803e2f] px-4 py-2.5 text-xs font-semibold text-white">Gérer les images des catégories</Link>
+    </header>
     <section className="rounded-2xl bg-white p-4">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h2 className="font-semibold">Paramètres de la plateforme</h2><Link href="/admin/finance" className="text-xs font-semibold text-[#803e2f] underline underline-offset-4">Gérer la commission et la finance</Link></div>
       <AdminDataTable rows={rows} columns={[{key:"clé",label:"Paramètre"},{key:"valeur",label:"Valeur"},{key:"type",label:"Type"},{key:"description",label:"Description"},{key:"visibilité",label:"Visibilité"},{key:"modifié",label:"Dernière mise à jour"}]} />
