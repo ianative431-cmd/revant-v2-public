@@ -2,6 +2,7 @@ import { compressImageKeepingAspect } from "./image";
 
 export const PRODUCT_IMAGE_BUCKET = "product-images";
 export const PRODUCT_IMAGE_MAX_BYTES = 25 * 1024 * 1024; // 25 Mo maximum pour le fichier source avant compression
+export const PRODUCT_IMAGE_STORAGE_MAX_BYTES = 10 * 1024 * 1024; // limite du bucket product-images
 export const PRODUCT_IMAGE_MAX_DIMENSION = 1600; // px, plus grand côté après compression
 export const PRODUCT_IMAGE_ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
