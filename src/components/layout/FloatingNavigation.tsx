@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Menu, Search, X } from "lucide-react";
@@ -65,6 +67,25 @@ export default function FloatingNavigation({
             ))}
           </nav>
         </details>
+      )}
+
+      {!searchOpen && (
+        <Link
+          href="/"
+          aria-label="Accueil Revant"
+          title="Revant"
+          style={{ top: "calc(env(safe-area-inset-top, 0px) + 18px)" }}
+          className="pointer-events-auto absolute left-1/2 flex h-11 w-11 -translate-x-1/2 items-center justify-center rounded-xl transition-transform hover:scale-[1.04] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent"
+        >
+          <Image
+            src="/images/logo-revant.svg"
+            alt=""
+            width={40}
+            height={40}
+            unoptimized
+            className="h-10 w-10 object-contain drop-shadow-[0_4px_12px_rgba(0,0,0,.14)]"
+          />
+        </Link>
       )}
 
       {!hideSearch && (
