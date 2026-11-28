@@ -11,14 +11,21 @@ const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 const EXTENSIONS: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
 const BUCKET = "product-images";
-const PUBLIC_PREFIX = "/storage/v1/object/public/product-images/";
+const PUBLIC_PREFIX = "/storage/v1/object/public/product-images/category-covers/";
 
 function previousCategoryPath(url: string | null): string | null {
   if (!url) return null;
-  const marker = PUBLIC_PREFIX + "category-covers/";
-  const index = url.indexOf(marker);
+  const index = url.indexOf(PUBLIC_PREFIX);
   if (index < 0) return null;
-  try { return decodeURIComponent(url.slice(index + marker.length)); } catch { return null; }
+  const rawPath = url.slice(index + PUBLIC_PREFIX.length).split(/[?#]/, 1)[0];
+  try { return decodeURIComponent(rawPath); } catch { return null; }
+}
+
+function matchesImageSignature(type: string, bytes: Uint8Array): boolean {
+  if (type === "image/jpeg") return bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+  if (type === "image/png") return bytes.length >= 8 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47 && bytes[4] === 0x0d && bytes[5] === 0x0a && bytes[6] === 0x1a && bytes[7] === 0x0a;
+  if (type === "image/webp") return bytes.length >= 12 && String.fromCharCode(...bytes.slice(0, 4)) === "RIFF" && String.fromCharCode(...bytes.slice(8, 12)) === "WEBP";
+  return false;
 }
 
 export async function uploadCategoryImage(_previous: CategoryImageActionState, formData: FormData): Promise<CategoryImageActionState> {
@@ -30,12 +37,14 @@ export async function uploadCategoryImage(_previous: CategoryImageActionState, f
   if (!ALLOWED_TYPES.has(file.type)) return { error: "Format refusé. Utilise JPG, PNG ou WebP.", success: null };
   if (file.size > MAX_IMAGE_BYTES) return { error: "L’image dépasse 5 Mo. Réduis sa taille puis réessaie.", success: null };
 
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  if (!matchesImageSignature(file.type, bytes)) return { error: "Le fichier ne correspond pas à son format déclaré. Choisis une véritable image JPG, PNG ou WebP.", success: null };
+
   const admin = createSupabaseAdminClient();
   const { data: category, error: categoryError } = await admin.from("categories").select("id,image_url,name").eq("id", categoryId).maybeSingle();
   if (categoryError || !category) return { error: "Cette catégorie est introuvable.", success: null };
 
   const path = `category-covers/${categoryId}/${randomUUID()}.${EXTENSIONS[file.type]}`;
-  const bytes = new Uint8Array(await file.arrayBuffer());
   const { error: uploadError } = await admin.storage.from(BUCKET).upload(path, bytes, { contentType: file.type, cacheControl: "31536000", upsert: false });
   if (uploadError) return { error: "L’envoi de l’image a échoué. Réessaie dans un instant.", success: null };
 
@@ -46,7 +55,19 @@ export async function uploadCategoryImage(_previous: CategoryImageActionState, f
     return { error: "L’image est envoyée, mais son association à la catégorie a échoué.", success: null };
   }
 
-  await admin.from("admin_actions").insert({ admin_id: adminUser.id, action: "category_image_upload", target_type: "category", target_id: categoryId, metadata: { category_name: category.name, storage_path: path, mime_type: file.type, size_bytes: file.size } });
+  const { error: auditError } = await admin.from("admin_actions").insert({
+    admin_id: adminUser.id,
+    action: "category_image_upload",
+    target_type: "category",
+    target_id: categoryId,
+    metadata: { category_name: category.name, storage_path: path, mime_type: file.type, size_bytes: file.size },
+  });
+  if (auditError) {
+    await admin.from("categories").update({ image_url: category.image_url }).eq("id", categoryId);
+    await admin.storage.from(BUCKET).remove([path]);
+    return { error: "L’image n’a pas été enregistrée : le journal de sécurité n’a pas confirmé l’opération.", success: null };
+  }
+
   const oldPath = previousCategoryPath(category.image_url);
   if (oldPath && oldPath !== path) await admin.storage.from(BUCKET).remove([`category-covers/${oldPath}`]);
 
@@ -69,7 +90,18 @@ export async function removeCategoryImage(_previous: CategoryImageActionState, f
   const { error: updateError } = await admin.from("categories").update({ image_url: null }).eq("id", categoryId);
   if (updateError) return { error: "Impossible de retirer l’image de la catégorie.", success: null };
 
-  await admin.from("admin_actions").insert({ admin_id: adminUser.id, action: "category_image_remove", target_type: "category", target_id: categoryId, metadata: { category_name: category.name } });
+  const { error: auditError } = await admin.from("admin_actions").insert({
+    admin_id: adminUser.id,
+    action: "category_image_remove",
+    target_type: "category",
+    target_id: categoryId,
+    metadata: { category_name: category.name },
+  });
+  if (auditError) {
+    await admin.from("categories").update({ image_url: category.image_url }).eq("id", categoryId);
+    return { error: "L’image n’a pas été retirée : le journal de sécurité n’a pas confirmé l’opération.", success: null };
+  }
+
   const oldPath = previousCategoryPath(category.image_url);
   if (oldPath) await admin.storage.from(BUCKET).remove([`category-covers/${oldPath}`]);
 
