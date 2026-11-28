@@ -13,7 +13,8 @@ type Props = {
   bannerUrl: string | null;
 };
 
-const MAX_BYTES = 25 * 1024 * 1024;
+const MAX_SOURCE_BYTES = 25 * 1024 * 1024;
+const MAX_STORAGE_BYTES = 8 * 1024 * 1024;
 
 function extractOwnedShopMediaPath(value: string | null, userId: string, shopId: string): string | null {
   if (!value) return null;
@@ -59,8 +60,13 @@ export default function ShopMediaForm({ shopId, userId, logoUrl, bannerUrl }: Pr
     if (!file) return;
     setMessage(null);
 
-    if (file.size === 0 || file.size > MAX_BYTES) {
+    if (file.size === 0 || file.size > MAX_SOURCE_BYTES) {
       setMessage("Choisis une image de moins de 25 Mo.");
+      return;
+    }
+
+    if (kind === "logo" && file.size > MAX_STORAGE_BYTES) {
+      setMessage("Le logo doit peser moins de 8 Mo. Choisis une image plus légère.");
       return;
     }
 
@@ -73,9 +79,8 @@ export default function ShopMediaForm({ shopId, userId, logoUrl, bannerUrl }: Pr
 
     setBusy(kind);
 
-    // Les bannières sont des images larges : les réduire avant l’envoi
-    // évite de transférer et d’afficher des fichiers inutilement lourds.
-    // Les logos restent dans leur format d’origine pour préserver la transparence.
+    // Les bannières sont réduites avant l'envoi ; les logos conservent
+    // leur format d'origine pour préserver leur éventuelle transparence.
     let uploadFile = file;
     if (kind === "banner") {
       try {
@@ -85,9 +90,20 @@ export default function ShopMediaForm({ shopId, userId, logoUrl, bannerUrl }: Pr
           type: "image/jpeg",
         });
       } catch {
-        // En cas d’échec de compression, l’image originale reste utilisable.
+        // Le contrôle de taille ci-dessous refusera l'original s'il dépasse le bucket.
       }
     }
+
+    if (uploadFile.size > MAX_STORAGE_BYTES) {
+      setMessage(
+        kind === "banner"
+          ? "La bannière reste trop lourde après optimisation. Choisis une image plus légère (8 Mo maximum)."
+          : "Le logo doit peser moins de 8 Mo. Choisis une image plus légère.",
+      );
+      setBusy(null);
+      return;
+    }
+
     const uploadType = uploadFile === file ? actualType : "image/jpeg";
 
     try {
@@ -164,7 +180,7 @@ export default function ShopMediaForm({ shopId, userId, logoUrl, bannerUrl }: Pr
           )}
           <div className="min-w-0 flex-1">
             <p className="text-sm font-bold text-[var(--brand-text)]">Logo</p>
-            <p className="mb-2 text-xs leading-5 text-[var(--brand-muted)]">Carré recommandé · 25 Mo maximum</p>
+            <p className="mb-2 text-xs leading-5 text-[var(--brand-muted)]">Carré recommandé · 8 Mo maximum</p>
             <label className="inline-flex cursor-pointer rounded-full border border-[var(--brand-border)] bg-[var(--brand-surface)] px-3 py-2 text-xs font-bold text-[var(--brand-text)] transition hover:border-[var(--brand-accent)] hover:text-[var(--brand-accent)]">
               {busy === "logo" ? "Envoi..." : "Ajouter / remplacer"}
               <input className="sr-only" type="file" accept="image/jpeg,image/png,image/webp" disabled={busy !== null} onChange={onChange("logo")} />
@@ -179,7 +195,7 @@ export default function ShopMediaForm({ shopId, userId, logoUrl, bannerUrl }: Pr
           ) : (
             <div className="flex aspect-[16/5] w-full items-center justify-center rounded-xl border border-dashed border-[var(--brand-border)] bg-[var(--brand-surface)] text-xs font-semibold text-[var(--brand-muted)]">Aucune bannière</div>
           )}
-          <p className="text-xs leading-5 text-[var(--brand-muted)]">Format paysage recommandé · 25 Mo maximum</p>
+          <p className="text-xs leading-5 text-[var(--brand-muted)]">Format paysage recommandé · 25 Mo maximum à la sélection, optimisée à 8 Mo maximum avant envoi</p>
           <label className="inline-flex w-fit cursor-pointer rounded-full border border-[var(--brand-border)] bg-[var(--brand-surface)] px-3 py-2 text-xs font-bold text-[var(--brand-text)] transition hover:border-[var(--brand-accent)] hover:text-[var(--brand-accent)]">
             {busy === "banner" ? "Envoi..." : "Ajouter / remplacer"}
             <input className="sr-only" type="file" accept="image/jpeg,image/png,image/webp" disabled={busy !== null} onChange={onChange("banner")} />
