@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import {
   PRODUCT_IMAGE_MAX_BYTES,
+  PRODUCT_IMAGE_STORAGE_MAX_BYTES,
   PRODUCT_IMAGE_BUCKET,
   buildProductImagePath,
   compressProductImage,
@@ -21,6 +22,7 @@ type Status =
   | "submitting"
   | "error-type"
   | "error-size"
+  | "error-storage-size"
   | "error-network"
   | "error-generic"
   | "error-validation"
@@ -29,6 +31,7 @@ type Status =
 const ERROR_MESSAGES: Record<string, string> = {
   "error-type": "Cette image n'est pas valide (JPEG, PNG ou WebP attendus).",
   "error-size": "Une image dépasse la taille maximale autorisée (25 Mo).",
+  "error-storage-size": "Une photo reste trop lourde après optimisation (10 Mo maximum). Choisis une image plus légère.",
   "error-network": "L'envoi a échoué. Vérifie ta connexion et réessaie.",
   "error-generic": "Une erreur est survenue. Réessaie dans un instant.",
   "error-validation": "Vérifie le titre, le prix et ajoute au moins une photo.",
@@ -197,6 +200,13 @@ export default function NewProductForm({
       supabase = client;
       for (let index = 0; index < files.length; index += 1) {
         const compressed = await compressProductImage(files[index]);
+        if (compressed.size > PRODUCT_IMAGE_STORAGE_MAX_BYTES) {
+          if (uploadedPaths.length > 0) {
+            await client.storage.from(PRODUCT_IMAGE_BUCKET).remove(uploadedPaths);
+          }
+          setStatus("error-storage-size");
+          return;
+        }
         const basePath = buildProductImagePath(shopId);
         const path = basePath.replace(/\.jpg$/, "-" + index + ".jpg");
         const { error: uploadError } = await client.storage
