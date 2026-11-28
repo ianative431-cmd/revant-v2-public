@@ -46,7 +46,7 @@ test("registry rejects unknown providers without fallback to another gateway", (
   const registry = createPaymentProviderRegistry([adapter("ipay")]);
 
   assert.throws(
-    () => registry.get("et el moni"),
+    () => registry.get("etelmoni"),
     (error) =>
       error instanceof PaymentProviderRegistryError &&
       error.code === "provider_not_supported",
