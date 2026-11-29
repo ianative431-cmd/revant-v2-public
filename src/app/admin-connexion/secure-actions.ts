@@ -1,7 +1,7 @@
 "use server";
 
 import "server-only";
-import { randomUUID } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -109,88 +109,107 @@ export async function verifyBootstrapTotpEnrollment(_prev: SecureAdminState, for
 }
 
 export async function configureInitialSuperAdminIdentity(_prev: SecureAdminState, formData: FormData): Promise<SecureAdminState> {
+  const bootstrapToken = String(formData.get("bootstrapToken") ?? "");
   const username = String(formData.get("username") ?? "").trim();
   const key = String(formData.get("accessKey") ?? "");
   const confirmation = String(formData.get("accessKeyConfirmation") ?? "");
-  const deviceName = String(formData.get("deviceName") ?? "").trim();
-  if (!validName(username) || !validKey(key) || key !== confirmation || deviceName.length < 2 || deviceName.length > 80) {
+  const expectedTokenDigest = process.env.REVANT_SUPER_ADMIN_BOOTSTRAP_TOKEN_SHA256 ?? "";
+  const suppliedTokenDigest = createHash("sha256").update(bootstrapToken).digest("hex");
+
+  if (!validKey(bootstrapToken) || !/^[a-f0-9]{64}$/i.test(expectedTokenDigest) ||
+      !safeDigestEqual(suppliedTokenDigest, expectedTokenDigest)) {
+    return { error: genericError };
+  }
+  if (!validName(username) || !validKey(key) || key !== confirmation) {
     return { error: "Vérifie le nom, la clé de 64 caractères et sa confirmation." };
   }
-  const current = await getCurrentSuperAdmin();
-  if (!current || !(await recentEmailProof(current.supabase)) || !(await hasVerifiedTotp(current.supabase)) ||
-      !(await hasAal2(current.supabase)) || !(await hasBootstrapClaim(current.user.id))) {
-    return { error: "La preuve e-mail récente, la réservation et le second facteur sont obligatoires." };
+  if (!(await checkLimits("super-admin-bootstrap-token", "initial-setup", 5, 8, 900))) {
+    return { error: RATE_LIMIT_ERROR_MESSAGE };
   }
+
   const db = createSupabaseAdminClient();
-  const { count, error: countError } = await db.from("super_admin_identities").select("user_id", { count: "exact", head: true });
-  if (countError || (count ?? 0) > 0) return { error: "La première configuration est déjà terminée." };
+  const { data: roleRows, error: roleError } = await db.from("user_roles")
+    .select("user_id").eq("role", "super_admin").limit(2);
+  if (roleError || !roleRows || roleRows.length !== 1) return { error: genericError };
+  const roleRow = roleRows[0];
+  if (!roleRow) return { error: genericError };
+  const userId = roleRow.user_id;
+  const { data: authUser, error: authReadError } = await db.auth.admin.getUserById(userId);
+  if (authReadError || !authUser.user) return { error: genericError };
+
+  const { count, error: countError } = await db.from("super_admin_identities")
+    .select("user_id", { count: "exact", head: true });
+  if (countError) return { error: "Impossible de vérifier le registre Super Admin. Réessaie." };
+  if ((count ?? 0) > 0) return { error: "La configuration personnelle est déjà terminée." };
+
+  // The database permanently binds the one-time bootstrap token to this existing Super Admin account.
+  const { data: tokenClaimed, error: tokenClaimError } = await db.rpc("claim_super_admin_bootstrap_token", {
+    p_user_id: userId,
+  });
+  if (tokenClaimError || tokenClaimed !== true) return { error: genericError };
+
+  const { data: bootstrapClaimed, error: bootstrapClaimError } = await db.rpc("claim_super_admin_bootstrap", {
+    p_user_id: userId,
+    p_expires_at: new Date(Date.now() + 20 * 60 * 1000).toISOString(),
+  });
+  if (bootstrapClaimError || bootstrapClaimed !== true) {
+    return { error: "L’initialisation est déjà réservée. Réessaie dans quelques instants." };
+  }
 
   const { data: pending, error: pendingReadError } = await db.from("super_admin_bootstrap_pending")
-    .select("operation_id,first_name_normalized,access_key_salt,access_key_digest,device_name,device_token_digest,expires_at")
-    .eq("user_id", current.user.id).maybeSingle();
-  if (pendingReadError) return { error: "Impossible de vérifier la configuration en attente. Réessaie." };
+    .select("operation_id,first_name_normalized,access_key_salt,access_key_digest,expires_at")
+    .eq("user_id", userId).maybeSingle();
+  if (pendingReadError) return { error: "Impossible de vérifier la configuration en attente." };
 
   let operationId: string;
-  let token: string;
   if (pending && Date.parse(pending.expires_at) > Date.now()) {
-    if (!safeDigestEqual(digestSuperAdminAccessKey(key, pending.access_key_salt), pending.access_key_digest)) {
-      return { error: "Une configuration est déjà en cours avec une autre clé. Réessaie après son expiration." };
-    }
-    if (pending.first_name_normalized !== normalizeAdminName(username) || pending.device_name !== deviceName) {
-      return { error: "Pour reprendre cette configuration, conserve le même nom d’utilisateur et le même nom d’appareil." };
-    }
-    token = (await cookies()).get(DEVICE_COOKIE)?.value ?? "";
-    if (!token || !safeDigestEqual(digestDeviceToken(token), pending.device_token_digest)) {
-      return { error: "Cette configuration doit être reprise depuis le même navigateur. Si tu n’y as plus accès, attends l’expiration de l’opération avant de recommencer." };
+    if (pending.first_name_normalized !== normalizeAdminName(username) ||
+        !safeDigestEqual(digestSuperAdminAccessKey(key, pending.access_key_salt), pending.access_key_digest)) {
+      return { error: "Une initialisation est déjà en cours avec un autre nom ou une autre clé. Reprends avec les mêmes informations." };
     }
     operationId = pending.operation_id;
   } else {
     operationId = randomUUID();
-    token = createDeviceToken();
     const salt = createAccessKeySalt();
+    const placeholderDeviceDigest = createHash("sha256").update(randomBytes(32)).digest("hex");
     const { data: started, error: beginError } = await db.rpc("begin_super_admin_bootstrap", {
-      p_user_id: current.user.id,
+      p_user_id: userId,
       p_operation_id: operationId,
       p_first_name: username,
       p_first_name_normalized: normalizeAdminName(username),
       p_access_key_salt: salt,
       p_access_key_digest: digestSuperAdminAccessKey(key, salt),
-      p_device_name: deviceName,
-      p_device_token_digest: digestDeviceToken(token),
+      p_device_name: "Connexion sans appareil approuvé",
+      p_device_token_digest: placeholderDeviceDigest,
       p_expires_at: new Date(Date.now() + 15 * 60 * 1000).toISOString(),
     });
     if (beginError || started !== true) {
-      return { error: "Une autre initialisation est en cours ou la réservation a échoué. Réessaie avec la même clé depuis le même navigateur." };
+      return { error: "La préparation sécurisée a échoué. Réessaie avec les mêmes informations." };
     }
-    (await cookies()).set(DEVICE_COOKIE, token, COOKIE_OPTIONS);
   }
 
-  const { error: authError } = await current.supabase.auth.updateUser({ password: key });
-  if (authError) {
-    return { error: "Supabase Auth n’a pas confirmé la clé. Conserve exactement cette clé et réessaie depuis ce navigateur avant l’expiration." };
+  // Supabase Auth remains the authentication authority; the personal key is its password.
+  const { error: authUpdateError } = await db.auth.admin.updateUserById(userId, { password: key });
+  if (authUpdateError) {
+    return { error: "Supabase Auth n’a pas confirmé la clé. Réessaie avec exactement la même clé avant l’expiration." };
   }
 
-  const { data: deviceId, error: finalizeError } = await db.rpc("finalize_super_admin_bootstrap", {
-    p_user_id: current.user.id,
+  const { data: finalized, error: finalizeError } = await db.rpc("finalize_super_admin_bootstrap_without_device", {
+    p_user_id: userId,
     p_operation_id: operationId,
   });
-  let completed = !finalizeError && Boolean(deviceId);
+  let completed = !finalizeError && finalized === true;
   if (!completed) {
-    const [identityResult, deviceResult] = await Promise.all([
-      db.from("super_admin_identities").select("access_key_salt,access_key_digest").eq("user_id", current.user.id).maybeSingle(),
-      db.from("super_admin_devices").select("id").eq("user_id", current.user.id)
-        .eq("device_token_digest", digestDeviceToken(token)).eq("status", "approved").maybeSingle(),
-    ]);
-    completed = Boolean(identityResult.data && deviceResult.data && safeDigestEqual(
-      digestSuperAdminAccessKey(key, identityResult.data.access_key_salt),
-      identityResult.data.access_key_digest
+    const { data: identity } = await db.from("super_admin_identities")
+      .select("access_key_salt,access_key_digest").eq("user_id", userId).maybeSingle();
+    completed = Boolean(identity && safeDigestEqual(
+      digestSuperAdminAccessKey(key, identity.access_key_salt), identity.access_key_digest
     ));
   }
   if (!completed) {
-    return { error: "La clé Auth est enregistrée, mais la finalisation transactionnelle reste en attente. Réutilise exactement la même clé depuis ce navigateur pour reprendre avant l’expiration." };
+    return { error: "La clé Auth est prête, mais la finalisation de l’identité reste en attente. Réessaie avec exactement le même nom et la même clé." };
   }
 
-  await current.supabase.auth.signOut();
   redirect("/admin-connexion?configured=1");
 }
 
