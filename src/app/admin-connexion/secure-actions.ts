@@ -113,6 +113,9 @@ export async function configureInitialSuperAdminIdentity(_prev: SecureAdminState
   const username = String(formData.get("username") ?? "").trim();
   const key = String(formData.get("accessKey") ?? "");
   const confirmation = String(formData.get("accessKeyConfirmation") ?? "");
+  if (!(await checkLimits("super-admin-bootstrap-token", "initial-setup", 5, 8, 900))) {
+    return { error: RATE_LIMIT_ERROR_MESSAGE };
+  }
   const expectedTokenDigest = process.env.REVANT_SUPER_ADMIN_BOOTSTRAP_TOKEN_SHA256 ?? "";
   const suppliedTokenDigest = createHash("sha256").update(bootstrapToken).digest("hex");
 
@@ -122,9 +125,6 @@ export async function configureInitialSuperAdminIdentity(_prev: SecureAdminState
   }
   if (!validName(username) || !validKey(key) || key !== confirmation) {
     return { error: "Vérifie le nom, la clé de 64 caractères et sa confirmation." };
-  }
-  if (!(await checkLimits("super-admin-bootstrap-token", "initial-setup", 5, 8, 900))) {
-    return { error: RATE_LIMIT_ERROR_MESSAGE };
   }
 
   const db = createSupabaseAdminClient();
