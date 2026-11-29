@@ -7,7 +7,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { checkRateLimit, getClientIdentifier, RATE_LIMIT_ERROR_MESSAGE } from "@/server/security/rate-limit";
-import { createDeviceToken, digestDeviceToken, digestSuperAdminAccessKey, hasAal2, hasVerifiedTotp, isSuperAdminUser, isTrustedSuperAdminDevice, normalizeAdminName, safeDigestEqual } from "@/server/auth/super-admin";
+import { createDeviceToken, digestDeviceToken, digestSuperAdminAccessKey, hasAal2, isSuperAdminUser, isTrustedSuperAdminDevice, normalizeAdminName, safeDigestEqual } from "@/server/auth/super-admin";
 
 export type AdminLoginState = { error: string | null };
 const genericLoginError = "Identifiants incorrects ou accès non autorisé.";
@@ -37,7 +37,7 @@ export async function signInSuperAdmin(_prev:AdminLoginState,formData:FormData):
   const {data:authResult,error:authError}=await db.auth.admin.getUserById(identity.user_id);const email=authResult.user?.email;if(authError||!email)return {error:genericLoginError};
   // Supabase Auth remains the authentication authority: the 256-bit secret is also its password.
   const supabase=await createSupabaseServerClient();const {error}=await supabase.auth.signInWithPassword({email,password:key});if(error)return {error:genericLoginError};const {data:{user}}=await supabase.auth.getUser();if(!user||user.id!==identity.user_id||!(await isSuperAdminUser(user.id))){await supabase.auth.signOut();return {error:genericLoginError};}
-  if(!(await hasVerifiedTotp(supabase)))redirect("/admin-connexion/securite");redirect("/admin-connexion/mfa");
+  redirect("/admin");
 }
 /** One-time transition through the existing Supabase Auth account. Google OAuth is not offered. */
 export async function signInInitialSuperAdmin(_prev:AdminLoginState,_formData:FormData):Promise<AdminLoginState>{void _prev;void _formData;return {error:"La connexion initiale par mot de passe est désactivée. Utilise la vérification par e-mail."};}

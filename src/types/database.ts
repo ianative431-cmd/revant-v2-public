@@ -2801,6 +2801,14 @@ export type Database = {
         Args: { p_user_id: string; p_expires_at: string }
         Returns: boolean
       }
+      claim_super_admin_bootstrap_token: {
+        Args: { p_user_id: string }
+        Returns: boolean
+      }
+      finalize_super_admin_bootstrap_without_device: {
+        Args: { p_user_id: string; p_operation_id: string }
+        Returns: boolean
+      }
       finalize_super_admin_bootstrap: {
         Args: { p_user_id: string; p_operation_id: string }
         Returns: string
