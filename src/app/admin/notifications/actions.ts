@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { requireSuperAdmin } from "@/server/auth/roles";
+import { sendApplePushAlertToUser } from "@/server/services/notifications/apple-live-activity";
 
 export type NotificationCampaignState={error:string|null;success?:boolean;message?:string;recipientCount?:number};
 const TEAM_ROLES=["super_admin","admin","moderator","finance_admin","support_admin","kyc_admin","catalog_admin","associate"] as const;
@@ -71,6 +72,22 @@ export async function sendNotificationCampaignAction(_previous:NotificationCampa
    const {error}=await admin.from("notifications").insert(batch);
    if(error){await admin.from("notification_campaigns").update({status:inserted?"partial":"failed",recipient_count:inserted,sent_at:new Date().toISOString()}).eq("id",campaign.id);revalidatePath("/admin/notifications");return {error:null,success:false,recipientCount:inserted,message:"Diffusion partielle : "+inserted+" notification(s) créée(s) sur "+recipients.length+". Vérifie le registre avant de recommencer."};}
    inserted+=batch.length;
+  }
+  // Native iOS devices receive the same campaign through APNs when the Apple credentials are configured.
+  const appleRecipients=new Set<string>();
+  for(let i=0;i<recipients.length;i+=500){
+   const {data:tokens}=await admin.from("user_push_tokens").select("user_id").in("user_id",recipients.slice(i,i+500));
+   for(const token of tokens??[])appleRecipients.add(token.user_id);
+  }
+  const appleIds=[...appleRecipients];
+  for(let i=0;i<appleIds.length;i+=20){
+   await Promise.all(appleIds.slice(i,i+20).map(userId=>sendApplePushAlertToUser(
+    userId,
+    notificationType==="promotion"?"promotions":"system",
+    title,
+    body,
+    {url:actionUrl??"/compte/notifications",campaignId:campaign.id,accentColor,...(imageUrl?{imageUrl}:{}),...(actionLabel?{actionLabel}:{})}
+   )));
   }
   const {error:updateError}=await admin.from("notification_campaigns").update({status:"sent",recipient_count:inserted,sent_at:new Date().toISOString()}).eq("id",campaign.id);
   revalidatePath("/admin/notifications");revalidatePath("/compte/notifications");

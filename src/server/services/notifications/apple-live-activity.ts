@@ -10,7 +10,13 @@ export type AppleNotificationCategory =
   | "deliveries"
   | "promotions"
   | "security"
-  | "system";
+  | "system"
+  | "payouts"
+  | "shop_updates"
+  | "team_tasks"
+  | "support"
+  | "kyc"
+  | "referrals";
 
 type LiveActivityState = {
   event: "update" | "end";
@@ -30,6 +36,12 @@ const DEFAULT_PREFERENCES: Record<AppleNotificationCategory, boolean> = {
   promotions: false,
   security: true,
   system: true,
+  payouts: true,
+  shop_updates: true,
+  team_tasks: true,
+  support: true,
+  kyc: true,
+  referrals: false,
 };
 
 function base64url(value: string) {
@@ -83,7 +95,7 @@ export async function sendApplePushAlertToUser(
 
     const { data: preferences } = await admin
       .from("user_notification_preferences")
-      .select(category)
+      .select(`${category},sound_enabled`)
       .eq("user_id", userId)
       .maybeSingle();
     const preferenceRecord = preferences as Record<string, boolean> | null;
@@ -109,7 +121,7 @@ export async function sendApplePushAlertToUser(
           "content-type": "application/json",
         },
         body: JSON.stringify({
-          aps: { alert: { title, body }, sound: "default" },
+          aps: { alert: { title, body }, ...(preferenceRecord?.sound_enabled === false ? {} : { sound: "default" }) },
           category,
           ...data,
         }),
