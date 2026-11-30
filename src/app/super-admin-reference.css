@@ -1,0 +1,66 @@
+/* Override both legacy theme scopes so every Super Admin screen uses the approved neutral shell. */
+.revant-super-admin-theme,.revant-super-admin-theme[data-super-admin-mode=light]{--brand-bg:#F7F8FA;--brand-surface:#FFFFFF;--brand-surface-raised:#FFFFFF;--brand-surface-soft:#FFF4E8;--brand-accent:#F28A24;--brand-accent-hover:#D97706;--brand-accent-soft:#FCE7D0;--brand-accent-contrast:#23170B;--brand-text:#151923;--brand-on-surface:#151923;--brand-header:#111827;--brand-header-text:#FFFFFF;--brand-border:#E6E8EC;--brand-muted:#667085;--brand-nav:#111827;--brand-shadow:0 1px 3px rgba(16,24,40,.04);--sa-series-users:#3565C8;--sa-series-shops:#7B5AC8;--sa-series-products:#159B72;--sa-series-orders:#D58A19;--sa-series-payments:#D95F71}
+.revant-super-admin-theme[data-super-admin-mode=dark]{--brand-bg:#11151D;--brand-surface:#1A202B;--brand-surface-raised:#222A36;--brand-surface-soft:#30291F;--brand-accent:#F28A24;--brand-accent-hover:#FDBA74;--brand-accent-soft:#49301D;--brand-accent-contrast:#20170F;--brand-text:#F4F5F7;--brand-on-surface:#F4F5F7;--brand-header:#0C111A;--brand-header-text:#FFFFFF;--brand-border:#303846;--brand-muted:#A5ADBA;--brand-nav:#0C111A;--brand-shadow:0 12px 32px rgba(0,0,0,.2)}
+/* Revant Super Admin — reproduction fidèle de la direction artistique approuvée */
+.revant-super-admin-theme{--sa-bg:#F7F8FA;--sa-surface:#fff;--sa-text:#151923;--sa-muted:#667085;--sa-border:#E6E8EC;--sa-accent:#F28A24;--sa-sidebar:#111827;--sa-violet:#6B45B8;--sa-teal:#0F9D8A;--sa-warning:#D58A19;--sa-positive:#16865D;--sa-danger:#D64545;background:var(--sa-bg);color:var(--sa-text);color-scheme:light}
+.revant-super-admin-theme[data-super-admin-mode=dark]{--sa-bg:#11151D;--sa-surface:#1A202B;--sa-text:#F4F5F7;--sa-muted:#A5ADBA;--sa-border:#303846;--sa-accent:#F28A24;--sa-sidebar:#0C111A;--sa-violet:#B69AE8;--sa-teal:#54C9B6;--sa-warning:#F2BD61;--sa-positive:#56C69A;--sa-danger:#F07A7A;color-scheme:dark}
+.revant-super-admin-theme .revant-admin-sidebar{width:234px;min-width:234px;background:#111827!important;border-color:#273142!important;box-shadow:none!important;padding:24px 10px 18px}
+.revant-super-admin-theme .revant-admin-mobile-nav{background:#111827!important;border-color:#273142!important}
+.revant-super-admin-theme .sa-reference-brand{padding:0 18px 24px;border-bottom:1px solid rgba(255,255,255,.1);margin-bottom:18px}
+.revant-super-admin-theme .sa-reference-brand strong{display:block;font-size:27px;line-height:1.1;letter-spacing:-1.1px;color:#fff;font-weight:800}
+.revant-super-admin-theme .sa-reference-brand span{display:block;color:#D5D9E1;font-size:14px;margin-top:4px}
+.revant-super-admin-theme .sa-reference-brand i{display:block;width:74px;height:3px;margin-top:12px;background:linear-gradient(90deg,#F28A24 0 65%,#8C623B 65%);border-radius:10px}
+.revant-super-admin-theme .sa-reference-nav{display:flex;flex-direction:column;gap:5px}
+.revant-super-admin-theme .sa-reference-nav a{min-height:44px;border-radius:0 13px 13px 0;padding:0 15px;display:flex;align-items:center;gap:14px;color:#E5E7EB;font-size:13px;font-weight:500;border-left:4px solid transparent}
+.revant-super-admin-theme .sa-reference-nav a:hover{background:rgba(255,255,255,.07);color:#fff}
+.revant-super-admin-theme .sa-reference-nav a[aria-current=page]{background:#F6D0A5;color:#1D2430;border-left-color:#F28A24;font-weight:700}
+.revant-super-admin-theme .sa-reference-sidebar-footer{margin-top:auto;padding:18px 8px 0}
+.revant-super-admin-theme .sa-reference-premium{border:1px solid rgba(242,138,36,.22);background:rgba(242,138,36,.07);border-radius:14px;padding:13px;text-align:center;color:#F6C15F;margin-bottom:16px}
+.revant-super-admin-theme .sa-reference-premium strong{display:block;font-size:12px;margin-top:5px}
+.revant-super-admin-theme .sa-reference-premium span{font-size:10px;color:#F4C77D}
+.revant-super-admin-theme .sa-reference-logout{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:11px;color:#E5E7EB;font-size:12px}
+.revant-super-admin-theme .sa-main-column{min-width:0;flex:1;background:var(--sa-bg)}
+.revant-super-admin-theme .sa-topbar{height:78px;background:var(--sa-surface);border-bottom:1px solid var(--sa-border);display:flex;align-items:center;justify-content:space-between;gap:18px;padding:0 28px}
+.revant-super-admin-theme .sa-global-search{height:42px;display:flex;align-items:center;gap:10px;background:#F0F1F4;border:1px solid #E8E9ED;border-radius:12px;padding:0 14px;color:#344054;width:min(100%,370px)}
+.revant-super-admin-theme[data-super-admin-mode=dark] .sa-global-search{background:#252D3A;border-color:#394353;color:#E7EAF0}
+.revant-super-admin-theme .sa-global-search input{width:100%;min-width:0;background:transparent;border:0;outline:0;color:inherit;font-size:12px}
+.revant-super-admin-theme .sa-global-search input::placeholder{color:#7A8290}
+.revant-super-admin-theme .sa-topbar-profile{display:flex;align-items:center;gap:10px;color:var(--sa-text);font-size:12px}
+.revant-super-admin-theme .sa-avatar{height:38px;width:38px;border-radius:50%;display:grid;place-items:center;background:#2B153C;color:#fff;font-weight:700}
+.revant-super-admin-theme .sa-page{max-width:1600px;margin:0 auto;padding:18px 28px 34px}
+.revant-super-admin-theme .sa-page-heading{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.revant-super-admin-theme .sa-page-heading:before{content:"";width:5px;height:42px;border-radius:8px;background:#F28A24;flex:none}
+.revant-super-admin-theme .sa-page-heading h1{font-size:28px;line-height:1.12;font-weight:750;letter-spacing:-.8px;color:var(--sa-text)}
+.revant-super-admin-theme .sa-page-heading p{font-size:14px;color:var(--sa-muted);margin-top:3px}
+.revant-super-admin-theme .sa-reference-card{background:var(--sa-surface);border:1px solid var(--sa-border);border-radius:13px;box-shadow:0 1px 2px rgba(16,24,40,.025)}
+.revant-super-admin-theme .sa-reference-kpi{display:flex;align-items:center;gap:13px;min-height:108px;padding:13px;border:1px solid var(--sa-border);border-radius:13px;background:var(--sa-surface)}
+.revant-super-admin-theme .sa-reference-kpi-icon{height:56px;width:56px;border-radius:13px;display:grid;place-items:center;flex:none}
+.revant-super-admin-theme .sa-reference-kpi-icon.blue{background:#E6EEFF;color:#2458B9}.revant-super-admin-theme .sa-reference-kpi-icon.green{background:#DDF5E9;color:#16865D}.revant-super-admin-theme .sa-reference-kpi-icon.amber{background:#FFF1D6;color:#B87510}.revant-super-admin-theme .sa-reference-kpi-icon.violet{background:#EEE5FF;color:#6842B1}
+.revant-super-admin-theme .sa-reference-kpi-label{font-size:12px;color:var(--sa-muted);font-weight:600}
+.revant-super-admin-theme .sa-reference-kpi-value{font-size:23px;font-weight:800;line-height:1.2;letter-spacing:-.5px;color:var(--sa-text)}
+.revant-super-admin-theme .sa-reference-kpi-note{font-size:10px;color:var(--sa-muted);margin-top:4px}
+.revant-super-admin-theme .sa-reference-section-title{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 17px;border-bottom:1px solid var(--sa-border)}
+.revant-super-admin-theme .sa-reference-section-title h2{font-size:15px;font-weight:750;color:var(--sa-text)}
+.revant-super-admin-theme .sa-reference-table{width:100%;border-collapse:collapse;font-size:12px}
+.revant-super-admin-theme .sa-reference-table th{background:#F5F6F8;color:#475467;font-size:11px;font-weight:700;text-align:left;padding:10px 12px}
+.revant-super-admin-theme[data-super-admin-mode=dark] .sa-reference-table th{background:#222A36;color:#C7CED8}
+.revant-super-admin-theme .sa-reference-table td{padding:10px 12px;border-top:1px solid var(--sa-border);color:var(--sa-text)}
+.revant-super-admin-theme .sa-reference-table tr:hover td{background:color-mix(in srgb,var(--sa-accent) 3%,var(--sa-surface))}
+.revant-super-admin-theme .sa-role-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:999px;font-size:10px;font-weight:700;white-space:nowrap}
+.revant-super-admin-theme .sa-role-super{background:#FFF0D5;color:#935A0C}.revant-super-admin-theme .sa-role-admin{background:#E5EEFF;color:#1D55A6}.revant-super-admin-theme .sa-role-moderator{background:#EEE5FF;color:#603BA2}.revant-super-admin-theme .sa-role-support{background:#DDF5EF;color:#087A66}
+.revant-super-admin-theme .sa-status-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;background:#159B72}.revant-super-admin-theme .sa-status-pending{background:#E87916}
+.revant-super-admin-theme .sa-activity-row{display:flex;align-items:center;gap:12px;padding:9px 16px;border-top:1px solid var(--sa-border);font-size:12px}
+.revant-super-admin-theme .sa-activity-dot{width:10px;height:10px;border-radius:50%;flex:none;background:#F28A24}
+.revant-super-admin-theme .sa-activity-dot.green{background:#159B72}.revant-super-admin-theme .sa-activity-dot.blue{background:#1496B8}.revant-super-admin-theme .sa-activity-dot.violet{background:#6945A9}.revant-super-admin-theme .sa-activity-dot.red{background:#D64545}
+.revant-super-admin-theme .sa-outline-button{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--sa-border);border-radius:9px;padding:8px 12px;font-size:11px;font-weight:650;color:var(--sa-text);background:var(--sa-surface)}
+.revant-super-admin-theme .sa-dark-button{display:inline-flex;align-items:center;gap:7px;background:#111827;color:#fff;border-radius:9px;padding:8px 13px;font-size:11px;font-weight:700}
+.revant-super-admin-theme .sa-filter-input{height:39px;border:1px solid var(--sa-border);border-radius:9px;background:var(--sa-surface);padding:0 11px;color:var(--sa-text);font-size:12px}
+.revant-super-admin-theme .sa-theme-toggle{border-color:#E5E7EB;background:#F8F9FB;color:#253044;min-height:36px}
+.revant-super-admin-theme[data-super-admin-mode=dark] .sa-theme-toggle{border-color:#3C4655;background:#242C38;color:#F7C66C}
+.revant-super-admin-theme .sa-kpi,.revant-super-admin-theme .sa-panel{background:var(--sa-surface);border-color:var(--sa-border);box-shadow:0 1px 3px rgba(16,24,40,.04)}
+.revant-super-admin-theme .sa-hero{background:#fff;color:#151923;border:1px solid var(--sa-border);box-shadow:none}
+.revant-super-admin-theme[data-super-admin-mode=dark] .sa-hero{background:#1A202B;color:#F4F5F7}
+.revant-super-admin-theme .sa-tabs button.is-active{border-color:#F2C08B;background:#FFF4E8;color:#7A4310;box-shadow:inset 0 -2px 0 #F28A24}
+.revant-super-admin-theme[data-super-admin-mode=dark] .sa-tabs button.is-active{background:#392A1D;color:#F8C68B;border-color:#76502D}
+.revant-super-admin-theme .sa-primary-button{background:#F28A24;border-color:#F28A24;color:#20170F}
+@media(max-width:767px){.revant-super-admin-theme .revant-admin-sidebar{display:none}.revant-super-admin-theme .sa-topbar{height:62px;padding:0 14px}.revant-super-admin-theme .sa-global-search{width:auto;flex:1}.revant-super-admin-theme .sa-page{padding:16px 13px 26px}.revant-super-admin-theme .sa-page-heading h1{font-size:24px}.revant-super-admin-theme .sa-reference-table{min-width:720px}.revant-super-admin-theme .sa-reference-card{overflow:hidden}.revant-super-admin-theme .sa-reference-table-wrap{overflow-x:auto}.revant-super-admin-theme .sa-reference-kpi{min-height:90px;padding:10px}.revant-super-admin-theme .sa-reference-kpi-icon{width:46px;height:46px}}
