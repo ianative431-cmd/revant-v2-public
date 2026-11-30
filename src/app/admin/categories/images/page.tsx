@@ -1,10 +1,10 @@
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { requireSuperAdmin } from "@/server/auth/roles";
-import CategoryImageForm from "./CategoryImageForm";
+import CategoryImageForm from "../CategoryImageForm";
 
 export const dynamic = "force-dynamic";
 
-export default async function AdminCategoriesPage() {
+export default async function AdminCategoryImagesPage() {
   await requireSuperAdmin();
   const admin = createSupabaseAdminClient();
   const { data: categories, error } = await admin.from("categories")
