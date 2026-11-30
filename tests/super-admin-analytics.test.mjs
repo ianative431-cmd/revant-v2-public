@@ -9,6 +9,7 @@ const theme = readFileSync(new URL("../src/app/super-admin-theme.css", import.me
 
 test("analytics RPC checks the current user's permission and bounds the requested period", () => {
   assert.match(migration, /current_user_has_permission\('users\.view'\)/);
+  assert.match(migration, /has_role\\('super_admin'::public\\.user_role\\)/);
   assert.match(migration, /p_to <= p_from/);
   assert.match(migration, /interval '366 days'/);
   assert.match(migration, /revoke all on function public\.admin_analytics_snapshot/);
