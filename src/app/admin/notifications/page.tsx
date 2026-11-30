@@ -15,7 +15,8 @@ export default async function AdminNotificationsPage(){
   admin.from("user_push_tokens").select("token",{count:"exact",head:true})
  ]);
  const vapidPayload=vapidResponse?.ok?await vapidResponse.json().catch(()=>({})):({});
- const webhookSecretReady=typeof secretResult.data?.revant_notification_push_secret==="string"&&secretResult.data.revant_notification_push_secret.length>32;
+ const secretPayload=secretResult.data as Record<string,unknown>|null;
+ const webhookSecretReady=typeof secretPayload?.revant_notification_push_secret==="string"&&secretPayload.revant_notification_push_secret.length>32;
  const pushChannels={webPush:Boolean(vapidPayload.publicKey&&webhookSecretReady),webCount:webCount.count??0,expoCount:expoCount.count??0,apnsCount:apnsCount.count??0,apns:Boolean(process.env.APNS_TEAM_ID&&process.env.APNS_KEY_ID&&process.env.APNS_PRIVATE_KEY),apnsEnvironment:process.env.APNS_ENVIRONMENT==="production"?"Production":"Sandbox par défaut"};
  const {data:campaigns,error}=await admin.from("notification_campaigns").select("id,title,audience,notification_type,image_url,accent_color,status,recipient_count,created_at").order("created_at",{ascending:false}).limit(40);
  return <section className="space-y-6">
