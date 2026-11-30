@@ -2,9 +2,11 @@
 
 type Props = {
   action: () => Promise<void>;
+  className?: string;
+  children?: React.ReactNode;
 };
 
-export default function SignOutForm({ action }: Props) {
+export default function SignOutForm({ action, className, children }: Props) {
   async function handleSignOut() {
     const liveActivities = window.__revantLiveActivityTokens ?? [];
     const uniqueActivities = new Map(
@@ -40,12 +42,8 @@ export default function SignOutForm({ action }: Props) {
     }
 
     await Promise.all(cleanupRequests);
-    try {
-      await caches.delete("revant-private-notifications-v1");
-      localStorage.removeItem("revant-offline-notifications-user");
-    } catch {
-      // Keep sign-out working if local cache cleanup is unavailable.
-    }
+    try { await caches.delete("revant-private-notifications-v1"); } catch { /* Continue sign-out. */ }
+    try { localStorage.removeItem("revant-offline-notifications-user"); } catch { /* Continue sign-out. */ }
     window.__revantAPNSToken = undefined;
     window.__revantLiveActivityTokens = [];
     await action();
@@ -55,9 +53,9 @@ export default function SignOutForm({ action }: Props) {
     <form action={handleSignOut}>
       <button
         type="submit"
-        className="w-full rounded-full border border-brand-accent py-3 text-sm font-medium"
+        className={className ?? "w-full rounded-full border border-brand-accent py-3 text-sm font-medium"}
       >
-        Se déconnecter
+        {children ?? "Se déconnecter"}
       </button>
     </form>
   );
