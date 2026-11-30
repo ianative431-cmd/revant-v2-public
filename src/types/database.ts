@@ -2705,6 +2705,10 @@ export type Database = {
       user_notification_preferences: {
         Row: {
           deliveries: boolean
+          delivery_assignments: boolean
+          delivery_pickups: boolean
+          delivery_completed: boolean
+          delivery_issues: boolean
           kyc: boolean
           messages: boolean
           orders: boolean
@@ -2726,6 +2730,10 @@ export type Database = {
         }
         Insert: {
           deliveries?: boolean
+          delivery_assignments?: boolean
+          delivery_pickups?: boolean
+          delivery_completed?: boolean
+          delivery_issues?: boolean
           kyc?: boolean
           messages?: boolean
           orders?: boolean
@@ -2747,6 +2755,10 @@ export type Database = {
         }
         Update: {
           deliveries?: boolean
+          delivery_assignments?: boolean
+          delivery_pickups?: boolean
+          delivery_completed?: boolean
+          delivery_issues?: boolean
           kyc?: boolean
           messages?: boolean
           orders?: boolean

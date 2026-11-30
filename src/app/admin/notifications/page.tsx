@@ -4,7 +4,7 @@ import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import NotificationCampaignComposer from "./NotificationCampaignComposer";
 export const dynamic="force-dynamic";
 function date(value:string){return new Date(value).toLocaleString("fr-FR",{dateStyle:"medium",timeStyle:"short",timeZone:"Africa/Niamey"});}
-const audienceLabel:Record<string,string>={all:"Tous",buyers:"Acheteurs",sellers:"Vendeurs",team:"Équipe"};
+const audienceLabel:Record<string,string>={all:"Tous",buyers:"Acheteurs",sellers:"Vendeurs",drivers:"Livreurs",team:"Équipe"};
 export default async function AdminNotificationsPage(){
  await requireSuperAdmin();const admin=createSupabaseAdminClient();
  const [vapidResponse,secretResult,webCount]=await Promise.all([

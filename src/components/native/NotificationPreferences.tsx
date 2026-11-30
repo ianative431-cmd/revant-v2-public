@@ -1,12 +1,12 @@
 "use client";
 import { useEffect,useMemo,useState } from "react";
 type Role="super_admin"|"admin"|"moderator"|"finance_admin"|"support_admin"|"kyc_admin"|"catalog_admin"|"associate"|"seller"|"buyer";
-type Preferences={orders:boolean;payments:boolean;messages:boolean;deliveries:boolean;promotions:boolean;security:boolean;system:boolean;payouts:boolean;shop_updates:boolean;team_tasks:boolean;support:boolean;kyc:boolean;referrals:boolean;web_push_enabled:boolean;sound_enabled:boolean};
-const DEFAULTS:Preferences={orders:true,payments:true,messages:true,deliveries:true,promotions:false,security:true,system:true,payouts:true,shop_updates:true,team_tasks:true,support:true,kyc:true,referrals:false,web_push_enabled:true,sound_enabled:true};
+type Preferences={orders:boolean;payments:boolean;messages:boolean;deliveries:boolean;delivery_assignments:boolean;delivery_pickups:boolean;delivery_completed:boolean;delivery_issues:boolean;promotions:boolean;security:boolean;system:boolean;payouts:boolean;shop_updates:boolean;team_tasks:boolean;support:boolean;kyc:boolean;referrals:boolean;web_push_enabled:boolean;sound_enabled:boolean};
+const DEFAULTS:Preferences={orders:true,payments:true,messages:true,deliveries:true,delivery_assignments:true,delivery_pickups:true,delivery_completed:true,delivery_issues:true,promotions:false,security:true,system:true,payouts:true,shop_updates:true,team_tasks:true,support:true,kyc:true,referrals:false,web_push_enabled:true,sound_enabled:true};
 const ADMIN_ROLES:Role[]=["super_admin","admin","moderator","finance_admin","support_admin","kyc_admin","catalog_admin","associate"];
 type Option={key:keyof Preferences;label:string;description:string};
 function publicKeyBytes(value:string){const padding="=".repeat((4-value.length%4)%4);const raw=atob((value+padding).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(raw,c=>c.charCodeAt(0));}
-export default function NotificationPreferences({roles=[]}:{roles?:Role[]}){
+export default function NotificationPreferences({roles=[],isDriver=false}:{roles?:Role[];isDriver?:boolean}){
  const [preferences,setPreferences]=useState<Preferences>(DEFAULTS);
  const [loading,setLoading]=useState(true);const [saving,setSaving]=useState(false);const [message,setMessage]=useState("");
  const [pushStatus,setPushStatus]=useState<"loading"|"unsupported"|"disabled"|"enabled"|"denied">("loading");
@@ -23,9 +23,10 @@ export default function NotificationPreferences({roles=[]}:{roles?:Role[]}){
   if(roles.some(r=>ADMIN_ROLES.includes(r))){
    add([{key:"orders",label:"Commandes",description:"Activité des commandes"},{key:"payments",label:"Paiements",description:"Encaissements et remboursements"},{key:"payouts",label:"Retraits",description:"Demandes et règlements"},{key:"deliveries",label:"Livraisons",description:"Suivi logistique"},{key:"messages",label:"Messages",description:"Échanges avec les utilisateurs"},{key:"shop_updates",label:"Boutiques et catalogue",description:"Modération et changements de statut"},{key:"team_tasks",label:"Activités de l’équipe",description:"Affectations, tâches et changements de responsabilité"},{key:"support",label:"Support et réclamations",description:"Tickets, litiges et demandes clients"},{key:"kyc",label:"Vérifications KYC",description:"Dossiers à examiner et décisions"},{key:"security",label:"Sécurité",description:"Connexions, appareils et alertes sensibles"}]);
   }
+  if(isDriver)add([{key:"delivery_assignments",label:"Nouvelles missions",description:"Nouvelle course ou livraison qui t’est attribuée"},{key:"delivery_pickups",label:"Collecte et prise en charge",description:"Colis prêt, adresse de retrait et consignes de collecte"},{key:"delivery_completed",label:"Livraisons terminées",description:"Confirmation de remise et preuve de livraison"},{key:"delivery_issues",label:"Incidents de livraison",description:"Client absent, adresse incorrecte, retard et réclamation"}]);
   add([{key:"security",label:"Sécurité du compte",description:"Alertes de connexion et événements sensibles"},{key:"system",label:"Informations Revant",description:"Maintenance, changements importants et annonces"}]);
   return [...entries.values()];
- },[roles]);
+ },[roles,isDriver]);
  useEffect(()=>{
   let active=true;
   fetch("/api/native/notification-preferences",{credentials:"same-origin",cache:"no-store"}).then(async r=>{if(!r.ok)throw new Error();return r.json() as Promise<Partial<Preferences>>;}).then(data=>{if(active)setPreferences({...DEFAULTS,...data});}).catch(()=>{if(active)setMessage("Les préférences n’ont pas pu être chargées.");}).finally(()=>{if(active)setLoading(false);});

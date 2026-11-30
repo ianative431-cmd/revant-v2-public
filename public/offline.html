@@ -201,7 +201,7 @@
               card.appendChild(image);
             }
           }
-          const categoryLabels = { orders: "Commande", payments: "Paiement", payouts: "Retrait", messages: "Message", deliveries: "Livraison", promotions: "Promotion", security: "Sécurité", system: "Information", shop_updates: "Boutique", team_tasks: "Équipe", support: "Support", kyc: "Vérification", referrals: "Parrainage" };
+          const categoryLabels = { orders: "Commande", payments: "Paiement", payouts: "Retrait", messages: "Message", deliveries: "Livraison", delivery_assignments: "Mission de livraison", delivery_pickups: "Collecte", delivery_completed: "Livraison terminée", delivery_issues: "Incident de livraison", promotions: "Promotion", security: "Sécurité", system: "Information", shop_updates: "Boutique", team_tasks: "Équipe", support: "Support", kyc: "Vérification", referrals: "Parrainage" };
           const category = document.createElement("span");
           category.className = "offline-category";
           category.textContent = categoryLabels[item.category] || "Notification";

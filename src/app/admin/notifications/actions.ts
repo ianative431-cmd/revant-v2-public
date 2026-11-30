@@ -32,7 +32,7 @@ export async function sendNotificationCampaignAction(_previous:NotificationCampa
   const actionUrl=internalUrl(String(formData.get("actionUrl")??"").trim());
   if(title.length<3||title.length>90)throw new Error("Le titre doit contenir entre 3 et 90 caractères.");
   if(body.length<3||body.length>360)throw new Error("Le message doit contenir entre 3 et 360 caractères.");
-  if(!["all","buyers","sellers","team"].includes(audience))throw new Error("Audience invalide.");
+  if(!["all","buyers","sellers","drivers","team"].includes(audience))throw new Error("Audience invalide.");
   if(!/^#[0-9A-Fa-f]{6}$/.test(accentColor))throw new Error("Couleur invalide.");
   if(actionLabel.length>32||(Boolean(actionLabel)!==Boolean(actionUrl)))throw new Error("Le bouton d’action doit avoir un libellé et un lien.");
   const admin=createSupabaseAdminClient();
@@ -51,11 +51,13 @@ export async function sendNotificationCampaignAction(_previous:NotificationCampa
     recipients=profiles.filter(id=>!roleMap.has(id)||roleMap.get(id)?.has("buyer"));
    }else if(audience==="sellers"){
     recipients=profiles.filter(id=>roleMap.get(id)?.has("seller")??false);
-   }else{
+   }else if(audience==="drivers"){
     const {data:drivers,error:driversError}=await admin.from("drivers").select("user_id").eq("status","active").not("user_id","is",null);
     if(driversError)throw new Error("Impossible de charger les livreurs actifs.");
     const driverIds=new Set((drivers??[]).map(row=>row.user_id).filter((id):id is string=>Boolean(id)));
-    recipients=profiles.filter(id=>driverIds.has(id)||[...(roleMap.get(id)??[])].some(role=>TEAM_ROLES.includes(role as typeof TEAM_ROLES[number])));
+    recipients=profiles.filter(id=>driverIds.has(id));
+   }else{
+    recipients=profiles.filter(id=>[...(roleMap.get(id)??[])].some(role=>TEAM_ROLES.includes(role as typeof TEAM_ROLES[number])));
    }
   }
   if(!recipients.length)throw new Error("Aucun compte actif ne correspond à cette audience.");
