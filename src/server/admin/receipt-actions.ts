@@ -1,10 +1,12 @@
 "use server";
 
+import { createHash, randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { requireSuperAdmin } from "@/server/auth/roles";
 import { buildReceiptPdf, type ReceiptSnapshot } from "@/server/admin/receipt-pdf";
 import type { Json } from "@/types/database";
+import { env } from "@/lib/env";
 
 const UUID_RE=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -68,6 +70,10 @@ export async function issueReceiptAction(formData:FormData):Promise<void>{
   buyerName=profile?.display_name?.trim()||fullName||buyerName;
  }
 
+ const verificationToken=randomBytes(32).toString("base64url");
+ const verificationTokenHash=createHash("sha256").update(verificationToken,"utf8").digest("hex");
+ const verificationUrl=env.siteUrl()+"/verifier/recu/"+verificationToken;
+
  const snapshot:ReceiptSnapshot={
   buyerName,
   orderNumber:order.order_number,
@@ -76,6 +82,7 @@ export async function issueReceiptAction(formData:FormData):Promise<void>{
   subtotal:Number(order.subtotal),
   deliveryFee:Number(order.delivery_fee),
   total:Number(order.total_amount),
+  verificationUrl,
   items:items.map(item=>({
    productName:item.product_name,
    variantLabel:item.variant_label,
@@ -97,7 +104,8 @@ export async function issueReceiptAction(formData:FormData):Promise<void>{
   order_id:orderId,
   document_type:"receipt",
   document_number:"",
-  document_snapshot:snapshot as unknown as Json
+  document_snapshot:snapshot as unknown as Json,
+  verification_token_hash:verificationTokenHash
  }).select("id,document_number,issued_at").single();
 
  if(documentError||!document)throw new Error("Impossible d’émettre le reçu. Vérifie qu’aucun reçu n’a été créé entre-temps.");
@@ -118,7 +126,8 @@ export async function issueReceiptAction(formData:FormData):Promise<void>{
    document_number:document.document_number,
    amount:Number(order.total_amount),
    currency,
-   pdf_stored:!storageError
+   pdf_stored:!storageError,
+   public_verification_enabled:true
   }
  });
  if(auditError)throw new Error("Le reçu a été créé, mais la journalisation administrative n’a pas pu être confirmée. Consulte le registre avant toute nouvelle tentative.");

@@ -9,6 +9,7 @@ export type ReceiptSnapshot = {
   subtotal: number;
   deliveryFee: number;
   total: number;
+  verificationUrl: string;
   items: Array<{
     productName: string;
     variantLabel: string | null;
@@ -111,9 +112,7 @@ function buildPageCommands(
       const details = `${payment.provider} · ${date(payment.paidAt)} · ${money(payment.amount, snapshot.currency)}`;
       text(40, 640 - index * 14, details.slice(0, 92), 8, false, "#555555");
     });
-    if (snapshot.payments.length > 2) {
-      text(40, 612, `+${snapshot.payments.length - 2} autre(s) paiement(s)`, 8, false, "#555555");
-    }
+    if (snapshot.payments.length > 2) text(40, 612, `+${snapshot.payments.length - 2} autre(s) paiement(s)`, 8, false, "#555555");
   } else {
     text(40, 704, "COMMANDE " + snapshot.orderNumber + " — SUITE DES ARTICLES", 10, true);
   }
@@ -148,6 +147,7 @@ function buildPageCommands(
     text(355, summaryY - 48, "TOTAL PAYÉ", 11, true, "#9A4D0A");
     text(465, summaryY - 48, money(snapshot.total, snapshot.currency), 12, true, "#9A4D0A");
     text(40, 92, snapshot.note.slice(0, 110), 7, false, "#77736D");
+    text(40, 74, "Vérification publique : " + snapshot.verificationUrl, 5.5, false, "#77736D");
   }
 
   line(40, 58, 555, 58);
@@ -156,15 +156,10 @@ function buildPageCommands(
   return commands.join("\n");
 }
 
-export function buildReceiptPdf(
-  snapshot: ReceiptSnapshot,
-  documentNumber: string,
-  issuedAt: string,
-): Buffer {
-  if (!snapshot || !Array.isArray(snapshot.items) || !Array.isArray(snapshot.payments)) {
+export function buildReceiptPdf(snapshot: ReceiptSnapshot, documentNumber: string, issuedAt: string): Buffer {
+  if (!snapshot || !Array.isArray(snapshot.items) || !Array.isArray(snapshot.payments) || !snapshot.verificationUrl) {
     throw new Error("Contenu du reçu invalide.");
   }
-
   const pageCount = Math.max(1, Math.ceil(snapshot.items.length / 16));
   const objects: string[] = [
     "<< /Type /Catalog /Pages 2 0 R >>",
@@ -173,18 +168,14 @@ export function buildReceiptPdf(
     "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>",
   ];
   const kids: string[] = [];
-
   for (let pageIndex = 0; pageIndex < pageCount; pageIndex++) {
     const pageId = 5 + pageIndex * 2;
     const contentId = pageId + 1;
     kids.push(`${pageId} 0 R`);
     const stream = buildPageCommands(snapshot, documentNumber, issuedAt, pageIndex, pageCount);
-    objects.push(
-      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${contentId} 0 R >>`,
-    );
+    objects.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${contentId} 0 R >>`);
     objects.push(`<< /Length ${Buffer.byteLength(stream, "ascii")} >>\nstream\n${stream}\nendstream`);
   }
-
   objects[1] = `<< /Type /Pages /Kids [${kids.join(" ")}] /Count ${pageCount} >>`;
   let output = "%PDF-1.4\n%REVANT\n";
   const offsets: number[] = [0];
@@ -194,9 +185,7 @@ export function buildReceiptPdf(
   });
   const xrefOffset = Buffer.byteLength(output, "ascii");
   output += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
-  for (let index = 1; index < offsets.length; index++) {
-    output += offsets[index].toString().padStart(10, "0") + " 00000 n \n";
-  }
+  for (let index = 1; index < offsets.length; index++) output += offsets[index].toString().padStart(10, "0") + " 00000 n \n";
   output += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`;
   return Buffer.from(output, "ascii");
 }
