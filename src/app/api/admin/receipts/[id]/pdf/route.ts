@@ -31,7 +31,9 @@ export async function GET(_request:Request,{params}:{params:Promise<{id:string}>
  }
 
  const filename=document.document_number.replace(/[^a-zA-Z0-9._-]/g,"_")+".pdf";
- return new Response(pdfBytes,{
+ const body=new ArrayBuffer(pdfBytes.byteLength);
+ new Uint8Array(body).set(pdfBytes);
+ return new Response(body,{
   status:200,
   headers:{
    "Content-Type":"application/pdf",
