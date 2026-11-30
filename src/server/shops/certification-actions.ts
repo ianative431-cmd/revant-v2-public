@@ -12,7 +12,13 @@ export async function submitShopCertificationRequest(): Promise<void> {
   const shop = await getShopByOwnerId(supabase, user.id);
   if (!shop) redirect("/compte/boutique/verification?error=no-shop");
 
-  const { data, error } = await supabase.rpc("submit_shop_certification_request");
+  // The checked-in generated Supabase types predate this RPC. Keep the cast narrow
+  // to the one new function instead of weakening the client type globally.
+  const callCertificationRpc = supabase.rpc.bind(supabase) as unknown as (
+    functionName: "submit_shop_certification_request"
+  ) => PromiseLike<{ data: string | null; error: { message: string } | null }>;
+  const { data, error } = await callCertificationRpc("submit_shop_certification_request");
+
   if (error) {
     const message = error.message ?? "";
     if (message.includes("seller_kyc_required")) redirect("/compte/boutique/verification?error=kyc");
