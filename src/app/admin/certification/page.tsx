@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requireSuperAdmin } from "@/server/auth/roles";
-import { isTrustedSuperAdminDevice } from "@/server/auth/super-admin";
+import { hasAal2, isTrustedSuperAdminDevice } from "@/server/auth/super-admin";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getCertificationManagementData } from "@/server/admin/certifications";
 import CertificationShopActions from "./CertificationShopActions";
 
@@ -32,7 +33,8 @@ export default async function AdminCertificationPage({
   searchParams: Promise<{ filter?: string; error?: string; notice?: string; shopId?: string }>;
 }) {
   const user = await requireSuperAdmin();
-  if (!(await isTrustedSuperAdminDevice(user.id))) redirect("/admin-connexion?reason=device");
+  const authClient = await createSupabaseServerClient();
+  if (!(await hasAal2(authClient)) || !(await isTrustedSuperAdminDevice(user.id))) redirect("/admin-connexion?reason=device");
 
   const [{ filter: requestedFilter, error, notice, shopId }, shops] = await Promise.all([
     searchParams,

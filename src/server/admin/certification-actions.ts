@@ -3,14 +3,15 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireSuperAdmin } from "@/server/auth/roles";
-import { isTrustedSuperAdminDevice } from "@/server/auth/super-admin";
+import { hasAal2, isTrustedSuperAdminDevice } from "@/server/auth/super-admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 async function requireTrustedSuperAdmin() {
   const user = await requireSuperAdmin();
-  if (!(await isTrustedSuperAdminDevice(user.id))) redirect("/admin-connexion?reason=device");
+  const authClient = await createSupabaseServerClient();
+  if (!(await hasAal2(authClient)) || !(await isTrustedSuperAdminDevice(user.id))) redirect("/admin-connexion?reason=device");
 }
 
 function redirectWithError(error: string, shopId: string): never {
