@@ -120,6 +120,24 @@ begin
         limit 12
       ) x
     ), '[]'::jsonb),
+    'products', coalesce((
+      select jsonb_agg(jsonb_build_object(
+        'id', id, 'name', name, 'status', status, 'price', price,
+        'currency', currency, 'stock', stock, 'category', category, 'shop', shop
+      ) order by created_at desc)
+      from (
+        select p.id, p.name, p.status::text as status, p.base_price as price,
+          trim(p.currency) as currency, p.stock_quantity as stock,
+          coalesce(c.name, 'Sans catégorie') as category,
+          coalesce(s.name, 'Boutique inconnue') as shop,
+          p.created_at
+        from public.products p
+        left join public.categories c on c.id = p.category_id
+        left join public.shops s on s.id = p.shop_id
+        order by p.created_at desc
+        limit 12
+      ) latest_products
+    ), '[]'::jsonb),
     'shops', coalesce((
       select jsonb_agg(jsonb_build_object(
         'id', id, 'name', name, 'status', status,

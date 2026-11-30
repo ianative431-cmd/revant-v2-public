@@ -13,6 +13,7 @@ type TrendPoint = { day: string; users: number; shops: number; products: number;
 type MoneyByCurrency = { currency: string; count: number; amount: number };
 type CategoryMetric = { name: string; total: number; active: number };
 type ShopMetric = { id: string; name: string; status: string; products: number; orderItems: number; city: string | null; country: string | null };
+type ProductMetric = { id: string; name: string; status: string; price: number; currency: string; stock: number | null; category: string; shop: string };
 type CountryMetric = { code: string; profiles: number; shops: number; total: number };
 type CityMetric = { city: string; profiles: number; shops: number; total: number };
 type ActivityMetric = { action: string; entity: string; description: string; createdAt: string };
@@ -33,6 +34,7 @@ export type AnalyticsSnapshot = {
   trend: TrendPoint[];
   statuses: StatusGroups;
   categories: CategoryMetric[];
+  products: ProductMetric[];
   shops: ShopMetric[];
   countries: CountryMetric[];
   cities: CityMetric[];
@@ -130,6 +132,7 @@ export default function AnalyticsDashboard({ snapshot, range, fromDate, toDate }
   const countryName = (code: string) => { try { return new Intl.DisplayNames(["fr"], { type: "region" }).of(code) ?? code; } catch { return code; } };
   const filtered = useMemo(() => ({
     shops: snapshot.shops.filter((item) => [item.name, item.city ?? "", item.country ?? "", statusLabel(item.status)].join(" ").toLocaleLowerCase("fr").includes(query)),
+    products: snapshot.products.filter((item) => [item.name, item.shop, item.category, statusLabel(item.status)].join(" ").toLocaleLowerCase("fr").includes(query)),
     categories: snapshot.categories.filter((item) => item.name.toLocaleLowerCase("fr").includes(query)),
     countries: snapshot.countries.filter((item) => [item.code, countryName(item.code)].join(" ").toLocaleLowerCase("fr").includes(query)),
     cities: snapshot.cities.filter((item) => item.city.toLocaleLowerCase("fr").includes(query)),
@@ -274,12 +277,16 @@ export default function AnalyticsDashboard({ snapshot, range, fromDate, toDate }
           <Panel title="Boutiques et catalogue" description="Boutiques classées par taille de catalogue ; articles vendus comptés sur la période." accent="violet">
             {filtered.shops.length === 0 ? <div className="sa-empty-state"><Store size={24} /><strong>Aucune boutique correspondante</strong></div> : <div className="overflow-x-auto"><table className="sa-table"><thead><tr><th>Boutique</th><th>État</th><th>Produits</th><th>Articles commandés</th></tr></thead><tbody>{filtered.shops.map((shop) => <tr key={shop.id}><td><strong>{shop.name}</strong><small>{[shop.city, shop.country].filter(Boolean).join(" · ") || "Localisation non renseignée"}</small></td><td><span className={`sa-status sa-status-${shop.status}`}>{statusLabel(shop.status)}</span></td><td>{formatCount(shop.products)}</td><td>{formatCount(shop.orderItems)}</td></tr>)}</tbody></table></div>}
           </Panel>
+          <Panel title="Produits récents" description="Derniers produits enregistrés, avec leur catégorie, leur boutique, leur statut et le stock déclaré." accent="teal" className="xl:col-span-2">
+            {filtered.products.length === 0 ? <div className="sa-empty-state"><Package size={24} /><strong>Aucun produit correspondant</strong></div> : <div className="overflow-x-auto"><table className="sa-table"><thead><tr><th>Produit</th><th>Boutique / catégorie</th><th>Statut</th><th>Prix</th><th>Stock déclaré</th></tr></thead><tbody>{filtered.products.map((product) => <tr key={product.id}><td><strong>{product.name}</strong></td><td><strong>{product.shop}</strong><small>{product.category}</small></td><td><span className={"sa-status sa-status-" + product.status}>{statusLabel(product.status)}</span></td><td>{formatMoney(product.price, product.currency)}</td><td>{product.stock === null ? "Non renseigné" : formatCount(product.stock)}</td></tr>)}</tbody></table></div>}
+          </Panel>
         </section>
       )}
 
       {activeTab === "operations" && (
         <>
           <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            <div className="rounded-xl border border-[var(--sa-border)] bg-[var(--sa-surface)] p-4"><div className="flex items-center gap-2 text-[var(--sa-warning)]"><ShieldAlert size={17} /><h3 className="text-xs font-bold text-[var(--sa-text)]">Sécurité des comptes</h3></div><p className="mt-4 text-3xl font-black tabular-nums text-[var(--sa-text)]">{formatCount(kpis.suspendedUsers)}</p><p className="mt-1 text-[11px] text-[var(--sa-muted)]">Profils actuellement suspendus</p></div>
             <StatusList title="État actuel des boutiques" items={snapshot.statuses.shops} />
             <StatusList title="État actuel des produits" items={snapshot.statuses.products} />
             <StatusList title="État actuel des commandes" items={snapshot.statuses.orders} />
