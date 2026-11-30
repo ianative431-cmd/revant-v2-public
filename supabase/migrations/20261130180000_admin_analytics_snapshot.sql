@@ -30,7 +30,7 @@ begin
 
   select jsonb_build_object(
     'generatedAt', now(),
-    'period', jsonb_build_object('from', p_from, 'to', p_to),
+    'period', jsonb_build_object('from', p_from, 'to', p_to - interval '1 second'),
     'kpis', jsonb_build_object(
       'usersTotal', (select count(*) from public.profiles),
       'usersPeriod', (select count(*) from public.profiles where created_at >= p_from and created_at < p_to),
@@ -123,14 +123,14 @@ begin
     'shops', coalesce((
       select jsonb_agg(jsonb_build_object(
         'id', id, 'name', name, 'status', status,
-        'products', products, 'itemsSold', items_sold,
+        'products', products, 'orderItems', order_items,
         'city', city, 'country', country_code
       ) order by products desc, items_sold desc)
       from (
         select s.id, s.name, s.status::text as status, s.city, s.country_code,
           count(distinct p.id) as products,
           (select count(*) from public.order_items oi
-           where oi.shop_id = s.id and oi.created_at >= p_from and oi.created_at < p_to) as items_sold
+           where oi.shop_id = s.id and oi.created_at >= p_from and oi.created_at < p_to) as order_items
         from public.shops s
         left join public.products p on p.shop_id = s.id
         group by s.id, s.name, s.status, s.city, s.country_code

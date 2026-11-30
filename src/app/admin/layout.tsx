@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { requireAdmin, getCurrentUserRole, getCurrentUserPermissions } from "@/server/auth/roles";
 import AdminPwaRegister from "@/components/pwa/AdminPwaRegister";
 import AdminSidebar from "./AdminSidebar";
@@ -20,9 +21,11 @@ export default async function AdminLayout({ children }: Readonly<{ children: Rea
     getCurrentUserPermissions(),
   ]);
   const isSuperAdmin = role === "super_admin";
+  const cookieStore = await cookies();
+  const superAdminMode = cookieStore.get("revant-super-admin-appearance")?.value === "light" ? "light" : "dark";
 
   return (
-    <div className={`revant-admin-shell min-h-screen md:flex ${isSuperAdmin ? "revant-super-admin-theme" : "bg-brand-bg"}`}>
+    <div className={`revant-admin-shell min-h-screen md:flex ${isSuperAdmin ? "revant-super-admin-theme" : "bg-brand-bg"}`} data-super-admin-mode={isSuperAdmin ? superAdminMode : undefined}>
       <AdminPwaRegister />
       <AdminSidebar
         adminEmail={user.email ?? "—"}

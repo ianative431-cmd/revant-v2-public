@@ -35,7 +35,7 @@
   --sa-sidebar: #0B1729;
 }
 
-html[data-super-admin-mode="light"] .revant-super-admin-theme {
+.revant-super-admin-theme[data-super-admin-mode="light"] {
   color-scheme: light;
   --brand-bg: #F1F6FD;
   --brand-surface: #FFFFFF;
@@ -199,7 +199,7 @@ html[data-super-admin-mode="light"] .revant-super-admin-theme {
   font-size: 12px;
   font-weight: 800;
 }
-html[data-super-admin-mode="dark"] .sa-primary-button { color: #061321; }
+.revant-super-admin-theme[data-super-admin-mode="dark"] .sa-primary-button { color: #061321; }
 .sa-searchbox {
   display: flex;
   min-height: 42px;
@@ -273,6 +273,7 @@ html[data-super-admin-mode="dark"] .sa-primary-button { color: #061321; }
 .sa-kpi-amber .sa-kpi-icon { color: var(--sa-warning); background: color-mix(in srgb, var(--sa-warning) 14%, var(--sa-surface)); }
 .sa-change { display: inline-flex; align-items: center; gap: 2px; border-radius: 999px; padding: 4px 7px; font-size: 10px; font-weight: 800; }
 .sa-change-up { background: color-mix(in srgb, var(--sa-positive) 14%, var(--sa-surface)); color: var(--sa-positive); }
+.sa-change-neutral { background: var(--sa-surface-strong); color: var(--sa-muted); }
 .sa-change-down { background: color-mix(in srgb, var(--sa-danger) 14%, var(--sa-surface)); color: var(--sa-danger); }
 .sa-empty-state {
   display: flex;
@@ -313,7 +314,7 @@ html[data-super-admin-mode="dark"] .sa-primary-button { color: #061321; }
   white-space: nowrap;
 }
 .sa-theme-toggle-compact { width: 38px; padding: 0; }
-html[data-super-admin-mode="light"] .sa-theme-toggle {
+.revant-super-admin-theme[data-super-admin-mode="light"] .sa-theme-toggle {
   border-color: rgba(125, 211, 252, .38);
   background: rgba(56, 189, 248, .14);
   color: #D8F4FF;

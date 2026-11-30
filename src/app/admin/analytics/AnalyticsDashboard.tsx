@@ -4,15 +4,15 @@ import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
 import {
   Activity, ArrowDownRight, ArrowUpRight, BarChart3, Boxes, Building2, CalendarDays,
-  CheckCircle2, ChevronRight, CircleDollarSign, Clock3, Globe2, Layers3, Package,
-  Search, ShieldAlert, ShoppingCart, Star, Store, Users, Wallet, X,
+  Clock3, Globe2, Package, Search, ShieldAlert, ShoppingCart, Store, Users, Wallet, X,
+  type LucideIcon,
 } from "lucide-react";
 
 type CountStatus = { status: string; count: number };
 type TrendPoint = { day: string; users: number; shops: number; products: number; orders: number; payments: number };
 type MoneyByCurrency = { currency: string; count: number; amount: number };
 type CategoryMetric = { name: string; total: number; active: number };
-type ShopMetric = { id: string; name: string; status: string; products: number; itemsSold: number; city: string | null; country: string | null };
+type ShopMetric = { id: string; name: string; status: string; products: number; orderItems: number; city: string | null; country: string | null };
 type CountryMetric = { code: string; profiles: number; shops: number; total: number };
 type CityMetric = { city: string; profiles: number; shops: number; total: number };
 type ActivityMetric = { action: string; entity: string; description: string; createdAt: string };
@@ -72,10 +72,10 @@ function Panel({ title, description, children, accent = "blue", className = "" }
 }
 
 function MetricCard({ title, value, total, change, caption, icon: Icon, tone = "blue" }: {
-  title: string; value: number; total: number; change: number; caption: string; icon: React.ElementType;
+  title: string; value: number; total: number; change: number; caption: string; icon: LucideIcon;
   tone?: "blue" | "violet" | "teal" | "amber";
 }) {
-  const positive = change >= 0;
+  const positive = change > 0;
   return (
     <article className={`sa-kpi sa-kpi-${tone}`}>
       <div className="flex items-center justify-between gap-3">
@@ -127,10 +127,11 @@ export default function AnalyticsDashboard({ snapshot, range, fromDate, toDate }
   const [search, setSearch] = useState("");
   const [activeTab, setActiveTab] = useState("overview");
   const query = search.trim().toLocaleLowerCase("fr");
+  const countryName = (code: string) => { try { return new Intl.DisplayNames(["fr"], { type: "region" }).of(code) ?? code; } catch { return code; } };
   const filtered = useMemo(() => ({
     shops: snapshot.shops.filter((item) => [item.name, item.city ?? "", item.country ?? "", statusLabel(item.status)].join(" ").toLocaleLowerCase("fr").includes(query)),
     categories: snapshot.categories.filter((item) => item.name.toLocaleLowerCase("fr").includes(query)),
-    countries: snapshot.countries.filter((item) => [item.code, new Intl.DisplayNames(["fr"], { type: "region" }).of(item.code) ?? item.code].join(" ").toLocaleLowerCase("fr").includes(query)),
+    countries: snapshot.countries.filter((item) => [item.code, countryName(item.code)].join(" ").toLocaleLowerCase("fr").includes(query)),
     cities: snapshot.cities.filter((item) => item.city.toLocaleLowerCase("fr").includes(query)),
   }), [snapshot, query]);
 
@@ -271,7 +272,7 @@ export default function AnalyticsDashboard({ snapshot, range, fromDate, toDate }
             {filtered.categories.length === 0 ? <div className="sa-empty-state"><Boxes size={24} /><strong>Aucune catégorie correspondante</strong></div> : <div className="space-y-3">{filtered.categories.map((item) => <div key={item.name} className="rounded-xl border border-[var(--sa-border)] p-3"><div className="flex justify-between gap-3"><strong className="text-sm text-[var(--sa-text)]">{item.name}</strong><span className="text-xs font-bold text-[var(--sa-accent)]">{formatCount(item.total)} produits</span></div><div className="mt-2 h-2 overflow-hidden rounded-full bg-[var(--sa-track)]"><div className="h-full rounded-full bg-[var(--sa-teal)]" style={{ width: `${item.total ? item.active / item.total * 100 : 0}%` }} /></div><p className="mt-1 text-[10px] text-[var(--sa-muted)]">{formatCount(item.active)} actifs · {formatCount(item.total - item.active)} autres statuts</p></div>)}</div>}
           </Panel>
           <Panel title="Boutiques et catalogue" description="Boutiques classées par taille de catalogue ; articles vendus comptés sur la période." accent="violet">
-            {filtered.shops.length === 0 ? <div className="sa-empty-state"><Store size={24} /><strong>Aucune boutique correspondante</strong></div> : <div className="overflow-x-auto"><table className="sa-table"><thead><tr><th>Boutique</th><th>État</th><th>Produits</th><th>Articles vendus</th></tr></thead><tbody>{filtered.shops.map((shop) => <tr key={shop.id}><td><strong>{shop.name}</strong><small>{[shop.city, shop.country].filter(Boolean).join(" · ") || "Localisation non renseignée"}</small></td><td><span className={`sa-status sa-status-${shop.status}`}>{statusLabel(shop.status)}</span></td><td>{formatCount(shop.products)}</td><td>{formatCount(shop.itemsSold)}</td></tr>)}</tbody></table></div>}
+            {filtered.shops.length === 0 ? <div className="sa-empty-state"><Store size={24} /><strong>Aucune boutique correspondante</strong></div> : <div className="overflow-x-auto"><table className="sa-table"><thead><tr><th>Boutique</th><th>État</th><th>Produits</th><th>Articles commandés</th></tr></thead><tbody>{filtered.shops.map((shop) => <tr key={shop.id}><td><strong>{shop.name}</strong><small>{[shop.city, shop.country].filter(Boolean).join(" · ") || "Localisation non renseignée"}</small></td><td><span className={`sa-status sa-status-${shop.status}`}>{statusLabel(shop.status)}</span></td><td>{formatCount(shop.products)}</td><td>{formatCount(shop.orderItems)}</td></tr>)}</tbody></table></div>}
           </Panel>
         </section>
       )}
@@ -279,13 +280,13 @@ export default function AnalyticsDashboard({ snapshot, range, fromDate, toDate }
       {activeTab === "operations" && (
         <>
           <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            <StatusList title="État des boutiques" items={snapshot.statuses.shops} />
-            <StatusList title="État des produits" items={snapshot.statuses.products} />
-            <StatusList title="État des commandes" items={snapshot.statuses.orders} />
-            <StatusList title="État des paiements" items={snapshot.statuses.payments} />
-            <StatusList title="État des livraisons" items={snapshot.statuses.deliveries} />
-            <StatusList title="État des litiges" items={snapshot.statuses.disputes} />
-            <StatusList title="État du support" items={snapshot.statuses.support} />
+            <StatusList title="État actuel des boutiques" items={snapshot.statuses.shops} />
+            <StatusList title="État actuel des produits" items={snapshot.statuses.products} />
+            <StatusList title="État actuel des commandes" items={snapshot.statuses.orders} />
+            <StatusList title="État actuel des paiements" items={snapshot.statuses.payments} />
+            <StatusList title="État actuel des livraisons" items={snapshot.statuses.deliveries} />
+            <StatusList title="État actuel des litiges" items={snapshot.statuses.disputes} />
+            <StatusList title="État actuel du support" items={snapshot.statuses.support} />
           </section>
           <Panel title="Journal d’activité administrative" description="Dernières actions enregistrées pendant la période. Les identités personnelles et données sensibles sont volontairement exclues." accent="amber">
             {snapshot.activity.length === 0 ? <div className="sa-empty-state"><ShieldAlert size={24} /><strong>Aucune action journalisée sur cette période</strong></div> : <div className="space-y-3">{snapshot.activity.map((item, index) => <div key={`${item.createdAt}-${index}`} className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--sa-border)] pb-3 last:border-0"><div><p className="text-sm font-semibold text-[var(--sa-text)]">{item.description || statusLabel(item.action)}</p><p className="mt-1 text-[10px] text-[var(--sa-muted)]">{item.entity} · {item.action}</p></div><time className="text-[10px] text-[var(--sa-muted)]">{new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeStyle: "short" }).format(new Date(item.createdAt))}</time></div>)}</div>}
