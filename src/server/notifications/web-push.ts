@@ -2,7 +2,7 @@ import "server-only";
 import { Buffer } from "node:buffer";
 import { createCipheriv, createECDH, createHmac, createPrivateKey, createSign, randomBytes } from "node:crypto";
 export type WebPushSubscription={endpoint:string;p256dh:string;auth:string};
-export type WebPushPayload={title:string;body?:string;icon?:string;badge?:string;image?:string;tag?:string;data?:Record<string,string>;actions?:Array<{action:string;title:string}>};
+export type WebPushPayload={title:string;body?:string;icon?:string;badge?:string;image?:string;tag?:string;silent?:boolean;data?:Record<string,string>;actions?:Array<{action:string;title:string}>};
 const b64=(v:Buffer|string)=>Buffer.from(v).toString("base64url");
 const extract=(salt:Buffer,ikm:Buffer)=>createHmac("sha256",salt).update(ikm).digest();
 function expand(prk:Buffer,info:Buffer,length:number){const blocks:Buffer[]=[];let previous=Buffer.alloc(0),generated=0,counter=1;while(generated<length){previous=createHmac("sha256",prk).update(Buffer.concat([previous,info,Buffer.from([counter])])).digest();blocks.push(previous);generated+=previous.length;counter++;}return Buffer.concat(blocks).subarray(0,length);}

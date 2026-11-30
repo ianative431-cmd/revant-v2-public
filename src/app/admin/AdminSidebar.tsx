@@ -51,9 +51,9 @@ const ICONS:Record<string,LucideIcon>={
  "/admin":LayoutDashboard,"/admin/analytics":ChartNoAxesCombined,
  "/admin/utilisateurs":Users,"/admin/vendeurs":Store,"/admin/boutiques":Store,
  "/admin/produits":Package,"/admin/commandes":ShoppingCart,"/admin/finance":Wallet,
- "/admin/securite":ShieldCheck,"/admin/parametres":Settings
+ "/admin/securite":ShieldCheck,"/admin/parametres":Settings,"/compte/notifications":Bell
 };
-const ASSOCIATE=["/admin","/admin/boutiques","/admin/produits"];
+const ASSOCIATE=["/admin","/admin/boutiques","/admin/produits","/compte/notifications"];
 function canSee(item:(typeof ADMIN_NAV_GROUPS)[number]["items"][number],role:string,permissions:string[]){
  if(item.superAdminOnly&&role!=="super_admin")return false;
  if(role==="associate")return ASSOCIATE.includes(item.href);

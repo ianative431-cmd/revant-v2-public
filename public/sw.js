@@ -229,7 +229,8 @@ self.addEventListener("push", (event) => {
       badge: typeof payload.badge === "string" ? payload.badge : "/images/logo-revant-officiel-192.png",
       tag: typeof payload.tag === "string" ? payload.tag.slice(0, 100) : "revant-notification",
       data: { url: safeNotificationTarget(payload.data && payload.data.url), notificationId: payload.data && payload.data.notificationId || "" },
-      vibrate: [120, 60, 120],
+      silent: payload.silent === true,
+      vibrate: payload.silent === true ? [] : [120, 60, 120],
       renotify: false
     };
     if (typeof payload.image === "string" && /^https:\/\//i.test(payload.image)) options.image = payload.image;
