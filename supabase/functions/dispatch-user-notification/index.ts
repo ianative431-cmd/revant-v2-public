@@ -1,6 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.117.1";
-// @ts-ignore npm:web-push provides CommonJS typings in Deno's npm compatibility layer.
+// @ts-expect-error npm:web-push exposes CommonJS typings through Deno's npm compatibility layer.
 import webpush from "npm:web-push@3.6.7";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
