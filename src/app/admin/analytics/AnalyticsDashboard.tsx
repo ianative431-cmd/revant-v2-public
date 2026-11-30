@@ -16,7 +16,7 @@ type ShopMetric = { id: string; name: string; status: string; products: number; 
 type ProductMetric = { id: string; name: string; status: string; price: number; currency: string; stock: number | null; category: string; shop: string };
 type CountryMetric = { code: string; profiles: number; shops: number; total: number };
 type CityMetric = { city: string; profiles: number; shops: number; total: number };
-type ActivityMetric = { action: string; entity: string; description: string; createdAt: string };
+type ActivityMetric = { action: string; entity: string; createdAt: string };
 type StatusGroups = { shops: CountStatus[]; products: CountStatus[]; orders: CountStatus[]; payments: CountStatus[]; deliveries: CountStatus[]; disputes: CountStatus[]; support: CountStatus[] };
 
 export type AnalyticsSnapshot = {
@@ -296,7 +296,7 @@ export default function AnalyticsDashboard({ snapshot, range, fromDate, toDate }
             <StatusList title="État actuel du support" items={snapshot.statuses.support} />
           </section>
           <Panel title="Journal d’activité administrative" description="Dernières actions enregistrées pendant la période. Les identités personnelles et données sensibles sont volontairement exclues." accent="amber">
-            {snapshot.activity.length === 0 ? <div className="sa-empty-state"><ShieldAlert size={24} /><strong>Aucune action journalisée sur cette période</strong></div> : <div className="space-y-3">{snapshot.activity.map((item, index) => <div key={`${item.createdAt}-${index}`} className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--sa-border)] pb-3 last:border-0"><div><p className="text-sm font-semibold text-[var(--sa-text)]">{item.description || statusLabel(item.action)}</p><p className="mt-1 text-[10px] text-[var(--sa-muted)]">{item.entity} · {item.action}</p></div><time className="text-[10px] text-[var(--sa-muted)]">{new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeStyle: "short" }).format(new Date(item.createdAt))}</time></div>)}</div>}
+            {snapshot.activity.length === 0 ? <div className="sa-empty-state"><ShieldAlert size={24} /><strong>Aucune action journalisée sur cette période</strong></div> : <div className="space-y-3">{snapshot.activity.map((item, index) => <div key={`${item.createdAt}-${index}`} className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--sa-border)] pb-3 last:border-0"><div><p className="text-sm font-semibold text-[var(--sa-text)]">{statusLabel(item.action)}</p><p className="mt-1 text-[10px] text-[var(--sa-muted)]">{item.entity} · {item.action}</p></div><time className="text-[10px] text-[var(--sa-muted)]">{new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeStyle: "short" }).format(new Date(item.createdAt))}</time></div>)}</div>}
           </Panel>
         </>
       )}

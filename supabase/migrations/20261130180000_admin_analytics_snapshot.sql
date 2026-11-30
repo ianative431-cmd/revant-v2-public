@@ -1,5 +1,5 @@
 -- Read-only, permission-checked analytics snapshot for the admin console.
--- No source records are exposed; all results are aggregated in PostgreSQL.
+-- Aggregate metrics in PostgreSQL; only limited catalog labels are returned, never personal contact or identity fields.
 create or replace function public.admin_analytics_snapshot(
   p_from timestamptz,
   p_to timestamptz
@@ -192,11 +192,11 @@ begin
     ), '[]'::jsonb),
     'activity', coalesce((
       select jsonb_agg(jsonb_build_object(
-        'action', action, 'entity', entity_type, 'description', coalesce(description, ''),
+        'action', action, 'entity', entity_type,
         'createdAt', created_at
       ) order by created_at desc)
       from (
-        select action::text as action, entity_type, description, created_at
+        select action::text as action, entity_type, created_at
         from public.audit_logs
         where created_at >= p_from and created_at < p_to
         order by created_at desc
