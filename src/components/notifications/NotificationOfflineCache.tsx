@@ -1,11 +1,11 @@
 "use client";
 import { useEffect } from "react";
-export type OfflineNotificationItem={id:string;type:string;title:string;body:string|null;createdAt:string;readAt:string|null;imageUrl?:string|null;accentColor?:string|null;actionLabel?:string|null;actionUrl?:string|null};
+export type OfflineNotificationItem={id:string;type:string;category?:string|null;title:string;body:string|null;createdAt:string;readAt:string|null;imageUrl?:string|null;accentColor?:string|null;actionLabel?:string|null;actionUrl?:string|null};
 const CACHE="revant-private-notifications-v1",KEY="/__revant_offline_notifications__";
 function safeImage(value:string|null|undefined){if(!value)return null;try{const u=new URL(value),base=process.env.NEXT_PUBLIC_SUPABASE_URL?new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).origin:"";return u.protocol==="https:"&&u.origin===base&&u.pathname.startsWith("/storage/v1/object/public/notification-media/")?u.toString():null;}catch{return null;}}
 export default function NotificationOfflineCache({userId,notifications}:{userId:string;notifications:OfflineNotificationItem[]}){
  useEffect(()=>{let cancelled=false;async function save(){if(!("caches" in window)||!navigator.onLine)return;try{
-  const items=notifications.slice(0,50).map(n=>({id:n.id,type:n.type.slice(0,24),title:n.title.slice(0,100),body:(n.body??"").slice(0,360),createdAt:n.createdAt,readAt:n.readAt,imageUrl:safeImage(n.imageUrl),accentColor:/^#[0-9a-f]{6}$/i.test(n.accentColor??"")?n.accentColor:"#F46A18",actionLabel:(n.actionLabel??"").slice(0,32),actionUrl:n.actionUrl?.startsWith("/")&&!n.actionUrl.startsWith("//")?n.actionUrl:null}));
+  const items=notifications.slice(0,50).map(n=>({id:n.id,type:n.type.slice(0,24),category:n.category?.slice(0,24)??null,title:n.title.slice(0,100),body:(n.body??"").slice(0,360),createdAt:n.createdAt,readAt:n.readAt,imageUrl:safeImage(n.imageUrl),accentColor:/^#[0-9a-f]{6}$/i.test(n.accentColor??"")?n.accentColor:"#F46A18",actionLabel:(n.actionLabel??"").slice(0,32),actionUrl:n.actionUrl?.startsWith("/")&&!n.actionUrl.startsWith("//")?n.actionUrl:null}));
   const cache=await caches.open(CACHE),key=new URL(KEY,location.origin).toString();
   await cache.put(key,new Response(JSON.stringify({userId,savedAt:Date.now(),notifications:items}),{headers:{"Content-Type":"application/json; charset=utf-8"}}));
   if(cancelled)return;localStorage.setItem("revant-offline-notifications-user",userId);

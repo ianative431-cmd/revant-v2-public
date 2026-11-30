@@ -46,6 +46,7 @@
     .offline-notification time{font-size:10px;color:var(--muted)}
     .offline-notification a{display:inline-flex;align-items:center;justify-content:center;border-radius:999px;padding:8px 12px;color:white;font-size:11px;font-weight:800;text-decoration:none;width:max-content}
     .offline-unread{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#9a4d0a}
+    .offline-category{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#777}
     button{width:100%;min-height:48px;margin-top:18px;padding:12px 20px;border:0;border-radius:999px;background:#111;color:#fff;font:inherit;font-weight:800;cursor:pointer}
     button:focus-visible{outline:3px solid #777;outline-offset:3px}
     footer{padding-top:24px;text-align:center;color:#777;font-size:10px}
@@ -200,6 +201,11 @@
               card.appendChild(image);
             }
           }
+          const categoryLabels = { orders: "Commande", payments: "Paiement", payouts: "Retrait", messages: "Message", deliveries: "Livraison", promotions: "Promotion", security: "Sécurité", system: "Information", shop_updates: "Boutique", team_tasks: "Équipe", support: "Support", kyc: "Vérification", referrals: "Parrainage" };
+          const category = document.createElement("span");
+          category.className = "offline-category";
+          category.textContent = categoryLabels[item.category] || "Notification";
+          card.appendChild(category);
           const heading = document.createElement("h3");
           heading.textContent = item.title.slice(0, 100);
           card.appendChild(heading);
