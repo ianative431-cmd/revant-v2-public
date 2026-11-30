@@ -201,6 +201,28 @@ export async function sendAppleDeliveryAlertForDelivery(
       });
       if (notificationError) console.error("Revant delivery notification insert failed", notificationError.message);
     }
+
+    const { data: orderItems } = await admin.from("order_items").select("shop_id").eq("order_id", delivery.order_id);
+    const shopIds = [...new Set((orderItems ?? []).map((item: { shop_id: string }) => item.shop_id))];
+    if (shopIds.length) {
+      const { data: shops } = await admin.from("shops").select("owner_id").in("id", shopIds);
+      const sellerIds = [...new Set((shops ?? []).map((shop: { owner_id: string }) => shop.owner_id).filter((id: string) => id && id !== order.buyer_id))];
+      for (const sellerId of sellerIds) {
+        const { data: sellerExisting } = await admin.from("notifications").select("id")
+          .eq("user_id", sellerId).eq("type", "delivery")
+          .contains("data", { delivery_id: deliveryId }).limit(1);
+        if (!sellerExisting?.length) {
+          const { error: sellerNotificationError } = await admin.from("notifications").insert({
+            user_id: sellerId,
+            type: "delivery",
+            title: "Mise à jour d’une livraison",
+            body: "Une livraison liée à votre boutique a été mise à jour. Consultez vos commandes pour suivre son évolution.",
+            data: { kind: "seller_delivery_update", delivery_id: deliveryId, order_id: delivery.order_id, order_number: String(order.order_number ?? ""), action_url: "/compte/commandes" },
+          });
+          if (sellerNotificationError) console.error("Revant seller delivery notification insert failed", sellerNotificationError.message);
+        }
+      }
+    }
   } catch (error) {
     console.error("Revant delivery alert lookup failed", error instanceof Error ? error.message : "unknown error");
   }
