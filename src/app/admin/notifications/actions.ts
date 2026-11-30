@@ -38,15 +38,23 @@ export async function sendNotificationCampaignAction(_previous:NotificationCampa
   if(!profiles.length)throw new Error("Aucun compte actif à notifier.");
   let recipients=profiles;
   if(audience!=="all"){
-   const roleFilter:AppRole[]=audience==="buyers"?["buyer"]:audience==="sellers"?["seller"]:[...TEAM_ROLES];
-   const matches:string[]=[];
-   for(let i=0;i<profiles.length;i+=500){const chunk=profiles.slice(i,i+500);const {data,error}=await admin.from("user_roles").select("user_id,role").in("user_id",chunk).in("role",roleFilter);if(error)throw new Error("Impossible de déterminer les rôles des destinataires.");matches.push(...(data??[]).map(row=>row.user_id));}
-   if(audience==="team"){
+   const roleMap=new Map<string,Set<AppRole>>();
+   for(let i=0;i<profiles.length;i+=500){
+    const chunk=profiles.slice(i,i+500);
+    const {data,error}=await admin.from("user_roles").select("user_id,role").in("user_id",chunk);
+    if(error)throw new Error("Impossible de déterminer les rôles des destinataires.");
+    for(const row of data??[]){const set=roleMap.get(row.user_id)??new Set<AppRole>();set.add(row.role);roleMap.set(row.user_id,set);}
+   }
+   if(audience==="buyers"){
+    recipients=profiles.filter(id=>!roleMap.has(id)||roleMap.get(id)?.has("buyer"));
+   }else if(audience==="sellers"){
+    recipients=profiles.filter(id=>roleMap.get(id)?.has("seller")??false);
+   }else{
     const {data:drivers,error:driversError}=await admin.from("drivers").select("user_id").eq("status","active").not("user_id","is",null);
     if(driversError)throw new Error("Impossible de charger les livreurs actifs.");
-    matches.push(...(drivers??[]).map(row=>row.user_id).filter((id):id is string=>Boolean(id)));
+    const driverIds=new Set((drivers??[]).map(row=>row.user_id).filter((id):id is string=>Boolean(id)));
+    recipients=profiles.filter(id=>driverIds.has(id)||[...(roleMap.get(id)??[])].some(role=>TEAM_ROLES.includes(role as typeof TEAM_ROLES[number])));
    }
-   const wanted=new Set(matches);recipients=profiles.filter(id=>wanted.has(id));
   }
   if(!recipients.length)throw new Error("Aucun compte actif ne correspond à cette audience.");
   const file=formData.get("image");let imageUrl:string|null=null;let imagePath:string|null=null;
