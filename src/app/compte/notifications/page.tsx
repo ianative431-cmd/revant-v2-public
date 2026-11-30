@@ -27,7 +27,7 @@ export default async function NotificationsPage(){
   const actionLabel=typeof payload.action_label==="string"?payload.action_label.slice(0,32):null;
   return {...item,deliveryCode,ticketId,ticketHref,imageUrl,accentColor,actionUrl,actionLabel,cacheable:payload.kind!=="delivery_code"};
  });
- const offlineItems:OfflineNotificationItem[]=display.filter(item=>item.cacheable).map(item=>({id:item.id,type:item.type,title:item.title,body:item.body,createdAt:item.created_at,readAt:item.read_at,imageUrl:item.imageUrl,accentColor:item.accentColor,actionLabel:item.actionLabel,actionUrl:item.actionUrl}));
+ const offlineItems:OfflineNotificationItem[]=display.filter(item=>item.cacheable).map(item=>({id:item.id,type:item.type,title:item.title,body:item.type==="message"?"Une nouvelle activité est disponible. Connecte-toi pour consulter le détail.":item.body,createdAt:item.created_at,readAt:item.read_at,imageUrl:item.imageUrl,accentColor:item.accentColor,actionLabel:item.actionLabel,actionUrl:item.actionUrl}));
  const rolesBuyer=roles.includes("buyer"),rolesSeller=roles.includes("seller"),rolesTeam=roles.some(r=>["super_admin","admin","moderator","finance_admin","support_admin","kyc_admin","catalog_admin","associate"].includes(r));
  const audienceLabel=[rolesBuyer?"achats":null,rolesSeller?"ventes et boutique":null,rolesTeam?"activités de l’équipe":null].filter(Boolean).join(" · ")||"activité du compte";
  return <div className="revant-notifications-page min-h-screen bg-brand-bg px-4 py-8 flex justify-center"><div className="revant-notifications-layout w-full max-w-4xl space-y-5">

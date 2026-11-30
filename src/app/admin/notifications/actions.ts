@@ -75,6 +75,6 @@ export async function sendNotificationCampaignAction(_previous:NotificationCampa
   const {error:updateError}=await admin.from("notification_campaigns").update({status:"sent",recipient_count:inserted,sent_at:new Date().toISOString()}).eq("id",campaign.id);
   revalidatePath("/admin/notifications");revalidatePath("/compte/notifications");
   if(updateError)return {error:null,success:true,recipientCount:inserted,message:"Notifications créées pour "+inserted+" comptes. Le registre de campagne doit être actualisé."};
-  return {error:null,success:true,recipientCount:inserted,message:"Diffusion créée pour "+inserted+" comptes actifs. Les notifications push sont envoyées aux appareils autorisés."};
+  return {error:null,success:true,recipientCount:inserted,message:"Diffusion créée pour "+inserted+" comptes actifs. Les alertes push sont déclenchées pour les appareils enregistrés et autorisés, selon les services configurés."};
  }catch(error){return {error:error instanceof Error?error.message:"Impossible de créer la diffusion."};}
 }
