@@ -28,7 +28,7 @@ begin
     raise exception 'forbidden';
   end if;
 
-  if p_action not in ('approve', 'revoke') then
+  if p_action is null or p_action not in ('approve', 'revoke') then
     raise exception 'invalid_certification_action';
   end if;
   if p_note is null or char_length(trim(p_note)) not between 5 and 500 then
