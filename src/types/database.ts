@@ -3102,6 +3102,14 @@ export type Database = {
         Args: { p_next_status: string; p_note?: string; p_shop_id: string }
         Returns: undefined
       }
+      admin_set_shop_certification: {
+        Args: { p_action: string; p_note: string; p_shop_id: string }
+        Returns: undefined
+      }
+      admin_set_shop_professional_status: {
+        Args: { p_is_pro: boolean; p_note: string; p_shop_id: string }
+        Returns: undefined
+      }
       admin_operations_snapshot: { Args: never; Returns: Json }
       admin_overview_snapshot: { Args: never; Returns: Json }
       admin_revoke_super_admin_device: {

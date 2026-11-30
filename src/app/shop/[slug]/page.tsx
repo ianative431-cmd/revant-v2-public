@@ -172,7 +172,7 @@ export default async function ShopPublicPage({ params }: Props) {
                   {typeLabel && (
                     <span className="rounded-full bg-[var(--brand-bg)] px-3 py-1 text-[10px] font-bold text-[var(--brand-muted)]">{typeLabel}</span>
                   )}
-                  {isCertified && <span className="inline-flex items-center gap-1.5 rounded-full bg-violet-600 px-3 py-1 text-[11px] font-bold text-white">✓ Boutique vérifiée</span>}
+                  {isCertified && <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-600 px-3 py-1 text-[11px] font-bold text-white">✓ Boutique certifiée</span>}
                 </div>
                 {location && (
                   <p className="mb-3 flex items-center gap-1.5 text-xs font-medium text-[var(--brand-muted)]">

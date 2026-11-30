@@ -28,6 +28,7 @@ const SUPER_ADMIN_GROUPS:Array<{label:string;priority?:boolean;items:SuperAdminL
  ]},
  {label:"Marketplace & contrôle",items:[
   {label:"Boutiques",href:"/admin/boutiques",icon:Store},
+  {label:"Certification",href:"/admin/certification",icon:ShieldCheck},
   {label:"Produits",href:"/admin/produits",icon:Package},
   {label:"Catégories",href:"/admin/categories",icon:FolderTree},
   {label:"Livraisons",href:"/admin/livraisons",icon:Truck},
