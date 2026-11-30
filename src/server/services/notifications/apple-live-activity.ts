@@ -84,7 +84,8 @@ export async function sendApplePushAlertToUser(
   category: AppleNotificationCategory,
   title: string,
   body: string,
-  data: Record<string, string> = {}
+  data: Record<string, string> = {},
+  preferenceKey?: string
 ): Promise<void> {
   try {
     const [admin, providerToken] = await Promise.all([
@@ -95,11 +96,11 @@ export async function sendApplePushAlertToUser(
 
     const { data: preferences } = await admin
       .from("user_notification_preferences")
-      .select(`${category},sound_enabled`)
+      .select(`${preferenceKey ?? category},sound_enabled`)
       .eq("user_id", userId)
       .maybeSingle();
     const preferenceRecord = preferences as Record<string, boolean> | null;
-    const enabled = preferenceRecord?.[category] ?? DEFAULT_PREFERENCES[category];
+    const enabled = preferenceRecord?.[preferenceKey ?? category] ?? DEFAULT_PREFERENCES[category];
     if (!enabled) return;
 
     const { data: devices, error } = await admin

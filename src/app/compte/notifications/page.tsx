@@ -21,7 +21,7 @@ export default async function NotificationsPage(){
  const display=notifications.map(item=>{
   const payload=item.data&&typeof item.data==="object"&&!Array.isArray(item.data)?item.data as Record<string,unknown>:{};
   let deliveryCode:string|null=null;if(payload.kind==="delivery_code"&&typeof payload.code_ciphertext==="string"&&deliverySecret){try{deliveryCode=decryptDeliveryCode(payload.code_ciphertext,deliverySecret);}catch{deliveryCode=null;}}
-  const category=typeof payload.category==="string"?payload.category:null;
+  const category=typeof payload.category==="string"?payload.category:payload.kind==="delivery_request"?"delivery_assignments":null;
   const ticketId=typeof payload.support_ticket_id==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(payload.support_ticket_id)?payload.support_ticket_id:null;
   const ticketHref=ticketId?(canManageSupport?"/admin/support/"+ticketId:"/compte/support/"+ticketId):null;
   const imageUrl=safeImage(payload.image_url);const accentColor=typeof payload.accent_color==="string"&&/^#[0-9A-Fa-f]{6}$/.test(payload.accent_color)?payload.accent_color:"#F46A18";
