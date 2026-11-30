@@ -64,3 +64,18 @@
 .revant-super-admin-theme[data-super-admin-mode=dark] .sa-tabs button.is-active{background:#392A1D;color:#F8C68B;border-color:#76502D}
 .revant-super-admin-theme .sa-primary-button{background:#F28A24;border-color:#F28A24;color:#20170F}
 @media(max-width:767px){.revant-super-admin-theme .revant-admin-sidebar{display:none}.revant-super-admin-theme .sa-topbar{height:62px;padding:0 14px}.revant-super-admin-theme .sa-global-search{width:auto;flex:1}.revant-super-admin-theme .sa-page{padding:16px 13px 26px}.revant-super-admin-theme .sa-page-heading h1{font-size:24px}.revant-super-admin-theme .sa-reference-table{min-width:720px}.revant-super-admin-theme .sa-reference-card{overflow:hidden}.revant-super-admin-theme .sa-reference-table-wrap{overflow-x:auto}.revant-super-admin-theme .sa-reference-kpi{min-height:90px;padding:10px}.revant-super-admin-theme .sa-reference-kpi-icon{width:46px;height:46px}}
+
+/* Remove the pale-blue cast from the Super Admin light interface. */
+.revant-super-admin-theme,.revant-super-admin-theme[data-super-admin-mode=light]{
+ --sa-bg:#FAF9F7;--sa-surface:#FFFFFF;--sa-text:#191919;--sa-muted:#6B6B68;--sa-border:#E8E5E0;
+ --brand-bg:#FAF9F7;--brand-surface:#FFFFFF;--brand-surface-raised:#FFFFFF;--brand-border:#E8E5E0;--brand-muted:#6B6B68;
+}
+.revant-super-admin-theme .sa-reference-kpi-icon.blue{background:#F0EFEC;color:#4B5563}
+.revant-super-admin-theme .sa-role-admin{background:#F0EFEC;color:#41464F}
+.revant-super-admin-theme .sa-activity-dot.blue{background:#F28A24}
+.revant-super-admin-theme .sa-global-search{background:#F4F3F1;border-color:#E8E5E0;color:#343434}
+.revant-super-admin-theme .sa-reference-table th{background:#F5F4F1;color:#4F4D49}
+.revant-super-admin-theme .sa-theme-toggle{border-color:#E8E5E0;background:#F7F6F3;color:#292929}
+.revant-super-admin-theme .bg-blue-50,.revant-super-admin-theme .bg-blue-100,.revant-super-admin-theme .bg-sky-50,.revant-super-admin-theme .bg-sky-100,.revant-super-admin-theme .bg-cyan-50,.revant-super-admin-theme .bg-cyan-100{background-color:#F0EFEC!important}
+.revant-super-admin-theme .text-blue-700,.revant-super-admin-theme .text-blue-800,.revant-super-admin-theme .text-sky-700,.revant-super-admin-theme .text-sky-800,.revant-super-admin-theme .text-cyan-700,.revant-super-admin-theme .text-cyan-800{color:#4B5563!important}
+.revant-super-admin-theme .border-blue-100,.revant-super-admin-theme .border-blue-200,.revant-super-admin-theme .border-sky-100,.revant-super-admin-theme .border-sky-200,.revant-super-admin-theme .border-cyan-100,.revant-super-admin-theme .border-cyan-200{border-color:#E8E5E0!important}
