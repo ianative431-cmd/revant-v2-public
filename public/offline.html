@@ -67,7 +67,7 @@
     </section>
 
     <section id="offline-notifications-section" hidden>
-      <div class="section-head"><h2>Mes notifications récentes</h2><span class="hint">Enregistrées sur cet appareil</span></div>
+      <div class="section-head"><h2>Mes notifications récentes</h2><span class="hint" id="offline-notification-count">Enregistrées sur cet appareil</span></div>
       <p class="cache-note">Ces notifications ont été synchronisées lors de ta dernière connexion. Les liens et actions nécessitent Internet.</p>
       <div class="offline-notifications" id="offline-notifications"></div>
     </section>
@@ -180,6 +180,12 @@
         const section = document.getElementById("offline-notifications-section");
         const list = document.getElementById("offline-notifications");
         const formatter = new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeStyle: "short" });
+        const unreadCount = payload.notifications.filter(item => item && !item.readAt).length;
+        const countLabel = document.getElementById("offline-notification-count");
+        if (countLabel) {
+          const syncedAt = new Date(payload.savedAt);
+          countLabel.textContent = unreadCount + " non lue(s) · " + (Number.isNaN(syncedAt.getTime()) ? "dernière synchro" : formatter.format(syncedAt));
+        }
         for (const item of payload.notifications.slice(0, 50)) {
           if (!item || typeof item.title !== "string") continue;
           const card = document.createElement("article");
