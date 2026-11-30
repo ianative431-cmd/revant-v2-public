@@ -2821,6 +2821,7 @@ export type Database = {
         Args: { p_user_id: string }
         Returns: boolean
       }
+      admin_analytics_snapshot: { Args: { p_from: string; p_to: string }; Returns: Json }
       admin_finance_snapshot: { Args: never; Returns: Json }
       admin_moderate_review: {
         Args: { p_note?: string; p_publish: boolean; p_review_id: string }
