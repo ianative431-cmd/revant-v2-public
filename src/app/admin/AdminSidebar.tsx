@@ -35,8 +35,8 @@ function canSeeItem(item: (typeof ADMIN_NAV_GROUPS)[number]["items"][number], ad
   return (item.requiredPermissions ?? []).every((permission) => adminPermissions.includes(permission));
 }
 
-export default function AdminSidebar({ adminEmail, adminRole, adminPermissions }: {
-  adminEmail: string; adminRole: string; adminPermissions: string[];
+export default function AdminSidebar({ adminEmail, adminRole, adminPermissions, superAdminMode }: {
+  adminEmail: string; adminRole: string; adminPermissions: string[]; superAdminMode: "dark" | "light";
 }) {
   const pathname = usePathname();
   const groups = ADMIN_NAV_GROUPS.map((group) => ({
@@ -62,7 +62,7 @@ export default function AdminSidebar({ adminEmail, adminRole, adminPermissions }
         </Link>
         <div className="h-8 w-px shrink-0 bg-white/20"/>
         {groups.flatMap((group) => group.items).map((item) => renderLink(item, true))}
-        {adminRole === "super_admin" && <div className="sticky right-0 ml-auto shrink-0 bg-[var(--sa-sidebar)] pl-2"><SuperAdminThemeToggle compact/></div>}
+        {adminRole === "super_admin" && <div className="sticky right-0 ml-auto shrink-0 bg-[var(--sa-sidebar)] pl-2"><SuperAdminThemeToggle compact initialAppearance={superAdminMode}/></div>}
       </nav>
 
       <aside className="revant-admin-sidebar hidden min-h-screen w-64 shrink-0 flex-col bg-brand-header px-3 py-5 text-white md:flex">
@@ -74,7 +74,7 @@ export default function AdminSidebar({ adminEmail, adminRole, adminPermissions }
           {groups.map((group) => <section key={group.label}><h2 className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[.18em] text-white/55">{group.label}</h2><div className="space-y-1">{group.items.map((item) => renderLink(item, false))}</div></section>)}
         </div>
         <div className="mt-5 border-t border-white/15 px-1 pt-4">
-          {adminRole === "super_admin" && <div className="mb-3 px-2"><SuperAdminThemeToggle/></div>}
+          {adminRole === "super_admin" && <div className="mb-3 px-2"><SuperAdminThemeToggle initialAppearance={superAdminMode}/></div>}
           <div className="flex items-center gap-2 rounded-xl px-2 py-2">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-accent-soft text-sm font-semibold text-white">{adminEmail.slice(0,1).toUpperCase()}</span>
             <div className="min-w-0 flex-1"><p className="truncate text-xs font-medium">{adminEmail}</p><p className="truncate text-[10px] text-white/65">{ROLES[adminRole] ?? adminRole}</p></div>

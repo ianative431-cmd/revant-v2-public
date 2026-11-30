@@ -31,6 +31,7 @@ export default async function AdminLayout({ children }: Readonly<{ children: Rea
         adminEmail={user.email ?? "—"}
         adminRole={role}
         adminPermissions={permissions}
+        superAdminMode={superAdminMode}
       />
       <div className="flex-1 min-w-0">
         <main className="px-4 py-6 md:px-8 md:py-8">{children}</main>

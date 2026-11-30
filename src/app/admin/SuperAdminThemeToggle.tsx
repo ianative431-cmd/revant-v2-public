@@ -1,18 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Moon, Sun } from "lucide-react";
 
 type Appearance = "dark" | "light";
 
-export default function SuperAdminThemeToggle({ compact = false }: { compact?: boolean }) {
-  const [appearance, setAppearance] = useState<Appearance>("dark");
-
-  useEffect(() => {
-    const root = document.querySelector<HTMLElement>(".revant-super-admin-theme");
-    const saved: Appearance = root?.dataset.superAdminMode === "light" ? "light" : "dark";
-    setAppearance(saved);
-  }, []);
+export default function SuperAdminThemeToggle({ compact = false, initialAppearance = "dark" }: { compact?: boolean; initialAppearance?: Appearance }) {
+  const [appearance, setAppearance] = useState<Appearance>(initialAppearance);
 
   function toggleAppearance() {
     const next: Appearance = appearance === "dark" ? "light" : "dark";
