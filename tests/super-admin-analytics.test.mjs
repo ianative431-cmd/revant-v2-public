@@ -24,7 +24,7 @@ test("analytics aggregates paid payments by currency instead of adding unlike cu
 test("analytics interface has date filters, global search, operational and geography views", () => {
   assert.match(page, /admin_analytics_snapshot/);
   assert.match(dashboard, /name="range"/);
-  assert.match(dashboard, /Rechercher un pays, une ville, une boutique, une catégorie/);
+  assert.match(dashboard, /Rechercher un produit, une boutique, une catégorie, un pays, une ville/);
   assert.match(dashboard, /operations/);
   assert.match(dashboard, /geography/);
   assert.match(dashboard, /Exporter CSV/);

@@ -1,11 +1,11 @@
-import dynamic from "next/dynamic";
+import nextDynamic from "next/dynamic";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getAdminOverviewStats } from "@/server/admin/stats";
 import { getCurrentUserRole, requirePermission } from "@/server/auth/roles";
 import AnalyticsDashboard, { type AnalyticsSnapshot } from "./AnalyticsDashboard";
 
-const LegacyAnalyticsDashboard = dynamic(() => import("./LegacyAnalyticsDashboard"), { ssr: true });
+const LegacyAnalyticsDashboard = nextDynamic(() => import("./LegacyAnalyticsDashboard"), { ssr: true });
 
 export const dynamic = "force-dynamic";
 
