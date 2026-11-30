@@ -15,9 +15,7 @@ declare
   v_auto_eligible boolean := false;
   v_existing_status public.certification_status;
 begin
-  if v_owner is null then
-    raise exception 'forbidden';
-  end if;
+  if v_owner is null then raise exception 'forbidden'; end if;
 
   select s.* into v_shop
   from public.shops s
@@ -32,9 +30,7 @@ begin
   if not exists (
     select 1 from public.kyc_profiles k
     where k.user_id = v_owner and k.status = 'approved'
-  ) then
-    raise exception 'seller_kyc_required';
-  end if;
+  ) then raise exception 'seller_kyc_required'; end if;
 
   select c.status into v_existing_status
   from public.certifications c
@@ -154,7 +150,7 @@ begin
     raise exception 'forbidden';
   end if;
 
-  if p_action is null or p_action not in ('approve', 'revoke') then
+  if p_action is null or p_action not in ('approve', 'reject', 'revoke') then
     raise exception 'invalid_certification_action';
   end if;
   if p_note is null or char_length(trim(p_note)) not between 5 and 500 then
@@ -174,30 +170,40 @@ begin
   where c.shop_id = p_shop_id and c.type = 'shop'::public.certification_type
   for update;
 
-  if p_action = 'approve' then
+  if p_action in ('approve', 'reject') then
     if v_current_status is distinct from 'pending'::public.certification_status then
       raise exception 'certification_request_not_found';
     end if;
-    if v_shop_status <> 'active' then
-      raise exception 'shop_not_active';
-    end if;
-    if not exists (
-      select 1 from public.kyc_profiles k
-      where k.user_id = v_owner and k.status = 'approved'
-    ) then
-      raise exception 'seller_kyc_required';
-    end if;
 
-    update public.certifications
-      set status = 'approved'::public.certification_status,
-          badge_label = 'Boutique certifiée',
-          badge_color = '#2563EB',
-          reviewed_by = v_actor,
-          reviewed_at = now()
-    where shop_id = p_shop_id and type = 'shop'::public.certification_type;
+    if p_action = 'approve' then
+      if v_shop_status <> 'active' then raise exception 'shop_not_active'; end if;
+      if not exists (
+        select 1 from public.kyc_profiles k
+        where k.user_id = v_owner and k.status = 'approved'
+      ) then raise exception 'seller_kyc_required'; end if;
 
-    v_audit_action := 'approve'::public.audit_action;
-    v_description := 'Boutique certifiée manuellement par le Super Admin';
+      update public.certifications
+        set status = 'approved'::public.certification_status,
+            badge_label = 'Boutique certifiée',
+            badge_color = '#2563EB',
+            reviewed_by = v_actor,
+            reviewed_at = now()
+      where shop_id = p_shop_id and type = 'shop'::public.certification_type;
+
+      v_audit_action := 'approve'::public.audit_action;
+      v_description := 'Boutique certifiée manuellement par le Super Admin';
+    else
+      update public.certifications
+        set status = 'rejected'::public.certification_status,
+            badge_label = null,
+            badge_color = null,
+            reviewed_by = v_actor,
+            reviewed_at = now()
+      where shop_id = p_shop_id and type = 'shop'::public.certification_type;
+
+      v_audit_action := 'reject'::public.audit_action;
+      v_description := 'Demande de certification refusée par le Super Admin';
+    end if;
   else
     if v_current_status is distinct from 'approved'::public.certification_status then
       raise exception 'certification_not_found';
@@ -215,7 +221,7 @@ begin
   insert into public.admin_actions(admin_id, action, target_type, target_id, reason, metadata)
   values (
     v_actor,
-    case when p_action = 'approve' then 'certify_shop' else 'revoke_shop_certification' end,
+    case when p_action = 'approve' then 'certify_shop' when p_action = 'reject' then 'reject_shop_certification' else 'revoke_shop_certification' end,
     'shop', p_shop_id, trim(p_note),
     jsonb_build_object('certification_type', 'shop', 'decision', p_action, 'owner_id', v_owner)
   );

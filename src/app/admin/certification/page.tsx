@@ -68,7 +68,7 @@ export default async function AdminCertificationPage({
           <p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#2563EB]">Revant · Contrôle des boutiques</p>
           <h1 className="mt-2 text-2xl font-black tracking-tight text-[#202939]">Certification des boutiques</h1>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-[#667085]">
-            Les demandes explicites des vendeurs arrivent ici. Le système peut attribuer automatiquement le badge bleu si les critères vérifiables sont réunis ; sinon, tu peux examiner les demandes en attente et décider manuellement.
+            Les demandes explicites des vendeurs arrivent ici. Le système peut attribuer automatiquement le badge bleu si les critères vérifiables sont réunis ; sinon, tu peux examiner les demandes en attente, les approuver ou les refuser manuellement.
           </p>
         </div>
         <Link href="/admin/boutiques" className="text-xs font-semibold text-[#475467] underline">Voir toutes les boutiques</Link>
@@ -79,7 +79,9 @@ export default async function AdminCertificationPage({
       )}
       {notice && (
         <p role="status" className="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">
-          {notice === "certified" ? "Demande approuvée : le badge bleu est maintenant actif." : "Certification révoquée : le badge bleu n’est plus affiché."}
+          {notice === "certified" ? "Demande approuvée : le badge bleu est maintenant actif." :
+            notice === "rejected" ? "Demande refusée. Le vendeur pourra présenter une nouvelle demande." :
+            "Certification révoquée : le badge bleu n’est plus affiché."}
           {shopId ? " Décision enregistrée." : ""}
         </p>
       )}

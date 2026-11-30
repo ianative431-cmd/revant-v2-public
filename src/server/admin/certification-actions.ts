@@ -24,7 +24,7 @@ export async function setShopCertificationAction(formData: FormData): Promise<vo
   const action = String(formData.get("action") ?? "");
   const note = String(formData.get("note") ?? "").trim();
 
-  if (!UUID_RE.test(shopId) || !["approve", "revoke"].includes(action)) redirectWithError("invalid", shopId);
+  if (!UUID_RE.test(shopId) || !["approve", "reject", "revoke"].includes(action)) redirectWithError("invalid", shopId);
   if (note.length < 5 || note.length > 500) redirectWithError("note", shopId);
 
   const supabase = await createSupabaseServerClient();
@@ -48,5 +48,6 @@ export async function setShopCertificationAction(formData: FormData): Promise<vo
   revalidatePath("/shop/[slug]", "page");
   revalidatePath("/boutiques");
   revalidatePath("/");
-  redirect("/admin/certification?notice=" + (action === "approve" ? "certified" : "revoked") + "&shopId=" + encodeURIComponent(shopId));
+  const notice = action === "approve" ? "certified" : action === "reject" ? "rejected" : "revoked";
+  redirect("/admin/certification?notice=" + notice + "&shopId=" + encodeURIComponent(shopId));
 }

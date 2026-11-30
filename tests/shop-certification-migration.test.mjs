@@ -29,6 +29,7 @@ test("manual decisions require a trusted Super Admin session and a pending reque
   assert.match(migration, /private\.is_current_super_admin_device_trusted\(\)/);
   assert.match(migration, /role = 'super_admin'/);
   assert.match(migration, /certification_request_not_found/);
+  assert.match(migration, /'reject'::public\.audit_action/);
 });
 
 test("professional status and paid Premium are not modified by certification", () => {
