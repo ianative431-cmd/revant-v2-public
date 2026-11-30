@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
 import {
-  Activity, ArrowDownRight, ArrowUpRight, BarChart3, Boxes, Building2, CalendarDays,
+  Activity, ArrowDownRight, ArrowUpRight, BarChart3, Boxes, Building2, CalendarDays, Download,
   Clock3, Globe2, Package, Search, ShieldAlert, ShoppingCart, Store, Users, Wallet, X,
   type LucideIcon,
 } from "lucide-react";
@@ -148,6 +148,35 @@ export default function AnalyticsDashboard({ snapshot, range, fromDate, toDate }
   ];
   const periodLabel = `${dateLabel(snapshot.period.from)} — ${dateLabel(snapshot.period.to)}`;
 
+  const exportCsv = () => {
+    const rows: Array<Array<string | number>> = [
+      ["Section", "Indicateur", "Valeur", "Détail"],
+      ["Période", "Du", fromDate, ""],
+      ["Période", "Au", toDate, ""],
+      ["Synthèse", "Utilisateurs sur la période", kpis.usersPeriod, `Total : ${kpis.usersTotal}`],
+      ["Synthèse", "Boutiques créées", kpis.shopsPeriod, `Total : ${kpis.shopsTotal} · actives : ${kpis.activeShops}`],
+      ["Synthèse", "Produits ajoutés", kpis.productsPeriod, `Total : ${kpis.productsTotal} · actifs : ${kpis.activeProducts}`],
+      ["Synthèse", "Commandes créées", kpis.ordersPeriod, `Total : ${kpis.ordersTotal}`],
+      ["Synthèse", "Paiements réglés", kpis.paidPaymentsPeriod, ""],
+      ...snapshot.paymentsByCurrency.map((item) => ["Paiements", item.currency, item.amount, `${item.count} transaction(s)`]),
+      ...filtered.products.map((item) => ["Produit", item.name, statusLabel(item.status), `${item.shop} · ${item.category} · ${item.price} ${item.currency} · stock : ${item.stock ?? "non renseigné"}`]),
+      ...filtered.shops.map((item) => ["Boutique", item.name, statusLabel(item.status), `${item.products} produit(s) · ${item.orderItems} article(s) commandé(s)`]),
+      ...filtered.categories.map((item) => ["Catégorie", item.name, item.total, `${item.active} produit(s) actif(s)`]),
+      ...filtered.countries.map((item) => ["Pays", item.code, item.total, `${item.profiles} profil(s) · ${item.shops} boutique(s)`]),
+      ...filtered.cities.map((item) => ["Ville", item.city, item.total, `${item.profiles} profil(s) · ${item.shops} boutique(s)`]),
+    ];
+    const csv = rows.map((row) => row.map((value) => `"${String(value ?? "").replaceAll('"', '""')}"`).join(";")).join("\r\n");
+    const blob = new Blob(["\\uFEFF", csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `revant-analytics-${fromDate}-${toDate}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="sa-analytics space-y-5">
       <header className="sa-hero">
@@ -190,10 +219,11 @@ export default function AnalyticsDashboard({ snapshot, range, fromDate, toDate }
             <input type="date" name="to" defaultValue={toDate} className="sa-input" />
           </label>
           <button type="submit" className="sa-primary-button"><CalendarDays size={15} /> Appliquer</button>
+          <button type="button" onClick={exportCsv} className="sa-secondary-button"><Download size={15} /> Exporter CSV</button>
         </form>
         <label className="sa-searchbox">
           <Search size={17} />
-          <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Rechercher un pays, une ville, une boutique, une catégorie…" aria-label="Rechercher dans les données analytiques" />
+          <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Rechercher un produit, une boutique, une catégorie, un pays, une ville…" aria-label="Rechercher dans les données analytiques" />
           {search && <button type="button" onClick={() => setSearch("")} aria-label="Effacer la recherche"><X size={15} /></button>}
         </label>
       </section>

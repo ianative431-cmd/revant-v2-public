@@ -27,6 +27,8 @@ test("analytics interface has date filters, global search, operational and geogr
   assert.match(dashboard, /Rechercher un pays, une ville, une boutique, une catégorie/);
   assert.match(dashboard, /operations/);
   assert.match(dashboard, /geography/);
+  assert.match(dashboard, /Exporter CSV/);
+  assert.match(dashboard, /new Blob/);
 });
 
 test("traffic and conversion are not fabricated without tracked events", () => {

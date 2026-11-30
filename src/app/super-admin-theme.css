@@ -212,6 +212,21 @@
   font-weight: 800;
 }
 .revant-super-admin-theme[data-super-admin-mode="dark"] .sa-primary-button { color: #061321; }
+.sa-secondary-button {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid var(--sa-border);
+  border-radius: 11px;
+  padding: 0 13px;
+  background: var(--sa-surface-strong);
+  color: var(--sa-text);
+  font-size: 12px;
+  font-weight: 800;
+}
+.sa-secondary-button:hover { border-color: var(--sa-accent); color: var(--sa-accent); }
 .sa-searchbox {
   display: flex;
   min-height: 42px;
