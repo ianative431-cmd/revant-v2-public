@@ -150,10 +150,14 @@ export async function sendAppleOrderAlertForBuyer(
       .eq("id", orderId)
       .maybeSingle();
     if (error || !order?.buyer_id) return;
-    await sendApplePushAlertToUser(order.buyer_id, "orders", title, body, {
-      orderReference: String(order.order_number ?? ""),
-      url: "/compte/commandes",
+    const { error: notificationError } = await admin.from("notifications").insert({
+      user_id: order.buyer_id,
+      type: "order",
+      title,
+      body,
+      data: { kind: "order_status", order_id: orderId, order_number: String(order.order_number ?? ""), action_url: "/compte/commandes" },
     });
+    if (notificationError) console.error("Revant order notification insert failed", notificationError.message);
   } catch (error) {
     console.error("Revant order alert lookup failed", error instanceof Error ? error.message : "unknown error");
   }
@@ -181,10 +185,22 @@ export async function sendAppleDeliveryAlertForDelivery(
       .maybeSingle();
     if (orderError || !order?.buyer_id) return;
 
-    await sendApplePushAlertToUser(order.buyer_id, "deliveries", title, body, {
-      orderReference: String(order.order_number ?? ""),
-      url: "/compte/commandes",
-    });
+    const { data: existing } = await admin.from("notifications")
+      .select("id")
+      .eq("user_id", order.buyer_id)
+      .eq("type", "delivery")
+      .contains("data", { delivery_id: deliveryId })
+      .limit(1);
+    if (!existing?.length) {
+      const { error: notificationError } = await admin.from("notifications").insert({
+        user_id: order.buyer_id,
+        type: "delivery",
+        title,
+        body,
+        data: { kind: "delivery_status", delivery_id: deliveryId, order_id: delivery.order_id, order_number: String(order.order_number ?? ""), action_url: "/compte/commandes" },
+      });
+      if (notificationError) console.error("Revant delivery notification insert failed", notificationError.message);
+    }
   } catch (error) {
     console.error("Revant delivery alert lookup failed", error instanceof Error ? error.message : "unknown error");
   }
