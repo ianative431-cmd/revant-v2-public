@@ -20,16 +20,27 @@ export default async function PersonnaliserBoutiquePage() {
   const palettes = getPalettesForShopType(shop);
 
   return (
-    <div className="revant-seller-customize min-h-screen bg-brand-bg px-4 py-8 sm:py-10">
-      <div className="revant-seller-customize-layout mx-auto w-full max-w-3xl">
-        <Link href="/compte/boutique" className="text-sm underline text-[var(--brand-muted)]">
-          ← Ma boutique
+    <main className="revant-seller-customize min-h-screen bg-brand-bg px-4 py-6 text-[var(--brand-text)] sm:py-10">
+      <div className="revant-seller-customize-layout mx-auto w-full max-w-4xl">
+        <Link
+          href="/compte/boutique"
+          className="inline-flex min-h-10 items-center rounded-full border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-2 text-xs font-semibold text-[var(--brand-muted)] transition hover:border-[var(--brand-accent)] hover:text-[var(--brand-accent)]"
+        >
+          <span aria-hidden="true" className="mr-2">←</span>
+          Ma boutique
         </Link>
 
-        <h1 className="mb-1 mt-4 text-2xl font-black tracking-tight text-[var(--brand-text)]">Personnaliser {shop.name}</h1>
-        <p className="mb-6 text-sm leading-6 text-[var(--brand-muted)]">
-          Gère les informations visibles sur la vitrine publique de ta boutique.
-        </p>
+        <header className="mb-7 mt-5 border-b border-[var(--brand-border)] pb-5 sm:mb-8">
+          <p className="text-[9px] font-extrabold uppercase tracking-[0.22em] text-[var(--brand-accent)]">
+            Espace vendeur
+          </p>
+          <h1 className="mt-2 text-2xl font-black tracking-tight sm:text-3xl">
+            Personnaliser {shop.name}
+          </h1>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--brand-muted)]">
+            Personnalise les informations, les couleurs et les visuels visibles sur la vitrine publique de ta boutique.
+          </p>
+        </header>
 
         <ShopContactForm
           countryCode={shop.country_code}
@@ -40,15 +51,29 @@ export default async function PersonnaliserBoutiquePage() {
           snapchat={shop.snapchat}
         />
 
-        <div className="mt-8 flex flex-col gap-4 mb-8">
-          {palettes.map((palette) => (
-            <PaletteCard
-              key={palette.id}
-              palette={palette}
-              selected={shop.background_color === palette.id}
-            />
-          ))}
-        </div>
+        <section className="mt-8" aria-labelledby="palette-title">
+          <div className="mb-4">
+            <p className="text-[9px] font-extrabold uppercase tracking-[0.2em] text-[var(--brand-accent)]">
+              Ambiance de la vitrine
+            </p>
+            <h2 id="palette-title" className="mt-1 text-base font-extrabold text-[var(--brand-text)]">
+              Palette de couleurs
+            </h2>
+            <p className="mt-1 max-w-2xl text-xs leading-5 text-[var(--brand-muted)]">
+              Choisis une harmonie pour personnaliser les couleurs de ta boutique. La palette actuelle est signalée.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {palettes.map((palette) => (
+              <PaletteCard
+                key={palette.id}
+                palette={palette}
+                selected={shop.background_color === palette.id}
+              />
+            ))}
+          </div>
+        </section>
 
         <ShopMediaForm
           shopId={shop.id}
@@ -56,11 +81,14 @@ export default async function PersonnaliserBoutiquePage() {
           logoUrl={shop.logo_url}
           bannerUrl={shop.banner_url}
         />
-        <div className="bg-[var(--brand-surface)] border border-[var(--brand-border)] rounded-2xl p-4 mt-4">
-          <p className="text-xs font-semibold text-[var(--brand-muted)] mb-1">Autres options</p>
-          <p className="text-xs text-[var(--brand-muted)]">L&apos;image d&apos;arrière-plan personnalisée et la typographie seront ajoutées dans un prochain lot.</p>
-        </div>
+
+        <aside className="mt-4 rounded-2xl border border-[var(--brand-border)] bg-[var(--brand-surface)] p-4">
+          <p className="mb-1 text-xs font-semibold text-[var(--brand-text)]">Autres options</p>
+          <p className="text-xs leading-5 text-[var(--brand-muted)]">
+            L&apos;image d&apos;arrière-plan personnalisée et la typographie seront ajoutées dans un prochain lot.
+          </p>
+        </aside>
       </div>
-    </div>
+    </main>
   );
 }

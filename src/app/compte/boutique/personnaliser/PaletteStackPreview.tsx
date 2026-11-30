@@ -1,12 +1,7 @@
 /**
- * Reproduit la présentation "pastilles empilées avec code hex" demandée
- * pour l'affichage des palettes prédéfinies pendant la personnalisation
- * de la boutique (section 9 du prompt maître).
+ * Aperçu compact des palettes de couleurs de la boutique.
+ * Les codes hex restent visibles sans créer une longue pile verticale.
  */
-
-const PILL_HEIGHT = 88;
-const PILL_STEP = 46; // décalage vertical entre deux pastilles (overlap)
-
 function readableTextColor(hex: string): string {
   const r = parseInt(hex.slice(1, 3), 16);
   const g = parseInt(hex.slice(3, 5), 16);
@@ -16,26 +11,22 @@ function readableTextColor(hex: string): string {
 }
 
 export default function PaletteStackPreview({ colors }: { colors: string[] }) {
-  const height = PILL_HEIGHT + (colors.length - 1) * PILL_STEP;
-
   return (
-    <div className="relative w-full" style={{ height }}>
+    <div
+      className="grid w-full grid-cols-2 gap-2 sm:grid-cols-3"
+      aria-label="Couleurs de cette palette"
+    >
       {colors.map((hex, i) => (
         <div
           key={`${hex}-${i}`}
-          className="absolute left-0 right-0 rounded-full flex items-center px-5"
-          style={{
-            top: i * PILL_STEP,
-            height: PILL_HEIGHT,
-            backgroundColor: hex,
-            zIndex: i + 1,
-          }}
+          className="flex min-h-[58px] items-center justify-center rounded-xl border border-black/5 px-2 py-3 shadow-inner sm:min-h-[64px]"
+          style={{ backgroundColor: hex }}
         >
           <span
-            className="text-xs font-mono tracking-wide"
+            className="rounded-md bg-black/10 px-2 py-1 text-[11px] font-semibold font-mono tracking-wide"
             style={{ color: readableTextColor(hex) }}
           >
-            {hex}
+            {hex.toUpperCase()}
           </span>
         </div>
       ))}

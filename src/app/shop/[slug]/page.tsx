@@ -127,7 +127,7 @@ export default async function ShopPublicPage({ params }: Props) {
           <div
             role={bannerUrl ? "img" : undefined}
             aria-label={bannerUrl ? `Bannière de ${shop.name}` : undefined}
-            className="revant-storefront__banner relative h-40 overflow-hidden bg-cover bg-center sm:h-56 lg:h-64"
+            className="revant-storefront__banner relative h-44 overflow-hidden rounded-[24px] border border-white/10 bg-cover bg-center shadow-lg sm:h-60 sm:rounded-[30px] lg:h-72"
             style={{
               backgroundColor: shopColor,
               backgroundImage: bannerUrl
@@ -201,7 +201,7 @@ export default async function ShopPublicPage({ params }: Props) {
           <a href="#contact" className="shrink-0 rounded-full px-4 py-2.5 text-[11px] font-bold text-[var(--brand-muted)] transition hover:bg-[var(--brand-bg)] hover:text-[var(--brand-text)]">Contact & réseaux</a>
         </nav>
 
-        <section id="produits" aria-labelledby="products-title" className="revant-storefront__products scroll-mt-24">
+        <section id="produits" aria-labelledby="products-title" className="revant-storefront__products mt-8 scroll-mt-24">
           <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
             <div>
               <p className="text-[9px] font-extrabold uppercase tracking-[0.22em] text-[var(--brand-accent)]">La sélection de la boutique</p>
@@ -226,7 +226,7 @@ export default async function ShopPublicPage({ params }: Props) {
           )}
         </section>
 
-        <section id="contact" aria-labelledby="contact-title" className="revant-storefront__contact mt-5 scroll-mt-24">
+        <section id="contact" aria-labelledby="contact-title" className="revant-storefront__contact mt-8 scroll-mt-24">
           <div className="rounded-[26px] border border-[var(--brand-border)] bg-[var(--brand-surface)] p-5 shadow-sm sm:rounded-[30px] sm:p-7">
             <p className="text-[9px] font-extrabold uppercase tracking-[0.22em] text-[var(--brand-accent)]">Échangez avec le vendeur</p>
             <h2 id="contact-title" className="mt-1 text-xl font-black tracking-tight">Contact & réseaux</h2>
