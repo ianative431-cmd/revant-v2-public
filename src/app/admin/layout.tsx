@@ -3,6 +3,7 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import { requireAdmin, getCurrentUserRole, getCurrentUserPermissions } from "@/server/auth/roles";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import NotificationRealtimeSync from "@/components/notifications/NotificationRealtimeSync";
 import AdminPwaRegister from "@/components/pwa/AdminPwaRegister";
 import AdminSidebar from "./AdminSidebar";
 import SuperAdminThemeToggle from "./SuperAdminThemeToggle";

@@ -9,8 +9,9 @@ export default function NotificationOfflineCache({userId,notifications}:{userId:
   const cache=await caches.open(CACHE),key=new URL(KEY,location.origin).toString();
   await cache.put(key,new Response(JSON.stringify({userId,savedAt:Date.now(),notifications:items}),{headers:{"Content-Type":"application/json; charset=utf-8"}}));
   if(cancelled)return;localStorage.setItem("revant-offline-notifications-user",userId);
-  const keep=new Set(items.map(x=>x.imageUrl).filter((x):x is string=>Boolean(x)));
-  await Promise.all(items.map(async item=>{if(!item.imageUrl||await cache.match(item.imageUrl))return;try{const response=await fetch(item.imageUrl,{mode:"cors",credentials:"omit",cache:"no-store"});const type=response.headers.get("content-type")??"";if(!response.ok||response.type==="opaque"||!type.startsWith("image/"))return;const blob=await response.clone().blob();if(blob.size>5*1024*1024)return;await cache.put(item.imageUrl,response);}catch{/* text remains available */}}));
+  const imageItems=items.filter(item=>item.imageUrl).slice(0,10);
+  const keep=new Set(imageItems.map(x=>x.imageUrl).filter((x):x is string=>Boolean(x)));
+  await Promise.all(imageItems.map(async item=>{if(!item.imageUrl||await cache.match(item.imageUrl))return;try{const response=await fetch(item.imageUrl,{mode:"cors",credentials:"omit",cache:"no-store"});const type=response.headers.get("content-type")??"";if(!response.ok||response.type==="opaque"||!type.startsWith("image/"))return;const blob=await response.clone().blob();if(blob.size>2*1024*1024)return;await cache.put(item.imageUrl,response);}catch{/* text remains available */}}));
   const requests=await cache.keys();await Promise.all(requests.filter(r=>r.url!==key&&!keep.has(r.url)).map(r=>cache.delete(r)));
  }catch{/* best-effort cache */}}
  void save();return()=>{cancelled=true;};
