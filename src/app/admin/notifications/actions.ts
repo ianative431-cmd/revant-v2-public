@@ -3,7 +3,7 @@ import { Buffer } from "node:buffer";
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
-import { requireSuperAdmin } from "@/server/auth/roles";
+import { requireSuperAdmin, type AppRole } from "@/server/auth/roles";
 
 export type NotificationCampaignState={error:string|null;success?:boolean;message?:string;recipientCount?:number};
 const TEAM_ROLES=["super_admin","admin","moderator","finance_admin","support_admin","kyc_admin","catalog_admin","associate"] as const;
@@ -38,9 +38,14 @@ export async function sendNotificationCampaignAction(_previous:NotificationCampa
   if(!profiles.length)throw new Error("Aucun compte actif à notifier.");
   let recipients=profiles;
   if(audience!=="all"){
-   const roleFilter=audience==="buyers"?["buyer"]:audience==="sellers"?["seller"]:[...TEAM_ROLES];
+   const roleFilter:AppRole[]=audience==="buyers"?["buyer"]:audience==="sellers"?["seller"]:[...TEAM_ROLES];
    const matches:string[]=[];
    for(let i=0;i<profiles.length;i+=500){const chunk=profiles.slice(i,i+500);const {data,error}=await admin.from("user_roles").select("user_id,role").in("user_id",chunk).in("role",roleFilter);if(error)throw new Error("Impossible de déterminer les rôles des destinataires.");matches.push(...(data??[]).map(row=>row.user_id));}
+   if(audience==="team"){
+    const {data:drivers,error:driversError}=await admin.from("drivers").select("user_id").eq("status","active").not("user_id","is",null);
+    if(driversError)throw new Error("Impossible de charger les livreurs actifs.");
+    matches.push(...(drivers??[]).map(row=>row.user_id).filter((id):id is string=>Boolean(id)));
+   }
    const wanted=new Set(matches);recipients=profiles.filter(id=>wanted.has(id));
   }
   if(!recipients.length)throw new Error("Aucun compte actif ne correspond à cette audience.");
