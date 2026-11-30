@@ -24,13 +24,15 @@ export async function sendNotificationCampaignAction(_previous:NotificationCampa
  const actor=await requireSuperAdmin();
  try{
   const title=String(formData.get("title")??"").trim(),body=String(formData.get("body")??"").trim();
-  const audience=String(formData.get("audience")??"all"),notificationType=String(formData.get("notificationType")??"system");
+  const audience=String(formData.get("audience")??"all");
+  const notificationTypeRaw=String(formData.get("notificationType")??"system");
+  if(notificationTypeRaw!=="system"&&notificationTypeRaw!=="promotion")throw new Error("Type de notification invalide.");
+  const notificationType:"system"|"promotion"=notificationTypeRaw;
   const accentColor=String(formData.get("accentColor")??"#F46A18"),actionLabel=String(formData.get("actionLabel")??"").trim();
   const actionUrl=internalUrl(String(formData.get("actionUrl")??"").trim());
   if(title.length<3||title.length>90)throw new Error("Le titre doit contenir entre 3 et 90 caractères.");
   if(body.length<3||body.length>360)throw new Error("Le message doit contenir entre 3 et 360 caractères.");
   if(!["all","buyers","sellers","team"].includes(audience))throw new Error("Audience invalide.");
-  if(notificationType!=="system"&&notificationType!=="promotion")throw new Error("Type de notification invalide.");
   if(!/^#[0-9A-Fa-f]{6}$/.test(accentColor))throw new Error("Couleur invalide.");
   if(actionLabel.length>32||(Boolean(actionLabel)!==Boolean(actionUrl)))throw new Error("Le bouton d’action doit avoir un libellé et un lien.");
   const admin=createSupabaseAdminClient();

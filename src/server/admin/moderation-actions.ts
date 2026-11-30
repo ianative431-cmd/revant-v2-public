@@ -32,7 +32,7 @@ export async function setShopStatus(
   const { error } = await supabase.rpc("admin_moderate_shop", {
     p_shop_id: shopId,
     p_next_status: nextStatus,
-    p_note: null,
+    p_note: undefined,
   });
 
   if (error) {
@@ -75,7 +75,7 @@ export async function moderateProductAction(
   const { error } = await supabase.rpc("admin_moderate_product", {
     p_product_id: productId,
     p_next_status: nextStatus,
-    p_note: reason || null,
+    p_note: reason || undefined,
   });
 
   if (error) {
