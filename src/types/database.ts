@@ -993,6 +993,33 @@ export type Database = {
           },
         ]
       }
+      notification_vapid_keys: {
+        Row: {
+          created_at: string
+          id: boolean
+          private_key: string
+          public_key: string
+          subject: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: boolean
+          private_key: string
+          public_key: string
+          subject: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: boolean
+          private_key?: string
+          public_key?: string
+          subject?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       notifications: {
         Row: {
           body: string | null
@@ -3295,6 +3322,7 @@ export type Database = {
         Args: { p_order_number: string; p_tracking_token_hash: string }
         Returns: Json
       }
+      get_notification_push_secrets: { Args: never; Returns: Json }
       has_any_admin_role: { Args: never; Returns: boolean }
       has_role: {
         Args: { required_role: Database["public"]["Enums"]["user_role"] }
