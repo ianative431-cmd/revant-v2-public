@@ -40,6 +40,12 @@ export default function SignOutForm({ action }: Props) {
     }
 
     await Promise.all(cleanupRequests);
+    try {
+      await caches.delete("revant-private-notifications-v1");
+      localStorage.removeItem("revant-offline-notifications-user");
+    } catch {
+      // Keep sign-out working if local cache cleanup is unavailable.
+    }
     window.__revantAPNSToken = undefined;
     window.__revantLiveActivityTokens = [];
     await action();
