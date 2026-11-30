@@ -104,8 +104,8 @@ export async function finalizePayout(
   const { error } = await supabase.rpc("admin_finalize_payout", {
     p_payout_id: payoutId,
     p_action: action,
-    p_transfer_reference: action === "paid" ? transferReference : null,
-    p_reason: action === "failed" ? reason : null,
+    p_transfer_reference: action === "paid" ? transferReference : undefined,
+    p_reason: action === "failed" ? reason : undefined,
   });
 
   if (error) {

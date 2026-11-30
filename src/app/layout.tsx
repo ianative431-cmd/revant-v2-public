@@ -5,6 +5,7 @@ import "./interaction-performance.css";
 import "./revant-editorial-layouts.css";
 import "./revant-editorial-extended.css";
 import "./revant-editorial-experience.css";
+import "./super-admin-theme.css";
 import Footer from "@/components/layout/Footer";
 import GlobalDismissibleDetails from "@/components/layout/GlobalDismissibleDetails";
 import FloatingBackButton from "@/components/layout/FloatingBackButton";

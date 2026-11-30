@@ -10,7 +10,13 @@ export type AppleNotificationCategory =
   | "deliveries"
   | "promotions"
   | "security"
-  | "system";
+  | "system"
+  | "payouts"
+  | "shop_updates"
+  | "team_tasks"
+  | "support"
+  | "kyc"
+  | "referrals";
 
 type LiveActivityState = {
   event: "update" | "end";
@@ -30,6 +36,12 @@ const DEFAULT_PREFERENCES: Record<AppleNotificationCategory, boolean> = {
   promotions: false,
   security: true,
   system: true,
+  payouts: true,
+  shop_updates: true,
+  team_tasks: true,
+  support: true,
+  kyc: true,
+  referrals: false,
 };
 
 function base64url(value: string) {
@@ -72,7 +84,8 @@ export async function sendApplePushAlertToUser(
   category: AppleNotificationCategory,
   title: string,
   body: string,
-  data: Record<string, string> = {}
+  data: Record<string, string> = {},
+  preferenceKey?: string
 ): Promise<void> {
   try {
     const [admin, providerToken] = await Promise.all([
@@ -83,11 +96,11 @@ export async function sendApplePushAlertToUser(
 
     const { data: preferences } = await admin
       .from("user_notification_preferences")
-      .select(category)
+      .select(`${preferenceKey ?? category},sound_enabled`)
       .eq("user_id", userId)
       .maybeSingle();
     const preferenceRecord = preferences as Record<string, boolean> | null;
-    const enabled = preferenceRecord?.[category] ?? DEFAULT_PREFERENCES[category];
+    const enabled = preferenceRecord?.[preferenceKey ?? category] ?? DEFAULT_PREFERENCES[category];
     if (!enabled) return;
 
     const { data: devices, error } = await admin
@@ -109,7 +122,7 @@ export async function sendApplePushAlertToUser(
           "content-type": "application/json",
         },
         body: JSON.stringify({
-          aps: { alert: { title, body }, sound: "default" },
+          aps: { alert: { title, body }, ...(preferenceRecord?.sound_enabled === false ? {} : { sound: "default" }) },
           category,
           ...data,
         }),
@@ -138,10 +151,14 @@ export async function sendAppleOrderAlertForBuyer(
       .eq("id", orderId)
       .maybeSingle();
     if (error || !order?.buyer_id) return;
-    await sendApplePushAlertToUser(order.buyer_id, "orders", title, body, {
-      orderReference: String(order.order_number ?? ""),
-      url: "/compte/commandes",
+    const { error: notificationError } = await admin.from("notifications").insert({
+      user_id: order.buyer_id,
+      type: "order",
+      title,
+      body,
+      data: { kind: "order_status", order_id: orderId, order_number: String(order.order_number ?? ""), action_url: "/compte/commandes" },
     });
+    if (notificationError) console.error("Revant order notification insert failed", notificationError.message);
   } catch (error) {
     console.error("Revant order alert lookup failed", error instanceof Error ? error.message : "unknown error");
   }
@@ -167,12 +184,48 @@ export async function sendAppleDeliveryAlertForDelivery(
       .select("buyer_id,order_number")
       .eq("id", delivery.order_id)
       .maybeSingle();
-    if (orderError || !order?.buyer_id) return;
+    if (orderError || !order) return;
 
-    await sendApplePushAlertToUser(order.buyer_id, "deliveries", title, body, {
-      orderReference: String(order.order_number ?? ""),
-      url: "/compte/commandes",
-    });
+    if (order.buyer_id) {
+      const { data: existing } = await admin.from("notifications")
+        .select("id")
+        .eq("user_id", order.buyer_id)
+        .eq("type", "delivery")
+        .contains("data", { delivery_id: deliveryId })
+        .limit(1);
+      if (!existing?.length) {
+        const { error: notificationError } = await admin.from("notifications").insert({
+          user_id: order.buyer_id,
+          type: "delivery",
+          title,
+          body,
+          data: { kind: "delivery_status", delivery_id: deliveryId, order_id: delivery.order_id, order_number: String(order.order_number ?? ""), action_url: "/compte/commandes" },
+        });
+        if (notificationError) console.error("Revant delivery notification insert failed", notificationError.message);
+      }
+    }
+
+    const { data: orderItems } = await admin.from("order_items").select("shop_id").eq("order_id", delivery.order_id);
+    const shopIds = [...new Set((orderItems ?? []).map((item: { shop_id: string }) => item.shop_id))];
+    if (shopIds.length) {
+      const { data: shops } = await admin.from("shops").select("owner_id").in("id", shopIds);
+      const sellerIds = [...new Set((shops ?? []).map((shop: { owner_id: string }) => shop.owner_id).filter((id: string) => id && id !== order.buyer_id))];
+      for (const sellerId of sellerIds) {
+        const { data: sellerExisting } = await admin.from("notifications").select("id")
+          .eq("user_id", sellerId).eq("type", "delivery")
+          .contains("data", { delivery_id: deliveryId }).limit(1);
+        if (!sellerExisting?.length) {
+          const { error: sellerNotificationError } = await admin.from("notifications").insert({
+            user_id: sellerId,
+            type: "delivery",
+            title: "Mise à jour d’une livraison",
+            body: "Une livraison liée à votre boutique a été mise à jour. Consultez vos commandes pour suivre son évolution.",
+            data: { kind: "seller_delivery_update", delivery_id: deliveryId, order_id: delivery.order_id, order_number: String(order.order_number ?? ""), action_url: "/compte/commandes" },
+          });
+          if (sellerNotificationError) console.error("Revant seller delivery notification insert failed", sellerNotificationError.message);
+        }
+      }
+    }
   } catch (error) {
     console.error("Revant delivery alert lookup failed", error instanceof Error ? error.message : "unknown error");
   }

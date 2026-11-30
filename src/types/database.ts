@@ -928,6 +928,98 @@ export type Database = {
           },
         ]
       }
+      notification_campaigns: {
+        Row: {
+          accent_color: string
+          action_label: string | null
+          action_url: string | null
+          audience: string
+          body: string
+          created_at: string
+          created_by: string
+          id: string
+          image_url: string | null
+          notification_type: Database["public"]["Enums"]["notification_type"]
+          push_failed_count: number
+          push_sent_count: number
+          recipient_count: number
+          sent_at: string | null
+          status: string
+          title: string
+        }
+        Insert: {
+          accent_color?: string
+          action_label?: string | null
+          action_url?: string | null
+          audience: string
+          body: string
+          created_at?: string
+          created_by: string
+          id?: string
+          image_url?: string | null
+          notification_type: Database["public"]["Enums"]["notification_type"]
+          push_failed_count?: number
+          push_sent_count?: number
+          recipient_count?: number
+          sent_at?: string | null
+          status?: string
+          title: string
+        }
+        Update: {
+          accent_color?: string
+          action_label?: string | null
+          action_url?: string | null
+          audience?: string
+          body?: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          image_url?: string | null
+          notification_type?: Database["public"]["Enums"]["notification_type"]
+          push_failed_count?: number
+          push_sent_count?: number
+          recipient_count?: number
+          sent_at?: string | null
+          status?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notification_campaigns_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notification_vapid_keys: {
+        Row: {
+          created_at: string
+          id: boolean
+          private_key: string
+          public_key: string
+          subject: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: boolean
+          private_key: string
+          public_key: string
+          subject: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: boolean
+          private_key?: string
+          public_key?: string
+          subject?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       notifications: {
         Row: {
           body: string | null
@@ -1037,10 +1129,10 @@ export type Database = {
         Row: {
           buyer_id: string | null
           cancelled_at: string | null
+          commission_rate: number
           confirmed_at: string | null
           created_at: string
           currency: string
-          commission_rate: number
           delivered_at: string | null
           delivery_fee: number
           guest_address: string | null
@@ -1062,10 +1154,10 @@ export type Database = {
         Insert: {
           buyer_id?: string | null
           cancelled_at?: string | null
+          commission_rate?: number
           confirmed_at?: string | null
           created_at?: string
           currency?: string
-          commission_rate?: number
           delivered_at?: string | null
           delivery_fee?: number
           guest_address?: string | null
@@ -1087,10 +1179,10 @@ export type Database = {
         Update: {
           buyer_id?: string | null
           cancelled_at?: string | null
+          commission_rate?: number
           confirmed_at?: string | null
           created_at?: string
           currency?: string
-          commission_rate?: number
           delivered_at?: string | null
           delivery_fee?: number
           guest_address?: string | null
@@ -1439,6 +1531,7 @@ export type Database = {
           description: string | null
           id: string
           is_featured: boolean
+          moderation_required: boolean
           name: string
           perfume_volume_ml: number | null
           product_type: string
@@ -1460,6 +1553,7 @@ export type Database = {
           description?: string | null
           id?: string
           is_featured?: boolean
+          moderation_required?: boolean
           name: string
           perfume_volume_ml?: number | null
           product_type?: string
@@ -1481,6 +1575,7 @@ export type Database = {
           description?: string | null
           id?: string
           is_featured?: boolean
+          moderation_required?: boolean
           name?: string
           perfume_volume_ml?: number | null
           product_type?: string
@@ -2227,6 +2322,84 @@ export type Database = {
           },
         ]
       }
+      super_admin_bootstrap_claims: {
+        Row: {
+          claimed_at: string
+          expires_at: string
+          id: number
+          user_id: string
+        }
+        Insert: {
+          claimed_at?: string
+          expires_at: string
+          id?: number
+          user_id: string
+        }
+        Update: {
+          claimed_at?: string
+          expires_at?: string
+          id?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
+      super_admin_bootstrap_pending: {
+        Row: {
+          access_key_digest: string
+          access_key_salt: string
+          created_at: string
+          device_name: string
+          device_token_digest: string
+          expires_at: string
+          first_name: string
+          first_name_normalized: string
+          operation_id: string
+          user_id: string
+        }
+        Insert: {
+          access_key_digest: string
+          access_key_salt: string
+          created_at?: string
+          device_name: string
+          device_token_digest: string
+          expires_at: string
+          first_name: string
+          first_name_normalized: string
+          operation_id: string
+          user_id: string
+        }
+        Update: {
+          access_key_digest?: string
+          access_key_salt?: string
+          created_at?: string
+          device_name?: string
+          device_token_digest?: string
+          expires_at?: string
+          first_name?: string
+          first_name_normalized?: string
+          operation_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      super_admin_bootstrap_token_claims: {
+        Row: {
+          claimed_at: string
+          id: number
+          user_id: string
+        }
+        Insert: {
+          claimed_at?: string
+          id?: number
+          user_id: string
+        }
+        Update: {
+          claimed_at?: string
+          id?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
       super_admin_devices: {
         Row: {
           approved_at: string | null
@@ -2236,6 +2409,7 @@ export type Database = {
           id: string
           last_seen_at: string | null
           revoked_at: string | null
+          session_id: string | null
           status: string
           user_id: string
         }
@@ -2247,6 +2421,7 @@ export type Database = {
           id?: string
           last_seen_at?: string | null
           revoked_at?: string | null
+          session_id?: string | null
           status?: string
           user_id: string
         }
@@ -2258,6 +2433,7 @@ export type Database = {
           id?: string
           last_seen_at?: string | null
           revoked_at?: string | null
+          session_id?: string | null
           status?: string
           user_id?: string
         }
@@ -2299,75 +2475,57 @@ export type Database = {
         }
         Relationships: []
       }
-      super_admin_bootstrap_claims: {
-        Row: { id: number; user_id: string; claimed_at: string; expires_at: string }
-        Insert: { id?: number; user_id: string; claimed_at?: string; expires_at: string }
-        Update: { id?: number; user_id?: string; claimed_at?: string; expires_at?: string }
-        Relationships: []
-      }
-      super_admin_bootstrap_pending: {
+      super_admin_key_recovery_claims: {
         Row: {
-          user_id: string
-          operation_id: string
-          first_name: string
-          first_name_normalized: string
-          access_key_salt: string
-          access_key_digest: string
-          device_name: string
-          device_token_digest: string
-          created_at: string
+          claimed_at: string
+          consumed_at: string | null
           expires_at: string
+          operation_id: string
+          token_digest: string
+          user_id: string
         }
         Insert: {
-          user_id: string
-          operation_id: string
-          first_name: string
-          first_name_normalized: string
-          access_key_salt: string
-          access_key_digest: string
-          device_name: string
-          device_token_digest: string
-          created_at?: string
+          claimed_at?: string
+          consumed_at?: string | null
           expires_at: string
+          operation_id: string
+          token_digest: string
+          user_id: string
         }
         Update: {
-          user_id?: string
-          operation_id?: string
-          first_name?: string
-          first_name_normalized?: string
-          access_key_salt?: string
-          access_key_digest?: string
-          device_name?: string
-          device_token_digest?: string
-          created_at?: string
+          claimed_at?: string
+          consumed_at?: string | null
           expires_at?: string
+          operation_id?: string
+          token_digest?: string
+          user_id?: string
         }
         Relationships: []
       }
       super_admin_key_rotation_pending: {
         Row: {
-          user_id: string
-          operation_id: string
-          access_key_salt: string
           access_key_digest: string
+          access_key_salt: string
           created_at: string
           expires_at: string
+          operation_id: string
+          user_id: string
         }
         Insert: {
-          user_id: string
-          operation_id: string
-          access_key_salt: string
           access_key_digest: string
+          access_key_salt: string
           created_at?: string
           expires_at: string
+          operation_id: string
+          user_id: string
         }
         Update: {
-          user_id?: string
-          operation_id?: string
-          access_key_salt?: string
           access_key_digest?: string
+          access_key_salt?: string
           created_at?: string
           expires_at?: string
+          operation_id?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -2403,6 +2561,48 @@ export type Database = {
           },
           {
             foreignKeyName: "support_messages_ticket_id_fkey"
+            columns: ["ticket_id"]
+            isOneToOne: false
+            referencedRelation: "support_tickets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      support_ticket_events: {
+        Row: {
+          actor_id: string | null
+          created_at: string
+          event_type: string
+          id: string
+          metadata: Json
+          ticket_id: string
+        }
+        Insert: {
+          actor_id?: string | null
+          created_at?: string
+          event_type: string
+          id?: string
+          metadata?: Json
+          ticket_id: string
+        }
+        Update: {
+          actor_id?: string | null
+          created_at?: string
+          event_type?: string
+          id?: string
+          metadata?: Json
+          ticket_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "support_ticket_events_actor_id_fkey"
+            columns: ["actor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "support_ticket_events_ticket_id_fkey"
             columns: ["ticket_id"]
             isOneToOne: false
             referencedRelation: "support_tickets"
@@ -2464,48 +2664,6 @@ export type Database = {
           },
         ]
       }
-      support_ticket_events: {
-        Row: {
-          actor_id: string | null
-          created_at: string
-          event_type: string
-          id: string
-          metadata: Json
-          ticket_id: string
-        }
-        Insert: {
-          actor_id?: string | null
-          created_at?: string
-          event_type: string
-          id?: string
-          metadata?: Json
-          ticket_id: string
-        }
-        Update: {
-          actor_id?: string | null
-          created_at?: string
-          event_type?: string
-          id?: string
-          metadata?: Json
-          ticket_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "support_ticket_events_actor_id_fkey"
-            columns: ["actor_id"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "support_ticket_events_ticket_id_fkey"
-            columns: ["ticket_id"]
-            isOneToOne: false
-            referencedRelation: "support_tickets"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       system_settings: {
         Row: {
           description: string | null
@@ -2543,6 +2701,108 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      user_notification_preferences: {
+        Row: {
+          deliveries: boolean
+          delivery_assignments: boolean
+          delivery_pickups: boolean
+          delivery_completed: boolean
+          delivery_issues: boolean
+          kyc: boolean
+          messages: boolean
+          orders: boolean
+          payments: boolean
+          payouts: boolean
+          promotions: boolean
+          quiet_hours_end: string | null
+          quiet_hours_start: string | null
+          referrals: boolean
+          security: boolean
+          shop_updates: boolean
+          sound_enabled: boolean
+          support: boolean
+          system: boolean
+          team_tasks: boolean
+          updated_at: string
+          user_id: string
+          web_push_enabled: boolean
+        }
+        Insert: {
+          deliveries?: boolean
+          delivery_assignments?: boolean
+          delivery_pickups?: boolean
+          delivery_completed?: boolean
+          delivery_issues?: boolean
+          kyc?: boolean
+          messages?: boolean
+          orders?: boolean
+          payments?: boolean
+          payouts?: boolean
+          promotions?: boolean
+          quiet_hours_end?: string | null
+          quiet_hours_start?: string | null
+          referrals?: boolean
+          security?: boolean
+          shop_updates?: boolean
+          sound_enabled?: boolean
+          support?: boolean
+          system?: boolean
+          team_tasks?: boolean
+          updated_at?: string
+          user_id: string
+          web_push_enabled?: boolean
+        }
+        Update: {
+          deliveries?: boolean
+          delivery_assignments?: boolean
+          delivery_pickups?: boolean
+          delivery_completed?: boolean
+          delivery_issues?: boolean
+          kyc?: boolean
+          messages?: boolean
+          orders?: boolean
+          payments?: boolean
+          payouts?: boolean
+          promotions?: boolean
+          quiet_hours_end?: string | null
+          quiet_hours_start?: string | null
+          referrals?: boolean
+          security?: boolean
+          shop_updates?: boolean
+          sound_enabled?: boolean
+          support?: boolean
+          system?: boolean
+          team_tasks?: boolean
+          updated_at?: string
+          user_id?: string
+          web_push_enabled?: boolean
+        }
+        Relationships: []
+      }
+      user_push_tokens: {
+        Row: {
+          created_at: string
+          platform: string
+          token: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          platform: string
+          token: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          platform?: string
+          token?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       user_roles: {
         Row: {
@@ -2611,6 +2871,45 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      web_push_subscriptions: {
+        Row: {
+          auth: string
+          created_at: string
+          device_label: string | null
+          endpoint: string
+          expiration_time: string | null
+          id: string
+          last_seen_at: string
+          p256dh: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          auth: string
+          created_at?: string
+          device_label?: string | null
+          endpoint: string
+          expiration_time?: string | null
+          id?: string
+          last_seen_at?: string
+          p256dh: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          auth?: string
+          created_at?: string
+          device_label?: string | null
+          endpoint?: string
+          expiration_time?: string | null
+          id?: string
+          last_seen_at?: string
+          p256dh?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       whatsapp_connection: {
         Row: {
@@ -2773,61 +3072,42 @@ export type Database = {
       }
     }
     Functions: {
-      begin_super_admin_bootstrap: {
+      admin_analytics_snapshot: {
+        Args: { p_from: string; p_to: string }
+        Returns: Json
+      }
+      admin_approve_super_admin_device: {
+        Args: { p_device_id: string }
+        Returns: undefined
+      }
+      admin_finalize_payout: {
         Args: {
-          p_user_id: string
-          p_operation_id: string
-          p_first_name: string
-          p_first_name_normalized: string
-          p_access_key_salt: string
-          p_access_key_digest: string
-          p_device_name: string
-          p_device_token_digest: string
-          p_expires_at: string
+          p_action: string
+          p_payout_id: string
+          p_reason?: string
+          p_transfer_reference?: string
         }
-        Returns: boolean
-      }
-      begin_super_admin_key_rotation: {
-        Args: {
-          p_user_id: string
-          p_operation_id: string
-          p_access_key_salt: string
-          p_access_key_digest: string
-          p_expires_at: string
-        }
-        Returns: boolean
-      }
-      claim_super_admin_bootstrap: {
-        Args: { p_user_id: string; p_expires_at: string }
-        Returns: boolean
-      }
-      finalize_super_admin_bootstrap: {
-        Args: { p_user_id: string; p_operation_id: string }
-        Returns: string
-      }
-      finalize_super_admin_key_rotation: {
-        Args: { p_user_id: string; p_operation_id: string }
-        Returns: boolean
-      }
-      release_super_admin_bootstrap: {
-        Args: { p_user_id: string }
-        Returns: boolean
+        Returns: undefined
       }
       admin_finance_snapshot: { Args: never; Returns: Json }
+      admin_moderate_product: {
+        Args: { p_next_status: string; p_note?: string; p_product_id: string }
+        Returns: undefined
+      }
       admin_moderate_review: {
         Args: { p_note?: string; p_publish: boolean; p_review_id: string }
         Returns: undefined
       }
       admin_moderate_shop: {
-        Args: { p_next_status: string; p_note?: string | null; p_shop_id: string }
-        Returns: undefined
-      }
-      admin_moderate_product: {
-        Args: { p_next_status: string; p_note?: string | null; p_product_id: string }
+        Args: { p_next_status: string; p_note?: string; p_shop_id: string }
         Returns: undefined
       }
       admin_operations_snapshot: { Args: never; Returns: Json }
       admin_overview_snapshot: { Args: never; Returns: Json }
+      admin_revoke_super_admin_device: {
+        Args: { p_device_id: string }
+        Returns: undefined
+      }
       admin_set_associate_role: {
         Args: { p_enabled: boolean; p_note?: string; p_user_id: string }
         Returns: undefined
@@ -2853,20 +3133,44 @@ export type Database = {
         Args: { p_action: string; p_payout_id: string; p_reason?: string }
         Returns: undefined
       }
-      admin_finalize_payout: {
-        Args: {
-          p_action: string
-          p_payout_id: string
-          p_reason?: string | null
-          p_transfer_reference?: string | null
-        }
-        Returns: undefined
-      }
       admin_update_report: {
         Args: { p_action: string; p_note?: string; p_report_id: string }
         Returns: undefined
       }
       admin_user_directory: { Args: { p_limit?: number }; Returns: Json }
+      begin_super_admin_bootstrap: {
+        Args: {
+          p_access_key_digest: string
+          p_access_key_salt: string
+          p_device_name: string
+          p_device_token_digest: string
+          p_expires_at: string
+          p_first_name: string
+          p_first_name_normalized: string
+          p_operation_id: string
+          p_user_id: string
+        }
+        Returns: boolean
+      }
+      begin_super_admin_key_recovery: {
+        Args: {
+          p_expires_at: string
+          p_operation_id: string
+          p_token_digest: string
+          p_user_id: string
+        }
+        Returns: string
+      }
+      begin_super_admin_key_rotation: {
+        Args: {
+          p_access_key_digest: string
+          p_access_key_salt: string
+          p_expires_at: string
+          p_operation_id: string
+          p_user_id: string
+        }
+        Returns: boolean
+      }
       buyer_cancel_order: { Args: { p_order_id: string }; Returns: undefined }
       check_rate_limit: {
         Args: {
@@ -2875,6 +3179,18 @@ export type Database = {
           p_window_seconds: number
         }
         Returns: boolean
+      }
+      claim_super_admin_bootstrap: {
+        Args: { p_expires_at: string; p_user_id: string }
+        Returns: boolean
+      }
+      claim_super_admin_bootstrap_token: {
+        Args: { p_user_id: string }
+        Returns: boolean
+      }
+      claim_support_ticket: {
+        Args: { p_ticket_id: string }
+        Returns: undefined
       }
       create_guest_order:
         | {
@@ -2917,11 +3233,25 @@ export type Database = {
               p_product_id: string
               p_quantity: number
               p_tracking_token_hash: string
-              p_variant_label: string | null
+              p_variant_label: string
               p_website: string
             }
             Returns: Json
           }
+      create_guest_order_batch: {
+        Args: {
+          p_buyer_id: string
+          p_guest_address: string
+          p_guest_city: string
+          p_guest_name: string
+          p_guest_phone: string
+          p_idempotency_key: string
+          p_items: Json
+          p_tracking_token_hash: string
+          p_website: string
+        }
+        Returns: Json
+      }
       create_payment_intent: {
         Args: {
           p_idempotency_key: string
@@ -2974,8 +3304,29 @@ export type Database = {
       driver_update_delivery_status: {
         Args: {
           p_delivery_id: string
+          p_failure_reason: string
           p_status: Database["public"]["Enums"]["delivery_status"]
         }
+        Returns: boolean
+      }
+      finalize_super_admin_bootstrap: {
+        Args: { p_operation_id: string; p_user_id: string }
+        Returns: string
+      }
+      finalize_super_admin_bootstrap_without_device: {
+        Args: { p_operation_id: string; p_user_id: string }
+        Returns: boolean
+      }
+      finalize_super_admin_key_recovery: {
+        Args: {
+          p_operation_id: string
+          p_token_digest: string
+          p_user_id: string
+        }
+        Returns: boolean
+      }
+      finalize_super_admin_key_rotation: {
+        Args: { p_operation_id: string; p_user_id: string }
         Returns: boolean
       }
       finance_totals: { Args: never; Returns: Json }
@@ -2983,6 +3334,7 @@ export type Database = {
         Args: { p_order_number: string; p_tracking_token_hash: string }
         Returns: Json
       }
+      get_notification_push_secrets: { Args: never; Returns: Json }
       has_any_admin_role: { Args: never; Returns: boolean }
       has_role: {
         Args: { required_role: Database["public"]["Enums"]["user_role"] }
@@ -2992,6 +3344,14 @@ export type Database = {
       mark_notification_read: {
         Args: { p_notification_id: string }
         Returns: boolean
+      }
+      release_super_admin_bootstrap: {
+        Args: { p_user_id: string }
+        Returns: boolean
+      }
+      reply_to_support_ticket: {
+        Args: { p_body: string; p_ticket_id: string }
+        Returns: undefined
       }
       seller_cancel_order: { Args: { p_order_id: string }; Returns: undefined }
       seller_confirm_order: { Args: { p_order_id: string }; Returns: undefined }
@@ -3004,6 +3364,14 @@ export type Database = {
           p_order_id: string
         }
         Returns: number
+      }
+      staff_reply_to_support_ticket: {
+        Args: { p_body: string; p_ticket_id: string }
+        Returns: undefined
+      }
+      update_support_ticket: {
+        Args: { p_priority: string; p_status: string; p_ticket_id: string }
+        Returns: undefined
       }
     }
     Enums: {

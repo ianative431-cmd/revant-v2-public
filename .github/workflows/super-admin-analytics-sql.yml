@@ -1,0 +1,40 @@
+name: Validate Super Admin analytics SQL
+
+on:
+  pull_request:
+    paths:
+      - "supabase/migrations/20261130180000_admin_analytics_snapshot.sql"
+      - "tests/super-admin-analytics-snapshot.sql"
+      - ".github/workflows/super-admin-analytics-sql.yml"
+  push:
+    branches: [main]
+    paths:
+      - "supabase/migrations/20261130180000_admin_analytics_snapshot.sql"
+      - "tests/super-admin-analytics-snapshot.sql"
+      - ".github/workflows/super-admin-analytics-sql.yml"
+
+jobs:
+  postgres-17:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: revant_analytics_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d revant_analytics_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Apply schema, migration and integration assertions
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d revant_analytics_test -v ON_ERROR_STOP=1 -f tests/super-admin-analytics-snapshot.sql
