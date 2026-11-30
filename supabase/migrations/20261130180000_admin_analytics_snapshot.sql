@@ -14,7 +14,8 @@ declare
   v_previous_from timestamptz;
   v_result jsonb;
 begin
-  if not public.current_user_has_permission('users.view') then
+  if not public.current_user_has_permission('users.view')
+     or not public.has_role('super_admin'::public.user_role) then
     raise exception 'forbidden' using errcode = '42501';
   end if;
 

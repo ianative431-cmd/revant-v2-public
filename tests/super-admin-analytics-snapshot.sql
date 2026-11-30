@@ -14,6 +14,16 @@ EXCEPTION WHEN duplicate_object THEN NULL;
 END
 $roles$;
 
+CREATE TYPE public.user_role AS ENUM ('super_admin', 'admin');
+
+CREATE OR REPLACE FUNCTION public.has_role(required_role public.user_role)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+AS $fn$
+  SELECT coalesce(current_setting('app.analytics_role', true), '') = required_role::text;
+$fn$;
+
 CREATE OR REPLACE FUNCTION public.current_user_has_permission(p_permission_key text)
 RETURNS boolean
 LANGUAGE sql
@@ -102,6 +112,7 @@ INSERT INTO public.audit_logs (id, action, entity_type, created_at) VALUES
 
 BEGIN;
 SELECT set_config('app.analytics_permission', 'true', true);
+SELECT set_config('app.analytics_role', 'super_admin', true);
 
 DO $assert$
 DECLARE
@@ -147,6 +158,17 @@ END
 $permission$;
 
 SELECT set_config('app.analytics_permission', 'true', true);
+SELECT set_config('app.analytics_role', 'admin', true);
+DO $role_denial$
+BEGIN
+  PERFORM public.admin_analytics_snapshot('2026-11-01T00:00:00Z', '2026-12-01T00:00:00Z');
+  RAISE EXCEPTION 'non-Super-Admin role was not rejected';
+EXCEPTION WHEN insufficient_privilege THEN
+  NULL;
+END
+$role_denial$;
+
+SELECT set_config('app.analytics_role', 'super_admin', true);
 DO $bounds$
 BEGIN
   PERFORM public.admin_analytics_snapshot('2024-01-01T00:00:00Z', '2026-12-01T00:00:00Z');
