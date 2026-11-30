@@ -232,7 +232,7 @@ export default function NewProductForm({
           product_type: productType,
           size_stock: productType === "clothing" ? sizeStock : {},
           perfume_volume_ml: productType === "perfume" ? perfumeVolumeMl : null,
-          status: shopStatus === "active" ? "active" : "pending",
+          status: "pending",
           stock_quantity: productType === "clothing" ? Object.values(sizeStock).reduce((sum, qty) => sum + qty, 0) : Math.max(0, Number(formData.get("stockQuantity") ?? 0)),
           slug: name.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 60) + "-" + Date.now().toString(36),
         })
@@ -280,6 +280,11 @@ export default function NewProductForm({
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+      <p className="text-xs leading-relaxed text-[var(--brand-muted)]">
+        {shopStatus === "active"
+          ? "Ton annonce sera vérifiée par l’équipe Revant avant d’être visible sur le marché."
+          : "Ta boutique doit d’abord être validée. Ton annonce restera en attente jusque-là."}
+      </p>
       <section className="grid gap-3 rounded-2xl border border-[var(--brand-border)] bg-[var(--brand-bg)] p-4 text-sm font-medium" aria-label="Photos du produit">
         <p>Photos du produit (jusqu&apos;à 5)</p>
         <div className="flex flex-wrap gap-2">
@@ -379,7 +384,7 @@ export default function NewProductForm({
         disabled={status === "submitting"}
         className="bg-black text-white rounded-full py-3 text-sm font-medium disabled:opacity-50"
       >
-        {status === "submitting" ? "Publication..." : "Publier l'annonce"}
+        {status === "submitting" ? "Envoi..." : "Envoyer pour validation"}
       </button>
     </form>
   );
