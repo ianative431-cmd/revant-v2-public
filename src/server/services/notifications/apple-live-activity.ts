@@ -183,23 +183,25 @@ export async function sendAppleDeliveryAlertForDelivery(
       .select("buyer_id,order_number")
       .eq("id", delivery.order_id)
       .maybeSingle();
-    if (orderError || !order?.buyer_id) return;
+    if (orderError || !order) return;
 
-    const { data: existing } = await admin.from("notifications")
-      .select("id")
-      .eq("user_id", order.buyer_id)
-      .eq("type", "delivery")
-      .contains("data", { delivery_id: deliveryId })
-      .limit(1);
-    if (!existing?.length) {
-      const { error: notificationError } = await admin.from("notifications").insert({
-        user_id: order.buyer_id,
-        type: "delivery",
-        title,
-        body,
-        data: { kind: "delivery_status", delivery_id: deliveryId, order_id: delivery.order_id, order_number: String(order.order_number ?? ""), action_url: "/compte/commandes" },
-      });
-      if (notificationError) console.error("Revant delivery notification insert failed", notificationError.message);
+    if (order.buyer_id) {
+      const { data: existing } = await admin.from("notifications")
+        .select("id")
+        .eq("user_id", order.buyer_id)
+        .eq("type", "delivery")
+        .contains("data", { delivery_id: deliveryId })
+        .limit(1);
+      if (!existing?.length) {
+        const { error: notificationError } = await admin.from("notifications").insert({
+          user_id: order.buyer_id,
+          type: "delivery",
+          title,
+          body,
+          data: { kind: "delivery_status", delivery_id: deliveryId, order_id: delivery.order_id, order_number: String(order.order_number ?? ""), action_url: "/compte/commandes" },
+        });
+        if (notificationError) console.error("Revant delivery notification insert failed", notificationError.message);
+      }
     }
 
     const { data: orderItems } = await admin.from("order_items").select("shop_id").eq("order_id", delivery.order_id);
