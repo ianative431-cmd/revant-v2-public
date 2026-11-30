@@ -27,6 +27,8 @@ test("analytics interface has date filters, global search, operational and geogr
   assert.match(dashboard, /Rechercher un produit, une boutique, une catégorie, un pays, une ville/);
   assert.match(dashboard, /operations/);
   assert.match(dashboard, /geography/);
+  assert.match(dashboard, /methodology/);
+  assert.match(dashboard, /Définition des indicateurs/);
   assert.match(dashboard, /Exporter CSV/);
   assert.match(dashboard, /new Blob/);
 });

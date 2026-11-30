@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
 import {
-  Activity, ArrowDownRight, ArrowUpRight, BarChart3, Boxes, Building2, CalendarDays, Download,
+  Activity, ArrowDownRight, ArrowUpRight, BarChart3, BookOpen, Boxes, Building2, CalendarDays, Download,
   Clock3, Globe2, Package, Search, ShieldAlert, ShoppingCart, Store, Users, Wallet, X,
   type LucideIcon,
 } from "lucide-react";
@@ -148,6 +148,7 @@ export default function AnalyticsDashboard({ snapshot, range, fromDate, toDate }
     { id: "catalog", label: "Catalogue & boutiques", icon: Store },
     { id: "operations", label: "Opérations", icon: ShieldAlert },
     { id: "geography", label: "Géographie", icon: Globe2 },
+    { id: "methodology", label: "Méthodologie", icon: BookOpen },
   ];
   const periodLabel = `${dateLabel(snapshot.period.from)} — ${dateLabel(snapshot.period.to)}`;
 
@@ -336,6 +337,40 @@ export default function AnalyticsDashboard({ snapshot, range, fromDate, toDate }
             {snapshot.activity.length === 0 ? <div className="sa-empty-state"><ShieldAlert size={24} /><strong>Aucune action journalisée sur cette période</strong></div> : <div className="space-y-3">{snapshot.activity.map((item, index) => <div key={`${item.createdAt}-${index}`} className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--sa-border)] pb-3 last:border-0"><div><p className="text-sm font-semibold text-[var(--sa-text)]">{statusLabel(item.action)}</p><p className="mt-1 text-[10px] text-[var(--sa-muted)]">{item.entity} · {item.action}</p></div><time className="text-[10px] text-[var(--sa-muted)]">{new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeStyle: "short" }).format(new Date(item.createdAt))}</time></div>)}</div>}
           </Panel>
         </>
+      )}
+
+      {activeTab === "methodology" && (
+        <section className="grid gap-4 xl:grid-cols-2">
+          <Panel title="Définition des indicateurs" description="Comment interpréter chaque chiffre présenté dans cette console." accent="blue">
+            <dl className="space-y-3 text-xs">
+              {[
+                ["Utilisateurs", "Nombre de profils créés pendant la période ; le total enregistré est affiché séparément."],
+                ["Boutiques et produits", "Créations sur la période ; les compteurs actifs correspondent au statut actuel « actif »."],
+                ["Commandes", "Commandes créées pendant la période, quel que soit leur statut final."],
+                ["Paiements réglés", "Paiements au statut « paid » dont paid_at se situe dans la période sélectionnée."],
+                ["Montants par devise", "Sommes des paiements réglés, ventilées par devise. Aucun taux de change ni frais n'est appliqué."],
+                ["Flux quotidien", "Nombre de créations par jour ; les paiements sont comptés à leur date de règlement."],
+                ["Géographie", "Pays et villes issus des profils et boutiques créés dans la période, sans adresse personnelle."],
+                ["États opérationnels", "Répartition actuelle des statuts ; ces compteurs ne sont pas limités à la période."],
+                ["Catégories et boutiques", "Catégories et tailles de catalogue cumulées ; les articles commandés par boutique sont comptés sur la période."],
+                ["Produits récents", "Les 12 derniers produits enregistrés, avec prix, statut et stock déclaré lorsqu'il existe."],
+              ].map(([label, description]) => <div key={label} className="border-b border-[var(--sa-border)] pb-3 last:border-0"><dt className="font-bold text-[var(--sa-text)]">{label}</dt><dd className="mt-1 leading-relaxed text-[var(--sa-muted)]">{description}</dd></div>)}
+            </dl>
+          </Panel>
+          <Panel title="Limites et prochaines mesures" description="Ce que la plateforme ne mesure pas encore et ce qu'il faudra instrumenter avant de l'afficher." accent="amber">
+            <div className="space-y-3">
+              {[
+                ["Trafic", "Visites, visiteurs uniques, sources d'acquisition et pages consultées."],
+                ["Recherche", "Termes saisis, nombre de recherches, résultats sans correspondance et taux de clic sur résultat."],
+                ["Conversion", "Entonnoir visite → fiche produit → panier → commande → paiement réglé."],
+                ["Rétention", "Cohortes d'utilisateurs, réachat, fréquence et délai avant la deuxième commande."],
+                ["Performance commerciale", "Panier moyen, ventes nettes, remboursements, commissions et marge par devise."],
+                ["Logistique", "Délais réels de préparation et livraison, retards, échecs et coûts par zone."],
+              ].map(([label, description]) => <div key={label} className="rounded-xl border border-[var(--sa-border)] bg-[var(--sa-surface-strong)] p-3"><p className="text-xs font-bold text-[var(--sa-warning)]">{label} · Non mesuré</p><p className="mt-1 text-xs leading-relaxed text-[var(--sa-muted)]">{description}</p></div>)}
+              <p className="rounded-xl border border-[var(--sa-border)] p-3 text-[11px] leading-relaxed text-[var(--sa-muted)]">La recherche située en haut de cette page filtre les listes analytiques affichées. Elle ne collecte ni ne conserve les requêtes de recherche effectuées par les clients sur la marketplace.</p>
+            </div>
+          </Panel>
+        </section>
       )}
 
       {activeTab === "geography" && (
