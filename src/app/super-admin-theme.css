@@ -21,10 +21,38 @@
   --brand-shadow: 0 12px 32px rgba(0, 0, 0, .28);
 }
 
+/* Defaults preserve the existing non-Super-Admin dashboard appearance. */
+.revant-admin-panel {
+  border: 1px solid rgba(72, 83, 48, .15);
+  background: #FFFFFF;
+}
+.revant-admin-panel-title { color: #203426; }
+.revant-admin-panel-link { color: #687650; }
+.revant-admin-task { background: #F5F6F2; color: #171013; }
+.revant-admin-task-label { color: rgba(72, 83, 48, .75); }
+.revant-admin-task-value { color: #171013; }
+.revant-admin-product-placeholder { background: #F1F0EC; }
+.revant-admin-product-initial { color: #687650; }
+.revant-admin-primary-text { color: #171013; }
+.revant-admin-muted-text { color: rgba(0, 0, 0, .45); }
+.revant-admin-row-divider { border-color: rgba(0, 0, 0, .05); }
+:root {
+  --revant-admin-chart-accent: #687650;
+  --revant-admin-chart-muted: #777777;
+  --revant-admin-tooltip-bg: #171013;
+  --revant-admin-tooltip-border: #485330;
+  --revant-admin-tooltip-text: #FFFFFF;
+}
+
 .revant-super-admin-theme {
   min-height: 100vh;
   background: var(--brand-bg);
   color: var(--brand-text);
+  --revant-admin-chart-accent: #65B8FF;
+  --revant-admin-chart-muted: #9AAABD;
+  --revant-admin-tooltip-bg: #131B27;
+  --revant-admin-tooltip-border: #2A394B;
+  --revant-admin-tooltip-text: #E7EDF5;
 }
 
 .revant-super-admin-theme .revant-admin-sidebar,
@@ -41,6 +69,32 @@
   border-color: var(--brand-border) !important;
   border-left-color: var(--brand-accent) !important;
   background: var(--brand-surface) !important;
+}
+
+.revant-super-admin-theme .revant-admin-panel {
+  border-color: var(--brand-border);
+  background: var(--brand-surface);
+}
+.revant-super-admin-theme .revant-admin-panel-title,
+.revant-super-admin-theme .revant-admin-primary-text,
+.revant-super-admin-theme .revant-admin-task-value {
+  color: var(--brand-text);
+}
+.revant-super-admin-theme .revant-admin-panel-link,
+.revant-super-admin-theme .revant-admin-muted-text,
+.revant-super-admin-theme .revant-admin-task-label {
+  color: var(--brand-muted);
+}
+.revant-super-admin-theme .revant-admin-task,
+.revant-super-admin-theme .revant-admin-product-placeholder {
+  border: 1px solid var(--brand-border);
+  background: var(--brand-surface-soft);
+}
+.revant-super-admin-theme .revant-admin-product-initial {
+  color: var(--brand-accent);
+}
+.revant-super-admin-theme .revant-admin-row-divider {
+  border-color: var(--brand-border);
 }
 
 .revant-super-admin-theme .bg-white {
