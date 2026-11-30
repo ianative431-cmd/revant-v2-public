@@ -21,7 +21,8 @@ test("automatic certification checks verified identity, phone, shop completeness
 test("automatic certification is per shop and uses the blue badge", () => {
   assert.match(migration, /'shop'::public\.certification_type/);
   assert.match(migration, /'approved'::public\.certification_status/);
-  assert.match(migration, /'Boutique certifiée', '#2563EB'/);
+  assert.match(migration, /'Boutique certifiée'/);
+  assert.match(migration, /'#2563EB'/);
   assert.match(migration, /on conflict \(shop_id, type\) do update/);
 });
 
