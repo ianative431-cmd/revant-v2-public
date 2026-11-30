@@ -33,6 +33,11 @@
   --sa-chart-grid: rgba(180, 197, 218, .16);
   --sa-tooltip-bg: #0B1729;
   --sa-sidebar: #0B1729;
+  --sa-series-users: #38BDF8;
+  --sa-series-shops: #A78BFA;
+  --sa-series-products: #2DD4BF;
+  --sa-series-orders: #FBBF24;
+  --sa-series-payments: #FB7185;
 }
 
 .revant-super-admin-theme[data-super-admin-mode="light"] {
@@ -64,11 +69,18 @@
   --sa-violet: #6D28D9;
   --sa-teal: #047857;
   --sa-warning: #B45309;
-  --sa-positive: #047857;
-  --sa-danger: #BE123C;
+  --sa-positive: #065F46;
+  --sa-teal: #065F46;
+  --sa-warning: #92400E;
+  --sa-danger: #9F1239;
   --sa-chart-grid: rgba(51, 76, 108, .15);
   --sa-tooltip-bg: #FFFFFF;
   --sa-sidebar: #10233D;
+  --sa-series-users: #0369A1;
+  --sa-series-shops: #6D28D9;
+  --sa-series-products: #065F46;
+  --sa-series-orders: #92400E;
+  --sa-series-payments: #9F1239;
 }
 
 .revant-super-admin-theme {
