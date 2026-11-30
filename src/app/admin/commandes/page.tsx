@@ -2,12 +2,13 @@ import Link from "next/link";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { requirePermission } from "@/server/auth/roles";
 
-const STATUS_LABEL:Record<string,string>={
+type OrderStatus="pending"|"confirmed"|"processing"|"ready_for_delivery"|"shipped"|"delivered"|"cancelled"|"refunded"|"disputed";
+const STATUS_LABEL:Record<OrderStatus,string>={
  pending:"En attente",confirmed:"Confirmée",processing:"En préparation",
  ready_for_delivery:"Prête pour livraison",shipped:"Expédiée",delivered:"Livrée",
  cancelled:"Annulée",refunded:"Remboursée",disputed:"En litige"
 };
-const STATUS_OPTIONS=Object.keys(STATUS_LABEL);
+const STATUS_OPTIONS=Object.keys(STATUS_LABEL) as OrderStatus[];
 
 type OrderRow={
  id:string;order_number:string;status:string;total_amount:number;currency:string;created_at:string;
@@ -26,7 +27,7 @@ export default async function AdminCommandesPage({searchParams}:{searchParams?:P
  await requirePermission("support.manage");
  const params=await searchParams;
  const q=(params?.q??"").trim().slice(0,60);
- const selectedStatus=STATUS_OPTIONS.includes(params?.status??"")?(params?.status as keyof typeof STATUS_LABEL):"";
+ const selectedStatus:OrderStatus|""=STATUS_OPTIONS.includes(params?.status as OrderStatus)?(params?.status as OrderStatus):"";
  const supabase=createSupabaseAdminClient();
  let query=supabase.from("orders").select("id,order_number,status,total_amount,currency,created_at,order_items(product_name,variant_label,shops(name))").order("created_at",{ascending:false}).limit(200);
  if(q)query=query.ilike("order_number","%"+q+"%");
@@ -48,7 +49,7 @@ export default async function AdminCommandesPage({searchParams}:{searchParams?:P
    const first=order.order_items?.[0];
    const extra=Math.max(0,(order.order_items?.length??0)-1);
    return <article key={order.id} className="sa-panel flex flex-col gap-3 rounded-2xl border p-4 sm:flex-row sm:items-center sm:justify-between">
-    <div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><p className="text-sm font-bold">{order.order_number}</p><span className={"rounded-full px-2.5 py-1 text-[11px] font-semibold "+statusClass(order.status)}>{STATUS_LABEL[order.status]??order.status}</span></div><p className="mt-1 truncate text-sm text-[var(--sa-text)]">{first?.product_name??"Article indisponible"}{first?.variant_label?" · "+first.variant_label:""}{extra>0?" · +"+extra+" article(s)":""}</p><p className="mt-1 text-xs text-[var(--sa-muted)]">{first?.shops?.name??"Boutique"} · {date(order.created_at)}</p></div>
+    <div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><p className="text-sm font-bold">{order.order_number}</p><span className={"rounded-full px-2.5 py-1 text-[11px] font-semibold "+statusClass(order.status)}>{STATUS_LABEL[order.status as OrderStatus]??order.status}</span></div><p className="mt-1 truncate text-sm text-[var(--sa-text)]">{first?.product_name??"Article indisponible"}{first?.variant_label?" · "+first.variant_label:""}{extra>0?" · +"+extra+" article(s)":""}</p><p className="mt-1 text-xs text-[var(--sa-muted)]">{first?.shops?.name??"Boutique"} · {date(order.created_at)}</p></div>
     <div className="flex items-center justify-between gap-3 sm:justify-end"><strong className="whitespace-nowrap text-sm">{money(Number(order.total_amount),order.currency)}</strong><Link href={"/admin/commandes/"+order.id} className="sa-outline-button whitespace-nowrap">Voir le détail</Link></div>
    </article>;
   })}</div>}
