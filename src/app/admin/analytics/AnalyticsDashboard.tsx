@@ -85,8 +85,8 @@ function MetricCard({ title, value, total, change, caption, icon: Icon, tone = "
       <p className="mt-4 text-3xl font-extrabold tracking-tight tabular-nums text-[var(--sa-text)]">{formatCount(value)}</p>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
         <span className="text-[11px] text-[var(--sa-muted)]">{caption}</span>
-        <span className={`sa-change ${positive ? "sa-change-up" : "sa-change-down"}`}>
-          {positive ? <ArrowUpRight size={13} /> : <ArrowDownRight size={13} />}
+        <span className={`sa-change ${change === 0 ? "sa-change-neutral" : positive ? "sa-change-up" : "sa-change-down"}`}>
+          {change === 0 ? null : positive ? <ArrowUpRight size={13} /> : <ArrowDownRight size={13} />}
           {formatCount(Math.abs(change))}
         </span>
       </div>

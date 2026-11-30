@@ -125,7 +125,7 @@ begin
         'id', id, 'name', name, 'status', status,
         'products', products, 'orderItems', order_items,
         'city', city, 'country', country_code
-      ) order by products desc, items_sold desc)
+      ) order by products desc, order_items desc)
       from (
         select s.id, s.name, s.status::text as status, s.city, s.country_code,
           count(distinct p.id) as products,
