@@ -1,95 +1,56 @@
+import Link from "next/link";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { requirePermission } from "@/server/auth/roles";
 
-const STATUS_LABEL: Record<string, string> = {
-  pending: "En attente",
-  confirmed: "Confirmée",
-  processing: "En préparation",
-  ready_for_delivery: "Prête pour livraison",
-  shipped: "Expédiée",
-  delivered: "Livrée",
-  cancelled: "Annulée",
-  refunded: "Remboursée",
-  disputed: "En litige",
+const STATUS_LABEL:Record<string,string>={
+ pending:"En attente",confirmed:"Confirmée",processing:"En préparation",
+ ready_for_delivery:"Prête pour livraison",shipped:"Expédiée",delivered:"Livrée",
+ cancelled:"Annulée",refunded:"Remboursée",disputed:"En litige"
 };
+const STATUS_OPTIONS=Object.keys(STATUS_LABEL);
 
-type OrderRow = {
-  id: string;
-  order_number: string;
-  status: string;
-  total_amount: number;
-  currency: string;
-  created_at: string;
-  order_items: { product_name: string; variant_label: string | null; shops: { name: string } | null }[];
+type OrderRow={
+ id:string;order_number:string;status:string;total_amount:number;currency:string;created_at:string;
+ order_items:{product_name:string;variant_label:string|null;shops:{name:string}|null}[];
 };
+function money(value:number,currency:string){return new Intl.NumberFormat("fr-FR",{maximumFractionDigits:currency==="XOF"?0:2}).format(value)+" "+currency;}
+function date(value:string){return new Date(value).toLocaleDateString("fr-FR",{timeZone:"Africa/Niamey"});}
+function statusClass(status:string){
+ if(status==="delivered")return "bg-emerald-50 text-emerald-800";
+ if(status==="cancelled"||status==="refunded"||status==="disputed")return "bg-red-50 text-red-800";
+ if(status==="pending")return "bg-amber-50 text-amber-900";
+ return "bg-neutral-100 text-neutral-800";
+}
 
-export default async function AdminCommandesPage() {
-  await requirePermission("support.manage");
+export default async function AdminCommandesPage({searchParams}:{searchParams?:Promise<{q?:string;status?:string}>}){
+ await requirePermission("support.manage");
+ const params=await searchParams;
+ const q=(params?.q??"").trim().slice(0,60);
+ const selectedStatus=STATUS_OPTIONS.includes(params?.status??"")?params?.status??"": "";
+ const supabase=createSupabaseAdminClient();
+ let query=supabase.from("orders").select("id,order_number,status,total_amount,currency,created_at,order_items(product_name,variant_label,shops(name))").order("created_at",{ascending:false}).limit(200);
+ if(q)query=query.ilike("order_number","%"+q+"%");
+ if(selectedStatus)query=query.eq("status",selectedStatus);
+ const {data,error}=await query;
+ if(error)throw new Error("Impossible de charger les commandes administratives.");
+ const orders=(data??[]) as unknown as OrderRow[];
 
-  // Le client privilégié est utilisé uniquement après le contrôle serveur
-  // support.manage. Le client normal ne peut lire que les commandes acheteur/vendeur
-  // via les politiques RLS et faisait donc apparaître une liste vide côté admin.
-  const supabase = createSupabaseAdminClient();
-  const { data, error } = await supabase
-    .from("orders")
-    .select(
-      "id, order_number, status, total_amount, currency, created_at, order_items(product_name, variant_label, shops(name))"
-    )
-    .order("created_at", { ascending: false })
-    .limit(200)
-    .returns<OrderRow[]>();
-
-  if (error) throw new Error("Impossible de charger les commandes administratives.");
-  const orders = data ?? [];
-
-  return (
-    <div>
-      <h1 className="text-xl font-bold mb-1">Commandes</h1>
-      <p className="text-sm text-black/60 mb-6">
-        {orders.length} commande{orders.length > 1 ? "s" : ""} (200 plus récentes) — suivi opérationnel.
-        Le statut de commande ne constitue pas une preuve de paiement.
-      </p>
-
-      {orders.length === 0 ? (
-        <p className="text-sm text-black/40 bg-white rounded-2xl p-6 text-center">
-          Aucune commande pour l&apos;instant.
-        </p>
-      ) : (
-        <div className="flex flex-col gap-3">
-          {orders.map((order) => {
-            const firstItem = order.order_items[0];
-            const extraCount = order.order_items.length - 1;
-            return (
-              <div key={order.id} className="bg-white rounded-2xl p-4 flex items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="text-sm font-medium truncate">
-                    {firstItem?.product_name ?? "Article indisponible"}
-                    {firstItem?.variant_label ? " · Taille : " + firstItem.variant_label : ""}
-                    {extraCount > 0 ? " +" + extraCount : ""}
-                  </p>
-                  <p className="text-xs text-black/50 mt-0.5">
-                    {firstItem?.shops?.name ?? "Boutique"} ·{" "}
-                    {order.total_amount.toLocaleString("fr-FR")} {order.currency} ·{" "}
-                    {new Date(order.created_at).toLocaleDateString("fr-FR")}
-                  </p>
-                </div>
-                <span
-                  className={
-                    "text-[11px] shrink-0 rounded-full px-2 py-1 " +
-                    (order.status === "delivered"
-                      ? "bg-black text-white"
-                      : order.status === "cancelled" || order.status === "disputed"
-                        ? "bg-red-50 text-red-600"
-                        : "bg-black/5 text-black/60")
-                  }
-                >
-                  {STATUS_LABEL[order.status] ?? order.status}
-                </span>
-              </div>
-            );
-          })}
-        </div>
-      )}
-    </div>
-  );
+ return <section className="space-y-5">
+  <header className="sa-page-heading"><h1>Commandes</h1><p>Recherche et suivi des commandes enregistrées. Le statut d’une commande n’est jamais considéré comme une preuve de paiement.</p></header>
+  <form method="get" className="sa-panel grid gap-3 rounded-2xl border p-4 sm:grid-cols-[minmax(0,1fr)_220px_auto_auto] sm:items-end">
+   <label className="block space-y-1.5"><span className="text-xs font-semibold">Numéro de commande</span><input name="q" defaultValue={q} maxLength={60} placeholder="Ex. RV-2026-0001" className="sa-filter-input w-full"/></label>
+   <label className="block space-y-1.5"><span className="text-xs font-semibold">Statut</span><select name="status" defaultValue={selectedStatus} className="sa-filter-input w-full"><option value="">Tous les statuts</option>{STATUS_OPTIONS.map(status=><option key={status} value={status}>{STATUS_LABEL[status]}</option>)}</select></label>
+   <button type="submit" className="sa-primary-button rounded-lg px-4 py-2.5 text-xs font-bold">Filtrer</button>
+   <Link href="/admin/commandes" className="sa-outline-button text-center">Réinitialiser</Link>
+  </form>
+  <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-sm font-semibold">{orders.length} commande{orders.length>1?"s":""} affichée{orders.length>1?"s":""}</p><p className="text-xs text-[var(--sa-muted)]">200 résultats maximum par recherche</p></div>
+  {orders.length===0?<p className="sa-panel rounded-2xl border p-6 text-sm text-[var(--sa-muted)]">Aucune commande ne correspond à ces filtres.</p>:<div className="grid gap-3">{orders.map(order=>{
+   const first=order.order_items?.[0];
+   const extra=Math.max(0,(order.order_items?.length??0)-1);
+   return <article key={order.id} className="sa-panel flex flex-col gap-3 rounded-2xl border p-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><p className="text-sm font-bold">{order.order_number}</p><span className={"rounded-full px-2.5 py-1 text-[11px] font-semibold "+statusClass(order.status)}>{STATUS_LABEL[order.status]??order.status}</span></div><p className="mt-1 truncate text-sm text-[var(--sa-text)]">{first?.product_name??"Article indisponible"}{first?.variant_label?" · "+first.variant_label:""}{extra>0?" · +"+extra+" article(s)":""}</p><p className="mt-1 text-xs text-[var(--sa-muted)]">{first?.shops?.name??"Boutique"} · {date(order.created_at)}</p></div>
+    <div className="flex items-center justify-between gap-3 sm:justify-end"><strong className="whitespace-nowrap text-sm">{money(Number(order.total_amount),order.currency)}</strong><Link href={"/admin/commandes/"+order.id} className="sa-outline-button whitespace-nowrap">Voir le détail</Link></div>
+   </article>;
+  })}</div>}
+ </section>;
 }
