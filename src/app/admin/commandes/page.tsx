@@ -26,7 +26,7 @@ export default async function AdminCommandesPage({searchParams}:{searchParams?:P
  await requirePermission("support.manage");
  const params=await searchParams;
  const q=(params?.q??"").trim().slice(0,60);
- const selectedStatus=STATUS_OPTIONS.includes(params?.status??"")?params?.status??"": "";
+ const selectedStatus=STATUS_OPTIONS.includes(params?.status??"")?(params?.status as keyof typeof STATUS_LABEL):"";
  const supabase=createSupabaseAdminClient();
  let query=supabase.from("orders").select("id,order_number,status,total_amount,currency,created_at,order_items(product_name,variant_label,shops(name))").order("created_at",{ascending:false}).limit(200);
  if(q)query=query.ilike("order_number","%"+q+"%");
@@ -36,7 +36,7 @@ export default async function AdminCommandesPage({searchParams}:{searchParams?:P
  const orders=(data??[]) as unknown as OrderRow[];
 
  return <section className="space-y-5">
-  <header className="sa-page-heading"><h1>Commandes</h1><p>Recherche et suivi des commandes enregistrées. Le statut d’une commande n’est jamais considéré comme une preuve de paiement.</p></header>
+  <header className="sa-page-heading"><h1>Commandes</h1><p>Recherche et suivi des commandes enregistrées. Le statut d’une commande ne constitue pas une preuve de paiement.</p></header>
   <form method="get" className="sa-panel grid gap-3 rounded-2xl border p-4 sm:grid-cols-[minmax(0,1fr)_220px_auto_auto] sm:items-end">
    <label className="block space-y-1.5"><span className="text-xs font-semibold">Numéro de commande</span><input name="q" defaultValue={q} maxLength={60} placeholder="Ex. RV-2026-0001" className="sa-filter-input w-full"/></label>
    <label className="block space-y-1.5"><span className="text-xs font-semibold">Statut</span><select name="status" defaultValue={selectedStatus} className="sa-filter-input w-full"><option value="">Tous les statuts</option>{STATUS_OPTIONS.map(status=><option key={status} value={status}>{STATUS_LABEL[status]}</option>)}</select></label>
