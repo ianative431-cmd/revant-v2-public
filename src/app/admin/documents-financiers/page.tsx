@@ -7,7 +7,7 @@ export const dynamic="force-dynamic";
 
 type DocumentRow={
  id:string;order_id:string;document_type:string;document_number:string;issued_at:string;
- verification_revoked_at:string|null;revocation_reason:string|null;
+ verification_revoked_at:string|null;verification_token_hash:string|null;revocation_reason:string|null;
 };
 type OrderRow={id:string;order_number:string;status:string;total_amount:number;currency:string;created_at:string};
 type PaidSummary={amount:number;currency:string;count:number};
@@ -24,7 +24,7 @@ export default async function AdminDocumentsFinanciersPage(){
  const isSuperAdmin=await getCurrentUserRole()==="super_admin";
  const admin=createSupabaseAdminClient();
  const [{data:documents,error:documentsError},{data:paidPayments,error:paymentsError}]=await Promise.all([
-  admin.from("receipt_documents").select("id,order_id,document_type,document_number,issued_at,verification_revoked_at,revocation_reason").order("issued_at",{ascending:false}).limit(200),
+  admin.from("receipt_documents").select("id,order_id,document_type,document_number,issued_at,verification_revoked_at,verification_token_hash,revocation_reason").order("issued_at",{ascending:false}).limit(200),
   admin.from("payments").select("order_id,amount,currency").eq("status","paid").limit(1000)
  ]);
  if(documentsError)throw new Error("Impossible de charger le registre des reçus et factures.");
@@ -39,9 +39,7 @@ export default async function AdminDocumentsFinanciersPage(){
   paidByOrder.set(payment.order_id,current);
  }
  const orderIds=[...paidByOrder.keys()];
- const {data:orders,error:ordersError}=orderIds.length?await admin.from("orders")
-  .select("id,order_number,status,total_amount,currency,created_at")
-  .in("id",orderIds).order("created_at",{ascending:false}).limit(300):{data:[],error:null};
+ const {data:orders,error:ordersError}=orderIds.length?await admin.from("orders").select("id,order_number,status,total_amount,currency,created_at").in("id",orderIds).order("created_at",{ascending:false}).limit(300):{data:[],error:null};
  if(ordersError)throw new Error("Impossible de charger les commandes payées.");
 
  const existingOrderIds=new Set((documents??[]).filter(document=>document.document_type==="receipt").map(document=>document.order_id));
@@ -53,7 +51,7 @@ export default async function AdminDocumentsFinanciersPage(){
  });
 
  return <section className="revant-admin-documents space-y-6">
-  <header className="sa-page-heading"><h1>Reçus et factures</h1><p>Registre des documents financiers immuables. Les reçus sont émis uniquement après vérification du montant payé et restent accessibles dans un stockage privé.</p></header>
+  <header className="sa-page-heading"><h1>Reçus et factures</h1><p>Registre des documents financiers immuables. Les reçus sont émis uniquement après vérification du montant payé et conservés dans un stockage privé.</p></header>
 
   {isSuperAdmin&&<section className="sa-panel rounded-2xl border p-5">
    <div className="flex flex-wrap items-end justify-between gap-3"><div><h2 className="text-base font-bold">Commandes éligibles à un reçu</h2><p className="mt-1 text-xs text-[var(--sa-muted)]">Une commande apparaît ici lorsque les paiements marqués « payés » correspondent exactement au total de la commande.</p></div><span className="rounded-full bg-orange-50 px-3 py-1 text-xs font-bold text-orange-900">{eligibleOrders.length} à traiter</span></div>
@@ -63,7 +61,7 @@ export default async function AdminDocumentsFinanciersPage(){
 
   <section className="sa-panel overflow-hidden rounded-2xl border">
    <div className="border-b border-[var(--sa-border)] p-5"><h2 className="text-base font-bold">Registre des documents émis</h2><p className="mt-1 text-xs text-[var(--sa-muted)]">{(documents??[]).length} document{(documents??[]).length>1?"s":""} · 200 plus récents maximum</p></div>
-   {(documents??[]).length===0?<p className="p-6 text-sm text-[var(--sa-muted)]">Aucun reçu ou facture n’a encore été émis.</p>:<div className="overflow-x-auto"><table className="w-full min-w-[720px] text-left text-sm"><thead className="bg-[var(--sa-bg)] text-xs text-[var(--sa-muted)]"><tr><th className="px-4 py-3">Numéro</th><th className="px-4 py-3">Type</th><th className="px-4 py-3">Commande</th><th className="px-4 py-3">Émis le</th><th className="px-4 py-3">Authenticité</th><th className="px-4 py-3">Document</th></tr></thead><tbody>{(documents as DocumentRow[]).map(document=><tr key={document.id} className="border-t border-[var(--sa-border)]"><td className="px-4 py-3 font-mono text-xs font-semibold">{document.document_number}</td><td className="px-4 py-3">{document.document_type==="receipt"?"Reçu":"Facture"}</td><td className="px-4 py-3 font-mono text-xs">{document.order_id.slice(0,8)}</td><td className="px-4 py-3 text-xs">{date(document.issued_at)}</td><td className="px-4 py-3"><span className={document.verification_revoked_at?"text-red-700":"text-emerald-800"}>{document.verification_revoked_at?"Vérification révoquée":"Valide"}</span></td><td className="px-4 py-3"><Link className="font-semibold text-[var(--sa-accent)] underline underline-offset-2" href={`/api/admin/receipts/${document.id}/pdf`}>Télécharger PDF</Link></td></tr>)}</tbody></table></div>}
+   {(documents??[]).length===0?<p className="p-6 text-sm text-[var(--sa-muted)]">Aucun reçu ou facture n’a encore été émis.</p>:<div className="overflow-x-auto"><table className="w-full min-w-[760px] text-left text-sm"><thead className="bg-[var(--sa-bg)] text-xs text-[var(--sa-muted)]"><tr><th className="px-4 py-3">Numéro</th><th className="px-4 py-3">Type</th><th className="px-4 py-3">Commande</th><th className="px-4 py-3">Émis le</th><th className="px-4 py-3">Vérification</th><th className="px-4 py-3">Document</th></tr></thead><tbody>{(documents as DocumentRow[]).map(document=><tr key={document.id} className="border-t border-[var(--sa-border)]"><td className="px-4 py-3 font-mono text-xs font-semibold">{document.document_number}</td><td className="px-4 py-3">{document.document_type==="receipt"?"Reçu":"Facture"}</td><td className="px-4 py-3 font-mono text-xs">{document.order_id.slice(0,8)}</td><td className="px-4 py-3 text-xs">{date(document.issued_at)}</td><td className="px-4 py-3"><span className={document.verification_revoked_at?"text-red-700":document.verification_token_hash?"text-emerald-800":"text-amber-800"}>{document.verification_revoked_at?"Révoquée":document.verification_token_hash?"Vérifiable":"Non configurée"}</span></td><td className="px-4 py-3"><Link className="font-semibold text-[var(--sa-accent)] underline underline-offset-2" href={`/api/admin/receipts/${document.id}/pdf`}>Télécharger PDF</Link></td></tr>)}</tbody></table></div>}
   </section>
  </section>;
 }
