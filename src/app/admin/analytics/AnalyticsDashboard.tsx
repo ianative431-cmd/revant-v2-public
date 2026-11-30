@@ -49,6 +49,10 @@ const AnalyticsCharts = dynamic(() => import("./AnalyticsCharts"), {
 const formatCount = (value: number) => Number(value ?? 0).toLocaleString("fr-FR");
 const formatMoney = (value: number, currency: string) => `${Number(value ?? 0).toLocaleString("fr-FR", { maximumFractionDigits: 0 })} ${currency}`;
 const dateLabel = (value: string) => new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "short", year: "numeric" }).format(new Date(value));
+function countryName(code: string) {
+  try { return new Intl.DisplayNames(["fr"], { type: "region" }).of(code) ?? code; }
+  catch { return code; }
+}
 const statusLabel = (status: string) => ({
   active: "Actif", pending: "En attente", draft: "Brouillon", rejected: "Rejeté", archived: "Archivé",
   suspended: "Suspendu", closed: "Fermé", confirmed: "Confirmée", processing: "En traitement",
@@ -129,7 +133,6 @@ export default function AnalyticsDashboard({ snapshot, range, fromDate, toDate }
   const [search, setSearch] = useState("");
   const [activeTab, setActiveTab] = useState("overview");
   const query = search.trim().toLocaleLowerCase("fr");
-  const countryName = (code: string) => { try { return new Intl.DisplayNames(["fr"], { type: "region" }).of(code) ?? code; } catch { return code; } };
   const filtered = useMemo(() => ({
     shops: snapshot.shops.filter((item) => [item.name, item.city ?? "", item.country ?? "", statusLabel(item.status)].join(" ").toLocaleLowerCase("fr").includes(query)),
     products: snapshot.products.filter((item) => [item.name, item.shop, item.category, statusLabel(item.status)].join(" ").toLocaleLowerCase("fr").includes(query)),
