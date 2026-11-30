@@ -1,87 +1,25 @@
 "use client";
-
-import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import {
-  LayoutDashboard, ChartNoAxesCombined, Users, Store, ShoppingBag, Package, ClipboardList, Truck,
-  CreditCard, Wallet, Banknote, FileText, Megaphone, Share2, Star, MessageSquare, MessageCircle,
-  ShieldCheck, FileCheck, Repeat, LifeBuoy, Gavel, LogOut, type LucideIcon,
-} from "lucide-react";
-import { ADMIN_NAV_GROUPS } from "@/content/admin/nav";
-import { signOutSuperAdminAction } from "@/app/admin-connexion/actions";
-import SuperAdminThemeToggle from "./SuperAdminThemeToggle";
-
-const ICONS: Record<string, LucideIcon> = {
-  "/admin": LayoutDashboard, "/admin/analytics": ChartNoAxesCombined, "/admin/utilisateurs": Users,
-  "/admin/vendeurs": Store, "/admin/boutiques": ShoppingBag, "/admin/produits": Package,
-  "/admin/commandes": ClipboardList, "/admin/livraisons": Truck, "/admin/paiements": CreditCard,
-  "/admin/documents-financiers": FileText, "/admin/finance": Wallet, "/admin/retraits": Banknote,
-  "/admin/promotions": Megaphone, "/admin/parrainages": Share2, "/admin/avis": Star,
-  "/admin/demandes-suppression": ClipboardList, "/admin/messages": MessageSquare,
-  "/admin/support": LifeBuoy, "/admin/litiges": Gavel, "/admin/whatsapp": MessageCircle,
-  "/admin/securite": ShieldCheck, "/admin/kyc": FileCheck, "/admin/abonnements": Repeat,
-};
-const ROLES: Record<string, string> = {
-  super_admin: "Super administrateur", admin: "Administrateur", moderator: "Modérateur",
-  finance_admin: "Administrateur finance", support_admin: "Support", kyc_admin: "Administrateur KYC",
-  catalog_admin: "Administrateur catalogue", associate: "Associé — accès limité",
-};
-const ASSOCIATE_ROUTES = ["/admin", "/admin/boutiques", "/admin/produits"];
-
-function canSeeItem(item: (typeof ADMIN_NAV_GROUPS)[number]["items"][number], adminRole: string, adminPermissions: string[]) {
-  if (item.superAdminOnly && adminRole !== "super_admin") return false;
-  if (adminRole === "associate") return ASSOCIATE_ROUTES.includes(item.href);
-  return (item.requiredPermissions ?? []).every((permission) => adminPermissions.includes(permission));
-}
-
-export default function AdminSidebar({ adminEmail, adminRole, adminPermissions, superAdminMode }: {
-  adminEmail: string; adminRole: string; adminPermissions: string[]; superAdminMode: "dark" | "light";
-}) {
-  const pathname = usePathname();
-  const groups = ADMIN_NAV_GROUPS.map((group) => ({
-    ...group, items: group.items.filter((item) => canSeeItem(item, adminRole, adminPermissions)),
-  })).filter((group) => group.items.length > 0);
-  const active = (href: string) => href === "/admin" ? pathname === "/admin" : pathname === href || pathname.startsWith(href + "/");
-
-  const renderLink = (item: (typeof ADMIN_NAV_GROUPS)[number]["items"][number], mobile: boolean) => {
-    const Icon = ICONS[item.href];
-    if (!Icon) return null;
-    const className = mobile
-      ? "flex shrink-0 items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium " + (active(item.href) ? "bg-brand-accent text-white" : "bg-white/5 text-white/75")
-      : "flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] transition-colors " + (active(item.href) ? "bg-brand-accent font-semibold text-white" : "text-white/75 hover:bg-white/8 hover:text-white");
-    return <Link key={item.href} href={item.href} aria-current={active(item.href) ? "page" : undefined} className={className}><Icon size={mobile ? 14 : 16} strokeWidth={1.8}/><span className={mobile ? undefined : "min-w-0 flex-1 truncate"}>{item.label}</span></Link>;
-  };
-
-  return (
-    <>
-      <nav aria-label="Navigation Super Admin" className="revant-admin-mobile-nav sticky top-0 z-30 flex items-center gap-2 overflow-x-auto border-b border-white/10 bg-brand-header px-3 py-2 md:hidden">
-        <Link href="/admin" aria-label="Revant Super Admin" className="mr-1 flex shrink-0 items-center gap-2 rounded-xl pr-2">
-          <Image src="/images/logo-super-admin-512.png?v=20261105" alt="Logo Revant Super Admin" width={36} height={36} priority unoptimized className="h-9 w-9 rounded-lg object-contain"/>
-          <span className="text-xs font-semibold leading-tight text-white">Revant<span className="block text-[9px] font-normal tracking-[.16em] text-white/65">SUPER ADMIN</span></span>
-        </Link>
-        <div className="h-8 w-px shrink-0 bg-white/20"/>
-        {groups.flatMap((group) => group.items).map((item) => renderLink(item, true))}
-        {adminRole === "super_admin" && <div className="sticky right-0 ml-auto shrink-0 bg-[var(--sa-sidebar)] pl-2"><SuperAdminThemeToggle compact initialAppearance={superAdminMode}/></div>}
-      </nav>
-
-      <aside className="revant-admin-sidebar hidden min-h-screen w-64 shrink-0 flex-col bg-brand-header px-3 py-5 text-white md:flex">
-        <Link href="/admin" className="mb-7 flex items-center gap-3 px-3">
-          <Image src="/images/logo-super-admin-512.png?v=20261105" alt="Revant Super Admin" width={42} height={42} priority unoptimized className="rounded-xl"/>
-          <span className="text-base font-semibold">Revant<span className="block text-[10px] font-normal tracking-[.18em] text-white/65">SUPER ADMIN</span></span>
-        </Link>
-        <div className="flex-1 space-y-5 overflow-y-auto">
-          {groups.map((group) => <section key={group.label}><h2 className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[.18em] text-white/55">{group.label}</h2><div className="space-y-1">{group.items.map((item) => renderLink(item, false))}</div></section>)}
-        </div>
-        <div className="mt-5 border-t border-white/15 px-1 pt-4">
-          {adminRole === "super_admin" && <div className="mb-3 px-2"><SuperAdminThemeToggle initialAppearance={superAdminMode}/></div>}
-          <div className="flex items-center gap-2 rounded-xl px-2 py-2">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-accent-soft text-sm font-semibold text-white">{adminEmail.slice(0,1).toUpperCase()}</span>
-            <div className="min-w-0 flex-1"><p className="truncate text-xs font-medium">{adminEmail}</p><p className="truncate text-[10px] text-white/65">{ROLES[adminRole] ?? adminRole}</p></div>
-            <form action={signOutSuperAdminAction}><button type="submit" title="Se déconnecter" aria-label="Se déconnecter" className="rounded-lg p-2 text-white/70 hover:bg-white/10 hover:text-white"><LogOut size={15}/></button></form>
-          </div>
-        </div>
-      </aside>
-    </>
-  );
+import {usePathname} from "next/navigation";
+import {LayoutDashboard,ChartNoAxesCombined,Users,UsersRound,Store,Package,ShoppingCart,Wallet,ShieldCheck,Settings,LogOut,type LucideIcon} from "lucide-react";
+import {ADMIN_NAV_GROUPS} from "@/content/admin/nav";
+import {signOutSuperAdminAction} from "@/app/admin-connexion/actions";
+const LINKS:Array<{label:string;href:string;icon:LucideIcon}>=[
+ {label:"Vue d'ensemble",href:"/admin",icon:LayoutDashboard},{label:"Analytique",href:"/admin/analytics",icon:ChartNoAxesCombined},
+ {label:"Utilisateur vendeur",href:"/admin/utilisateur-vendeur",icon:Users},{label:"Équipe",href:"/admin/equipe",icon:UsersRound},
+ {label:"Boutiques",href:"/admin/boutiques",icon:Store},{label:"Produits",href:"/admin/produits",icon:Package},
+ {label:"Commandes",href:"/admin/commandes",icon:ShoppingCart},{label:"Finance",href:"/admin/finance",icon:Wallet},
+ {label:"Sécurité",href:"/admin/securite",icon:ShieldCheck},{label:"Paramètres",href:"/admin/parametres",icon:Settings}
+];
+const ICONS:Record<string,LucideIcon>={"/admin":LayoutDashboard,"/admin/analytics":ChartNoAxesCombined,"/admin/utilisateurs":Users,"/admin/vendeurs":Store,"/admin/boutiques":Store,"/admin/produits":Package,"/admin/commandes":ShoppingCart,"/admin/finance":Wallet,"/admin/securite":ShieldCheck,"/admin/parametres":Settings};
+const ASSOCIATE=["/admin","/admin/boutiques","/admin/produits"];
+function canSee(item:(typeof ADMIN_NAV_GROUPS)[number]["items"][number],role:string,permissions:string[]){if(item.superAdminOnly&&role!=="super_admin")return false;if(role==="associate")return ASSOCIATE.includes(item.href);return(item.requiredPermissions??[]).every(p=>permissions.includes(p))}
+export default function AdminSidebar({adminEmail,adminRole,adminPermissions,superAdminMode}:{adminEmail:string;adminRole:string;adminPermissions:string[];superAdminMode:"dark"|"light"}){
+ const pathname=usePathname();const active=(href:string)=>href==="/admin"?pathname==="/admin":pathname===href||pathname.startsWith(href+"/");
+ if(adminRole==="super_admin")return <>
+ <nav aria-label="Navigation Super Admin" className="revant-admin-mobile-nav sticky top-0 z-30 flex items-center gap-2 overflow-x-auto border-b px-3 py-2 md:hidden"><Link href="/admin" className="mr-1 shrink-0 px-2 text-sm font-extrabold text-white">Revant</Link>{LINKS.map(({label,href,icon:Icon})=><Link key={href} href={href} aria-current={active(href)?"page":undefined} className={"flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-xs "+(active(href)?"bg-[#F6D0A5] text-[#1D2430]":"bg-white/5 text-white/80")}><Icon size={14}/>{label}</Link>)}</nav>
+ <aside className="revant-admin-sidebar hidden min-h-screen flex-col md:flex"><Link href="/admin" className="sa-reference-brand"><strong>Revant</strong><span>Super Admin</span><i/></Link><nav className="sa-reference-nav flex-1">{LINKS.map(({label,href,icon:Icon})=><Link key={href} href={href} aria-current={active(href)?"page":undefined}><Icon size={19} strokeWidth={1.9}/><span>{label}</span></Link>)}</nav><div className="sa-reference-sidebar-footer"><div className="sa-reference-premium"><span aria-hidden="true">♛</span><strong>Revant Premium</strong><span>Administration avancée</span></div><form action={signOutSuperAdminAction}><button className="sa-reference-logout" type="submit"><LogOut size={16}/>Se déconnecter</button></form></div></aside></>;
+ const groups=ADMIN_NAV_GROUPS.map(g=>({...g,items:g.items.filter(i=>canSee(i,adminRole,adminPermissions))})).filter(g=>g.items.length);
+ const render=(item:(typeof ADMIN_NAV_GROUPS)[number]["items"][number])=>{const Icon=ICONS[item.href];if(!Icon)return null;return <Link key={item.href} href={item.href} className={"flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] "+(active(item.href)?"bg-brand-accent text-white":"text-white/75 hover:bg-white/10")}><Icon size={16}/>{item.label}</Link>};
+ return <><nav aria-label="Navigation administrateur" className="revant-admin-mobile-nav sticky top-0 z-30 flex items-center gap-2 overflow-x-auto border-b border-white/10 bg-brand-header px-3 py-2 md:hidden"><Link href="/admin" className="mr-1 shrink-0 text-xs font-semibold text-white">Revant Admin</Link>{groups.flatMap(g=>g.items).map(render)}</nav><aside className="revant-admin-sidebar hidden min-h-screen w-64 shrink-0 flex-col bg-brand-header px-3 py-5 text-white md:flex"><Link href="/admin" className="mb-7 px-3 text-base font-semibold">Revant <span className="block text-[10px] font-normal tracking-widest text-white/60">ADMIN</span></Link><div className="flex-1 space-y-5 overflow-y-auto">{groups.map(g=><section key={g.label}><h2 className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-widest text-white/50">{g.label}</h2><div className="space-y-1">{g.items.map(render)}</div></section>)}</div><div className="mt-5 border-t border-white/15 pt-4"><p className="px-3 text-xs">{adminEmail}</p><form action={signOutSuperAdminAction}><button className="mt-3 flex items-center gap-2 px-3 text-xs text-white/75" type="submit"><LogOut size={15}/>Se déconnecter</button></form></div></aside></>;
 }
