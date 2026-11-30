@@ -34,6 +34,12 @@ test("traffic and conversion are not fabricated without tracked events", () => {
   assert.match(dashboard, /Aucun taux de conversion n’est donc pas affiché|Aucun taux de conversion n’est donc affiché/);
 });
 
+test("non-Super-Admin roles keep their existing analytics screen", () => {
+  assert.match(page, /role !== "super_admin"/);
+  assert.match(page, /LegacyAnalyticsDashboard/);
+  assert.match(page, /createSupabaseAdminClient/);
+});
+
 test("Super Admin supports a separately persisted light and dark appearance", () => {
   assert.match(theme, /data-super-admin-mode="light"/);
   assert.match(theme, /--sa-accent: #38BDF8/);
