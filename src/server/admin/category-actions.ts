@@ -53,7 +53,7 @@ async function ensureUniqueSlug(admin:ReturnType<typeof createSupabaseAdminClien
  if(error)throw new Error("Impossible de vérifier l’unicité du slug.");
  if(data)throw new Error("Ce slug est déjà utilisé par une autre catégorie.");
 }
-async function recordCategoryAction(admin:ReturnType<typeof createSupabaseAdminClient>,actorId:string,action:"create"|"update",categoryId:string,metadata:Record<string,unknown>){
+async function recordCategoryAction(admin:ReturnType<typeof createSupabaseAdminClient>,actorId:string,action:"create"|"update",categoryId:string,metadata:Record<string,string|number|boolean|null>){
  const {error}=await admin.from("admin_actions").insert({
   admin_id:actorId,action,target_type:"category",target_id:categoryId,
   reason:action==="create"?"Création d’une catégorie du catalogue":"Modification d’une catégorie du catalogue",
