@@ -30,8 +30,8 @@ export default function NotificationPreferences({roles=[]}:{roles?:Role[]}){
   let active=true;
   fetch("/api/native/notification-preferences",{credentials:"same-origin",cache:"no-store"}).then(async r=>{if(!r.ok)throw new Error();return r.json() as Promise<Partial<Preferences>>;}).then(data=>{if(active)setPreferences({...DEFAULTS,...data});}).catch(()=>{if(active)setMessage("Les préférences n’ont pas pu être chargées.");}).finally(()=>{if(active)setLoading(false);});
   Promise.resolve().then(()=>{if(active)setNative(Boolean(window.RevantNative));});
-  if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window)){setPushStatus("unsupported");}
-  else if(Notification.permission==="denied"){setPushStatus("denied");}
+  if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window)){Promise.resolve().then(()=>{if(active)setPushStatus("unsupported");});}
+  else if(Notification.permission==="denied"){Promise.resolve().then(()=>{if(active)setPushStatus("denied");});}
   else{navigator.serviceWorker.ready.then(reg=>reg.pushManager.getSubscription()).then(sub=>{if(active)setPushStatus(sub?"enabled":"disabled");}).catch(()=>{if(active)setPushStatus("disabled");});}
   return()=>{active=false;};
  },[]);
