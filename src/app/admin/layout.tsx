@@ -19,9 +19,10 @@ export default async function AdminLayout({ children }: Readonly<{ children: Rea
     getCurrentUserRole(),
     getCurrentUserPermissions(),
   ]);
+  const isSuperAdmin = role === "super_admin";
 
   return (
-    <div className="revant-admin-shell min-h-screen bg-brand-bg md:flex">
+    <div className={`revant-admin-shell min-h-screen md:flex ${isSuperAdmin ? "revant-super-admin-theme" : "bg-brand-bg"}`}>
       <AdminPwaRegister />
       <AdminSidebar
         adminEmail={user.email ?? "—"}

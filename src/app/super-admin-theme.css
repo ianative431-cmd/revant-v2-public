@@ -1,0 +1,162 @@
+/* Isolated visual system for the Super Admin only. Marketplace and ordinary admin roles keep their own theme. */
+.revant-super-admin-theme,
+.revant-super-admin-auth {
+  color-scheme: dark;
+  --brand-bg: #0B0F17;
+  --brand-surface: #131B27;
+  --brand-surface-raised: #182231;
+  --brand-surface-soft: #1D2938;
+  --brand-accent: #65B8FF;
+  --brand-accent-hover: #8CCBFF;
+  --brand-accent-soft: rgba(101, 184, 255, .14);
+  --brand-shortcut-outline: #E7EDF5;
+  --brand-accent-contrast: #0B0F17;
+  --brand-text: #E7EDF5;
+  --brand-on-surface: #E7EDF5;
+  --brand-header: #0D1623;
+  --brand-header-text: #E7EDF5;
+  --brand-border: #2A394B;
+  --brand-muted: #9AAABD;
+  --brand-nav: rgba(13, 22, 35, .98);
+  --brand-shadow: 0 12px 32px rgba(0, 0, 0, .28);
+}
+
+.revant-super-admin-theme {
+  min-height: 100vh;
+  background: var(--brand-bg);
+  color: var(--brand-text);
+}
+
+.revant-super-admin-theme .revant-admin-sidebar,
+.revant-super-admin-theme .revant-admin-mobile-nav {
+  background: var(--brand-header) !important;
+  border-color: var(--brand-border) !important;
+}
+
+.revant-super-admin-theme .revant-admin-sidebar {
+  box-shadow: inset -1px 0 0 rgba(154, 170, 189, .08);
+}
+
+.revant-super-admin-theme .revant-admin-stat {
+  border-color: var(--brand-border) !important;
+  border-left-color: var(--brand-accent) !important;
+  background: var(--brand-surface) !important;
+}
+
+.revant-super-admin-theme .bg-white {
+  background-color: var(--brand-surface) !important;
+}
+
+.revant-super-admin-theme [class~="text-black"],
+.revant-super-admin-theme [class*="text-[#171013]"],
+.revant-super-admin-theme [class*="text-[#203426]"] {
+  color: var(--brand-text) !important;
+}
+
+.revant-super-admin-theme [class*="text-black/"],
+.revant-super-admin-theme [class*="text-[#485330]"],
+.revant-super-admin-theme [class*="text-[#687650]"] {
+  color: var(--brand-muted) !important;
+}
+
+.revant-super-admin-theme [class*="border-black/"],
+.revant-super-admin-theme [class*="border-[#485330]"] {
+  border-color: var(--brand-border) !important;
+}
+
+.revant-super-admin-theme [class*="bg-[#f5f6f2]"],
+.revant-super-admin-theme [class*="bg-[#edf0e7]"] {
+  background-color: var(--brand-surface-soft) !important;
+}
+
+.revant-super-admin-theme [class*="bg-[#687650]"] {
+  background-color: var(--brand-accent) !important;
+  color: var(--brand-accent-contrast) !important;
+}
+
+.revant-super-admin-theme .bg-brand-accent.text-white {
+  color: var(--brand-accent-contrast) !important;
+}
+
+.revant-super-admin-theme .revant-admin-dashboard {
+  color: var(--brand-text);
+}
+
+.revant-super-admin-theme :where(input, select, textarea) {
+  color: var(--brand-text);
+  border-color: var(--brand-border);
+  background-color: var(--brand-bg);
+}
+
+.revant-super-admin-theme :where(input, select, textarea):focus {
+  border-color: var(--brand-accent);
+  outline-color: var(--brand-accent);
+}
+
+/* Authentication screens share the same private-console identity. */
+.revant-super-admin-auth {
+  min-height: 100vh;
+  background: var(--brand-bg);
+  color: var(--brand-text);
+}
+
+.revant-super-admin-auth main {
+  background: var(--brand-bg) !important;
+  color: var(--brand-text) !important;
+}
+
+.revant-super-admin-auth form {
+  border-color: var(--brand-border) !important;
+  background: var(--brand-surface) !important;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, .22);
+}
+
+.revant-super-admin-auth input {
+  color: var(--brand-text) !important;
+  border-color: var(--brand-border) !important;
+  background: #0B121D !important;
+}
+
+.revant-super-admin-auth input:focus {
+  border-color: var(--brand-accent) !important;
+  box-shadow: 0 0 0 3px rgba(101, 184, 255, .13);
+}
+
+.revant-super-admin-auth button[type="submit"] {
+  background: var(--brand-accent) !important;
+  color: var(--brand-accent-contrast) !important;
+}
+
+.revant-super-admin-auth button[type="button"] {
+  color: var(--brand-accent) !important;
+}
+
+.revant-super-admin-auth a {
+  text-underline-offset: 4px;
+}
+
+.revant-super-admin-auth a:hover {
+  color: var(--brand-accent) !important;
+}
+
+/* Fast, restrained console: no decorative entrance animations or heavy hover effects. */
+.revant-super-admin-theme :where(main > section, main > div, main img, header, .revant-card) {
+  animation: none !important;
+}
+
+.revant-super-admin-theme :where(a, button, [role="button"], input, select, textarea) {
+  transition-duration: 80ms !important;
+}
+
+.revant-super-admin-theme :where(button, [role="button"], a):active {
+  transform: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .revant-super-admin-theme *,
+  .revant-super-admin-auth * {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
