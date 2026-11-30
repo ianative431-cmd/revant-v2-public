@@ -5,7 +5,7 @@ import AdminPwaRegister from "@/components/pwa/AdminPwaRegister";
 import AdminSidebar from "./AdminSidebar";
 import SuperAdminThemeToggle from "./SuperAdminThemeToggle";
 import { Search, Bell, ChevronDown } from "lucide-react";
-import "./super-admin-reference.css";
+import "../super-admin-reference.css";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title:"Revant — Super Admin", applicationName:"Revant Super Admin", manifest:"/admin/manifest.webmanifest", appleWebApp:{capable:true,title:"Revant Admin",statusBarStyle:"black-translucent"}, icons:{icon:"/images/logo-super-admin-512.png",apple:"/images/logo-super-admin-512.png"} };
 export default async function AdminLayout({children}:Readonly<{children:React.ReactNode}>){
