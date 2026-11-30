@@ -49,7 +49,7 @@ export default function AnalyticsCharts({ data }: { data: Point[] }) {
           <CartesianGrid stroke="var(--sa-chart-grid)" vertical={false} />
           <XAxis dataKey="day" interval={interval} tick={{ fill: "var(--sa-muted)", fontSize: 10 }} axisLine={false} tickLine={false} tickFormatter={label} />
           <YAxis allowDecimals={false} width={38} tick={{ fill: "var(--sa-muted)", fontSize: 10 }} axisLine={false} tickLine={false} />
-          <Tooltip labelFormatter={label} contentStyle={{ background: "var(--sa-tooltip-bg)", border: "1px solid var(--sa-border)", borderRadius: 12, color: "var(--sa-text)", fontSize: 11 }} />
+          <Tooltip labelFormatter={(value) => label(String(value ?? ""))} contentStyle={{ background: "var(--sa-tooltip-bg)", border: "1px solid var(--sa-border)", borderRadius: 12, color: "var(--sa-text)", fontSize: 11 }} />
           <Legend wrapperStyle={{ fontSize: 10, color: "var(--sa-muted)" }} />
           <Bar dataKey="users" name="Utilisateurs" fill="var(--sa-series-users)" radius={[3, 3, 0, 0]} />
           <Bar dataKey="shops" name="Boutiques" fill="var(--sa-series-shops)" radius={[3, 3, 0, 0]} />
