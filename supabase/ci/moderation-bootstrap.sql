@@ -13,6 +13,7 @@ create type public.audit_action as enum ('create', 'update', 'delete', 'approve'
 
 create table public.shops (
   id uuid primary key,
+  owner_id uuid not null default '30000000-0000-4000-8000-000000000001',
   status public.shop_status not null
 );
 
@@ -84,6 +85,28 @@ as $$
   select current_setting('test.permission', true) = p_permission_key;
 $$;
 
+alter table public.shops enable row level security;
+alter table public.products enable row level security;
+
+create policy "owners can view their shops"
+  on public.shops for select to authenticated
+  using (owner_id = (select auth.uid()));
+
+create policy "owners can manage their products"
+  on public.products for all to authenticated
+  using (
+    exists (
+      select 1 from public.shops s
+      where s.id = products.shop_id and s.owner_id = (select auth.uid())
+    )
+  )
+  with check (
+    exists (
+      select 1 from public.shops s
+      where s.id = products.shop_id and s.owner_id = (select auth.uid())
+    )
+  );
+
 create or replace function private.guard_product_writes()
 returns trigger
 language plpgsql
@@ -100,7 +123,7 @@ for each row execute function private.guard_product_writes();
 grant usage on schema public, auth to anon, authenticated, service_role;
 grant usage on type public.product_status, public.shop_status, public.audit_action to anon, authenticated, service_role;
 grant execute on function auth.uid(), auth.jwt(), public.current_user_has_permission(text) to anon, authenticated, service_role;
-grant select, insert, update on public.products to authenticated;
+grant select, insert, update, delete on public.products to authenticated;
 grant select, insert, update, delete on public.product_images to authenticated;
 grant select on public.shops to authenticated;
 grant update on public.shops to authenticated;
