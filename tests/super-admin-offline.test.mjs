@@ -22,6 +22,7 @@ test("offline news archive only stores information campaigns and remains encrypt
   assert.match(page, /Aucune nouvelle actualité ne peut être collectée sans Internet/);
   assert.match(worker, /offline-store\.js/);
   assert.match(worker, /offline-view\.js/);
+  assert.match(worker, /caches\.match\(request\)/);
 });
 
 test("offline suspension requests remain local until trusted server confirmation", () => {
@@ -41,5 +42,6 @@ test("offline shell never caches authenticated admin pages or API responses", ()
   assert.match(worker, /caches\.open\(CACHE_NAME\).*cache\.addAll\(SHELL\)/s);
   assert.match(worker, /url\.pathname\.startsWith\("\/api\/"\)/);
   assert.match(worker, /fetch\(request\)\.catch/);
+  assert.match(worker, /url\.pathname === "\/admin"/);
   assert.doesNotMatch(worker, /cache\.put\(request/);
 });

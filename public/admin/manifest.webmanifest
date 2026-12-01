@@ -1,11 +1,11 @@
 {
-  "id": "/admin/",
+  "id": "/admin",
   "name": "Revant — Super Admin",
   "short_name": "Revant Admin",
   "description": "Espace privé d’administration de Revant.",
   "lang": "fr",
-  "start_url": "/admin/",
-  "scope": "/admin/",
+  "start_url": "/admin",
+  "scope": "/admin",
   "display": "standalone",
   "display_override": [
     "standalone",

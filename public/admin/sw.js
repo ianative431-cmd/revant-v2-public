@@ -8,7 +8,12 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (request.method !== "GET" || url.origin !== self.location.origin) return;
   if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/admin/api/")) return;
-  if (request.mode === "navigate" && url.pathname.startsWith("/admin")) {
+  if (SHELL.includes(url.pathname)) {
+    event.respondWith(caches.match(request).then((cached) => cached || fetch(request)));
+    return;
+  }
+  const isAdminPage = url.pathname === "/admin" || url.pathname.startsWith("/admin/");
+  if (request.mode === "navigate" && isAdminPage) {
     event.respondWith(fetch(request).catch(async () => (await caches.match(OFFLINE_URL)) || Response.error()));
   }
 });
