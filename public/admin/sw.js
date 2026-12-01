@@ -1,4 +1,14 @@
-const CACHE_NAME="revant-super-admin-shell-v3"; const OFFLINE_URL="/admin/offline.html"; const SHELL=[OFFLINE_URL];
-self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE_NAME).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting())));
-self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith("revant-super-admin-shell-")&&k!==CACHE_NAME).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
-self.addEventListener("fetch",e=>{const r=e.request,u=new URL(r.url);if(r.method!=="GET"||u.origin!==self.location.origin)return;if(u.pathname.startsWith("/api/")||u.pathname.startsWith("/admin/api/"))return;if(r.mode==="navigate"&&u.pathname.startsWith("/admin"))e.respondWith(fetch(r).catch(async()=>await caches.match(OFFLINE_URL)||Response.error()));});
+const CACHE_NAME = "revant-super-admin-shell-v4";
+const OFFLINE_URL = "/admin/offline.html";
+const SHELL = [OFFLINE_URL, "/admin/offline-store.js", "/admin/offline-view.js"];
+self.addEventListener("install", (event) => event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting())));
+self.addEventListener("activate", (event) => event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((key) => key.startsWith("revant-super-admin-shell-") && key !== CACHE_NAME).map((key) => caches.delete(key)))).then(() => self.clients.claim())));
+self.addEventListener("fetch", (event) => {
+  const request = event.request;
+  const url = new URL(request.url);
+  if (request.method !== "GET" || url.origin !== self.location.origin) return;
+  if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/admin/api/")) return;
+  if (request.mode === "navigate" && url.pathname.startsWith("/admin")) {
+    event.respondWith(fetch(request).catch(async () => (await caches.match(OFFLINE_URL)) || Response.error()));
+  }
+});

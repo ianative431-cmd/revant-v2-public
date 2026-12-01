@@ -12,7 +12,7 @@
     "minimal-ui"
   ],
   "orientation": "any",
-  "background_color": "#0B0F17",
-  "theme_color": "#0B0F17",
+  "background_color": "#272F20",
+  "theme_color": "#272F20",
   "prefer_related_applications": false
 }
