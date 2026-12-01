@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { useActionState } from "react";
 import { signInSuperAdmin, type AdminLoginState } from "./actions";
 
@@ -14,17 +13,6 @@ export default function AdminConnexionPage() {
     <main className="revant-super-admin-auth flex min-h-screen items-center justify-center px-5 py-10">
       <section className="w-full max-w-md">
         <div className="mb-8 text-center">
-          <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center overflow-hidden rounded-2xl border border-[#2A394B] bg-[#131B27]">
-            <Image
-              src="/images/logo-revant-officiel-512.png?v=20261104"
-              alt="Revant Super Admin"
-              width={80}
-              height={80}
-              priority
-              unoptimized
-              className="h-full w-full object-contain p-1"
-            />
-          </div>
           <p className="text-xs font-semibold uppercase tracking-[.22em] text-white/45">Revant · Accès privé</p>
           <h1 className="mt-3 text-2xl font-semibold">Super Admin</h1>
           <p className="mt-2 text-sm text-white/55">Connexion personnelle, sans Google.</p>
