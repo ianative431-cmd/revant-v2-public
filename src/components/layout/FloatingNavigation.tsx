@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
@@ -105,22 +104,6 @@ export default function FloatingNavigation({
         </details>
       )}
 
-      <Link
-        href="/"
-        aria-label="Accueil Revant"
-        title="Revant"
-        style={{ top: "calc(env(safe-area-inset-top, 0px) + 18px)" }}
-        className={`pointer-events-auto absolute ${searchOpen ? (isHomePage ? "left-16" : "left-3") : "left-1/2 -translate-x-1/2"} z-[72] flex h-11 w-11 items-center justify-center rounded-xl transition-transform hover:scale-[1.04] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent`}
-      >
-        <Image
-          src="/images/logo-revant-officiel-512.png"
-          alt="Logo officiel Revant"
-          width={40}
-          height={40}
-          className="h-10 w-10 object-contain drop-shadow-[0_4px_12px_rgba(0,0,0,.14)]"
-        />
-      </Link>
-
       {userId && !searchOpen && (
         <Link
           href="/compte/notifications"
@@ -160,7 +143,7 @@ export default function FloatingNavigation({
               onKeyDown={(event) => {
                 if (event.key === "Escape") setSearchOpen(false);
               }}
-              className={`pointer-events-auto absolute ${isHomePage ? "left-28" : "left-16"} right-3 mx-auto flex h-11 w-auto max-w-[560px] items-center gap-2 rounded-full border border-brand-accent/50 bg-brand-surface/95 px-3 text-brand-text shadow-xl backdrop-blur-xl focus-within:border-brand-accent focus-within:ring-2 focus-within:ring-brand-accent/20`}
+              className="pointer-events-auto absolute left-16 right-3 mx-auto flex h-11 w-auto max-w-[560px] items-center gap-2 rounded-full border border-brand-accent/50 bg-brand-surface/95 px-3 text-brand-text shadow-xl backdrop-blur-xl focus-within:border-brand-accent focus-within:ring-2 focus-within:ring-brand-accent/20"
             >
               <button
                 type="submit"
