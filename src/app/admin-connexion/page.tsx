@@ -16,7 +16,7 @@ export default function AdminConnexionPage() {
         <div className="mb-8 text-center">
           <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center overflow-hidden rounded-2xl border border-[#2A394B] bg-[#131B27]">
             <Image
-              src="/images/logo-super-admin-512.png?v=20261104"
+              src="/images/logo-revant-officiel-512.png?v=20261104"
               alt="Revant Super Admin"
               width={80}
               height={80}

@@ -1,7 +1,7 @@
-const CACHE_NAME = "revant-shell-v8";
+const CACHE_NAME = "revant-shell-v9";
 const OFFLINE_URL = "/offline.html";
 const LAUNCH_VIDEO_URL = "/media/revant-launch.mp4";
-const SHELL_URLS = [OFFLINE_URL, "/images/logo-revant-app-512.png", LAUNCH_VIDEO_URL];
+const SHELL_URLS = [OFFLINE_URL, "/images/logo-revant-officiel-512.png", LAUNCH_VIDEO_URL];
 const CATALOGUE_CACHE_NAME = "revant-public-catalogue-v1";
 const CATALOGUE_KEY = "/__revant_public_catalogue__";
 const MAX_CATALOGUE_ITEMS = 12;
