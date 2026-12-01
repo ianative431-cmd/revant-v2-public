@@ -7,6 +7,7 @@ const worker = readFileSync(new URL("../public/admin/sw.js", import.meta.url), "
 const page = readFileSync(new URL("../public/admin/offline.html", import.meta.url), "utf8");
 const action = readFileSync(new URL("../src/app/admin/offline-actions.ts", import.meta.url), "utf8");
 const status = readFileSync(new URL("../src/app/admin/AdminOfflineStatus.tsx", import.meta.url), "utf8");
+const suspension = readFileSync(new URL("../src/app/admin/OfflineSuspensionButton.tsx", import.meta.url), "utf8");
 
 test("offline vault encrypts local data with PBKDF2 and AES-GCM and does not persist plaintext in localStorage", () => {
   assert.match(store, /PBKDF2/);
@@ -27,7 +28,7 @@ test("offline news archive only stores information campaigns and remains encrypt
 
 test("offline suspension requests remain local until trusted server confirmation", () => {
   assert.match(store, /pendingSuspensions/);
-  assert.match(status, /Le compte n’est pas encore bloqué sur le serveur/);
+  assert.match(suspension, /Le compte n’est pas encore bloqué sur le serveur/);
   assert.match(action, /requireSuperAdmin\(\)/);
   assert.match(action, /requirePermission\("users\.manage"\)/);
   assert.match(action, /hasAal2\(supabase\)/);
