@@ -5,7 +5,7 @@ import {
   LayoutDashboard, ChartNoAxesCombined, Users, UsersRound, Store, Package,
   ShoppingCart, Wallet, ShieldCheck, Settings, LogOut, Truck, CreditCard,
   ReceiptText, Banknote, FolderTree, Scale, Headset, UserCheck, Megaphone,
-  Gift, MessageCircle, BadgePercent, Bell, type LucideIcon
+  Gift, MessageCircle, BadgePercent, type LucideIcon
 } from "lucide-react";
 import {ADMIN_NAV_GROUPS} from "@/content/admin/nav";
 import {signOutSuperAdminAction} from "@/app/admin-connexion/actions";
@@ -40,7 +40,7 @@ const SUPER_ADMIN_GROUPS:Array<{label:string;priority?:boolean;items:SuperAdminL
   {label:"Vendeurs",href:"/admin/vendeurs",icon:Store}
  ]},
  {label:"Croissance & communication",items:[
-  {label:"Notifications",href:"/admin/notifications",icon:Bell},
+  {label:"Diffusions push",href:"/admin/notifications",icon:Megaphone},
   {label:"Promotions",href:"/admin/promotions",icon:Megaphone},
   {label:"Parrainages",href:"/admin/parrainages",icon:Gift},
   {label:"Abonnements",href:"/admin/abonnements",icon:BadgePercent},
@@ -58,9 +58,9 @@ const ICONS:Record<string,LucideIcon>={
  "/admin":LayoutDashboard,"/admin/analytics":ChartNoAxesCombined,
  "/admin/utilisateurs":Users,"/admin/vendeurs":Store,"/admin/boutiques":Store,
  "/admin/produits":Package,"/admin/commandes":ShoppingCart,"/admin/finance":Wallet,
- "/admin/securite":ShieldCheck,"/admin/parametres":Settings,"/compte/notifications":Bell
+ "/admin/securite":ShieldCheck,"/admin/parametres":Settings
 };
-const ASSOCIATE=["/admin","/admin/boutiques","/admin/produits","/compte/notifications"];
+const ASSOCIATE=["/admin","/admin/boutiques","/admin/produits"];
 function canSee(item:(typeof ADMIN_NAV_GROUPS)[number]["items"][number],role:string,permissions:string[]){
  if(item.superAdminOnly&&role!=="super_admin")return false;
  if(role==="associate")return ASSOCIATE.includes(item.href);

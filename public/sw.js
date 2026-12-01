@@ -183,14 +183,6 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // The private inbox response is never cached. Only the static offline shell is returned.
-  if (url.pathname === "/compte/notifications" && request.mode === "navigate") {
-    event.respondWith(fetch(request).catch(async () => {
-      const offlinePage = await caches.match(OFFLINE_URL);
-      return offlinePage || new Response("Revant hors connexion", { headers: { "Content-Type": "text/plain; charset=utf-8" } });
-    }));
-    return;
-  }
   // Never cache personalized, authenticated, administrative, or API responses.
   if (
     url.pathname.startsWith("/admin") ||
@@ -215,8 +207,8 @@ self.addEventListener("fetch", (event) => {
 });
 
 function safeNotificationTarget(value) {
-  try { const url = new URL(value || "/", self.location.origin); return url.origin === self.location.origin ? url.href : self.location.origin + "/compte/notifications"; }
-  catch { return self.location.origin + "/compte/notifications"; }
+  try { const url = new URL(value || "/", self.location.origin); return url.origin === self.location.origin ? url.href : self.location.origin + "/"; }
+  catch { return self.location.origin + "/"; }
 }
 self.addEventListener("push", (event) => {
   event.waitUntil((async () => {
