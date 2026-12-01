@@ -2,6 +2,7 @@ import Image from "next/image";
 import { requireSuperAdmin } from "@/server/auth/roles";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import NotificationCampaignComposer from "./NotificationCampaignComposer";
+import AdminNotificationsOfflineCache from "../AdminNotificationsOfflineCache";
 export const dynamic="force-dynamic";
 function date(value:string){return new Date(value).toLocaleString("fr-FR",{dateStyle:"medium",timeStyle:"short",timeZone:"Africa/Niamey"});}
 const audienceLabel:Record<string,string>={all:"Tous",buyers:"Acheteurs",sellers:"Vendeurs",drivers:"Livreurs",team:"Équipe"};
@@ -16,8 +17,9 @@ export default async function AdminNotificationsPage(){
  const secretPayload=secretResult.data as Record<string,unknown>|null;
  const webhookSecretReady=typeof secretPayload?.revant_notification_push_secret==="string"&&secretPayload.revant_notification_push_secret.length>32;
  const pushChannels={webPush:Boolean(vapidPayload.publicKey&&webhookSecretReady),webCount:webCount.count??0};
- const {data:campaigns,error}=await admin.from("notification_campaigns").select("id,title,audience,notification_type,image_url,accent_color,status,recipient_count,created_at").order("created_at",{ascending:false}).limit(40);
+ const {data:campaigns,error}=await admin.from("notification_campaigns").select("id,title,body,audience,notification_type,image_url,accent_color,status,recipient_count,created_at").order("created_at",{ascending:false}).limit(40);
  return <section className="space-y-6">
+  <AdminNotificationsOfflineCache campaigns={(campaigns??[]).map(c=>({...c,body:c.body??null,image_url:c.image_url??null,accent_color:c.accent_color??null}))}/>
   <header className="sa-page-heading"><p className="text-xs font-bold uppercase tracking-wider text-[var(--sa-accent)]">Communication</p><h1>Studio de notifications</h1><p>Prépare des messages visuels et diffuse-les à tous les utilisateurs, aux acheteurs, aux vendeurs ou à l’équipe. Chaque personne reçoit le message dans sa propre boîte.</p></header>
   <section className="grid gap-3 sm:grid-cols-3"><div className="sa-panel rounded-xl border p-4"><p className="text-xs font-semibold text-[var(--sa-muted)]">Web Push · Chrome et navigateurs compatibles</p><p className="mt-1 text-sm font-bold">{pushChannels.webPush?"Service prêt":"Configuration incomplète"}</p><p className="mt-1 text-xs text-[var(--sa-muted)]">{pushChannels.webCount} navigateur(s) inscrit(s). Sur Android, active les notifications depuis Chrome ou la PWA.</p></div><div className="sa-panel rounded-xl border p-4"><p className="text-xs font-semibold text-[var(--sa-muted)]">Application Android installée</p><p className="mt-1 text-sm font-bold">FCM à raccorder</p><p className="mt-1 text-xs text-[var(--sa-muted)]">Le push navigateur est disponible ; le push natif Capacitor nécessite encore la configuration Firebase et l’enregistrement FCM.</p></div><div className="sa-panel rounded-xl border p-4"><p className="text-xs font-semibold text-[var(--sa-muted)]">Application iOS installée</p><p className="mt-1 text-sm font-bold">APNs à finaliser</p><p className="mt-1 text-xs text-[var(--sa-muted)]">La boîte Revant fonctionne ; le push natif iOS attend le raccordement final du pont APNs.</p></div></section>
   <NotificationCampaignComposer/>
