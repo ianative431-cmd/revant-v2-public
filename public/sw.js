@@ -1,7 +1,7 @@
-const CACHE_NAME = "revant-shell-v9";
+const CACHE_NAME = "revant-shell-v10";
 const OFFLINE_URL = "/offline.html";
 const LAUNCH_VIDEO_URL = "/media/revant-launch.mp4";
-const SHELL_URLS = [OFFLINE_URL, "/images/logo-revant-officiel-512.png", LAUNCH_VIDEO_URL];
+const SHELL_URLS = [OFFLINE_URL, LAUNCH_VIDEO_URL];
 const CATALOGUE_CACHE_NAME = "revant-public-catalogue-v1";
 const CATALOGUE_KEY = "/__revant_public_catalogue__";
 const MAX_CATALOGUE_ITEMS = 12;
@@ -225,8 +225,8 @@ self.addEventListener("push", (event) => {
     catch { payload = { title: "Revant", body: event.data ? event.data.text() : "" }; }
     const options = {
       body: typeof payload.body === "string" ? payload.body.slice(0, 240) : "",
-      icon: typeof payload.icon === "string" ? payload.icon : "/images/logo-revant-officiel-192.png",
-      badge: typeof payload.badge === "string" ? payload.badge : "/images/logo-revant-officiel-192.png",
+      ...(typeof payload.icon === "string" ? { icon: payload.icon } : {}),
+      ...(typeof payload.badge === "string" ? { badge: payload.badge } : {}),
       tag: typeof payload.tag === "string" ? payload.tag.slice(0, 100) : "revant-notification",
       data: { url: safeNotificationTarget(payload.data && payload.data.url), notificationId: payload.data && payload.data.notificationId || "" },
       silent: payload.silent === true,
