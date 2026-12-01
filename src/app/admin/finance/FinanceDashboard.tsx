@@ -57,7 +57,7 @@ const PAYOUT_STATUS_LABEL: Record<string, string> = {
   rejected: "Rejeté",
 };
 
-const DONUT_COLORS = ["#687650", "#a8bd83", "#d0b49f", "#485330", "#8c9b6b", "#c6a58f"];
+const DONUT_COLORS = ["#8B5CF6", "#A78BFA", "#C4B5FD", "#6D28D9", "#DDD6FE", "#7C3AED"];
 
 function money(amount: number, currency = "XOF") {
   return `${amount.toLocaleString("fr-FR")} ${currency}`;
@@ -388,10 +388,10 @@ export default function FinanceDashboard({
                   <Line
                     type="monotone"
                     dataKey="value"
-                    stroke="#a8bd83"
+                    stroke="#8B5CF6"
                     strokeWidth={2.5}
                     dot={false}
-                    activeDot={{ r: 4, fill: "#a8bd83" }}
+                    activeDot={{ r: 4, fill: "#8B5CF6" }}
                   />
                 </LineChart>
               </ResponsiveContainer>
