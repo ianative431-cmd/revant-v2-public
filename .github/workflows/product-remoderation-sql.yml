@@ -49,3 +49,11 @@ jobs:
         env:
           PGPASSWORD: ci-only-password
         run: psql -v ON_ERROR_STOP=1 -h localhost -U postgres -d revant_product_moderation_test -f supabase/ci/moderation.test.sql
+      - name: Apply seller product publication gate migration
+        env:
+          PGPASSWORD: ci-only-password
+        run: psql -v ON_ERROR_STOP=1 -h localhost -U postgres -d revant_product_moderation_test -f supabase/migrations/20261130210000_enforce_product_moderation.sql
+      - name: Run seller product publication gate tests
+        env:
+          PGPASSWORD: ci-only-password
+        run: psql -v ON_ERROR_STOP=1 -h localhost -U postgres -d revant_product_moderation_test -f supabase/ci/product-publication-moderation.test.sql
