@@ -3,7 +3,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../../.." && pwd)"
-SOURCE="$REPO_ROOT/public/images/logo-revant-app-512.png"
+SOURCE="$REPO_ROOT/public/images/logo-revant-officiel-512.png"
 ASSET_DIR="$SCRIPT_DIR/../Revant/Assets.xcassets/AppIcon.appiconset"
 
 if [[ ! -f "$SOURCE" ]]; then

@@ -6,9 +6,9 @@ export const metadata: Metadata = {
   applicationName: "Revant Super Admin",
   manifest: "/admin/manifest.webmanifest",
   icons: {
-    icon: [{ url: "/images/logo-super-admin-512.png?v=20261105", type: "image/png", sizes: "512x512" }],
-    shortcut: ["/images/logo-super-admin-512.png?v=20261105"],
-    apple: [{ url: "/images/logo-super-admin-512.png?v=20261105", sizes: "512x512", type: "image/png" }],
+    icon: [{ url: "/images/logo-revant-officiel-512.png?v=20261105", type: "image/png", sizes: "512x512" }],
+    shortcut: ["/images/logo-revant-officiel-512.png?v=20261105"],
+    apple: [{ url: "/images/logo-revant-officiel-512.png?v=20261105", sizes: "512x512", type: "image/png" }],
   },
   appleWebApp: { capable: true, title: "Revant Admin", statusBarStyle: "black-translucent" },
 };
