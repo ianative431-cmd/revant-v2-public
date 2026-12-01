@@ -2,9 +2,7 @@
 
 import { useEffect } from "react";
 
-type Campaign = { id: string; title: string; body: string | null; notification_type: string; audience: string; status: string; recipient_count: number; created_at: string; image_url: string | null; accent_color: string | null };
-type Store = { isUnlocked(): boolean; saveNews(items: Campaign[]): Promise<boolean> };
-declare global { interface Window { RevantOfflineStore?: Store } }
+type Campaign = RevantOfflineCampaign;
 
 export default function AdminNotificationsOfflineCache({ campaigns }: { campaigns: Campaign[] }) {
   useEffect(() => {

@@ -5,17 +5,8 @@ import { useRouter } from "next/navigation";
 import { Lock, LockOpen, RefreshCw, Wifi, WifiOff } from "lucide-react";
 import { syncOfflineSuspensionRequests } from "./offline-actions";
 
-type PendingRequest = { id: string; userId: string; suspended: boolean; expectedSuspended: boolean; reason: string; createdAt: string };
-type OfflineStore = {
-  createVault(passphrase: string): Promise<boolean>;
-  unlockVault(passphrase: string): Promise<boolean>;
-  lockVault(): void;
-  hasVault(): Promise<boolean>;
-  isUnlocked(): boolean;
-  getPendingSuspensions(): PendingRequest[];
-  removePendingSuspensions(ids: string[]): Promise<void>;
-};
-declare global { interface Window { RevantOfflineStore?: OfflineStore } }
+type PendingRequest = RevantOfflinePendingSuspension;
+type OfflineStore = RevantOfflineStoreAPI;
 
 function loadStore(): Promise<OfflineStore> {
   if (window.RevantOfflineStore) return Promise.resolve(window.RevantOfflineStore);

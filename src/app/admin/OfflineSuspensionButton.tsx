@@ -3,8 +3,7 @@
 import { useEffect, useState } from "react";
 import { Ban, CheckCircle2, Clock3 } from "lucide-react";
 
-type Store = { isUnlocked(): boolean; enqueueSuspension(input: { userId: string; suspended: boolean; expectedSuspended: boolean; reason: string }): Promise<{ id: string }>; getPendingSuspensions(): Array<{id:string;userId:string;suspended:boolean}>; removePendingSuspensions(ids:string[]): Promise<void> };
-declare global { interface Window { RevantOfflineStore?: Store } }
+type Store = RevantOfflineStoreAPI;
 
 async function getStore(): Promise<Store> {
   if (window.RevantOfflineStore) return window.RevantOfflineStore;
