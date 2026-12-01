@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
+import { Menu, Search, X } from "lucide-react";
 import PhotoActionMenu from "./PhotoActionMenu";
 
 const iconProps = { size: 20, strokeWidth: 1.8, "aria-hidden": true as const };
@@ -16,13 +17,9 @@ const quickLinks = [
 export default function FloatingNavigation({
   hideSearch = false,
   allowAdd = false,
-  userId = null,
-  initialUnreadCount = 0,
 }: {
   hideSearch?: boolean;
   allowAdd?: boolean;
-  userId?: string | null;
-  initialUnreadCount?: number;
 }) {
   const pathname = usePathname();
   const isHomePage = pathname === "/";
@@ -81,7 +78,7 @@ export default function FloatingNavigation({
               aria-controls="revant-global-search"
               onClick={() => setSearchOpen(true)}
               style={{ top: "calc(env(safe-area-inset-top, 0px) + 18px)" }}
-              className={`pointer-events-auto absolute ${userId ? "right-16" : "right-3"} flex h-11 w-11 items-center justify-center rounded-full border border-brand-border bg-brand-surface/95 text-brand-text shadow-lg backdrop-blur-xl transition hover:border-brand-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-accent`}
+              className={`pointer-events-auto absolute right-3 flex h-11 w-11 items-center justify-center rounded-full border border-brand-border bg-brand-surface/95 text-brand-text shadow-lg backdrop-blur-xl transition hover:border-brand-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-accent`}
             >
               <Search {...iconProps} size={21} />
             </button>
