@@ -1,18 +1,18 @@
 {
-  "id": "/admin/",
+  "id": "/admin",
   "name": "Revant — Super Admin",
   "short_name": "Revant Admin",
   "description": "Espace privé d’administration de Revant.",
   "lang": "fr",
-  "start_url": "/admin/",
-  "scope": "/admin/",
+  "start_url": "/admin",
+  "scope": "/admin",
   "display": "standalone",
   "display_override": [
     "standalone",
     "minimal-ui"
   ],
   "orientation": "any",
-  "background_color": "#0B0F17",
-  "theme_color": "#0B0F17",
+  "background_color": "#272F20",
+  "theme_color": "#272F20",
   "prefer_related_applications": false
 }

@@ -1,1 +1,44 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#171013"><title>Revant Super Admin — Hors ligne</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#171013;color:#fff;font:16px system-ui,sans-serif;padding:24px;box-sizing:border-box}.card{max-width:440px;border:1px solid #ffffff22;background:#ffffff0a;border-radius:24px;padding:28px;text-align:center}p{color:#ffffffa6;line-height:1.65}button{border:0;border-radius:12px;background:#687650;color:white;font-weight:700;padding:13px 18px}</style></head><body><main class="card"><h1>Mode hors ligne</h1><p>L’application Super Admin est installée, mais la connexion au serveur est indisponible. Aucune donnée administrative sensible n’est conservée dans cette page hors ligne. Reconnecte-toi pour charger les données à jour et synchroniser les opérations autorisées.</p><button onclick="location.reload()">Réessayer</button></main></body></html>
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#272F20">
+  <title>Revant Super Admin — Archive hors ligne</title>
+  <style>
+    :root{color-scheme:light;--bg:#ECEFE6;--surface:#fff;--text:#20251B;--muted:#68755B;--border:#D8DED0;--deep:#272F20;--olive:#48513C}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font:15px/1.55 Inter,system-ui,sans-serif;padding:28px}
+    main{max-width:850px;margin:0 auto}.eyebrow{font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+    h1{font-size:30px;line-height:1.1;letter-spacing:-.04em;margin:8px 0 10px}.intro{color:var(--muted);max-width:650px}
+    .panel{margin-top:22px;padding:22px;border:1px solid var(--border);border-radius:16px;background:var(--surface);box-shadow:0 8px 24px rgba(39,47,32,.05)}
+    label{display:block;font-size:12px;font-weight:700;margin-bottom:7px}input{width:100%;height:44px;border:1px solid var(--border);border-radius:10px;padding:0 12px;font:inherit}
+    button{margin-top:12px;min-height:42px;border:0;border-radius:10px;padding:0 17px;background:var(--deep);color:#fff;font-weight:750}
+    #offline-status{font-size:13px;color:var(--muted);margin-top:12px}.news-item{padding:16px 0;border-bottom:1px solid var(--border)}.news-item:last-child{border:0}.news-item h2{font-size:16px;margin:0 0 6px}.news-item p{margin:0 0 8px;color:#454C3D}.news-item small{font-size:11px;color:var(--muted)}
+    .note{font-size:12px;color:var(--muted);margin-top:16px}.back{display:inline-block;margin-top:20px;color:var(--olive);font-weight:700}
+  </style>
+  <script src="/admin/offline-store.js" defer></script>
+  <script src="/admin/offline-view.js" defer></script>
+</head>
+<body>
+  <main>
+    <p class="eyebrow">Revant · Super Admin</p>
+    <h1>Archive hors ligne</h1>
+    <p class="intro">Consulte les informations et campagnes déjà enregistrées lorsque cet appareil était connecté. Aucune nouvelle actualité ne peut être collectée sans Internet.</p>
+    <section class="panel" id="offline-unlock">
+      <form id="offline-unlock-form">
+        <label for="offline-passphrase">Phrase secrète du coffre local</label>
+        <input id="offline-passphrase" type="password" autocomplete="current-password" minlength="12" required placeholder="Phrase secrète de cet appareil">
+        <button type="submit">Déverrouiller l’archive</button>
+      </form>
+      <p id="offline-status" role="status">Les données restent chiffrées sur cet appareil jusqu’au déverrouillage.</p>
+    </section>
+    <section class="panel">
+      <h2>Actualités et informations enregistrées</h2>
+      <div id="offline-news"><p class="note">Déverrouille le coffre pour afficher les éléments disponibles.</p></div>
+      <p id="offline-pending" class="note"></p>
+    </section>
+    <p class="note">Les demandes de suspension restent en attente localement. Elles ne prennent effet qu’après validation du serveur avec une session AAL2 et un appareil approuvé. Les paiements, retraits, rôles, permissions et suppressions restent indisponibles hors ligne.</p>
+    <a class="back" href="/admin/">Retour au portail Super Admin</a>
+  </main>
+</body>
+</html>

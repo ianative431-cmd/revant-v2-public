@@ -45,6 +45,10 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        source: "/admin/sw.js",
+        headers: [{ key: "Service-Worker-Allowed", value: "/admin" }],
+      },
+      {
         source: "/:path*",
         headers: [
           { key: "X-Content-Type-Options", value: "nosniff" },

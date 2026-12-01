@@ -33,17 +33,23 @@ const SUPER_ADMIN_GROUPS:Array<{label:string;priority?:boolean;items:SuperAdminL
   {label:"Livraisons",href:"/admin/livraisons",icon:Truck},
   {label:"Litiges",href:"/admin/litiges",icon:Scale},
   {label:"Vérification KYC",href:"/admin/kyc",icon:UserCheck},
-  {label:"Support",href:"/admin/support",icon:Headset}
+  {label:"Support",href:"/admin/support",icon:Headset},
+  {label:"Avis & signalements",href:"/admin/avis",icon:MessageCircle},
+  {label:"Signalements",href:"/admin/signalements",icon:ShieldCheck},
+  {label:"Utilisateurs",href:"/admin/utilisateurs",icon:Users},
+  {label:"Vendeurs",href:"/admin/vendeurs",icon:Store}
  ]},
  {label:"Croissance & communication",items:[
   {label:"Notifications",href:"/admin/notifications",icon:Bell},
   {label:"Promotions",href:"/admin/promotions",icon:Megaphone},
   {label:"Parrainages",href:"/admin/parrainages",icon:Gift},
   {label:"Abonnements",href:"/admin/abonnements",icon:BadgePercent},
-  {label:"WhatsApp Business",href:"/admin/whatsapp",icon:MessageCircle}
+  {label:"WhatsApp Business",href:"/admin/whatsapp",icon:MessageCircle},
+  {label:"Messages",href:"/admin/messages",icon:MessageCircle}
  ]},
  {label:"Administration",items:[
   {label:"Sécurité",href:"/admin/securite",icon:ShieldCheck},
+  {label:"Demandes de suppression",href:"/admin/demandes-suppression",icon:UserCheck},
   {label:"Configuration",href:"/admin/parametres",icon:Settings}
  ]}
 ];
