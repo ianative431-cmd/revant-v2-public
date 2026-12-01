@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import "../super-admin-minimal.css";
 
 export const metadata: Metadata = {
   title: "Revant — Connexion Super Admin",
@@ -9,5 +10,5 @@ export const metadata: Metadata = {
 };
 
 export default function AdminConnexionLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return children;
+  return <div className="sa-auth-shell">{children}</div>;
 }
