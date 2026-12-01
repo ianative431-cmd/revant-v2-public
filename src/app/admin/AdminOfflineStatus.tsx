@@ -76,14 +76,14 @@ export default function AdminOfflineStatus() {
     const updateOnline = () => { setOnline(navigator.onLine); void refresh(); if (navigator.onLine) void syncQueue(); };
     const onQueue = () => { void refresh(); if (navigator.onLine) void syncQueue(); };
     const onUnlock = () => { void refresh(); };
-    void refresh();
+    const initialRefresh = window.requestAnimationFrame(() => { void refresh(); });
     window.addEventListener("online", updateOnline);
     window.addEventListener("offline", updateOnline);
     window.addEventListener("revant:offline-queue-changed", onQueue);
     window.addEventListener("revant:offline-vault-unlocked", onUnlock);
     const onVisibility = () => { if (document.visibilityState === "visible") { void refresh(); if (navigator.onLine) void syncQueue(); } };
     document.addEventListener("visibilitychange", onVisibility);
-    return () => { window.removeEventListener("online", updateOnline); window.removeEventListener("offline", updateOnline); window.removeEventListener("revant:offline-queue-changed", onQueue); window.removeEventListener("revant:offline-vault-unlocked", onUnlock); document.removeEventListener("visibilitychange", onVisibility); };
+    return () => { window.cancelAnimationFrame(initialRefresh); window.removeEventListener("online", updateOnline); window.removeEventListener("offline", updateOnline); window.removeEventListener("revant:offline-queue-changed", onQueue); window.removeEventListener("revant:offline-vault-unlocked", onUnlock); document.removeEventListener("visibilitychange", onVisibility); };
   }, [refresh, syncQueue]);
 
   async function createOrUnlock() {
