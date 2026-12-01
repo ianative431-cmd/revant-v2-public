@@ -31,7 +31,7 @@ function loadStore(): Promise<OfflineStore> {
 
 export default function AdminOfflineStatus() {
   const router = useRouter();
-  const [online, setOnline] = useState(true);
+  const [online, setOnline] = useState(() => typeof navigator === "undefined" ? true : navigator.onLine);
   const [hasVault, setHasVault] = useState(false);
   const [unlocked, setUnlocked] = useState(false);
   const [passphrase, setPassphrase] = useState("");
@@ -76,7 +76,6 @@ export default function AdminOfflineStatus() {
     const updateOnline = () => { setOnline(navigator.onLine); void refresh(); if (navigator.onLine) void syncQueue(); };
     const onQueue = () => { void refresh(); if (navigator.onLine) void syncQueue(); };
     const onUnlock = () => { void refresh(); };
-    setOnline(navigator.onLine);
     void refresh();
     window.addEventListener("online", updateOnline);
     window.addEventListener("offline", updateOnline);
