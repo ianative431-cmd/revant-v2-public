@@ -1,0 +1,136 @@
+/* Revant Super Admin — noir / blanc minimaliste, violet réservé aux statistiques.
+   Structure bureau d'abord conservée (design system existant) : cette surcouche ne change que
+   la palette, les arrondis et les boutons. Chargée en dernier. Aucun changement de logique,
+   de données, de réglages ni de configuration. Retour arrière : retirer l'import de ce fichier. */
+
+/* ───────── Tokens : clair ───────── */
+:is(.revant-admin-shell,.revant-super-admin-theme)[data-super-admin-mode]{
+  --sa-bg:#F6F6F8;--sa-surface:#FFFFFF;--sa-surface-soft:#F0F0F4;--sa-surface-strong:#F0F0F4;
+  --sa-text:#09090B;--sa-muted:#6B6B76;--sa-border:#E7E7EC;--sa-track:#E7E7EC;
+  --sa-accent:#7C3AED;--sa-accent-strong:#09090B;--sa-accent-soft:#F0F0F4;
+  --sa-sidebar:#09090B;--sa-sidebar-text:#FAFAFA;--sa-violet:#7C3AED;--sa-teal:#6D28D9;
+  --sa-positive:#15803D;--sa-warning:#B45309;--sa-danger:#DC2626;--sa-shadow:none;
+  --sa-chart-grid:rgba(9,9,11,.08);--sa-tooltip-bg:#FFFFFF;
+  --sa-series-users:#8B5CF6;--sa-series-shops:#6D28D9;--sa-series-products:#A78BFA;--sa-series-orders:#09090B;--sa-series-payments:#C4B5FD;
+  --brand-bg:#F6F6F8;--brand-surface:#FFFFFF;--brand-surface-raised:#FFFFFF;--brand-surface-soft:#F0F0F4;
+  --brand-accent:#09090B;--brand-accent-hover:#27272A;--brand-accent-soft:#F0F0F4;--brand-accent-contrast:#FFFFFF;
+  --brand-text:#09090B;--brand-on-surface:#09090B;--brand-header:#09090B;--brand-header-text:#FFFFFF;
+  --brand-border:#E7E7EC;--brand-muted:#6B6B76;--brand-nav:#09090B;--brand-shadow:none;
+  --revant-admin-chart-accent:#8B5CF6;--revant-admin-chart-muted:#6B6B76;
+  --revant-admin-tooltip-bg:#FFFFFF;--revant-admin-tooltip-border:#E7E7EC;--revant-admin-tooltip-text:#09090B;
+}
+/* ───────── Tokens : sombre ───────── */
+:is(.revant-admin-shell,.revant-super-admin-theme)[data-super-admin-mode="dark"]{
+  --sa-bg:#09090B;--sa-surface:#111114;--sa-surface-soft:#16161A;--sa-surface-strong:#16161A;
+  --sa-text:#FAFAFA;--sa-muted:#A1A1AA;--sa-border:#26262B;--sa-track:#26262B;
+  --sa-accent:#A78BFA;--sa-accent-strong:#FAFAFA;--sa-accent-soft:#1C1C22;
+  --sa-sidebar:#09090B;--sa-sidebar-text:#FAFAFA;--sa-violet:#A78BFA;--sa-teal:#C4B5FD;
+  --sa-positive:#4ADE80;--sa-warning:#FBBF24;--sa-danger:#F87171;--sa-shadow:none;
+  --sa-chart-grid:rgba(250,250,250,.08);--sa-tooltip-bg:#16161A;
+  --sa-series-users:#A78BFA;--sa-series-shops:#8B5CF6;--sa-series-products:#C4B5FD;--sa-series-orders:#FAFAFA;--sa-series-payments:#6D28D9;
+  --brand-bg:#09090B;--brand-surface:#111114;--brand-surface-raised:#16161A;--brand-surface-soft:#16161A;
+  --brand-accent:#FAFAFA;--brand-accent-hover:#E4E4E7;--brand-accent-soft:#1C1C22;--brand-accent-contrast:#09090B;
+  --brand-text:#FAFAFA;--brand-on-surface:#FAFAFA;--brand-header:#09090B;--brand-header-text:#FAFAFA;
+  --brand-border:#26262B;--brand-muted:#A1A1AA;--brand-nav:#09090B;
+  --revant-admin-chart-accent:#A78BFA;--revant-admin-chart-muted:#A1A1AA;
+  --revant-admin-tooltip-bg:#16161A;--revant-admin-tooltip-border:#26262B;--revant-admin-tooltip-text:#FAFAFA;
+}
+
+/* ───────── Barre latérale (noire dans les deux modes) ───────── */
+:is(.revant-admin-shell,.revant-super-admin-theme)[data-super-admin-mode] .revant-admin-sidebar{border-right:1px solid #1C1C21}
+:is(.revant-admin-shell,.revant-super-admin-theme)[data-super-admin-mode] .sa-reference-brand{border-bottom:1px solid #1C1C21}
+:is(.revant-admin-shell,.revant-super-admin-theme)[data-super-admin-mode] .sa-reference-brand strong{color:#FAFAFA}
+:is(.revant-admin-shell,.revant-super-admin-theme)[data-super-admin-mode] .sa-reference-brand span{color:#A1A1AA}
+:is(.revant-admin-shell,.revant-super-admin-theme)[data-super-admin-mode] .sa-reference-nav-heading{color:#71717A}
+:is(.revant-admin-shell,.revant-super-admin-theme)[data-super-admin-mode] .sa-reference-nav-heading-priority{color:#A78BFA}
+:is(.revant-admin-shell,.revant-super-admin-theme)[data-super-admin-mode] .sa-reference-nav a{color:#A1A1AA;border-radius:12px;transition:background-color .15s,color .15s}
+:is(.revant-admin-shell,.revant-super-admin-theme)[data-super-admin-mode] .sa-reference-nav a:hover,
+:is(.revant-admin-shell,.revant-super-admin-theme)[data-super-admin-mode] .sa-reference-nav a.sa-reference-nav-priority-link:hover{background:#16161A;color:#FAFAFA}
+:is(.revant-admin-shell,.revant-super-admin-theme)[data-super-admin-mode] .sa-reference-nav a[aria-current="page"],
+:is(.revant-admin-shell,.revant-super-admin-theme)[data-super-admin-mode] .sa-reference-nav a.sa-reference-nav-priority-link[aria-current="page"]{background:#FAFAFA;color:#09090B;font-weight:700}
+:is(.revant-admin-shell,.revant-super-admin-theme)[data-super-admin-mode] .sa-reference-nav a.sa-reference-nav-priority-link{background:rgba(139,92,246,.08)}
+:is(.revant-admin-shell,.revant-super-admin-theme)[data-super-admin-mode] .sa-reference-premium{border-color:#26262B;background:#111114;color:#FAFAFA}
+:is(.revant-admin-shell,.revant-super-admin-theme)[data-super-admin-mode] .sa-reference-premium span{color:#A1A1AA}
+:is(.revant-admin-shell,.revant-super-admin-theme)[data-super-admin-mode] .sa-reference-logout{border-color:#26262B;color:#A1A1AA}
+
+/* ───────── Barre du haut, titres ───────── */
+:is(.revant-admin-shell,.revant-super-admin-theme)[data-super-admin-mode] .sa-global-search{border-radius:999px}
+:is(.revant-admin-shell,.revant-super-admin-theme)[data-super-admin-mode] .sa-avatar{background:var(--sa-text);color:var(--sa-bg)}
+:is(.revant-admin-shell,.revant-super-admin-theme)[data-super-admin-mode] .sa-topbar-profile small{color:var(--sa-muted)!important}
+:is(.revant-admin-shell,.revant-super-admin-theme)[data-super-admin-mode] .sa-topbar a[aria-label="Notifications"]{color:var(--sa-text)!important;border-radius:999px!important}
+:is(.revant-admin-shell,.revant-super-admin-theme)[data-super-admin-mode] .sa-topbar a[aria-label="Notifications"]:hover{background:var(--sa-surface-soft)!important}
+:is(.revant-admin-shell,.revant-super-admin-theme)[data-super-admin-mode] .sa-topbar a[aria-label="Notifications"] span{background:#8B5CF6!important;color:#fff!important}
+:is(.revant-admin-shell,.revant-super-admin-theme)[data-super-admin-mode] .sa-page-heading:before{display:none}
+:is(.revant-admin-shell,.revant-super-admin-theme)[data-super-admin-mode] .sa-page-heading h1{font-weight:700;letter-spacing:-.03em}
+
+/* ───────── Cartes, KPI, panneaux ───────── */
+:is(.revant-admin-shell,.revant-super-admin-theme)[data-super-admin-mode] .sa-reference-card,
+:is(.revant-admin-shell,.revant-super-admin-theme)[data-super-admin-mode] .sa-reference-kpi,
+:is(.revant-admin-shell,.revant-super-admin-theme)[data-super-admin-mode] .sa-panel,
+:is(.revant-admin-shell,.revant-super-admin-theme)[data-super-admin-mode] .sa-kpi,
+:is(.revant-admin-shell,.revant-super-admin-theme)[data-super-admin-mode] .sa-hero,
+:is(.revant-admin-shell,.revant-super-admin-theme)[data-super-admin-mode] .revant-admin-panel,
+:is(.revant-admin-shell,.revant-super-admin-theme)[data-super-admin-mode] .revant-admin-stat,
+:is(.revant-admin-shell,.revant-super-admin-theme)[data-super-admin-mode] main article.rounded-2xl,
+:is(.revant-admin-shell,.revant-super-admin-theme)[data-super-admin-mode] main section.rounded-2xl{border-radius:20px;box-shadow:none}
+:is(.revant-admin-shell,.revant-super-admin-theme)[data-super-admin-mode] .revant-admin-stat{border-left-color:var(--sa-border)!important}
+:is(.revant-admin-shell,.revant-super-admin-theme)[data-super-admin-mode] .sa-panel-blue,:is(.revant-admin-shell,.revant-super-admin-theme)[data-super-admin-mode] .sa-panel-violet,:is(.revant-admin-shell,.revant-super-admin-theme)[data-super-admin-mode] .sa-panel-teal,:is(.revant-admin-shell,.revant-super-admin-theme)[data-super-admin-mode] .sa-panel-amber{border-top:1px solid var(--sa-border)}
+:is(.revant-admin-shell,.revant-super-admin-theme)[data-super-admin-mode] .sa-hero-glow{background:radial-gradient(circle,rgba(139,92,246,.18),transparent 68%)}
+:is(.revant-admin-shell,.revant-super-admin-theme)[data-super-admin-mode] .sa-reference-kpi-icon:is(.blue,.green,.amber,.violet),
+:is(.revant-admin-shell,.revant-super-admin-theme)[data-super-admin-mode="dark"] .sa-reference-kpi-icon{background:rgba(139,92,246,.14);color:var(--sa-accent);border-radius:14px}
+:is(.revant-admin-shell,.revant-super-admin-theme)[data-super-admin-mode] .sa-reference-kpi-value{font-weight:700;letter-spacing:-.03em}
+:is(.revant-admin-shell,.revant-super-admin-theme)[data-super-admin-mode] .sa-role-super{background:rgba(139,92,246,.14);color:var(--sa-accent)}
+:is(.revant-admin-shell,.revant-super-admin-theme)[data-super-admin-mode="dark"] .sa-role-pill{background:#1C1C22;color:#FAFAFA}
+:is(.revant-admin-shell,.revant-super-admin-theme)[data-super-admin-mode] .sa-offline-status summary b{background:#8B5CF6}
+
+/* ───────── Tableaux, onglets, boutons ───────── */
+:is(.revant-admin-shell,.revant-super-admin-theme)[data-super-admin-mode] .sa-reference-table th{font-size:11px;font-weight:600;letter-spacing:.02em}
+:is(.revant-admin-shell,.revant-super-admin-theme)[data-super-admin-mode] .sa-reference-table tr:hover td{background:var(--sa-surface-soft)}
+:is(.revant-admin-shell,.revant-super-admin-theme)[data-super-admin-mode] .sa-tabs button{border-radius:999px}
+:is(.revant-admin-shell,.revant-super-admin-theme)[data-super-admin-mode] .sa-tabs button.is-active{border-color:var(--sa-border);background:var(--sa-surface-soft);color:var(--sa-text);box-shadow:none}
+:is(.revant-admin-shell,.revant-super-admin-theme)[data-super-admin-mode="dark"] .sa-tabs button.is-active{color:#FAFAFA}
+:is(.revant-admin-shell,.revant-super-admin-theme)[data-super-admin-mode] .sa-dark-button,:is(.revant-admin-shell,.revant-super-admin-theme)[data-super-admin-mode] .sa-primary-button,
+:is(.revant-admin-shell,.revant-super-admin-theme)[data-super-admin-mode] main button.bg-brand-accent,:is(.revant-admin-shell,.revant-super-admin-theme)[data-super-admin-mode] main a.bg-brand-accent,
+:is(.revant-admin-shell,.revant-super-admin-theme)[data-super-admin-mode] .sa-outline-button,:is(.revant-admin-shell,.revant-super-admin-theme)[data-super-admin-mode] .sa-secondary-button,:is(.revant-admin-shell,.revant-super-admin-theme)[data-super-admin-mode] .sa-theme-toggle{border-radius:999px}
+:is(.revant-admin-shell,.revant-super-admin-theme)[data-super-admin-mode="dark"] .sa-dark-button,:is(.revant-admin-shell,.revant-super-admin-theme)[data-super-admin-mode="dark"] .sa-primary-button,
+:is(.revant-admin-shell,.revant-super-admin-theme)[data-super-admin-mode="dark"] main button.bg-brand-accent,:is(.revant-admin-shell,.revant-super-admin-theme)[data-super-admin-mode="dark"] main a.bg-brand-accent{color:#09090B!important}
+:is(.revant-admin-shell,.revant-super-admin-theme)[data-super-admin-mode="dark"] .sa-offline-unlock button,:is(.revant-admin-shell,.revant-super-admin-theme)[data-super-admin-mode="dark"] .sa-offline-actions button{color:#09090B}
+:is(.revant-admin-shell,.revant-super-admin-theme)[data-super-admin-mode] main input,:is(.revant-admin-shell,.revant-super-admin-theme)[data-super-admin-mode] main select,:is(.revant-admin-shell,.revant-super-admin-theme)[data-super-admin-mode] main textarea,:is(.revant-admin-shell,.revant-super-admin-theme)[data-super-admin-mode] .sa-filter-input{border-radius:14px}
+:is(.revant-admin-shell,.revant-super-admin-theme)[data-super-admin-mode] main :is(input,select,textarea):focus-visible{outline:2px solid var(--sa-text);outline-offset:2px}
+
+/* ───────── Toutes les pages admin : anciennes couleurs codées en dur ───────── */
+.revant-super-admin-theme [class*="bg-[#171013]"]{background-color:#09090B!important}
+.revant-super-admin-theme [class*="bg-[#203426]"]{background-color:#111114!important}
+.revant-super-admin-theme [class*="bg-[#0B0B10]"]{background-color:#16161A!important}
+.revant-super-admin-theme [class*="text-[#c3d0a7]"],
+.revant-super-admin-theme [class*="text-[#a8bd83]"],
+.revant-super-admin-theme [class*="text-[#b4c29b]"]{color:#A1A1AA!important}
+.revant-super-admin-theme [class*="bg-[#a8bd83]"]{background-color:#8B5CF6!important}
+.revant-super-admin-theme .bg-cyan-300{background-color:#A78BFA!important}
+.revant-super-admin-theme [class*="text-[#803e2f]"]{color:var(--sa-muted)!important}
+.revant-super-admin-theme [class*="text-[#1f1d20]"],
+.revant-super-admin-theme [class*="text-[#202939]"]{color:var(--sa-text)!important}
+.revant-super-admin-theme [class*="text-[#667085]"]{color:var(--sa-muted)!important}
+.revant-super-admin-theme [class*="bg-[#1f1d20]"]{background-color:var(--sa-text)!important;color:var(--sa-bg)!important}
+
+/* ───────── Pages de connexion et de sécurité admin ───────── */
+.sa-auth-shell,
+.sa-auth-shell .revant-super-admin-auth{min-height:100vh;background:#09090B!important;color:#FAFAFA!important}
+.sa-auth-shell main,
+.sa-auth-shell [class*="bg-[#171013]"]{background-color:#09090B!important;color:#FAFAFA}
+.sa-auth-shell .revant-super-admin-auth form,
+.sa-auth-shell section[class*="rounded-3xl"],
+.sa-auth-shell form[class*="rounded-3xl"]{background:#111114!important;border:1px solid #26262B!important;border-radius:24px;box-shadow:none!important}
+.sa-auth-shell :where(input,select,textarea){background:#09090B!important;border-color:#26262B!important;color:#FAFAFA!important;border-radius:14px}
+.sa-auth-shell :where(input,select,textarea):focus{border-color:#FAFAFA!important;box-shadow:0 0 0 3px rgba(250,250,250,.12)!important;outline:none}
+.sa-auth-shell form button:not([type="button"]),
+.sa-auth-shell .revant-super-admin-auth button[type="submit"],
+.sa-auth-shell button[class*="bg-[#687650]"]{background:#FAFAFA!important;color:#09090B!important;border-radius:999px!important;font-weight:600}
+.sa-auth-shell button[type="button"]{color:#A1A1AA!important}
+.sa-auth-shell [class*="text-[#a8bd83]"],
+.sa-auth-shell [class*="text-[#c3d0a7]"]{color:#D4D4D8!important}
+.sa-auth-shell a:hover{color:#FAFAFA!important}
+.sa-auth-shell h1{letter-spacing:-.03em}
+@media(prefers-reduced-motion:reduce){
+  .revant-super-admin-theme *,.revant-admin-shell *{transition:none!important;animation:none!important}
+}
