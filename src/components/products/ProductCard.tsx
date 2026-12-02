@@ -9,7 +9,7 @@ function formatPrice(amount: number, currency: string): string {
   return `${amount.toLocaleString("fr-FR")} ${currency}`;
 }
 
-export default function ProductCard({ product }: { product: Product }) {
+export default function ProductCard({ product, hideCategory = false }: { product: Product; hideCategory?: boolean }) {
   const imageUrl = safeProductImageUrl(product.images[0]);
   const hasSizeVariants = product.product_type === "clothing" && Object.keys(product.size_stock).length > 0;
   const availableSizeStock = Object.values(product.size_stock).reduce((sum, value) => sum + (Number.isFinite(value) ? Math.max(0, value) : 0), 0);
@@ -35,7 +35,7 @@ export default function ProductCard({ product }: { product: Product }) {
             <ProductImageFallback />
           )}
           <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/15 to-transparent" />
-          {product.categoryName && (
+          {!hideCategory && product.categoryName && (
             <span className="absolute left-2 top-2 max-w-[75%] truncate rounded-full border border-white/60 bg-white/90 px-2.5 py-1 text-[9px] font-bold text-[#20252B] shadow-sm backdrop-blur-sm">
               {product.categoryName}
             </span>
