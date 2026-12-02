@@ -84,7 +84,7 @@ export default async function Home({ searchParams }: Props) {
           <h2 className="text-xl font-extrabold tracking-tight sm:text-2xl">
             {term ? `Résultats pour « ${term} »` : "Produits à découvrir"}
           </h2>
-          <Link href="/recherche" className="shrink-0 text-sm font-semibold text-[var(--brand-accent)]">
+          <Link href="#produits" className="shrink-0 text-sm font-semibold text-[var(--brand-accent)]">
             Voir tout →
           </Link>
         </div>
