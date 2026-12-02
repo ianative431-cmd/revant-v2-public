@@ -14,6 +14,7 @@ import {
 import type { Category } from "@/server/catalog/categories";
 import { consumePendingProductImage } from "@/lib/pending-product-image";
 import ProductPhotoStudio from "@/components/products/ProductPhotoStudio";
+import { publishNewProductAction } from "@/server/products/publish-action";
 
 const MAX_PRODUCT_IMAGES = 5;
 
@@ -26,7 +27,8 @@ type Status =
   | "error-network"
   | "error-generic"
   | "error-validation"
-  | "error-count";
+  | "error-count"
+  | "error-publish";
 
 const ERROR_MESSAGES: Record<string, string> = {
   "error-type": "Cette image n'est pas valide (JPEG, PNG ou WebP attendus).",
@@ -35,7 +37,8 @@ const ERROR_MESSAGES: Record<string, string> = {
   "error-network": "L'envoi a échoué. Vérifie ta connexion et réessaie.",
   "error-generic": "Une erreur est survenue. Réessaie dans un instant.",
   "error-validation": "Vérifie le titre, le prix et ajoute au moins une photo.",
-  "error-count": "Tu peux ajouter jusqu'à 5 photos par produit.",
+  "error-count": "Tu peux ajouter jusqu’à 5 photos par produit.",
+  "error-publish": "Produit enregistré, mais publication automatique non finalisée. Il reste en attente ; réessaie plus tard.",
 };
 
 export default function NewProductForm({
@@ -265,6 +268,14 @@ export default function NewProductForm({
         return;
       }
 
+      if (shopStatus === "active") {
+        const publication = await publishNewProductAction(product.id, shopId);
+        if (!publication.ok) {
+          setStatus("error-publish");
+          return;
+        }
+      }
+
       router.push("/compte/boutique/produits");
       router.refresh();
     } catch {
@@ -281,9 +292,9 @@ export default function NewProductForm({
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-3">
       <p className="text-xs leading-relaxed text-[var(--brand-muted)]">
-        {shopStatus === "active"
-          ? "Ton annonce sera vérifiée par l’équipe Revant avant d’être visible sur le marché."
-          : "Ta boutique doit d’abord être validée. Ton annonce restera en attente jusque-là."}
+{shopStatus === "active"
+          ? "Ton produit sera publié automatiquement dès son enregistrement."
+          : "Ta boutique doit d’abord être validée. Ton produit sera publié automatiquement dès que ta boutique sera active."}
       </p>
       <section className="grid gap-3 rounded-2xl border border-[var(--brand-border)] bg-[var(--brand-bg)] p-4 text-sm font-medium" aria-label="Photos du produit">
         <p>Photos du produit (jusqu&apos;à 5)</p>
@@ -384,7 +395,7 @@ export default function NewProductForm({
         disabled={status === "submitting"}
         className="bg-black text-white rounded-full py-3 text-sm font-medium disabled:opacity-50"
       >
-        {status === "submitting" ? "Envoi..." : "Envoyer pour validation"}
+        {status === "submitting" ? "Publication..." : shopStatus === "active" ? "Publier le produit" : "Enregistrer le produit"}
       </button>
     </form>
   );
