@@ -1,15 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Bell, Menu, Search, X } from "lucide-react";
-import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { Menu, Search, X } from "lucide-react";
 import PhotoActionMenu from "./PhotoActionMenu";
 
 const iconProps = { size: 20, strokeWidth: 1.8, "aria-hidden": true as const };
 const quickLinks = [
-  { href: "/compte/notifications", label: "Notifications" },
   { href: "/parametres", label: "Paramètres" },
   { href: "/compte/commandes", label: "Livraison" },
   { href: "/compte/commandes", label: "Mes commandes" },
@@ -20,52 +17,18 @@ const quickLinks = [
 export default function FloatingNavigation({
   hideSearch = false,
   allowAdd = false,
-  userId = null,
-  initialUnreadCount = 0,
 }: {
   hideSearch?: boolean;
   allowAdd?: boolean;
-  userId?: string | null;
-  initialUnreadCount?: number;
 }) {
   const pathname = usePathname();
   const isHomePage = pathname === "/";
   const [searchOpen, setSearchOpen] = useState(false);
-  const [unreadCount, setUnreadCount] = useState(initialUnreadCount);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (searchOpen) searchInputRef.current?.focus();
   }, [searchOpen]);
-
-  useEffect(() => {
-    if (!userId) return;
-    let active = true;
-    try {
-      const supabase = createSupabaseBrowserClient();
-      const channel = supabase
-        .channel("revant-header-notifications-" + userId)
-        .on("postgres_changes", {
-          event: "*",
-          schema: "public",
-          table: "notifications",
-          filter: "user_id=eq." + userId,
-        }, async () => {
-          const { count } = await supabase.from("notifications")
-            .select("id", { count: "exact", head: true })
-            .eq("user_id", userId)
-            .is("read_at", null);
-          if (active && count !== null) setUnreadCount(count);
-        })
-        .subscribe();
-      return () => {
-        active = false;
-        void supabase.removeChannel(channel);
-      };
-    } catch {
-      return () => { active = false; };
-    }
-  }, [userId]);
 
   return (
     <div
@@ -105,19 +68,6 @@ export default function FloatingNavigation({
       )}
 
 
-      {userId && !searchOpen && (
-        <Link
-          href="/compte/notifications"
-          aria-label={unreadCount > 0 ? "Notifications, " + unreadCount + " non lues" : "Notifications"}
-          title="Notifications"
-          style={{ top: "calc(env(safe-area-inset-top, 0px) + 18px)" }}
-          className="pointer-events-auto absolute right-3 flex h-11 w-11 items-center justify-center rounded-full border border-brand-border bg-brand-surface/95 text-brand-text shadow-lg backdrop-blur-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-accent"
-        >
-          <Bell {...iconProps} size={20} />
-          {unreadCount > 0 && <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-accent px-1 text-[9px] font-black text-white">{unreadCount > 99 ? "99+" : unreadCount}</span>}
-        </Link>
-      )}
-
       {!hideSearch && (
         <>
           {!searchOpen && (
@@ -128,7 +78,7 @@ export default function FloatingNavigation({
               aria-controls="revant-global-search"
               onClick={() => setSearchOpen(true)}
               style={{ top: "calc(env(safe-area-inset-top, 0px) + 18px)" }}
-              className={`pointer-events-auto absolute ${userId ? "right-16" : "right-3"} flex h-11 w-11 items-center justify-center rounded-full border border-brand-border bg-brand-surface/95 text-brand-text shadow-lg backdrop-blur-xl transition hover:border-brand-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-accent`}
+              className={`pointer-events-auto absolute right-3 flex h-11 w-11 items-center justify-center rounded-full border border-brand-border bg-brand-surface/95 text-brand-text shadow-lg backdrop-blur-xl transition hover:border-brand-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-accent`}
             >
               <Search {...iconProps} size={21} />
             </button>

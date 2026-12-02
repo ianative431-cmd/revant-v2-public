@@ -52,7 +52,6 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
   {
     label: "Communication",
     items: [
-      { label: "Notifications", href: "/compte/notifications", ready: true },
       { label: "Messages", href: "/admin/messages", ready: true, requiredPermissions: ["support.manage"] },
       { label: "WhatsApp Business", href: "/admin/whatsapp", ready: true, requiredPermissions: ["whatsapp.manage"] },
     ],

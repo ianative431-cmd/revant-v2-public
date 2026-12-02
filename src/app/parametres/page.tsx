@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import {
-  Bell, ChevronRight, CircleHelp, FileText, Globe2, Info,
+  Smartphone, ChevronRight, CircleHelp, FileText, Globe2, Info,
   LockKeyhole, Palette, ShieldCheck, UserRound,
 } from "lucide-react";
 import BottomNav from "@/components/layout/BottomNav";
@@ -19,8 +19,8 @@ const GROUPS: { title: string; id: string; items: SettingsItem[] }[] = [
     { href: "/mot-de-passe-oublie", label: "Mot de passe", description: "Modifier ou récupérer l’accès au compte", Icon: ShieldCheck },
     { href: "/compte/historique", label: "Activité du compte", description: "Consulter l’historique de tes opérations", Icon: LockKeyhole },
   ]},
-  { title: "Notifications", id: "notifications", items: [
-    { href: "/compte/notifications", label: "Centre de notifications", description: "Alertes de commandes, paiements, messages et livraisons", Icon: Bell },
+  { title: "Alertes du téléphone", id: "notifications", items: [
+    { href: "/parametres/notifications", label: "Alertes sur le téléphone", description: "Recevoir les alertes système de Revant même lorsque l’application est fermée", Icon: Smartphone },
   ]},
   { title: "Apparence", id: "apparence", items: [
     { href: "/parametres/apparence", label: "Personnaliser l’apparence", description: "Thème, luminosité, Liquid Glass et identité visuelle", Icon: Palette },

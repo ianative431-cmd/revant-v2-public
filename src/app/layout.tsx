@@ -12,6 +12,7 @@ import FloatingBackButton from "@/components/layout/FloatingBackButton";
 import CookieConsentBanner from "@/components/cookie-consent/CookieConsentBanner";
 import ServiceWorkerRegister from "@/components/pwa/ServiceWorkerRegister";
 import NativePushRegistration from "@/components/native/NativePushRegistration";
+import NotificationInboxCleanup from "@/components/notifications/NotificationInboxCleanup";
 import NativeOAuthCallbackHandler from "@/components/auth/NativeOAuthCallbackHandler";
 import LaunchExperience from "@/components/pwa/LaunchExperience";
 import DisplayPreferencesBootstrap from "@/components/layout/DisplayPreferencesBootstrap";
@@ -52,6 +53,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <GlobalDismissibleDetails />
         <ServiceWorkerRegister />
         <NativePushRegistration />
+        <NotificationInboxCleanup />
         <NativeOAuthCallbackHandler />
         <LaunchExperience />
         <Suspense fallback={null}><FloatingBackButton /></Suspense>

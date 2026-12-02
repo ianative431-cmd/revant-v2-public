@@ -27,7 +27,7 @@ export default async function ComptePage() {
         <Link href="/compte/commandes" className="mt-2 block rounded-xl border border-[var(--brand-border)] px-4 py-3 text-center text-sm font-semibold text-[var(--brand-text)] transition hover:border-[var(--brand-accent)] hover:text-[var(--brand-accent)]">Mes commandes</Link>
         <Link href="/compte/support" className="mt-2 block rounded-xl border border-[var(--brand-border)] px-4 py-3 text-center text-sm font-semibold text-[var(--brand-text)] transition hover:border-[var(--brand-accent)] hover:text-[var(--brand-accent)]">Assistance Revant</Link>
         <Link href="/wallet" className="block text-center text-sm underline mt-2 text-brand-text/70">Mon Wallet</Link>
-        <Link href="/compte/notifications" className="block text-center text-sm underline mt-2 text-brand-text/70">Notifications</Link>
+        <Link href="/parametres/notifications" className="block text-center text-sm underline mt-2 text-brand-text/70">Alertes sur le téléphone</Link>
         <Link href="/compte/livraisons" className="block text-center text-sm underline mt-2 text-brand-text/70">Espace livreur</Link>
         <Link href="/compte/blocages" className="block text-center text-sm underline mt-2 text-brand-text/70">Comptes bloqués</Link>
         <Link href="/parametres" className="block text-center text-sm underline mt-2 text-brand-text/70">Paramètres</Link>
