@@ -292,7 +292,7 @@ export default function NewProductForm({
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-3">
       <p className="text-xs leading-relaxed text-[var(--brand-muted)]">
-{shopStatus === "active"
+        {shopStatus === "active"
           ? "Ton produit sera publié automatiquement dès son enregistrement."
           : "Ta boutique doit d’abord être validée. Ton produit sera publié automatiquement dès que ta boutique sera active."}
       </p>
@@ -392,7 +392,7 @@ export default function NewProductForm({
 
       <button
         type="submit"
-        disabled={status === "submitting"}
+        disabled={status === "submitting" || status === "error-publish"}
         className="bg-black text-white rounded-full py-3 text-sm font-medium disabled:opacity-50"
       >
         {status === "submitting" ? "Publication..." : shopStatus === "active" ? "Publier le produit" : "Enregistrer le produit"}
