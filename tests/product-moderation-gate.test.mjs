@@ -25,8 +25,13 @@ test("database trigger rejects seller attempts to insert active products", () =>
   );
 });
 
-test("seller form submits every new product for moderation", () => {
+test("seller form inserts products as pending and requests server-side publication only for active shops", () => {
   assert.match(productForm, /status: "pending"/);
-  assert.doesNotMatch(productForm, /status:\s*shopStatus\s*===/);
-  assert.match(productForm, /Envoyer pour validation/);
+  assert.match(
+    productForm,
+    /if \(shopStatus === "active"\) \{[\s\S]*?publishNewProductAction\(product\.id, shopId\)/
+  );
+  assert.match(productForm, /Ton produit sera publié automatiquement dès son enregistrement/);
+  assert.match(productForm, /shopStatus === "active" \? "Publier le produit" : "Enregistrer le produit"/);
+  assert.doesNotMatch(productForm, /Envoyer pour validation/);
 });
