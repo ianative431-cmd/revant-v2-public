@@ -67,6 +67,35 @@ export default function FloatingNavigation({
     }
   }, [userId]);
 
+  if (isHomePage) {
+    return (
+      <header className="relative z-[70] px-3 pt-[calc(env(safe-area-inset-top,0px)+10px)] pb-1" aria-label="En-tête de l’accueil">
+        <div className="flex items-center gap-3">
+          <details className="pointer-events-auto relative shrink-0">
+            <summary aria-label="Ouvrir le menu principal" onClick={() => setSearchOpen(false)} className="flex h-11 w-11 list-none cursor-pointer items-center justify-center rounded-full border border-white/10 bg-[#171717] text-white shadow-none backdrop-blur-xl [&::-webkit-details-marker]:hidden">
+              <Menu size={22} strokeWidth={1.9} aria-hidden="true" />
+            </summary>
+            <nav aria-label="Menu principal" className="absolute left-0 top-14 z-[90] w-64 rounded-2xl border border-[#303030] bg-[#151515] p-2 text-sm text-[#F4F1EB] shadow-2xl backdrop-blur-xl">
+              <p className="px-3 pb-2 pt-2 text-[10px] font-bold uppercase tracking-[.18em] text-[#B8B8B8]">Menu</p>
+              {quickLinks.map((item) => (
+                <Link key={item.href + item.label} href={item.href} className="block rounded-xl px-3 py-3 font-medium hover:bg-white/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF914D]">{item.label}</Link>
+              ))}
+            </nav>
+          </details>
+          <form action="/" method="get" role="search" className="pointer-events-auto flex h-12 min-w-0 flex-1 items-center gap-2 rounded-full border border-white/10 bg-[#1B1B1D] px-3 text-white shadow-none focus-within:border-[#FF914D]/70 focus-within:ring-2 focus-within:ring-[#FF914D]/20">
+            <button type="submit" aria-label="Lancer la recherche" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white/90"><Search size={21} aria-hidden="true" /></button>
+            <input name="q" aria-label="Rechercher des produits sur Revant" placeholder="Rechercher sur Revant…" className="h-full min-w-0 flex-1 bg-transparent text-sm text-white outline-none placeholder:text-white/55" />
+            <PhotoActionMenu allowAdd={allowAdd} />
+          </form>
+          <Link href="/compte/notifications" aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} non lues` : "Notifications"} className="pointer-events-auto relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/10 bg-[#171717] text-white shadow-none backdrop-blur-xl">
+            <Bell {...iconProps} size={20} />
+            {unreadCount > 0 && <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#FF914D] px-1 text-[9px] font-bold text-black">{unreadCount > 99 ? "99+" : unreadCount}</span>}
+          </Link>
+        </div>
+      </header>
+    );
+  }
+
   return (
     <div
       className="pointer-events-none relative z-[70] h-11 w-full px-3"

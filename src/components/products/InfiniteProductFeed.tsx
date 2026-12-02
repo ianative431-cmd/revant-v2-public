@@ -13,12 +13,14 @@ export default function InfiniteProductFeed({
   search,
   excludeIds = [],
   inStockOnly = false,
+  hideCategory = false,
 }: {
   initialProducts: Product[];
   category: string;
   search: string;
   excludeIds?: string[];
   inStockOnly?: boolean;
+  hideCategory?: boolean;
 }) {
   const [products, setProducts] = useState(initialProducts);
   const [hasMore, setHasMore] = useState(initialProducts.length === 24);
@@ -119,7 +121,7 @@ export default function InfiniteProductFeed({
   return (
     <>
       <div className="revant-product-feed-grid grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-        {products.map((product) => <ProductCard key={product.id} product={product} />)}
+        {products.map((product) => <ProductCard key={product.id} product={product} hideCategory={hideCategory} />)}
       </div>
       <div ref={sentinel} aria-live="polite" className="flex min-h-16 items-center justify-center py-5">
         {loading && <p className="text-xs text-neutral-500">Chargement des produits suivants…</p>}
