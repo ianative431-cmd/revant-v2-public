@@ -5,7 +5,7 @@ import {
   LayoutDashboard, ChartNoAxesCombined, Users, UsersRound, Store, Package,
   ShoppingCart, Wallet, ShieldCheck, Settings, LogOut, Truck, CreditCard,
   ReceiptText, Banknote, FolderTree, Scale, Headset, UserCheck, Megaphone,
-  Gift, MessageCircle, BadgePercent, Bell, type LucideIcon
+  Gift, MessageCircle, BadgePercent, Bell, Crown, type LucideIcon
 } from "lucide-react";
 import {ADMIN_NAV_GROUPS} from "@/content/admin/nav";
 import {signOutSuperAdminAction} from "@/app/admin-connexion/actions";
@@ -28,6 +28,8 @@ const SUPER_ADMIN_GROUPS:Array<{label:string;priority?:boolean;items:SuperAdminL
  ]},
  {label:"Marketplace & contrôle",items:[
   {label:"Boutiques",href:"/admin/boutiques",icon:Store},
+  {label:"Certification",href:"/admin/certification",icon:ShieldCheck},
+  {label:"Premium",href:"/admin/premium",icon:Crown},
   {label:"Produits",href:"/admin/produits",icon:Package},
   {label:"Catégories",href:"/admin/categories",icon:FolderTree},
   {label:"Livraisons",href:"/admin/livraisons",icon:Truck},
