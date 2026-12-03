@@ -1,5 +1,5 @@
 -- Per-user permission overrides for administrative accounts.
--- Explicit overrides take precedence over the role_permissions matrix.
+-- Explicit overrides take precedence over role_permissions, but never create admin access by themselves.
 create table if not exists public.admin_user_permission_overrides (
   user_id uuid not null references auth.users(id) on delete cascade,
   permission_id bigint not null references public.permissions(id) on delete cascade,
@@ -34,6 +34,16 @@ as $function$
       where ur.user_id = (select auth.uid())
         and ur.role = 'super_admin'::public.user_role
     ) then true
+    when not exists (
+      select 1 from public.user_roles ur
+      where ur.user_id = (select auth.uid())
+        and ur.role in (
+          'admin'::public.user_role, 'moderator'::public.user_role,
+          'finance_admin'::public.user_role, 'support_admin'::public.user_role,
+          'kyc_admin'::public.user_role, 'catalog_admin'::public.user_role,
+          'associate'::public.user_role
+        )
+    ) then false
     else coalesce(
       (select o.granted
        from public.admin_user_permission_overrides o
