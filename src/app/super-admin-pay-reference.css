@@ -71,7 +71,11 @@
 html:has(.revant-admin-shell[data-super-admin-mode]),
 body:has(.revant-admin-shell[data-super-admin-mode]){
   overflow-x:auto;
-  background:#E0E3EB;
+  background:var(--sa-bg,#E0E3EB);
+}
+html:has(.revant-admin-shell[data-super-admin-mode="dark"]),
+body:has(.revant-admin-shell[data-super-admin-mode="dark"]){
+  background:#15171D;
 }
 .revant-admin-shell[data-super-admin-mode]{
   display:flex!important;
