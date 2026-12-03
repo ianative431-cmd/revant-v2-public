@@ -6,6 +6,7 @@ import SiteHeader from "@/components/layout/SiteHeader";
 import BottomNav from "@/components/layout/BottomNav";
 import InfiniteProductFeed from "@/components/products/InfiniteProductFeed";
 import HeroCarousel from "@/components/home/HeroCarousel";
+import RevantPromoBanner from "@/components/home/RevantPromoBanner";
 
 type Props = { searchParams: Promise<{ q?: string }> };
 
@@ -78,6 +79,7 @@ export default async function Home({ searchParams }: Props) {
     >
       <SiteHeader />
       <HeroCarousel slides={HERO_SLIDES} />
+      <RevantPromoBanner />
 
       <main id="produits" className="px-3 pb-10 pt-6 sm:px-5">
         <div className="mb-4 flex items-center justify-between gap-3">
