@@ -5,7 +5,7 @@ import {
   LayoutDashboard, ChartNoAxesCombined, Users, UsersRound, Store, Package,
   ShoppingCart, Wallet, ShieldCheck, Settings, LogOut, Truck, CreditCard,
   ReceiptText, Banknote, FolderTree, Scale, Headset, UserCheck, Megaphone,
-  Gift, MessageCircle, BadgePercent, Bell, type LucideIcon
+  Gift, MessageCircle, BadgePercent, Bell, Home, Image, Smartphone, type LucideIcon
 } from "lucide-react";
 import {ADMIN_NAV_GROUPS} from "@/content/admin/nav";
 import {signOutSuperAdminAction} from "@/app/admin-connexion/actions";
@@ -38,6 +38,11 @@ const SUPER_ADMIN_GROUPS:Array<{label:string;priority?:boolean;items:SuperAdminL
   {label:"Signalements",href:"/admin/signalements",icon:ShieldCheck},
   {label:"Utilisateurs",href:"/admin/utilisateurs",icon:Users},
   {label:"Vendeurs",href:"/admin/vendeurs",icon:Store}
+ ]},
+ {label:"Espaces spécialisés",items:[
+  {label:"Maison Revant",href:"/admin/maison",icon:Home},
+  {label:"Images des catégories",href:"/admin/categories/images",icon:Image},
+  {label:"Appareils & sessions",href:"/admin/securite/appareils",icon:Smartphone}
  ]},
  {label:"Croissance & communication",items:[
   {label:"Notifications",href:"/admin/notifications",icon:Bell},
