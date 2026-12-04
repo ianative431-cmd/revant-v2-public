@@ -49,7 +49,6 @@ export default async function Home({ searchParams }: Props) {
   );
   const displayName = rawName ? rawName.trim().split(/\s+/)[0] : null;
 
-  let unreadCount = 0;
   let categories: Category[] = [];
   const blocks: Block[] = [];
   let products: Product[] = [];
@@ -58,19 +57,6 @@ export default async function Home({ searchParams }: Props) {
 
   try {
     const supabase = await createSupabaseServerClient();
-
-    if (user) {
-      try {
-        const { count } = await supabase
-          .from("notifications")
-          .select("id", { count: "exact", head: true })
-          .eq("user_id", user.id)
-          .is("read_at", null);
-        unreadCount = count ?? 0;
-      } catch {
-        unreadCount = 0;
-      }
-    }
 
     let categoriesUnavailable = false;
     try {
@@ -141,7 +127,7 @@ export default async function Home({ searchParams }: Props) {
       className="min-h-screen bg-[var(--brand-bg)] pb-[calc(7.5rem+env(safe-area-inset-bottom,0px))] text-[var(--brand-text)]"
       style={referenceTheme}
     >
-      <HomeHeader displayName={displayName} signedIn={Boolean(user)} unreadCount={unreadCount} />
+      <HomeHeader displayName={displayName} signedIn={Boolean(user)} />
 
       <main id="produits" className="mx-auto w-full max-w-5xl px-5 pt-5">
         <form action="/" method="get" role="search" className="flex items-center gap-3">
