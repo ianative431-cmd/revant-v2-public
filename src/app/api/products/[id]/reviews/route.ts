@@ -37,3 +37,63 @@ export async function GET(request: NextRequest, { params }: RouteContext) {
     );
   }
 }
+
+export async function POST(request: NextRequest, { params }: RouteContext) {
+  const { id: productId } = await params;
+  if (!UUID_PATTERN.test(productId)) {
+    return NextResponse.json({ error: "Référence produit invalide." }, { status: 400 });
+  }
+
+  const payload = await request.json().catch(() => null) as { orderId?: unknown; rating?: unknown } | null;
+  if (
+    !payload ||
+    typeof payload.orderId !== "string" ||
+    !UUID_PATTERN.test(payload.orderId) ||
+    typeof payload.rating !== "number" ||
+    !Number.isInteger(payload.rating) ||
+    payload.rating < 1 ||
+    payload.rating > 5
+  ) {
+    return NextResponse.json({ error: "Choisis une note entre 1 et 5 étoiles." }, { status: 400 });
+  }
+
+  try {
+    const supabase = await createSupabaseServerClient();
+    const { data: { user }, error: authError } = await supabase.auth.getUser();
+    if (authError || !user) {
+      return NextResponse.json({ error: "Connecte-toi pour noter cet article." }, { status: 401 });
+    }
+
+    // RLS verifies buyer ownership, delivered status and product membership in this order.
+    const { data, error } = await supabase
+      .from("reviews")
+      .insert({
+        user_id: user.id,
+        product_id: productId,
+        shop_id: null,
+        order_id: payload.orderId,
+        rating: payload.rating,
+        title: null,
+        body: null,
+        is_published: false,
+      })
+      .select("id,rating,is_published")
+      .single();
+
+    if (error?.code === "23505") {
+      return NextResponse.json({ error: "Tu as déjà noté cet article pour cette commande." }, { status: 409 });
+    }
+    if (error?.code === "42501") {
+      return NextResponse.json({ error: "Seul l’acheteur d’une commande livrée peut noter cet article." }, { status: 403 });
+    }
+    if (error) throw error;
+
+    return NextResponse.json(
+      { review: data, message: "Merci. Ta note a été envoyée pour vérification." },
+      { status: 201, headers: { "Cache-Control": "no-store" } },
+    );
+  } catch (error) {
+    console.error("POST /api/products/[id]/reviews failed", error);
+    return NextResponse.json({ error: "Impossible d’enregistrer ta note pour le moment." }, { status: 503 });
+  }
+}
