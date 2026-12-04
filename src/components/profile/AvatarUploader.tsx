@@ -190,20 +190,26 @@ export default function AvatarUploader({
 
         {menuOpen && status !== "cropping" && (
           <div className="absolute z-10 top-full mt-2 left-1/2 -translate-x-1/2 bg-[var(--brand-surface)] border border-[var(--brand-border)] text-brand-text rounded-xl shadow-md text-sm overflow-hidden w-48">
-            <label
-              htmlFor="revant-avatar-gallery"
-              onClick={() => setMenuOpen(false)}
-              className="block w-full text-left px-4 py-3 hover:bg-[var(--brand-bg)] cursor-pointer"
+            <button
+              type="button"
+              onClick={() => {
+                galleryInputRef.current?.click();
+                setMenuOpen(false);
+              }}
+              className="block w-full text-left px-4 py-3 hover:bg-[var(--brand-bg)]"
             >
               Choisir dans la galerie
-            </label>
-            <label
-              htmlFor="revant-avatar-camera"
-              onClick={() => setMenuOpen(false)}
-              className="block w-full text-left px-4 py-3 hover:bg-[var(--brand-bg)] border-t border-[var(--brand-border)] cursor-pointer"
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                cameraInputRef.current?.click();
+                setMenuOpen(false);
+              }}
+              className="block w-full text-left px-4 py-3 hover:bg-[var(--brand-bg)] border-t border-[var(--brand-border)]"
             >
               Prendre une photo
-            </label>
+            </button>
             {avatarUrl && (
               <button
                 type="button"
