@@ -1,0 +1,55 @@
+name: Validate Admin key access and withdrawal lock
+on:
+  pull_request:
+    paths:
+      - "supabase/migrations/20261203171429_super_admin_manage_admin_roles.sql"
+      - "supabase/migrations/20261203190000_admin_individual_permission_overrides.sql"
+      - "supabase/migrations/20261204210700_admin_key_access_and_withdrawal_lock.sql"
+      - "supabase/ci/admin-key-access-*.sql"
+      - ".github/workflows/admin-key-access-sql.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  admin-access-postgres:
+    name: PostgreSQL 17 Admin key and payout security tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: revant_admin_access_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci-only-password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d revant_admin_access_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install --yes postgresql-client
+      - name: Bootstrap isolated Supabase schema
+        env:
+          PGPASSWORD: ci-only-password
+        run: psql -v ON_ERROR_STOP=1 -h localhost -U postgres -d revant_admin_access_test -f supabase/ci/admin-key-access-bootstrap.sql
+      - name: Apply Admin role migration
+        env:
+          PGPASSWORD: ci-only-password
+        run: psql -v ON_ERROR_STOP=1 -h localhost -U postgres -d revant_admin_access_test -f supabase/migrations/20261203171429_super_admin_manage_admin_roles.sql
+      - name: Apply individual permission override migration
+        env:
+          PGPASSWORD: ci-only-password
+        run: psql -v ON_ERROR_STOP=1 -h localhost -U postgres -d revant_admin_access_test -f supabase/migrations/20261203190000_admin_individual_permission_overrides.sql
+      - name: Apply Admin key and payout lock migration
+        env:
+          PGPASSWORD: ci-only-password
+        run: psql -v ON_ERROR_STOP=1 -h localhost -U postgres -d revant_admin_access_test -f supabase/migrations/20261204210700_admin_key_access_and_withdrawal_lock.sql
+      - name: Run Admin key and payout lock tests
+        env:
+          PGPASSWORD: ci-only-password
+        run: psql -v ON_ERROR_STOP=1 -h localhost -U postgres -d revant_admin_access_test -f supabase/ci/admin-key-access.test.sql
