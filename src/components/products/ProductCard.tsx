@@ -45,7 +45,15 @@ export default function ProductCard({ product, hideCategory = false }: { product
                 Épuisé
               </span>
             )}
-            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent px-2.5 pb-2.5 pt-10">
+            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/55 to-transparent px-2.5 pb-2.5 pt-14">
+              <div className="mb-1 flex items-center gap-1" aria-label={ratingAverage === null ? "Aucun avis" : `Note moyenne : ${ratingAverage.toFixed(1)} sur 5`}>
+                <span className="text-[10px] leading-none tracking-[-0.08em] text-amber-400">
+                  {Array.from({ length: 5 }, (_, index) => index < roundedRating ? "★" : "☆").join("")}
+                </span>
+                <span className="text-[9px] font-medium leading-none text-white/90">
+                  {ratingAverage === null ? "0 avis" : `${ratingAverage.toFixed(1)} · ${reviewCount} avis`}
+                </span>
+              </div>
               <p className="line-clamp-1 text-[10px] font-semibold leading-4 text-white drop-shadow-sm">
                 {product.name}
               </p>
@@ -58,22 +66,6 @@ export default function ProductCard({ product, hideCategory = false }: { product
 
         <div className="absolute right-2 top-2 z-10 rounded-full bg-white/90 p-0.5 shadow-sm backdrop-blur-sm">
           <FavoriteButton productId={product.id} />
-        </div>
-      </div>
-
-      <div className="mt-1.5 min-w-0 px-0.5">
-        {product.description && (
-          <p className="line-clamp-2 text-[10px] leading-[1.35] text-[var(--brand-muted)]">
-            {product.description}
-          </p>
-        )}
-        <div className={`flex min-h-4 items-center gap-1 ${product.description ? "mt-1" : ""}`}>
-          <span className="text-[10px] leading-none tracking-[-0.08em] text-amber-500" aria-label={ratingAverage === null ? "Aucun avis" : `Note moyenne : ${ratingAverage.toFixed(1)} sur 5`}>
-            {Array.from({ length: 5 }, (_, index) => index < roundedRating ? "★" : "☆").join("")}
-          </span>
-          <span className="text-[9px] font-medium leading-none text-[var(--brand-muted)]">
-            {ratingAverage === null ? "0 avis" : `${ratingAverage.toFixed(1)} · ${reviewCount} avis`}
-          </span>
         </div>
       </div>
     </article>
