@@ -12,9 +12,8 @@ const menuLinks = [
 ];
 
 /**
- * En-tête de l'accueil (maquette de référence) : avatar + message de bienvenue,
- * cloche de notifications, panier. L'avatar ouvre le menu rapide qui reprend
- * les liens de l'ancien menu principal.
+ * En-tête de l’accueil : avatar, message de bienvenue et panier.
+ * L’avatar ouvre le menu rapide principal.
  */
 export default function HomeHeader({
   displayName,
