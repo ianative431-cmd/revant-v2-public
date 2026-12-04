@@ -23,7 +23,7 @@ export default async function MesRecusPage() {
           <div className="rounded-2xl border border-brand-border bg-brand-surface p-6 text-center">
             <p className="text-sm font-semibold">Aucun reçu disponible pour le moment.</p>
             <p className="mt-2 text-xs leading-relaxed text-brand-muted">Un reçu de commande apparaît ici lorsque la commande est livrée.</p>
-            <Link href="/compte/commandes" className="mt-4 inline-flex rounded-full bg-brand-accent px-4 py-2.5 text-xs font-bold text-white">Consulter mes commandes</Link>
+            <Link href="/compte/commandes" className="mt-4 inline-flex min-h-11 items-center rounded-full bg-brand-accent px-4 py-2.5 text-xs font-bold text-white transition hover:brightness-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent">Consulter mes commandes</Link>
           </div>
         ) : (
           <div className="space-y-3">
@@ -38,7 +38,7 @@ export default async function MesRecusPage() {
                 </div>
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-brand-border pt-3">
                   <p className="text-sm font-bold">{Number(order.total_amount).toLocaleString("fr-FR")} {order.currency.trim()}</p>
-                  <Link href={`/compte/commandes/${order.id}/recu`} className="text-xs font-bold text-brand-accent underline underline-offset-4">Ouvrir le reçu →</Link>
+                  <Link href={`/compte/commandes/${order.id}/recu`} className="inline-flex min-h-11 items-center rounded-full border border-brand-border px-4 py-2 text-xs font-bold text-brand-accent underline underline-offset-4 transition hover:border-brand-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent">Ouvrir le reçu →</Link>
                 </div>
               </article>
             ))}
