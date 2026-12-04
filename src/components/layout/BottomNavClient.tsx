@@ -12,12 +12,12 @@ function Item({ href, label, icon: Icon, active }: { href: string; label: string
       href={href}
       aria-label={label}
       aria-current={active ? "page" : undefined}
-      className={`revant-nav-item group flex h-12 items-center justify-center rounded-full transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${active ? "is-active min-w-[104px] gap-2 bg-white px-4 text-black" : "w-12 text-white/70 hover:text-white"}`}
+      className={`revant-nav-item group flex h-12 flex-none items-center justify-center rounded-full transition-[width,background-color,color,transform] duration-200 ease-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${active ? "is-active w-[104px] gap-2 bg-white px-4 text-black" : "w-12 text-white/70 hover:text-white"}`}
     >
-      <span className="flex h-7 w-7 items-center justify-center rounded-full">
+      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full">
         <Icon size={20} strokeWidth={active ? 2 : 1.7} aria-hidden />
       </span>
-      {active && <span className="whitespace-nowrap text-[13px] font-semibold">{label}</span>}
+      {active && <span className="revant-nav-label whitespace-nowrap text-[13px] font-semibold">{label}</span>}
     </Link>
   );
 }
