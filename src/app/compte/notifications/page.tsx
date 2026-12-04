@@ -43,7 +43,7 @@ export default async function NotificationsPage(){
    {item.imageUrl&&<Image src={item.imageUrl} alt="" width={900} height={420} unoptimized className="mt-3 max-h-52 w-full rounded-xl object-cover"/>}
    {item.body&&<p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-brand-text/80">{item.body}</p>}
    {item.deliveryCode&&<div className="mt-3 rounded-xl bg-[var(--brand-accent)]/5 p-3"><p className="text-[10px] font-bold uppercase tracking-wide text-[var(--brand-accent)]">Code de remise</p><p className="mt-1 text-xl font-black tracking-[0.25em]">{item.deliveryCode}</p><p className="mt-1 text-xs text-brand-text/60">À communiquer au livreur uniquement au moment de la remise physique.</p></div>}
-   {item.actionUrl&&item.actionLabel&&<Link href={item.actionUrl} style={{backgroundColor:item.accentColor}} className="mt-3 inline-flex rounded-full px-4 py-2 text-xs font-bold text-white">{item.actionLabel}</Link>}
+   {item.actionUrl&&item.actionLabel&&<Link href={item.actionUrl} style={{backgroundColor:item.accentColor}} className="mt-3 inline-flex min-h-11 items-center rounded-full px-4 py-2.5 text-xs font-bold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent">{item.actionLabel}</Link>}
    <div className="mt-3 flex flex-wrap items-center justify-between gap-2"><time className="text-[11px] text-brand-text/45">{new Date(item.created_at).toLocaleString("fr-FR")}</time>{!item.read_at&&<MarkNotificationReadButton notificationId={item.id}/>}</div>
   </article>)}</div>}
  </div></div>;
