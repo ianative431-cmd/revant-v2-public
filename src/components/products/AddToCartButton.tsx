@@ -19,11 +19,21 @@ export default function AddToCartButton({
   compact = false,
   iconOnly = false,
   disabled = false,
+  tone = "outline",
+  size,
+  label,
+  addedLabel,
 }: {
   item: CartItem;
   compact?: boolean;
   iconOnly?: boolean;
   disabled?: boolean;
+  /** "solid" = bouton noir plein des maquettes de référence. */
+  tone?: "outline" | "solid";
+  /** "tile" = petit bouton de carte produit, "block" = grand bouton de fiche produit. */
+  size?: "tile" | "block";
+  label?: string;
+  addedLabel?: string;
 }) {
   const [added, setAdded] = useState(false);
 
@@ -54,12 +64,24 @@ export default function AddToCartButton({
     }
   }
 
-  const baseClass = "revant-cart-action inline-flex shrink-0 items-center justify-center rounded-full border border-[var(--brand-border)] bg-[var(--brand-surface)] font-bold text-[var(--brand-text)] transition hover:border-[var(--brand-accent)] hover:text-[var(--brand-accent)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)] disabled:cursor-not-allowed";
-  const sizeClass = iconOnly
-    ? "h-10 w-10"
-    : compact
-      ? "min-h-10 w-full px-3 py-2.5 text-[10px]"
-      : "mt-3 w-full px-6 py-4 text-sm";
+  const solid = tone === "solid";
+  const baseClass = solid
+    ? "revant-cart-action inline-flex shrink-0 items-center justify-center bg-[var(--brand-text)] font-semibold text-[var(--brand-bg)] transition hover:opacity-90 active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-text)] disabled:cursor-not-allowed disabled:opacity-40"
+    : "revant-cart-action inline-flex shrink-0 items-center justify-center rounded-full border border-[var(--brand-border)] bg-[var(--brand-surface)] font-bold text-[var(--brand-text)] transition hover:border-[var(--brand-accent)] hover:text-[var(--brand-accent)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)] disabled:cursor-not-allowed";
+  const sizeClass = size === "tile"
+    ? "h-8 rounded-lg px-3 text-[10px]"
+    : size === "block"
+      ? "h-14 w-full rounded-2xl text-sm"
+      : iconOnly
+        ? "h-10 w-10"
+        : compact
+          ? "min-h-10 w-full px-3 py-2.5 text-[10px]"
+          : "mt-3 w-full px-6 py-4 text-sm";
+  const addedClass = added
+    ? solid
+      ? "revant-cart-added !bg-green-600 !text-white"
+      : "revant-cart-added border-green-600 text-green-600"
+    : "";
 
   return (
     <button
@@ -69,7 +91,7 @@ export default function AddToCartButton({
       aria-label={added ? "Produit ajouté au panier" : "Ajouter au panier"}
       title={added ? "Ajouté au panier" : "Ajouter au panier"}
       aria-live="polite"
-      className={`${baseClass} ${sizeClass} ${added ? "revant-cart-added border-green-600 text-green-600" : ""}`}
+      className={`${baseClass} ${sizeClass} ${addedClass}`}
     >
       {iconOnly ? (
         added ? (
@@ -81,7 +103,7 @@ export default function AddToCartButton({
             <circle cx="18" cy="20" r="1" />
           </svg>
         )
-      ) : added ? "AJOUTÉ AU PANIER ✓" : "AJOUTER AU PANIER"}
+      ) : added ? (addedLabel ?? "AJOUTÉ AU PANIER ✓") : (label ?? "AJOUTER AU PANIER")}
     </button>
   );
 }

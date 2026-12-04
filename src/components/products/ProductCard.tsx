@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Product } from "@/types/product";
 import AddToCartButton from "@/components/products/AddToCartButton";
+import FavoriteButton from "@/components/products/FavoriteButton";
 import ProductImageFallback from "@/components/products/ProductImageFallback";
 import { safeProductImageUrl } from "@/lib/product-image";
 
@@ -25,13 +26,13 @@ export default function ProductCard({ product, hideCategory = false }: { product
   };
 
   return (
-    <article className="revant-card revant-product-card group relative flex min-w-0 flex-col overflow-hidden rounded-2xl border border-[var(--brand-border)] bg-[var(--brand-surface)] text-[var(--brand-text)] shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-lg focus-within:border-[var(--brand-accent)]">
+    <article className="group flex min-w-0 flex-col text-[var(--brand-text)]">
       <Link
         href={`/produit/${product.id}`}
         aria-label={`Voir le produit : ${product.name}`}
-        className="block flex-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[var(--brand-accent)]"
+        className="block rounded-[26px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-text)]"
       >
-        <div className="revant-card-media relative aspect-square overflow-hidden bg-[var(--brand-bg)]">
+        <div className="relative aspect-square overflow-hidden rounded-[26px] bg-[var(--brand-surface)] ring-1 ring-black/5">
           {imageUrl ? (
             <Image
               src={imageUrl}
@@ -44,54 +45,45 @@ export default function ProductCard({ product, hideCategory = false }: { product
             <ProductImageFallback />
           )}
           {!hideCategory && product.categoryName && (
-            <span className="absolute left-2 top-2 max-w-[70%] truncate rounded-full bg-black/65 px-2.5 py-1 text-[10px] font-bold text-white backdrop-blur-sm">
+            <span className="absolute left-2.5 top-2.5 max-w-[72%] truncate rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-semibold text-black shadow-sm backdrop-blur-sm">
               {product.categoryName}
             </span>
           )}
           {outOfStock && (
-            <span className="absolute right-2 top-2 rounded-full bg-black/85 px-2.5 py-1 text-[10px] font-bold text-white">
+            <span className="absolute right-2.5 top-2.5 rounded-full bg-black px-2.5 py-1 text-[10px] font-semibold text-white">
               Épuisé
             </span>
           )}
         </div>
-
-        <div className="flex flex-col gap-1 px-3 pb-1 pt-2.5">
-          <p className="line-clamp-2 min-h-[2.5rem] text-[13px] font-semibold leading-5 tracking-tight sm:text-sm">
-            {product.name}
-          </p>
-          <p className="text-[15px] font-extrabold leading-tight text-[var(--brand-accent)] sm:text-base">
-            {formatPrice(product.base_price, product.currency)}
-          </p>
-          {lowStock && (
-            <p className="text-[11px] font-semibold text-[var(--brand-muted)]">
-              Plus que {product.stock_quantity} en stock
-            </p>
-          )}
-        </div>
       </Link>
 
-      <div className="flex items-center gap-2 px-3 pb-3 pt-2">
+      <div className="mt-2.5 flex min-h-7 items-center justify-between gap-2 px-1">
+        <span className="truncate text-[11px] font-medium text-[var(--brand-muted)]">
+          {lowStock ? `Plus que ${product.stock_quantity} en stock` : ""}
+        </span>
+        <FavoriteButton productId={product.id} />
+      </div>
+
+      <div className="mt-1 flex items-end justify-between gap-2 px-1">
+        <Link href={`/produit/${product.id}`} className="min-w-0 flex-1" tabIndex={-1} aria-hidden="true">
+          <p className="line-clamp-2 text-[12px] font-bold leading-4">{product.name}</p>
+          <p className="mt-1 text-[14px] font-extrabold leading-tight">
+            {formatPrice(product.base_price, product.currency)}
+          </p>
+        </Link>
         {outOfStock ? (
-          <span className="block w-full rounded-full bg-[var(--brand-border)] py-2.5 text-center text-[10px] font-bold tracking-wide text-[var(--brand-muted)]">
-            INDISPONIBLE
+          <span className="inline-flex h-8 shrink-0 items-center rounded-lg bg-[var(--brand-surface-soft)] px-3 text-[10px] font-semibold text-[var(--brand-muted)]">
+            Indisponible
           </span>
         ) : hasSizeVariants ? (
           <Link
             href={`/produit/${product.id}`}
-            className="block w-full rounded-full bg-[var(--brand-accent)] px-2 py-2.5 text-center text-[11px] font-extrabold tracking-wide text-white shadow-sm transition hover:brightness-105 active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]"
+            className="inline-flex h-8 shrink-0 items-center justify-center rounded-lg bg-[var(--brand-text)] px-3 text-[10px] font-semibold text-[var(--brand-bg)] transition hover:opacity-90 active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-text)]"
           >
-            CHOISIR
+            Choisir
           </Link>
         ) : (
-          <>
-            <AddToCartButton compact iconOnly item={cartItem} />
-            <Link
-              href={`/commande/visiteur?productId=${encodeURIComponent(product.id)}`}
-              className="flex min-h-10 min-w-0 flex-1 items-center justify-center rounded-full bg-[var(--brand-accent)] px-2 text-center text-[11px] font-extrabold tracking-wide text-white shadow-sm transition hover:brightness-105 active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]"
-            >
-              ACHETER
-            </Link>
-          </>
+          <AddToCartButton tone="solid" size="tile" label="Ajouter" addedLabel="Ajouté ✓" item={cartItem} />
         )}
       </div>
     </article>
