@@ -5,6 +5,7 @@ import { requireUserWithLegalConsent } from "@/server/legal/consent";
 import { getOrderById } from "@/server/orders/orders";
 import BuyerOrderActions from "../BuyerOrderActions";
 import CreateDisputeForm from "@/components/disputes/CreateDisputeForm";
+import BuyerProductRating from "@/components/products/BuyerProductRating";
 import type { OrderStatus } from "@/types/order";
 
 type Props = { params: Promise<{ id: string }> };
@@ -50,8 +51,15 @@ export default async function BuyerOrderDetailPage({ params }: Props) {
   // Sellers may also see orders through RLS; this route is strictly buyer-only.
   if (!order || order.buyer_id !== user.id) notFound();
 
-  const { data: dispute, error: disputeError } = await supabase.from("disputes").select("id,status,reason,description,resolution_note,created_at,resolved_at").eq("order_id", id).maybeSingle();
+  const [{ data: dispute, error: disputeError }, { data: buyerReviews, error: reviewsError }] = await Promise.all([
+    supabase.from("disputes").select("id,status,reason,description,resolution_note,created_at,resolved_at").eq("order_id", id).maybeSingle(),
+    order.status === "delivered"
+      ? supabase.from("reviews").select("product_id,rating,is_published").eq("order_id", id).eq("user_id", user.id).not("product_id", "is", null)
+      : Promise.resolve({ data: [], error: null }),
+  ]);
   if (disputeError) throw disputeError;
+  if (reviewsError) throw reviewsError;
+  const reviewByProduct = new Map((buyerReviews ?? []).filter((review) => review.product_id).map((review) => [review.product_id as string, { rating: review.rating, isPublished: review.is_published }]));
 
   const delivery = order.delivery;
   const deliveryStatus = delivery?.status ?? null;
@@ -127,6 +135,14 @@ export default async function BuyerOrderDetailPage({ params }: Props) {
                 <div className="min-w-0">
                   <p className="text-sm font-bold">{item.product_name}</p>
                   <p className="mt-1 text-xs text-[var(--brand-muted)]">Quantité : {item.quantity}{item.variant_label ? ` · Taille : ${item.variant_label}` : ""} · {Number(item.unit_price).toLocaleString("fr-FR")} {item.currency.trim()} / unité</p>
+                  {order.status === "delivered" && item.product_id && (
+                    <BuyerProductRating
+                      orderId={order.id}
+                      productId={item.product_id}
+                      productName={item.product_name}
+                      initialReview={reviewByProduct.get(item.product_id) ?? null}
+                    />
+                  )}
                 </div>
                 <p className="shrink-0 text-sm font-extrabold">{Number(item.line_total).toLocaleString("fr-FR")} {item.currency.trim()}</p>
               </article>
