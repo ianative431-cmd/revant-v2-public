@@ -42,7 +42,7 @@ export default async function MesCommandesPage() {
         <Link href="/compte" className="text-sm underline text-brand-text/60">← Mon compte</Link>
         <h1 className="mt-4 mb-6 text-xl font-bold">Mes commandes</h1>
         {orders.length === 0 ? (
-          <p className="py-10 text-center text-sm text-brand-text/60">Aucune commande pour l’instant.</p>
+          <p className="rounded-2xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-12 text-center text-sm text-[var(--brand-muted)]">Aucune commande pour l’instant.</p>
         ) : (
           <div className="flex flex-col gap-3">
             {orders.map((order) => {
@@ -55,15 +55,15 @@ export default async function MesCommandesPage() {
                 : "Commande Revant";
 
               return (
-                <article key={order.id} className="revant-buyer-order-card rounded-2xl bg-white p-4">
+                <article key={order.id} className="revant-buyer-order-card rounded-2xl border border-[var(--brand-border)] bg-[var(--brand-surface)] p-4 shadow-sm sm:p-5">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
                       <p className="text-sm font-semibold">Commande {order.order_number}</p>
-                      <p className="mt-1 text-xs text-brand-text/50">{new Date(order.created_at).toLocaleDateString("fr-FR")}</p>
+                      <p className="mt-1 text-xs text-[var(--brand-muted)]">{new Date(order.created_at).toLocaleDateString("fr-FR")}</p>
                     </div>
-                    <span className="rounded-full bg-brand-text/5 px-2.5 py-1 text-[11px] text-brand-text/70">{STATUS_LABEL[order.status]}</span>
+                    <span className="max-w-full rounded-full bg-brand-bg px-3 py-1.5 text-[11px] font-semibold leading-snug text-brand-text">{STATUS_LABEL[order.status]}</span>
                   </div>
-                  <div className="mt-3 space-y-2 border-t border-brand-text/10 pt-3">
+                  <div className="mt-3 space-y-2 border-t border-[var(--brand-border)] pt-3">
                     {order.items.map((item) => (
                       <div key={item.id} className="flex items-center justify-between gap-3 text-sm">
                         <span className="min-w-0 truncate">{item.product_name} {item.variant_label ? `· Taille : ${item.variant_label}` : ""} × {item.quantity}</span>
@@ -72,12 +72,12 @@ export default async function MesCommandesPage() {
                     ))}
                   </div>
                   <p className="mt-3 text-sm font-bold">Total : {Number(order.total_amount).toLocaleString("fr-FR")} {order.currency.trim()}</p>
-                  {order.delivery && <p className="mt-2 text-xs text-brand-text/55">Livraison : {DELIVERY_STATUS_LABEL[deliveryStatus ?? ""] ?? deliveryStatus}</p>}
+                  {order.delivery && <p className="mt-2 text-xs text-[var(--brand-muted)]">Livraison : {DELIVERY_STATUS_LABEL[deliveryStatus ?? ""] ?? deliveryStatus}</p>}
                   {activeDelivery && <NativeDeliveryActivityButton action="start" orderReference={order.order_number} itemTitle={itemTitle} status={DELIVERY_STATUS_LABEL[deliveryStatus ?? ""] ?? "Livraison en cours"} detail={DELIVERY_STATUS_LABEL[deliveryStatus ?? ""] ?? "Livraison en cours"} progress={progress} />}
                   {CLOSED_ORDER_STATES.has(order.status) && <NativeDeliveryActivityButton action="end" orderReference={order.order_number} />}
                   {order.status === "pending" && <div className="mt-3"><BuyerOrderActions orderId={order.id} /></div>}
-                  <Link href={`/compte/commandes/${order.id}`} className="mt-3 inline-block rounded-full border border-brand-text/15 px-3 py-2 text-xs font-semibold text-brand-text/70">Voir le détail</Link>
-                  {order.status === "delivered" && <Link href={`/compte/commandes/${order.id}/recu`} className="mt-3 ml-3 inline-block text-xs underline text-brand-text/60">Voir le reçu de commande</Link>}
+                  <Link href={`/compte/commandes/${order.id}`} className="mt-3 inline-flex min-h-11 items-center rounded-full border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-2 text-xs font-semibold text-[var(--brand-text)] transition hover:border-[var(--brand-accent)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]">Voir le détail</Link>
+                  {order.status === "delivered" && <Link href={`/compte/commandes/${order.id}/recu`} className="ml-2 mt-3 inline-flex min-h-11 items-center rounded-full px-3 py-2 text-xs font-semibold text-[var(--brand-muted)] underline underline-offset-4 hover:text-[var(--brand-text)]">Voir le reçu de commande</Link>}
                 </article>
               );
             })}
