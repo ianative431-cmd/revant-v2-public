@@ -1,3 +1,4 @@
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 import FloatingNavigation from "./FloatingNavigation";
 export default async function SiteHeader({hideSearch=false}:{hideSearch?:boolean}){
  let allowAdd=false;
