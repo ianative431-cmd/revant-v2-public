@@ -32,8 +32,11 @@ export default function EditProductForm({
   categories: Category[];
 }) {
   const router = useRouter();
+  const initialProductType = product.product_type === "clothing" || product.product_type === "perfume" || product.product_type === "other"
+    ? product.product_type
+    : "other";
   const [keptImages, setKeptImages] = useState(initialImages);
-  const [productType, setProductType] = useState<"clothing" | "perfume" | "other">(product.product_type);
+  const [productType, setProductType] = useState<"clothing" | "perfume" | "other">(initialProductType);
   const [files, setFiles] = useState<File[]>([]);
   const [previewUrls, setPreviewUrls] = useState<string[]>([]);
   const previewUrlsRef = useRef<string[]>([]);
