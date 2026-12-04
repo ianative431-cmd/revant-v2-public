@@ -60,7 +60,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
   {
     label: "Croissance & sécurité",
     items: [
-      { label: "Promotions", href: "/admin/promotions", ready: true, requiredPermissions: ["catalog.manage"] },
+      { label: "Promotions", href: "/admin/promotions", ready: true, requiredPermissions: ["marketing.manage"] },
       { label: "Parrainages", href: "/admin/parrainages", ready: true, requiredPermissions: ["support.manage"] },
       { label: "Sécurité & appareils", href: "/admin/securite", ready: true, requiredPermissions: ["audit.view"] },
       { label: "Demandes de suppression", href: "/admin/demandes-suppression", ready: true, superAdminOnly: true },

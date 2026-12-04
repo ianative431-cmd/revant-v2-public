@@ -8,6 +8,7 @@ import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { checkRateLimit, getClientIdentifier, RATE_LIMIT_ERROR_MESSAGE } from "@/server/security/rate-limit";
 import { createDeviceToken, digestDeviceToken, digestSuperAdminAccessKey, hasAal2, isSuperAdminUser, isTrustedSuperAdminDevice, normalizeAdminName, safeDigestEqual } from "@/server/auth/super-admin";
+import { getSessionIdFromAccessToken } from "@/server/auth/admin-access";
 
 export type AdminLoginState = { error: string | null };
 const genericLoginError = "Identifiants incorrects ou accès non autorisé.";
@@ -30,13 +31,48 @@ async function registerOrCheckDevice(userId:string,deviceName:string){
 export async function signInSuperAdmin(_prev:AdminLoginState,formData:FormData):Promise<AdminLoginState>{
   const username=String(formData.get("username")??"").trim(),key=String(formData.get("accessKey")??"");
   if(!validName(username)||!/^[a-f0-9]{64}$/i.test(key))return {error:genericLoginError};
-  const normalizedUsername=normalizeAdminName(username);
-  const ip=await getClientIdentifier();const checks=[checkRateLimit("super-admin-login:"+normalizedUsername,5,900)];if(ip!=="unknown")checks.push(checkRateLimit("super-admin-login:ip:"+ip,10,900));if((await Promise.all(checks)).some(x=>!x))return {error:RATE_LIMIT_ERROR_MESSAGE};
-  const db=createSupabaseAdminClient();const {data:identities,error:identityError}=await db.from("super_admin_identities").select("user_id,access_key_salt,access_key_digest").eq("first_name_normalized",normalizedUsername).eq("last_name_normalized",normalizeAdminName("Super Admin")).limit(2);
-  if(identityError||!identities?.length)return {error:genericLoginError};const identity=identities[0];if(!safeDigestEqual(digestSuperAdminAccessKey(key,identity.access_key_salt),identity.access_key_digest)||!(await isSuperAdminUser(identity.user_id)))return {error:genericLoginError};
-  const {data:authResult,error:authError}=await db.auth.admin.getUserById(identity.user_id);const email=authResult.user?.email;if(authError||!email)return {error:genericLoginError};
-  // Supabase Auth remains the authentication authority: the 256-bit secret is also its password.
-  const supabase=await createSupabaseServerClient();const {error}=await supabase.auth.signInWithPassword({email,password:key});if(error)return {error:genericLoginError};const {data:{user}}=await supabase.auth.getUser();if(!user||user.id!==identity.user_id||!(await isSuperAdminUser(user.id))){await supabase.auth.signOut();return {error:genericLoginError};}
+  const normalizedUsername=normalizeAdminName(username),ip=await getClientIdentifier();
+  const checks=[checkRateLimit("admin-access-login:"+normalizedUsername,5,900)];
+  if(ip!=="unknown")checks.push(checkRateLimit("admin-access-login:ip:"+ip,10,900));
+  if((await Promise.all(checks)).some(x=>!x))return {error:RATE_LIMIT_ERROR_MESSAGE};
+
+  const db=createSupabaseAdminClient();
+  type AccessRow={id:string;user_id:string;access_key_salt:string;access_key_digest:string};
+  type AccessQuery={eq:(column:string,value:unknown)=>AccessQuery;limit:(count:number)=>PromiseLike<{data:AccessRow[]|null;error:{message:string}|null}>};
+  type AccessDb={from:(table:string)=>{select:(columns:string)=>AccessQuery;insert:(values:Record<string,unknown>)=>PromiseLike<{error:{message:string}|null}>}};
+  const accessDb=db as unknown as AccessDb;
+  const {data:superIdentities,error:superIdentityError}=await db.from("super_admin_identities").select("user_id,access_key_salt,access_key_digest").eq("first_name_normalized",normalizedUsername).eq("last_name_normalized",normalizeAdminName("Super Admin")).limit(2);
+  if(superIdentityError)return {error:genericLoginError};
+  if(superIdentities?.length){
+    const identity=superIdentities[0];
+    if(!safeDigestEqual(digestSuperAdminAccessKey(key,identity.access_key_salt),identity.access_key_digest)||!(await isSuperAdminUser(identity.user_id)))return {error:genericLoginError};
+    const {data:authResult,error:authError}=await db.auth.admin.getUserById(identity.user_id),email=authResult.user?.email;
+    if(authError||!email)return {error:genericLoginError};
+    const supabase=await createSupabaseServerClient();const {error}=await supabase.auth.signInWithPassword({email,password:key});if(error)return {error:genericLoginError};
+    const {data:{user}}=await supabase.auth.getUser();if(!user||user.id!==identity.user_id||!(await isSuperAdminUser(user.id))){await supabase.auth.signOut();return {error:genericLoginError};}
+    redirect("/admin");
+  }
+
+  const {data:memberIdentities,error:memberIdentityError}=await accessDb.from("admin_access_identities").select("id,user_id,access_key_salt,access_key_digest").eq("username_normalized",normalizedUsername).eq("active",true).limit(2);
+  if(memberIdentityError||!memberIdentities?.length)return {error:genericLoginError};
+  const memberIdentity=memberIdentities[0];
+  if(!safeDigestEqual(digestSuperAdminAccessKey(key,memberIdentity.access_key_salt),memberIdentity.access_key_digest))return {error:genericLoginError};
+  const {data:associateRole,error:roleError}=await db.from("user_roles").select("user_id").eq("user_id",memberIdentity.user_id).eq("role","associate").maybeSingle();
+  if(roleError||!associateRole)return {error:genericLoginError};
+  const {data:profile,error:profileError}=await db.from("profiles").select("is_suspended").eq("id",memberIdentity.user_id).maybeSingle();
+  if(profileError||profile?.is_suspended)return {error:genericLoginError};
+  const {data:authResult,error:authError}=await db.auth.admin.getUserById(memberIdentity.user_id),email=authResult.user?.email;
+  if(authError||!email||!authResult.user?.email_confirmed_at)return {error:genericLoginError};
+
+  // Generate a Supabase magic-link token server-side and verify it immediately. No email is sent and no password is changed.
+  const {data:generated,error:generateError}=await db.auth.admin.generateLink({type:"magiclink",email});
+  const tokenHash=(generated as unknown as {properties?:{hashed_token?:string}}|null)?.properties?.hashed_token;
+  if(generateError||!tokenHash)return {error:genericLoginError};
+  const supabase=await createSupabaseServerClient();const {data:verified,error:verifyError}=await supabase.auth.verifyOtp({email,token_hash:tokenHash,type:"magiclink"});
+  const session=verified.session;if(verifyError||!session||session.user.id!==memberIdentity.user_id){await supabase.auth.signOut();return {error:genericLoginError};}
+  const sessionId=getSessionIdFromAccessToken(session.access_token);if(!sessionId){await supabase.auth.signOut();return {error:genericLoginError};}
+  const {error:sessionInsertError}=await accessDb.from("admin_access_sessions").insert({identity_id:memberIdentity.id,user_id:memberIdentity.user_id,session_id:sessionId,expires_at:new Date(Date.now()+7*24*60*60*1000).toISOString()});
+  if(sessionInsertError){await supabase.auth.signOut();return {error:genericLoginError};}
   redirect("/admin");
 }
 /** One-time transition through the existing Supabase Auth account. Google OAuth is not offered. */
@@ -81,4 +117,8 @@ export async function revokeSuperAdminDevice(formData: FormData) {
 
   revalidatePath("/admin/securite/appareils");
 }
-export async function signOutSuperAdminAction(){const supabase=await createSupabaseServerClient();const {data:{user}}=await supabase.auth.getUser();const wasSuperAdmin=user?await isSuperAdminUser(user.id):false;await supabase.auth.signOut();redirect(wasSuperAdmin?"/admin-connexion":"/connexion");}
+export async function signOutSuperAdminAction(){
+  const supabase=await createSupabaseServerClient();const {data:{user}}=await supabase.auth.getUser();let wasAdmin=false;
+  if(user){const db=createSupabaseAdminClient();const {data:roles}=await db.from("user_roles").select("role").eq("user_id",user.id);wasAdmin=Boolean(roles?.some(row=>["super_admin","admin","moderator","finance_admin","support_admin","kyc_admin","catalog_admin","associate"].includes(row.role)));}
+  await supabase.auth.signOut();redirect(wasAdmin?"/admin-connexion":"/connexion");
+}
