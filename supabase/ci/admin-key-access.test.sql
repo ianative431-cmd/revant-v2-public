@@ -8,10 +8,11 @@ insert into public.user_roles(user_id,role) values ('00000000-0000-4000-8000-000
 do $$ begin if has_table_privilege('authenticated','public.admin_access_identities','SELECT') then raise exception 'authenticated clients can read Admin key identities'; end if; end $$;
 insert into public.super_admin_identities(user_id,first_name_normalized,last_name_normalized) values ('00000000-0000-4000-8000-000000000001','owner','super admin');
 insert into public.permissions(key,description) values
- ('users.view','View users'),('products.view','View products'),('shops.view','View shops'),
- ('marketing.manage','Manage marketing'),('finance.view','View finance'),('payouts.manage','Manage payouts');
+ ('users.view','View users'),('users.manage','Manage users'),('products.view','View products'),('shops.view','View shops'),
+ ('marketing.manage','Manage marketing'),('finance.view','View finance'),('payouts.manage','Manage payouts')
+on conflict(key) do nothing;
 insert into public.role_permissions(role,permission_id)
-select 'associate'::public.user_role,id from public.permissions where key in ('users.view','products.view','shops.view','marketing.manage','finance.view','payouts.manage');
+select 'associate'::public.user_role,id from public.permissions where key in ('users.view','users.manage','products.view','shops.view','marketing.manage','finance.view','payouts.manage') on conflict do nothing;
 
 -- A normal authenticated session is not sufficient to issue an Admin key.
 begin;
@@ -51,10 +52,11 @@ select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002'
 select set_config('request.jwt.claims','{"sub":"00000000-0000-4000-8000-000000000002","role":"authenticated","aal":"aal1","session_id":"10000000-0000-4000-8000-000000000002"}',true);
 do $$ declare v_snapshot jsonb; v_keys text[]; begin
  if not public.current_user_has_permission('marketing.manage') then raise exception 'marketing permission missing'; end if;
+ if not public.current_user_has_permission('users.manage') then raise exception 'user management permission missing'; end if;
  if not public.current_user_has_permission('finance.view') then raise exception 'explicit finance view permission missing'; end if;
  if public.current_user_has_permission('payouts.manage') then raise exception 'key-bound Admin received payouts.manage'; end if;
  v_keys:=public.current_user_permission_keys();
- if not ('marketing.manage'=any(v_keys)) then raise exception 'effective permission list is incomplete'; end if;
+ if not ('marketing.manage'=any(v_keys)) or not ('users.manage'=any(v_keys)) then raise exception 'effective permission list is incomplete'; end if;
  if 'payouts.manage'=any(v_keys) then raise exception 'payout permission leaked into effective permission list'; end if;
  v_snapshot:=public.admin_finance_snapshot();
  if v_snapshot->'payouts'<>'[]'::jsonb then raise exception 'payout rows were not filtered from finance snapshot'; end if;

@@ -93,7 +93,7 @@ insert into public.role_permissions(role,permission_id)
 select r.role::public.user_role,p.id from (values('associate'),('admin'),('catalog_admin')) as r(role)
 join public.permissions p on p.key='marketing.manage' on conflict do nothing;
 insert into public.role_permissions(role,permission_id)
-select 'associate'::public.user_role,p.id from public.permissions p where p.key='users.view' on conflict do nothing;
+select 'associate'::public.user_role,p.id from public.permissions p where p.key in ('users.view','users.manage') on conflict do nothing;
 
 -- Effective permissions include individual overrides. Any account ever bound to an Admin key can never manage payouts.
 create or replace function public.current_user_has_permission(p_permission_key text)
