@@ -12,9 +12,17 @@ export default function ReferenceThemeBoundary({ children }: { children: ReactNo
     pathname.startsWith("/admin/") ||
     pathname === "/admin-connexion" ||
     pathname.startsWith("/admin-connexion/");
+  const isReferencePage =
+    pathname === "/" ||
+    pathname.startsWith("/produit/");
+
+  if (isExcluded) return <>{children}</>;
 
   return (
-    <div className={isExcluded ? "contents" : "revant-reference-theme"}>
+    <div
+      className="revant-reference-theme"
+      data-reference-page={isReferencePage ? "true" : undefined}
+    >
       {children}
     </div>
   );
