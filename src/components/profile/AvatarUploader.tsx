@@ -49,8 +49,6 @@ export default function AvatarUploader({
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
-  const galleryInputRef = useRef<HTMLInputElement>(null);
-  const cameraInputRef = useRef<HTMLInputElement>(null);
 
   function handleFileSelected(file: File | undefined) {
     setMenuOpen(false);
@@ -190,26 +188,37 @@ export default function AvatarUploader({
 
         {menuOpen && status !== "cropping" && (
           <div className="absolute z-10 top-full mt-2 left-1/2 -translate-x-1/2 bg-[var(--brand-surface)] border border-[var(--brand-border)] text-brand-text rounded-xl shadow-md text-sm overflow-hidden w-48">
-            <button
-              type="button"
-              onClick={() => {
-                galleryInputRef.current?.click();
-                setMenuOpen(false);
-              }}
-              className="block w-full text-left px-4 py-3 hover:bg-[var(--brand-bg)]"
-            >
-              Choisir dans la galerie
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                cameraInputRef.current?.click();
-                setMenuOpen(false);
-              }}
-              className="block w-full text-left px-4 py-3 hover:bg-[var(--brand-bg)] border-t border-[var(--brand-border)]"
-            >
-              Prendre une photo
-            </button>
+            <div className="relative border-b border-[var(--brand-border)]">
+              <span className="block w-full px-4 py-3 text-left">
+                Choisir dans la galerie
+              </span>
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                aria-label="Choisir une photo de profil dans la galerie"
+                className="absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0"
+                onChange={(e) => {
+                  handleFileSelected(e.currentTarget.files?.[0]);
+                  e.currentTarget.value = "";
+                }}
+              />
+            </div>
+            <div className="relative">
+              <span className="block w-full px-4 py-3 text-left">
+                Prendre une photo
+              </span>
+              <input
+                type="file"
+                accept="image/*"
+                capture="environment"
+                aria-label="Prendre une photo de profil avec la caméra"
+                className="absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0"
+                onChange={(e) => {
+                  handleFileSelected(e.currentTarget.files?.[0]);
+                  e.currentTarget.value = "";
+                }}
+              />
+            </div>
             {avatarUrl && (
               <button
                 type="button"
@@ -225,32 +234,6 @@ export default function AvatarUploader({
           </div>
         )}
       </div>
-
-      {/* Galerie : pas d'attribut capture, ouvre le sélecteur de fichiers normal */}
-      <input
-        id="revant-avatar-gallery"
-        ref={galleryInputRef}
-        type="file"
-        accept="image/jpeg,image/png,image/webp"
-        className="sr-only"
-        onChange={(e) => {
-          handleFileSelected(e.target.files?.[0]);
-          e.target.value = ""; // permet de resélectionner le même fichier plus tard
-        }}
-      />
-      {/* Appareil photo : capture=environment ouvre directement la caméra */}
-      <input
-        id="revant-avatar-camera"
-        ref={cameraInputRef}
-        type="file"
-        accept="image/*"
-        capture="environment"
-        className="sr-only"
-        onChange={(e) => {
-          handleFileSelected(e.target.files?.[0]);
-          e.target.value = "";
-        }}
-      />
 
       {status === "cropping" && (
         <div className="flex gap-2">
