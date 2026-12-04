@@ -29,7 +29,7 @@ export default function ProductCard({ product, hideCategory = false }: { product
     <article className="group flex min-w-0 flex-col text-[var(--brand-text)]">
       <Link
         href={`/produit/${product.id}`}
-        aria-label={`Voir le produit : ${product.name}`}
+        aria-label={`Voir le produit : ${product.name}, ${formatPrice(product.base_price, product.currency)}`}
         className="block rounded-[26px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-text)]"
       >
         <div className="relative aspect-square overflow-hidden rounded-[26px] bg-[var(--brand-surface)] ring-1 ring-black/5">
@@ -54,23 +54,25 @@ export default function ProductCard({ product, hideCategory = false }: { product
               Épuisé
             </span>
           )}
+          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent px-3 pb-3 pt-12">
+            <p className="line-clamp-1 text-[12px] font-semibold leading-4 text-white drop-shadow-sm">
+              {product.name}
+            </p>
+            <p className="mt-0.5 text-[14px] font-extrabold leading-tight text-white drop-shadow-sm">
+              {formatPrice(product.base_price, product.currency)}
+            </p>
+          </div>
         </div>
       </Link>
 
-      <div className="mt-2.5 flex min-h-7 items-center justify-between gap-2 px-1">
+      <div className="mt-1.5 flex min-h-7 items-center justify-between gap-2 px-1">
         <span className="truncate text-[11px] font-medium text-[var(--brand-muted)]">
           {lowStock ? `Plus que ${product.stock_quantity} en stock` : ""}
         </span>
         <FavoriteButton productId={product.id} />
       </div>
 
-      <div className="mt-1 flex items-end justify-between gap-2 px-1">
-        <Link href={`/produit/${product.id}`} className="min-w-0 flex-1" tabIndex={-1} aria-hidden="true">
-          <p className="line-clamp-2 text-[12px] font-bold leading-4">{product.name}</p>
-          <p className="mt-1 text-[14px] font-extrabold leading-tight">
-            {formatPrice(product.base_price, product.currency)}
-          </p>
-        </Link>
+      <div className="flex items-center justify-end gap-2 px-1">
         {outOfStock ? (
           <span className="inline-flex h-8 shrink-0 items-center rounded-lg bg-[var(--brand-surface-soft)] px-3 text-[10px] font-semibold text-[var(--brand-muted)]">
             Indisponible
