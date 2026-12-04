@@ -40,7 +40,7 @@ export default async function HistoriquePage() {
         </header>
         <div className="space-y-3">
           {HISTORY_LINKS.map(({ href, title, description, Icon, color }) => (
-            <Link key={href} href={href} className="flex items-center gap-3 rounded-2xl border border-brand-border bg-brand-surface p-4 shadow-sm transition hover:border-brand-accent/40">
+            <Link key={href} href={href} className="flex min-h-[76px] items-center gap-3 rounded-2xl border border-brand-border bg-brand-surface p-4 shadow-sm transition hover:border-brand-accent/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent">
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl" style={{ color, backgroundColor: `${color}16` }}>
                 <Icon size={21} strokeWidth={1.8} aria-hidden="true" />
               </span>

@@ -38,7 +38,7 @@ export default async function MesRecusPage() {
                 </div>
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-brand-border pt-3">
                   <p className="text-sm font-bold">{Number(order.total_amount).toLocaleString("fr-FR")} {order.currency.trim()}</p>
-                  <Link href={`/compte/commandes/${order.id}/recu`} className="text-xs font-bold text-brand-accent underline underline-offset-4">Ouvrir le reçu →</Link>
+                  <Link href={`/compte/commandes/${order.id}/recu`} className="inline-flex min-h-11 items-center rounded-full px-3 text-xs font-bold text-brand-accent underline underline-offset-4 transition hover:bg-brand-bg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent">Ouvrir le reçu →</Link>
                 </div>
               </article>
             ))}
