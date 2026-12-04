@@ -60,3 +60,42 @@ html[data-revant-motion="reduced"] *, html[data-revant-motion="reduced"] *::befo
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
   .revant-skeleton { background-image: none !important; }
 }
+
+/*
+ * Bottom navigation: keep touch acknowledgement immediate, but give the
+ * active destination enough time to expand and settle smoothly.
+ */
+@keyframes revant-nav-select {
+  0% { opacity: .72; transform: translate3d(0, 3px, 0) scale(.84); }
+  72% { opacity: 1; transform: translate3d(0, -1px, 0) scale(1.06); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes revant-nav-label-in {
+  from { opacity: 0; transform: translate3d(5px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  nav.revant-bottom-nav .revant-nav-item {
+    transition-duration: 190ms !important;
+    transition-timing-function: cubic-bezier(.2, .7, .25, 1) !important;
+    will-change: width, background-color;
+  }
+  nav.revant-bottom-nav .revant-nav-item.is-active > span:first-child {
+    animation: revant-nav-select 190ms cubic-bezier(.2, .7, .25, 1) both !important;
+  }
+  nav.revant-bottom-nav .revant-nav-label {
+    animation: revant-nav-label-in 150ms ease-out both;
+  }
+  nav.revant-bottom-nav .revant-nav-item:active {
+    transition-duration: 15ms !important;
+    transform: scale(.97);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  nav.revant-bottom-nav .revant-nav-item,
+  nav.revant-bottom-nav .revant-nav-label {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+    will-change: auto !important;
+  }
+}
