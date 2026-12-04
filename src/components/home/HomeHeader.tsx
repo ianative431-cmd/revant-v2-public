@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Bell, ShoppingBag, User } from "lucide-react";
+import { ShoppingBag, User } from "lucide-react";
 import CartDot from "@/components/home/CartDot";
 
 const menuLinks = [
@@ -19,11 +19,9 @@ const menuLinks = [
 export default function HomeHeader({
   displayName,
   signedIn,
-  unreadCount,
 }: {
   displayName: string | null;
   signedIn: boolean;
-  unreadCount: number;
 }) {
   const initial = displayName?.charAt(0).toUpperCase() ?? null;
 
@@ -67,19 +65,7 @@ export default function HomeHeader({
       </details>
 
       <div className="flex shrink-0 items-center gap-2.5">
-        <Link
-          href={signedIn ? "/compte/notifications" : "/connexion"}
-          aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} non lues` : "Notifications"}
-          className="relative flex h-11 w-11 items-center justify-center rounded-full bg-[var(--brand-text)] text-[var(--brand-bg)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-text)]"
-        >
-          <Bell size={20} strokeWidth={1.8} aria-hidden="true" />
-          {unreadCount > 0 && (
-            <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[9px] font-bold text-white ring-2 ring-[var(--brand-bg)]">
-              {unreadCount > 99 ? "99+" : unreadCount}
-            </span>
-          )}
-        </Link>
-        <Link
+      <Link
           href="/panier"
           aria-label="Panier"
           className="relative flex h-11 w-11 items-center justify-center rounded-full bg-[var(--brand-surface)] text-[var(--brand-text)] shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-text)]"
