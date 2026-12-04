@@ -61,23 +61,21 @@ export default function ProductCard({ product, hideCategory = false }: { product
         </div>
       </div>
 
-      {(product.description || reviewCount > 0) && (
-        <div className="mt-1.5 min-w-0 px-0.5">
-          {product.description && (
-            <p className="line-clamp-2 text-[10px] leading-[1.35] text-[var(--brand-muted)]">
-              {product.description}
-            </p>
-          )}
-          <div className={`flex min-h-4 items-center gap-1 ${product.description ? "mt-1" : ""}`}>
-            <span className="text-[10px] leading-none tracking-[-0.08em] text-amber-500" aria-label={ratingAverage === null ? "Aucun avis" : `Note moyenne : ${ratingAverage.toFixed(1)} sur 5`}>
-              {Array.from({ length: 5 }, (_, index) => index < roundedRating ? "★" : "☆").join("")}
-            </span>
-            <span className="text-[9px] font-medium leading-none text-[var(--brand-muted)]">
-              {ratingAverage === null ? "Aucun avis" : `${ratingAverage.toFixed(1)} · ${reviewCount} avis`}
-            </span>
-          </div>
+      <div className="mt-1.5 min-w-0 px-0.5">
+        {product.description && (
+          <p className="line-clamp-2 text-[10px] leading-[1.35] text-[var(--brand-muted)]">
+            {product.description}
+          </p>
+        )}
+        <div className={`flex min-h-4 items-center gap-1 ${product.description ? "mt-1" : ""}`}>
+          <span className="text-[10px] leading-none tracking-[-0.08em] text-amber-500" aria-label={ratingAverage === null ? "Aucun avis" : `Note moyenne : ${ratingAverage.toFixed(1)} sur 5`}>
+            {Array.from({ length: 5 }, (_, index) => index < roundedRating ? "★" : "☆").join("")}
+          </span>
+          <span className="text-[9px] font-medium leading-none text-[var(--brand-muted)]">
+            {ratingAverage === null ? "0 avis" : `${ratingAverage.toFixed(1)} · ${reviewCount} avis`}
+          </span>
         </div>
-      )}
+      </div>
     </article>
   );
 }
