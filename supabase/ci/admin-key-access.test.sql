@@ -32,12 +32,14 @@ set local role authenticated;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
 select set_config('request.jwt.claims','{"sub":"00000000-0000-4000-8000-000000000001","role":"authenticated","aal":"aal2","trusted":"true","session_id":"10000000-0000-4000-8000-000000000001"}',true);
 select public.admin_issue_member_access('00000000-0000-4000-8000-000000000002','Admin Marketing','admin marketing',repeat('a',48),repeat('b',64));
+reset role;
 do $$ begin
  if not exists(select 1 from public.user_roles where user_id='00000000-0000-4000-8000-000000000002' and role='associate') then raise exception 'associate role was not assigned'; end if;
  if exists(select 1 from public.user_roles where user_id='00000000-0000-4000-8000-000000000002' and role in ('admin','moderator','finance_admin','support_admin','kyc_admin','catalog_admin')) then raise exception 'unexpected additional admin role'; end if;
  if not exists(select 1 from public.admin_access_identities where user_id='00000000-0000-4000-8000-000000000002' and active and username_normalized='admin marketing') then raise exception 'Admin identity was not created'; end if;
 end $$;
 -- Ordinary role assignment cannot bypass the generated-key workflow.
+set local role authenticated;
 do $$ begin
  begin perform public.admin_set_member_role('00000000-0000-4000-8000-000000000002','associate',null); raise exception 'manual associate assignment unexpectedly succeeded';
  exception when others then if sqlerrm='manual associate assignment unexpectedly succeeded' then raise; end if; if sqlerrm<>'admin_access_key_required' then raise; end if; end;
@@ -79,9 +81,11 @@ do $$ begin
  begin perform public.admin_set_member_permission_override('00000000-0000-4000-8000-000000000002','payouts.manage',true,null); raise exception 'payout override unexpectedly succeeded';
  exception when others then if sqlerrm='payout override unexpectedly succeeded' then raise; end if; if sqlerrm<>'payouts_locked_for_admin_access_identity' then raise; end if; end;
  perform public.admin_issue_member_access('00000000-0000-4000-8000-000000000002','Admin Marketing','admin marketing',repeat('c',48),repeat('d',64));
- if not exists(select 1 from public.admin_access_sessions where user_id='00000000-0000-4000-8000-000000000002' and revoked_at is not null) then raise exception 'key rotation did not revoke existing sessions'; end if;
 end $$;
 reset role;
+do $$ begin
+ if not exists(select 1 from public.admin_access_sessions where user_id='00000000-0000-4000-8000-000000000002' and revoked_at is not null) then raise exception 'key rotation did not revoke existing sessions'; end if;
+end $$;
 commit;
 
 -- Revocation deactivates the identity, revokes sessions, removes the Admin role and overrides.
