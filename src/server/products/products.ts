@@ -199,5 +199,5 @@ export async function getActiveProductsForShop(
     .returns<ProductRow[]>();
 
   if (error) throw error;
-  return (data ?? []).map(mapRow);
+  return addPublishedReviewSummaries(supabase, (data ?? []).map(mapRow));
 }
