@@ -48,9 +48,49 @@ function mapRow(row: ProductRow): Product {
     category_id: row.category_id,
     categoryName: row.categories?.name ?? null,
     images,
+    ratingAverage: null,
+    reviewCount: 0,
     created_at: row.created_at,
     updated_at: row.updated_at,
   };
+}
+
+/**
+ * Enrichit une page de catalogue en une seule requête groupée.
+ * Seuls les avis publiés sont comptabilisés ; aucune note n'est simulée.
+ * Une indisponibilité des avis ne doit pas rendre le catalogue inaccessible.
+ */
+async function addPublishedReviewSummaries(
+  supabase: SupabaseClient,
+  products: Product[],
+): Promise<Product[]> {
+  if (products.length === 0) return products;
+
+  const productIds = products.map((product) => product.id);
+  const { data, error } = await supabase
+    .from("reviews")
+    .select("product_id,rating")
+    .eq("is_published", true)
+    .in("product_id", productIds);
+
+  if (error || !data) return products;
+
+  const summaries = new Map<string, { total: number; count: number }>();
+  for (const review of data) {
+    const current = summaries.get(review.product_id) ?? { total: 0, count: 0 };
+    current.total += Number(review.rating) || 0;
+    current.count += 1;
+    summaries.set(review.product_id, current);
+  }
+
+  return products.map((product) => {
+    const summary = summaries.get(product.id);
+    return {
+      ...product,
+      ratingAverage: summary && summary.count > 0 ? summary.total / summary.count : null,
+      reviewCount: summary?.count ?? 0,
+    };
+  });
 }
 
 export async function getActiveProducts(
@@ -95,7 +135,7 @@ export async function getActiveProducts(
 
   const { data, error } = await query.returns<ProductRow[]>();
   if (error) throw error;
-  return (data ?? []).map(mapRow);
+  return addPublishedReviewSummaries(supabase, (data ?? []).map(mapRow));
 }
 
 export async function getProductsForShop(
