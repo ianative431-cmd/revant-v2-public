@@ -74,7 +74,7 @@ export default function ShopReviewPanel({ status, hasContact }: Props) {
           <button
             type="submit"
             disabled={pending}
-            className="w-full rounded-full bg-[var(--brand-accent)] py-3 text-sm font-bold text-[var(--brand-accent-contrast)] transition hover:brightness-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)] disabled:cursor-not-allowed disabled:opacity-50"
+            className="min-h-11 w-full rounded-full bg-[var(--brand-accent)] px-4 py-3 text-sm font-bold text-[var(--brand-accent-contrast)] transition hover:brightness-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {pending ? "Envoi..." : "Envoyer ma boutique pour validation"}
           </button>

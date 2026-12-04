@@ -79,7 +79,7 @@ export default function ShopDirectory({ shops }: { shops: PublicShopCard[] }) {
             <button
               type="button"
               onClick={() => setQuery("")}
-              className="rounded-full px-2 py-1 text-xs font-semibold text-[var(--brand-muted)] hover:bg-[var(--brand-bg)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--brand-accent)]"
+              className="inline-flex min-h-11 items-center rounded-full px-3 text-xs font-semibold text-[var(--brand-muted)] transition hover:bg-[var(--brand-bg)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]"
             >
               Effacer
             </button>
@@ -96,7 +96,7 @@ export default function ShopDirectory({ shops }: { shops: PublicShopCard[] }) {
                 type="button"
                 aria-pressed={active}
                 onClick={() => setFilter(item.value)}
-                className={`inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full border px-4 text-xs font-bold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)] ${active
+                className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border px-4 text-xs font-bold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)] ${active
                   ? "border-[var(--brand-accent)] bg-[var(--brand-accent)] text-white shadow-sm"
                   : "border-[var(--brand-border)] bg-[var(--brand-surface)] text-[var(--brand-muted)] hover:border-[var(--brand-accent)]"}`}
               >

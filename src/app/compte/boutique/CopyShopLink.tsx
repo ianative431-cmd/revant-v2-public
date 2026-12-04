@@ -26,7 +26,7 @@ export default function CopyShopLink({ url }: { url: string }) {
       <button
         type="button"
         onClick={handleCopy}
-        className="text-xs underline text-black/80"
+        className="inline-flex min-h-11 items-center justify-center rounded-full px-4 text-xs font-semibold underline underline-offset-4 text-black/80 transition hover:bg-black/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
       >
         {copied ? "Lien copié !" : "Copier le lien"}
       </button>
