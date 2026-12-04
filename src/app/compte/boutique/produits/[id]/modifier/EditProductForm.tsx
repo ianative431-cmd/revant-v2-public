@@ -32,7 +32,11 @@ export default function EditProductForm({
   categories: Category[];
 }) {
   const router = useRouter();
+  const initialProductType = product.product_type === "clothing" || product.product_type === "perfume" || product.product_type === "other"
+    ? product.product_type
+    : "other";
   const [keptImages, setKeptImages] = useState(initialImages);
+  const [productType, setProductType] = useState<"clothing" | "perfume" | "other">(initialProductType);
   const [files, setFiles] = useState<File[]>([]);
   const [previewUrls, setPreviewUrls] = useState<string[]>([]);
   const previewUrlsRef = useRef<string[]>([]);
@@ -300,35 +304,43 @@ export default function EditProductForm({
         <p className="text-xs text-[var(--brand-muted)]">Tu peux garder, retirer ou ajouter des photos. Maximum 5 photos au total.</p>
       </section>
 
-      <label className="grid gap-1 text-sm font-medium">Nom du produit
+      <label className="grid gap-1.5 text-sm font-semibold">Nom du produit
         <input name="name" required minLength={2} maxLength={120} defaultValue={product.name} className="w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-3 text-sm text-[var(--brand-text)]" />
       </label>
-      <label className="grid gap-1 text-sm font-medium">Catégorie
+      <label className="grid gap-1.5 text-sm font-semibold">Catégorie
         <select name="categoryId" required defaultValue={product.category_id ?? ""} className="w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-3 text-sm text-[var(--brand-text)]">
           <option value="" disabled>Choisir une catégorie</option>
           {categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
         </select>
       </label>
-      <label className="grid gap-1 text-sm font-medium">Type de produit
-        <select name="productType" defaultValue={product.product_type} className="w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-3 text-sm text-[var(--brand-text)]">
+      <label className="grid gap-1.5 text-sm font-semibold">
+        Type de produit
+        <select name="productType" value={productType} onChange={(event) => setProductType(event.target.value as "clothing" | "perfume" | "other")} className="w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-3 text-sm font-normal text-[var(--brand-text)] focus:border-[var(--brand-accent)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-accent)]/15">
           <option value="clothing">Vêtement</option>
           <option value="perfume">Parfum</option>
           <option value="other">Autre produit</option>
         </select>
       </label>
-      <label className="grid gap-1 text-sm font-medium">Prix (FCFA)
-        <input name="price" type="number" required min={1} step={1} defaultValue={product.base_price} className="w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-3 text-sm text-[var(--brand-text)]" />
+      <label className="grid gap-1.5 text-sm font-semibold">Prix (FCFA)
+        <input name="price" type="number" required min={1} step={1} defaultValue={product.base_price} className="w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-3 text-sm font-normal text-[var(--brand-text)]" />
       </label>
-      <label className="grid gap-1 text-sm font-medium">Stock total (parfum et autres produits)
-        <input name="stockQuantity" type="number" min={0} step={1} defaultValue={product.stock_quantity} className="w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-3 text-sm text-[var(--brand-text)]" />
-      </label>
-      <label className="grid gap-1 text-sm font-medium">Tailles et quantités (vêtements)
-        <textarea name="sizeStock" rows={3} defaultValue={sizeStockText} placeholder={"S: 5\nM: 8\nL: 3"} className="w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-3 text-sm text-[var(--brand-text)]" />
-      </label>
-      <label className="grid gap-1 text-sm font-medium">Volume du parfum (ml, facultatif)
-        <input name="perfumeVolumeMl" type="number" min={1} max={5000} step={1} defaultValue={product.perfume_volume_ml ?? ""} className="w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-3 text-sm text-[var(--brand-text)]" />
-      </label>
-      <label className="grid gap-1 text-sm font-medium">Description
+      <div hidden={productType === "clothing"}>
+        <label className="grid gap-1.5 text-sm font-semibold">Stock disponible (unités)
+          <input name="stockQuantity" type="number" min={0} step={1} defaultValue={product.stock_quantity} className="w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-3 text-sm font-normal text-[var(--brand-text)]" />
+        </label>
+      </div>
+      <div hidden={productType !== "clothing"}>
+        <label className="grid gap-1.5 text-sm font-semibold">Tailles et quantités
+          <textarea name="sizeStock" rows={3} defaultValue={sizeStockText} placeholder={"S : 5\nM : 8\nL : 3"} className="w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-3 text-sm font-normal text-[var(--brand-text)] placeholder:text-[var(--brand-muted)]" />
+          <span className="text-xs font-normal leading-relaxed text-[var(--brand-muted)]">Une taille par ligne, au format « taille : quantité ».</span>
+        </label>
+      </div>
+      <div hidden={productType !== "perfume"}>
+        <label className="grid gap-1.5 text-sm font-semibold">Volume du parfum (ml, facultatif)
+          <input name="perfumeVolumeMl" type="number" min={1} max={5000} step={1} defaultValue={product.perfume_volume_ml ?? ""} className="w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-3 text-sm font-normal text-[var(--brand-text)]" />
+        </label>
+      </div>
+      <label className="grid gap-1.5 text-sm font-semibold">Description
         <textarea name="description" maxLength={2000} rows={4} defaultValue={product.description ?? ""} className="w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-3 text-sm text-[var(--brand-text)]" />
       </label>
 

@@ -52,6 +52,7 @@ export default function NewProductForm({
 }) {
   const router = useRouter();
   const [files, setFiles] = useState<File[]>([]);
+  const [productType, setProductType] = useState<"clothing" | "perfume" | "other">("other");
   const [previewUrls, setPreviewUrls] = useState<string[]>([]);
   const previewUrlsRef = useRef<string[]>([]);
   const [status, setStatus] = useState<Status>("idle");
@@ -299,8 +300,8 @@ export default function NewProductForm({
       <section className="grid gap-3 rounded-2xl border border-[var(--brand-border)] bg-[var(--brand-bg)] p-4 text-sm font-medium" aria-label="Photos du produit">
         <p>Photos du produit (jusqu&apos;à 5)</p>
         <div className="flex flex-wrap gap-2">
-          <button type="button" disabled={status === "submitting" || files.length >= MAX_PRODUCT_IMAGES} onClick={() => { if (cameraInputRef.current) { cameraInputRef.current.value = ""; cameraInputRef.current.click(); } }} className="rounded-xl border border-neutral-300 px-4 py-3 text-sm font-semibold disabled:opacity-50">Prendre une photo</button>
-          <button type="button" disabled={status === "submitting" || files.length >= MAX_PRODUCT_IMAGES} onClick={() => { if (galleryInputRef.current) { galleryInputRef.current.value = ""; galleryInputRef.current.click(); } }} className="rounded-xl border border-neutral-300 px-4 py-3 text-sm font-semibold disabled:opacity-50">Choisir dans la galerie</button>
+          <button type="button" disabled={status === "submitting" || files.length >= MAX_PRODUCT_IMAGES} onClick={() => { if (cameraInputRef.current) { cameraInputRef.current.value = ""; cameraInputRef.current.click(); } }} className="rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-3 text-sm font-semibold text-[var(--brand-text)] disabled:opacity-50">Prendre une photo</button>
+          <button type="button" disabled={status === "submitting" || files.length >= MAX_PRODUCT_IMAGES} onClick={() => { if (galleryInputRef.current) { galleryInputRef.current.value = ""; galleryInputRef.current.click(); } }} className="rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-3 text-sm font-semibold text-[var(--brand-text)] disabled:opacity-50">Choisir dans la galerie</button>
         </div>
         <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" className="sr-only" onChange={(event) => { const file = event.currentTarget.files?.[0]; event.currentTarget.value = ""; if (file) void handleFilesSelected([file]); }} />
         <input ref={galleryInputRef} type="file" accept="image/jpeg,image/png,image/webp" multiple className="sr-only" onChange={(event) => { const selected = Array.from(event.currentTarget.files ?? []); event.currentTarget.value = ""; void handleFilesSelected(selected); }} />
@@ -324,67 +325,79 @@ export default function NewProductForm({
         <ProductPhotoStudio file={files[editingIndex]} onApply={(edited) => applyEditedPhoto(editingIndex, edited)} onCancel={() => setEditingIndex(null)} />
       )}
 
-      <input
-        name="name"
-        type="text"
-        required
-        minLength={2}
-        maxLength={120}
-        placeholder="Titre de l'annonce"
-        className="w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-3 text-sm text-[var(--brand-text)] placeholder:text-[var(--brand-muted)] focus:border-[var(--brand-accent)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-accent)]/15"
-      />
+      <label className="grid gap-1.5 text-sm font-semibold">
+        Nom du produit
+        <input
+          name="name"
+          type="text"
+          required
+          minLength={2}
+          maxLength={120}
+          placeholder="Ex. Sac à main en cuir"
+          className="w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-3 text-sm font-normal text-[var(--brand-text)] placeholder:text-[var(--brand-muted)] focus:border-[var(--brand-accent)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-accent)]/15"
+        />
+      </label>
 
-      <select
-        name="categoryId"
-        required
-        defaultValue=""
-        className="w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-3 text-sm text-[var(--brand-text)] focus:border-[var(--brand-accent)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-accent)]/15"
-      >
-        <option value="" disabled>
-          Catégorie
-        </option>
-        {categories.map((c) => (
-          <option key={c.id} value={c.id}>
-            {c.name}
-          </option>
-        ))}
-      </select>
+      <label className="grid gap-1.5 text-sm font-semibold">
+        Catégorie
+        <select
+          name="categoryId"
+          required
+          defaultValue=""
+          className="w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-3 text-sm font-normal text-[var(--brand-text)] focus:border-[var(--brand-accent)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-accent)]/15"
+        >
+          <option value="" disabled>Choisir une catégorie</option>
+          {categories.map((c) => (
+            <option key={c.id} value={c.id}>{c.name}</option>
+          ))}
+        </select>
+      </label>
 
-      <label className="grid gap-1 text-sm font-medium">Type de produit
-        <select name="productType" defaultValue="other" className="border rounded-xl px-4 py-3 text-sm bg-white">
-          <option value="clothing">Vêtement (tailles et stock par taille)</option>
-          <option value="perfume">Parfum (volume en ml)</option>
+      <label className="grid gap-1.5 text-sm font-semibold">
+        Type de produit
+        <select
+          name="productType"
+          value={productType}
+          onChange={(event) => setProductType(event.target.value as "clothing" | "perfume" | "other")}
+          className="w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-3 text-sm font-normal text-[var(--brand-text)] focus:border-[var(--brand-accent)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-accent)]/15"
+        >
+          <option value="clothing">Vêtement</option>
+          <option value="perfume">Parfum</option>
           <option value="other">Autre produit</option>
         </select>
       </label>
-      <label className="grid gap-1 text-sm font-medium">Stock total (parfum et autres produits)
-        <input name="stockQuantity" type="number" min={0} step={1} defaultValue={1} className="border rounded-xl px-4 py-3 text-sm" />
-      </label>
-      <label className="grid gap-1 text-sm font-medium">Tailles et quantités (vêtements)
-        <textarea name="sizeStock" rows={3} placeholder={"S: 5\nM: 8\nL: 3"} className="w-full resize-y rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-3 text-sm text-[var(--brand-text)] placeholder:text-[var(--brand-muted)] focus:border-[var(--brand-accent)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-accent)]/15" />
-        <span className="text-xs font-normal text-[var(--brand-muted)]">Une taille par ligne, au format Taille : quantité. Les quantités peuvent être 0.</span>
-      </label>
-      <label className="grid gap-1 text-sm font-medium">Volume du parfum (ml, facultatif)
-        <input name="perfumeVolumeMl" type="number" min={1} max={5000} step={1} placeholder="Ex. 100" className="border rounded-xl px-4 py-3 text-sm" />
+
+      <div hidden={productType === "clothing"}>
+        <label className="grid gap-1.5 text-sm font-semibold">
+          Stock disponible (unités)
+          <input name="stockQuantity" type="number" min={0} step={1} defaultValue={1} className="w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-3 text-sm font-normal text-[var(--brand-text)] focus:border-[var(--brand-accent)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-accent)]/15" />
+        </label>
+      </div>
+
+      <div hidden={productType !== "clothing"}>
+        <label className="grid gap-1.5 text-sm font-semibold">
+          Tailles et quantités
+          <textarea name="sizeStock" rows={3} placeholder={"S : 5\nM : 8\nL : 3"} className="w-full resize-y rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-3 text-sm font-normal text-[var(--brand-text)] placeholder:text-[var(--brand-muted)] focus:border-[var(--brand-accent)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-accent)]/15" />
+          <span className="text-xs font-normal leading-relaxed text-[var(--brand-muted)]">Une taille par ligne, au format « taille : quantité ». Exemple : S : 5.</span>
+        </label>
+      </div>
+
+      <div hidden={productType !== "perfume"}>
+        <label className="grid gap-1.5 text-sm font-semibold">
+          Volume du parfum (ml, facultatif)
+          <input name="perfumeVolumeMl" type="number" min={1} max={5000} step={1} placeholder="Ex. 100" className="w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-3 text-sm font-normal text-[var(--brand-text)] placeholder:text-[var(--brand-muted)] focus:border-[var(--brand-accent)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-accent)]/15" />
+        </label>
+      </div>
+
+      <label className="grid gap-1.5 text-sm font-semibold">
+        Prix (FCFA)
+        <input name="price" type="number" required min={1} step={1} placeholder="Ex. 15 000" className="w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-3 text-sm font-normal text-[var(--brand-text)] placeholder:text-[var(--brand-muted)] focus:border-[var(--brand-accent)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-accent)]/15" />
       </label>
 
-      <input
-        name="price"
-        type="number"
-        required
-        min={1}
-        step={1}
-        placeholder="Prix (FCFA)"
-        className="border rounded-xl px-4 py-3 text-sm"
-      />
-
-      <textarea
-        name="description"
-        maxLength={2000}
-        rows={4}
-        placeholder="Description (facultatif)"
-        className="w-full resize-none rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-3 text-sm text-[var(--brand-text)] placeholder:text-[var(--brand-muted)] focus:border-[var(--brand-accent)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-accent)]/15"
-      />
+      <label className="grid gap-1.5 text-sm font-semibold">
+        Description (facultatif)
+        <textarea name="description" maxLength={2000} rows={4} placeholder="Décris les caractéristiques utiles du produit…" className="w-full resize-y rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-3 text-sm font-normal text-[var(--brand-text)] placeholder:text-[var(--brand-muted)] focus:border-[var(--brand-accent)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-accent)]/15" />
+      </label>
 
       {status !== "idle" && status !== "submitting" && (
         <p className="text-red-600 text-sm">{ERROR_MESSAGES[status]}</p>
@@ -393,7 +406,7 @@ export default function NewProductForm({
       <button
         type="submit"
         disabled={status === "submitting" || status === "error-publish"}
-        className="bg-black text-white rounded-full py-3 text-sm font-medium disabled:opacity-50"
+        className="rounded-full bg-[var(--brand-accent)] py-3 text-sm font-semibold text-[var(--brand-accent-contrast)] transition hover:brightness-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)] disabled:cursor-not-allowed disabled:opacity-50"
       >
         {status === "submitting" ? "Publication..." : shopStatus === "active" ? "Publier le produit" : "Enregistrer le produit"}
       </button>
