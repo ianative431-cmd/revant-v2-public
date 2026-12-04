@@ -39,6 +39,66 @@
   --revant-orange-bright: #0A0A0A;
 }
 
+/* The wrapper previously pinned every buyer/seller screen to light mode.
+   Keep the same component tokens, but resolve them against the dark palette. */
+:root[data-theme-mode="dark"] .revant-reference-theme {
+  --brand-bg: #080808;
+  --brand-surface: #111111;
+  --brand-surface-raised: #191919;
+  --brand-surface-soft: #202020;
+  --brand-accent: #FF914D;
+  --brand-accent-hover: #FFAA70;
+  --brand-accent-soft: #2A1B14;
+  --brand-accent-text: #FF914D;
+  --brand-accent-contrast: #171717;
+  --brand-text: #F4F1EB;
+  --brand-on-surface: #F4F1EB;
+  --brand-header: #080808;
+  --brand-header-text: #F4F1EB;
+  --brand-border: #303030;
+  --brand-muted: #B8B8B8;
+  --brand-nav: rgba(12, 12, 12, .98);
+  --brand-shadow: 0 10px 32px rgba(0, 0, 0, .55);
+  color-scheme: dark;
+}
+
+:root[data-theme-mode="dark"] .revant-reference-theme:not([data-reference-page="true"]) {
+  --revant-forest: #FF914D;
+  --revant-forest-deep: #E97835;
+  --revant-citrus: #171717;
+  --revant-orange-bright: #FF914D;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme-mode="system"] .revant-reference-theme {
+    --brand-bg: #080808;
+    --brand-surface: #111111;
+    --brand-surface-raised: #191919;
+    --brand-surface-soft: #202020;
+    --brand-accent: #FF914D;
+    --brand-accent-hover: #FFAA70;
+    --brand-accent-soft: #2A1B14;
+    --brand-accent-text: #FF914D;
+    --brand-accent-contrast: #171717;
+    --brand-text: #F4F1EB;
+    --brand-on-surface: #F4F1EB;
+    --brand-header: #080808;
+    --brand-header-text: #F4F1EB;
+    --brand-border: #303030;
+    --brand-muted: #B8B8B8;
+    --brand-nav: rgba(12, 12, 12, .98);
+    --brand-shadow: 0 10px 32px rgba(0, 0, 0, .55);
+    color-scheme: dark;
+  }
+
+  :root[data-theme-mode="system"] .revant-reference-theme:not([data-reference-page="true"]) {
+    --revant-forest: #FF914D;
+    --revant-forest-deep: #E97835;
+    --revant-citrus: #171717;
+    --revant-orange-bright: #FF914D;
+  }
+}
+
 .revant-reference-theme :where(input, select, textarea) {
   border-color: var(--brand-border);
 }
