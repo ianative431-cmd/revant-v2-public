@@ -64,7 +64,11 @@ export default function GoogleSignInButton({ nextPath = "/compte", variant = "li
         return;
       }
 
-      const callback = new URL("/auth/callback", window.location.origin);
+      // Never derive the production OAuth return URL from an internal host header
+      // (for example http://0.0.0.0:3000). Use the canonical public site origin.
+      const publicSiteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+      const callbackOrigin = publicSiteUrl || window.location.origin;
+      const callback = new URL("/auth/callback", callbackOrigin);
       callback.searchParams.set("next", nextPath);
 
       const { error: oauthError } = await supabase.auth.signInWithOAuth({
