@@ -27,6 +27,10 @@ export type Product = {
   categoryName: string | null;
   /** URLs publiques, dans l'ordre d'affichage (image principale en premier). */
   images: string[];
+  /** Moyenne calculée uniquement sur les avis publiés. */
+  ratingAverage?: number | null;
+  /** Nombre d'avis publiés pour ce produit. */
+  reviewCount?: number;
   created_at: string;
   updated_at: string;
 };
