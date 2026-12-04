@@ -31,7 +31,7 @@ export default async function CompteSupportPage() {
             <h1 className="text-2xl font-black text-brand-text">Assistance Revant</h1>
             <p className="mt-1 text-sm text-brand-text/60">Tes demandes et les réponses de notre équipe.</p>
           </div>
-          <Link href="/compte/support/nouveau" className="rounded-full bg-brand-accent px-4 py-2.5 text-sm font-bold text-white">Nouvelle demande</Link>
+          <Link href="/compte/support/nouveau" className="inline-flex min-h-11 items-center justify-center rounded-full bg-brand-accent px-5 py-2.5 text-sm font-bold text-white transition hover:brightness-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent">Nouvelle demande</Link>
         </div>
         {!data?.length ? (
           <div className="mt-6 rounded-2xl border border-brand-border bg-brand-surface p-8 text-center">
@@ -41,7 +41,7 @@ export default async function CompteSupportPage() {
         ) : (
           <div className="mt-6 space-y-3">
             {data.map((ticket) => (
-              <Link key={ticket.id} href={`/compte/support/${ticket.id}`} className="block rounded-2xl border border-brand-border bg-brand-surface p-4 transition hover:border-brand-accent">
+              <Link key={ticket.id} href={`/compte/support/${ticket.id}`} className="block min-h-[76px] rounded-2xl border border-brand-border bg-brand-surface p-4 transition hover:border-brand-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
                     <p className="font-bold text-brand-text">{ticket.subject}</p>
