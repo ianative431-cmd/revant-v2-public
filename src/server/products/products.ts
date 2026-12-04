@@ -77,6 +77,7 @@ async function addPublishedReviewSummaries(
 
   const summaries = new Map<string, { total: number; count: number }>();
   for (const review of data) {
+    if (!review.product_id) continue;
     const current = summaries.get(review.product_id) ?? { total: 0, count: 0 };
     current.total += Number(review.rating) || 0;
     current.count += 1;
