@@ -5,10 +5,12 @@ import "./interaction-performance.css";
 import "./revant-editorial-layouts.css";
 import "./revant-editorial-extended.css";
 import "./revant-editorial-experience.css";
+import "./revant-reference-theme.css";
 import "./super-admin-theme.css";
 import Footer from "@/components/layout/Footer";
 import GlobalDismissibleDetails from "@/components/layout/GlobalDismissibleDetails";
 import FloatingBackButton from "@/components/layout/FloatingBackButton";
+import ReferenceThemeBoundary from "@/components/layout/ReferenceThemeBoundary";
 import CookieConsentBanner from "@/components/cookie-consent/CookieConsentBanner";
 import ServiceWorkerRegister from "@/components/pwa/ServiceWorkerRegister";
 import NativePushRegistration from "@/components/native/NativePushRegistration";
@@ -55,8 +57,10 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <NativeOAuthCallbackHandler />
         <LaunchExperience />
         <Suspense fallback={null}><FloatingBackButton /></Suspense>
-        <div className="flex-1 flex flex-col">{children}</div>
-        <Footer />
+        <ReferenceThemeBoundary>
+          <div className="flex-1 flex flex-col">{children}</div>
+          <Footer />
+        </ReferenceThemeBoundary>
         <CookieConsentBanner />
       </body>
     </html>
