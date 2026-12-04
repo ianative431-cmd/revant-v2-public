@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import {
-  Bell, ChevronRight, CircleHelp, FileText, Globe2, Info,
+  ChevronRight, CircleHelp, FileText, Globe2, Inbox, Info,
   LockKeyhole, Palette, ShieldCheck, UserRound,
 } from "lucide-react";
 import BottomNav from "@/components/layout/BottomNav";
@@ -20,7 +20,7 @@ const GROUPS: { title: string; id: string; items: SettingsItem[] }[] = [
     { href: "/compte/historique", label: "Activité du compte", description: "Consulter l’historique de tes opérations", Icon: LockKeyhole },
   ]},
   { title: "Notifications", id: "notifications", items: [
-    { href: "/compte/notifications", label: "Centre de notifications", description: "Alertes de commandes, paiements, messages et livraisons", Icon: Bell },
+    { href: "/compte/notifications", label: "Centre de notifications", description: "Commandes, paiements, messages et livraisons", Icon: Inbox },
   ]},
   { title: "Apparence", id: "apparence", items: [
     { href: "/parametres/apparence", label: "Personnaliser l’apparence", description: "Thème, luminosité, Liquid Glass et identité visuelle", Icon: Palette },
