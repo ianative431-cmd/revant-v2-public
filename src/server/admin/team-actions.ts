@@ -7,7 +7,7 @@ import { requireSuperAdmin, type AppRole } from "@/server/auth/roles";
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const ASSIGNABLE_ROLES = new Set([
   "admin", "moderator", "finance_admin", "support_admin",
-  "kyc_admin", "catalog_admin", "associate",
+  "kyc_admin", "catalog_admin",
 ]);
 
 export async function setAdminMemberRoleAction(formData: FormData): Promise<void> {
@@ -15,7 +15,7 @@ export async function setAdminMemberRoleAction(formData: FormData): Promise<void
   const userId = String(formData.get("userId") ?? "");
   const role = String(formData.get("role") ?? "");
   if (!UUID_RE.test(userId) || (role !== "none" && !ASSIGNABLE_ROLES.has(role))) {
-    throw new Error("Attribution de rôle invalide.");
+    throw new Error(role === "associate" ? "Le rôle Admin Marketing doit être créé depuis le gestionnaire de clés d’accès." : "Attribution de rôle invalide.");
   }
 
   const supabase = await createSupabaseServerClient();

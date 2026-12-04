@@ -1,5 +1,5 @@
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
-import { requirePermission } from "@/server/auth/roles";
+import { requirePayoutReadPermission } from "@/server/auth/roles";
 import AdminDataTable from "../_components/AdminDataTable";
 
 export const dynamic = "force-dynamic";
@@ -10,7 +10,7 @@ function mask(value: string | null) {
 }
 
 export default async function AdminRetraitsPage() {
-  await requirePermission("finance.view");
+  await requirePayoutReadPermission();
   const supabase = createSupabaseAdminClient();
   const { data, error } = await supabase.from("payouts")
     .select("id, seller_id, amount, currency, status, provider, destination_type, destination_reference, requested_at, approved_at, paid_at, failure_reason")

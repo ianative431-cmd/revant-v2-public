@@ -5,7 +5,7 @@ import AdminDataTable from "../_components/AdminDataTable";
 export const dynamic = "force-dynamic";
 
 export default async function AdminPromotionsPage() {
-  await requirePermission("catalog.manage");
+  await requirePermission("marketing.manage");
   const supabase = createSupabaseAdminClient();
   const { data, error } = await supabase.from("store_promotions")
     .select("id, shop_id, status, placement, budget, start_at, end_at, views, visits, clicks, favorites, attributed_sales, created_at")

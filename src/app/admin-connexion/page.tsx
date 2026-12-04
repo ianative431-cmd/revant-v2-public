@@ -14,13 +14,13 @@ export default function AdminConnexionPage() {
       <section className="w-full max-w-md">
         <div className="mb-8 text-center">
           <p className="text-xs font-semibold uppercase tracking-[.22em] text-white/45">Revant · Accès privé</p>
-          <h1 className="mt-3 text-2xl font-semibold">Super Admin</h1>
-          <p className="mt-2 text-sm text-white/55">Connexion personnelle, sans Google.</p>
+          <h1 className="mt-3 text-2xl font-semibold">Accès administratif</h1>
+          <p className="mt-2 text-sm text-white/55">Super Admin et administrateurs autorisés · connexion par nom et clé.</p>
         </div>
 
         <form action={action} className="space-y-4 rounded-3xl border p-6">
           <div>
-            <label htmlFor="admin-username" className="mb-2 block text-sm text-white/75">Nom d’utilisateur</label>
+            <label htmlFor="admin-username" className="mb-2 block text-sm text-white/75">Nom d’accès</label>
             <input
               id="admin-username"
               name="username"
@@ -31,7 +31,7 @@ export default function AdminConnexionPage() {
             />
           </div>
           <div>
-            <label htmlFor="admin-access-key" className="mb-2 block text-sm text-white/75">Clé secrète personnelle</label>
+            <label htmlFor="admin-access-key" className="mb-2 block text-sm text-white/75">Clé d’accès personnelle</label>
             <input
               id="admin-access-key"
               name="accessKey"
@@ -53,9 +53,9 @@ export default function AdminConnexionPage() {
             disabled={pending}
             className="w-full rounded-xl px-5 py-3 text-sm font-semibold disabled:opacity-50"
           >
-            {pending ? "Vérification sécurisée…" : "Accéder au Super Admin"}
+            {pending ? "Vérification sécurisée…" : "Se connecter"}
           </button>
-          <p className="text-center text-xs text-white/40">Identité et rôle Super Admin vérifiés côté serveur.</p>
+          <p className="text-center text-xs text-white/40">Identité, clé et autorisations vérifiées côté serveur.</p>
         </form>
 
         <p className="mt-5 text-center text-sm text-white/50">

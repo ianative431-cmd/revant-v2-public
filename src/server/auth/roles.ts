@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { requireUserWithLegalConsent } from "@/server/legal/consent";
 import { getCurrentUser } from "@/server/auth/session";
+import { hasAdminAccessIdentity, hasValidAdminAccessSession } from "@/server/auth/admin-access";
 import type { Enums } from "@/types/database";
 
 export type AppRole = Enums<"user_role">;
@@ -60,30 +61,11 @@ export async function getCurrentUserRole(): Promise<AppRole> {
 export async function getCurrentUserPermissions(): Promise<string[]> {
   const roles = await getCurrentUserRoles();
   if (roles.length === 0) return [];
-
   const supabase = await createSupabaseServerClient();
-  const { data: assignments, error: assignmentsError } = await supabase
-    .from("role_permissions")
-    .select("permission_id")
-    .in("role", roles);
-
-  if (assignmentsError) {
-    throw new Error("Impossible de vérifier les permissions administrateur.");
-  }
-
-  const permissionIds = [...new Set((assignments ?? []).map((row) => row.permission_id))];
-  if (permissionIds.length === 0) return [];
-
-  const { data: permissions, error: permissionsError } = await supabase
-    .from("permissions")
-    .select("key")
-    .in("id", permissionIds);
-
-  if (permissionsError) {
-    throw new Error("Impossible de vérifier les permissions administrateur.");
-  }
-
-  return [...new Set((permissions ?? []).map((permission) => permission.key))];
+  const rpc = supabase.rpc.bind(supabase) as unknown as (name:string,args?:Record<string,never>)=>Promise<{data:unknown;error:{message:string}|null}>;
+  const {data,error}=await rpc("current_user_permission_keys",{});
+  if(error||!Array.isArray(data)||data.some(key=>typeof key!=="string")) throw new Error("Impossible de vérifier les permissions administrateur.");
+  return [...new Set(data as string[])];
 }
 
 /**
@@ -98,6 +80,8 @@ export async function requireAdmin() {
   const roles = await getCurrentUserRoles();
 
   if (!roles.some((role) => ADMIN_ROLES.includes(role))) redirect("/admin-connexion?reason=not-admin");
+  const keyBound = !roles.includes("super_admin") && (roles.includes("associate") || await hasAdminAccessIdentity(user.id));
+  if (keyBound && !(await hasValidAdminAccessSession(user.id))) redirect("/admin-connexion?reason=key-required");
   return user;
 }
 
@@ -118,6 +102,13 @@ export async function requirePermission(permissionKey: string) {
 /**
  * Garde-fou réservé au super administrateur.
  */
+export async function requirePayoutReadPermission() {
+  const user = await requirePermission("finance.view");
+  const roles = await getCurrentUserRoles();
+  if (!roles.includes("super_admin") && (roles.includes("associate") || await hasAdminAccessIdentity(user.id))) redirect("/admin");
+  return user;
+}
+
 export async function requireSuperAdmin() {
   const currentUser = await getCurrentUser();
   if (!currentUser) redirect("/admin-connexion");

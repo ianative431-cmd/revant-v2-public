@@ -129,6 +129,9 @@ begin
   ) then
     raise exception 'forbidden';
   end if;
+  if p_role = 'associate'::public.user_role then
+    raise exception 'admin_access_key_required';
+  end if;
   perform private.admin_set_member_role(p_user_id, p_role, p_note);
 end;
 $function$;
