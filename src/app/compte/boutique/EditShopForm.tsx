@@ -31,18 +31,18 @@ export default function EditShopForm({
         />
       </label>
 
-      <label className="text-xs text-black/60">
+      <label className="text-xs text-[var(--brand-muted)]">
         Description
         <textarea
           name="description"
           maxLength={1000}
           rows={4}
           defaultValue={initialDescription}
-          className="mt-1 w-full resize-none rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-3 text-sm text-[var(--brand-text)] placeholder:text-[var(--brand-muted)] focus:border-[var(--brand-accent)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-accent)]/15"
+          className="mt-1 w-full resize-y rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-3 text-sm text-[var(--brand-text)] placeholder:text-[var(--brand-muted)] focus:border-[var(--brand-accent)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-accent)]/15"
         />
       </label>
 
-      <label className="text-xs text-black/60">
+      <label className="text-xs text-[var(--brand-muted)]">
         Adresse de la boutique (revant.app/shop/...)
         <input
           name="slug"
@@ -52,7 +52,7 @@ export default function EditShopForm({
           maxLength={40}
           pattern="[a-z0-9][a-z0-9-]*[a-z0-9]"
           defaultValue={initialSlug}
-          className="mt-1 w-full border rounded-xl px-4 py-3 text-sm"
+          className="mt-1 w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-3 text-sm text-[var(--brand-text)] focus:border-[var(--brand-accent)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-accent)]/15"
         />
       </label>
       <p className="text-xs text-[var(--brand-muted)] -mt-2">
