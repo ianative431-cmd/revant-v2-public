@@ -106,23 +106,23 @@ export default function ProductManageRow({ product, shopStatus }: { product: Pro
             type="button"
             onClick={toggleStatus}
             disabled={pending || shopStatus !== "active" || status === "pending" || status === "rejected"}
-            className="rounded-full border border-black px-3 py-1 text-xs disabled:opacity-50"
+            className="min-h-11 rounded-full border border-[var(--brand-border)] bg-[var(--brand-surface)] px-3 py-2 text-xs font-semibold text-[var(--brand-text)] transition hover:border-[var(--brand-accent)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)] disabled:opacity-50"
           >
             {status === "active" ? "Retirer de la vente" : status === "archived" ? "Remettre en vente" : status === "pending" ? "En attente" : status === "rejected" ? "Refusée" : "Publier"}
           </button>
 
           {confirmDelete ? (
-            <button type="button" onClick={handleDelete} disabled={pending} className="rounded-full bg-red-600 px-3 py-1 text-xs text-white disabled:opacity-50">
+            <button type="button" onClick={handleDelete} disabled={pending} className="min-h-11 rounded-full bg-red-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-red-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 disabled:opacity-50">
               Confirmer
             </button>
           ) : (
-            <button type="button" onClick={() => setConfirmDelete(true)} className="text-xs text-red-600 underline">
+            <button type="button" onClick={() => setConfirmDelete(true)} className="min-h-11 rounded-full border border-red-200 bg-[var(--brand-surface)] px-3 py-2 text-xs font-semibold text-red-700 underline-offset-2 transition hover:bg-red-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600">
               Supprimer
             </button>
           )}
         </div>
 
-        {error && <p className="mt-1 text-xs text-red-600">{error}</p>}
+        {error && <p role="alert" className="mt-2 text-xs text-red-700">{error}</p>}
       </div>
     </div>
   );
