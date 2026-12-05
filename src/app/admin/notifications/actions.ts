@@ -34,6 +34,12 @@ export async function sendNotificationCampaignAction(_previous:NotificationCampa
   if(body.length<3||body.length>360)throw new Error("Le message doit contenir entre 3 et 360 caractères.");
   if(!["all","buyers","sellers","drivers","team"].includes(audience))throw new Error("Audience invalide.");
   if(!/^#[0-9A-Fa-f]{6}$/.test(accentColor))throw new Error("Couleur invalide.");
+  if(formData.get("confirmDispatch")!=="yes")throw new Error("Confirme la diffusion avant l’envoi.");
+  if(actionUrl){
+   const pathname=new URL(actionUrl,"https://revant.invalid").pathname;
+   const administrative=/^\/(?:admin(?:-connexion|-invitation)?|super-admin-connexion|revant-gestion|revant-maitre|api)(?:\/|$)/i;
+   if(administrative.test(pathname))throw new Error("Les notifications publiques ne peuvent pas pointer vers un espace administratif.");
+  }
   if(actionLabel.length>32||(Boolean(actionLabel)!==Boolean(actionUrl)))throw new Error("Le bouton d’action doit avoir un libellé et un lien.");
   const admin=createSupabaseAdminClient();
   const profiles=await activeProfileIds(admin);
@@ -60,7 +66,18 @@ export async function sendNotificationCampaignAction(_previous:NotificationCampa
     recipients=profiles.filter(id=>[...(roleMap.get(id)??[])].some(role=>TEAM_ROLES.includes(role as typeof TEAM_ROLES[number])));
    }
   }
-  if(!recipients.length)throw new Error("Aucun compte actif ne correspond à cette audience.");
+  // Commercial messages require an explicit opt-in, including in-app delivery.
+  // A missing preference or a failed lookup must never authorize a promotion.
+  if(notificationType==="promotion"){
+   const optedIn=new Set<string>();
+   for(let i=0;i<recipients.length;i+=500){
+    const {data,error}=await admin.from("user_notification_preferences").select("user_id").in("user_id",recipients.slice(i,i+500)).eq("promotions",true);
+    if(error)throw new Error("Impossible de vérifier les autorisations de notifications commerciales.");
+    for(const row of data??[])optedIn.add(row.user_id);
+   }
+   recipients=recipients.filter(id=>optedIn.has(id));
+  }
+  if(!recipients.length)throw new Error("Aucun compte actif et autorisé ne correspond à cette audience.");
   const file=formData.get("image");let imageUrl:string|null=null;let imagePath:string|null=null;
   if(file instanceof File&&file.size>0){
    if(file.size>5*1024*1024)throw new Error("L’image ne doit pas dépasser 5 Mo.");
