@@ -8,6 +8,8 @@ test("production defaults to marketplace mode and never exposes Admin by omissio
     assert.equal(mode, "marketplace");
     assert.equal(shouldBlockDeploymentPath(mode, "/admin"), true);
     assert.equal(shouldBlockDeploymentPath(mode, "/admin-connexion"), true);
+    assert.equal(shouldBlockDeploymentPath(mode, "/revant-gestion"), true);
+    assert.equal(shouldBlockDeploymentPath(mode, "/revant-maitre"), true);
     assert.equal(shouldBlockDeploymentPath(mode, "/"), false);
   }
 });
@@ -23,7 +25,7 @@ test("an explicit deployment mode always takes precedence", () => {
 });
 
 test("marketplace deployment hides all administrative entry points", () => {
-  for (const path of ["/admin", "/admin/finance", "/admin-connexion", "/admin-connexion/mfa", "/admin-invitation", "/api/admin/receipts/123"]) {
+  for (const path of ["/admin", "/admin/finance", "/admin-connexion", "/admin-connexion/mfa", "/revant-gestion", "/revant-maitre", "/admin-invitation", "/api/admin/receipts/123"]) {
     assert.equal(isAdminSurfacePath(path), true, path);
     assert.equal(shouldBlockDeploymentPath("marketplace", path), true, path);
   }
