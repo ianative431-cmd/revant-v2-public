@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { notFound, redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { requireUserWithLegalConsent } from "@/server/legal/consent";
@@ -25,7 +26,8 @@ const ADMIN_ROLES: AppRole[] = [
  * un utilisateur peut cumuler plusieurs rôles). Jamais de donnée
  * simulée : interroge la vraie base à chaque appel.
  */
-export async function getCurrentUserRoles(): Promise<AppRole[]> {
+// React request-scoped cache: no persistent or cross-user authorization cache.
+export const getCurrentUserRoles = cache(async (): Promise<AppRole[]> => {
   const user = await requireUserWithLegalConsent();
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
@@ -38,15 +40,11 @@ export async function getCurrentUserRoles(): Promise<AppRole[]> {
   }
 
   const roles = (data ?? []).map((r) => r.role);
-  const membershipRpc = supabase.rpc.bind(supabase) as unknown as (
-    name: string, args?: Record<string, never>
-  ) => Promise<{ data: unknown; error: { message: string } | null }>;
-  const { data: teamMember, error: teamMemberError } = await membershipRpc("current_user_is_admin_team_member", {});
-  if (teamMemberError) throw new Error("Impossible de vérifier l’appartenance à l’équipe Admin.");
+  const teamMember = await isCurrentAdminTeamMember();
   // Virtual app role only: team members are never inserted into public.user_roles.
   if (teamMember === true && !roles.includes("associate")) roles.push("associate");
   return roles;
-}
+});
 
 /**
  * Rôle principal pour les éléments d'interface qui affichent un seul rôle.
@@ -67,7 +65,7 @@ export async function getCurrentUserRole(): Promise<AppRole> {
  * de l'utilisateur. Les données viennent exclusivement de la matrice
  * role_permissions en base, jamais des métadonnées client.
  */
-export async function getCurrentUserPermissions(): Promise<string[]> {
+export const getCurrentUserPermissions = cache(async (): Promise<string[]> => {
   const roles = await getCurrentUserRoles();
   if (roles.length === 0) return [];
   const supabase = await createSupabaseServerClient();
@@ -75,13 +73,13 @@ export async function getCurrentUserPermissions(): Promise<string[]> {
   const {data,error}=await rpc("current_user_permission_keys",{});
   if(error||!Array.isArray(data)||data.some(key=>typeof key!=="string")) throw new Error("Impossible de vérifier les permissions administrateur.");
   return [...new Set(data as string[])];
-}
+});
 
 /**
  * Garde-fou serveur pour toute page ou Server Action réservée à
  * l'administration. Les rôles sont relus depuis la base à chaque requête.
  */
-export async function isCurrentAdminTeamMember(): Promise<boolean> {
+export const isCurrentAdminTeamMember = cache(async (): Promise<boolean> => {
   const supabase = await createSupabaseServerClient();
   const membershipRpc = supabase.rpc.bind(supabase) as unknown as (
     name: string, args?: Record<string, never>
@@ -89,7 +87,7 @@ export async function isCurrentAdminTeamMember(): Promise<boolean> {
   const { data, error } = await membershipRpc("current_user_is_admin_team_member", {});
   if (error) throw new Error("Impossible de vérifier l’appartenance à l’équipe Admin.");
   return data === true;
-}
+});
 
 function adminDeploymentMode() {
   const mode = resolveDeploymentMode(process.env.REVANT_DEPLOYMENT_MODE, process.env.NODE_ENV);
