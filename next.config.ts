@@ -28,7 +28,18 @@ const nextConfig: NextConfig = {
   // pour chaque requête, afin d'autoriser les scripts de démarrage Next.js
   // sans autoriser globalement les scripts inline.
   // Les autres en-têtes de sécurité restent définis ici.
-  async rewrites() {\n    return {\n      beforeFiles: [\n        { source: "/revant-gestion", destination: "/admin-connexion" },\n        { source: "/revant-gestion/:path*", destination: "/admin-connexion/:path*" },\n        { source: "/revant-maitre", destination: "/super-admin-connexion" },\n        { source: "/revant-maitre/:path*", destination: "/super-admin-connexion/:path*" },\n      ],\n    };\n  },\n\n  async redirects() {
+  async rewrites() {
+    return {
+      beforeFiles: [
+        { source: "/revant-gestion", destination: "/admin-connexion" },
+        { source: "/revant-gestion/:path*", destination: "/admin-connexion/:path*" },
+        { source: "/revant-maitre", destination: "/super-admin-connexion" },
+        { source: "/revant-maitre/:path*", destination: "/super-admin-connexion/:path*" },
+      ],
+    };
+  },
+
+  async redirects() {
     return [
       {
         source: "/centre-juridique",
