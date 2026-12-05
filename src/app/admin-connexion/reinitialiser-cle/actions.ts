@@ -3,6 +3,7 @@
 import "server-only";
 import { createHash, randomUUID } from "node:crypto";
 import { redirect } from "next/navigation";
+import { isAccessScopeAllowed, resolveDeploymentMode } from "@/server/deployment-surface.mjs";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { checkRateLimit, getClientIdentifier, RATE_LIMIT_ERROR_MESSAGE } from "@/server/security/rate-limit";
 import {
@@ -22,6 +23,9 @@ export async function rotateSuperAdminAccessKey(
   formData: FormData,
 ): Promise<RecoveryState> {
   void _previous;
+  if (!isAccessScopeAllowed(resolveDeploymentMode(process.env.REVANT_DEPLOYMENT_MODE, process.env.NODE_ENV), "super_admin")) {
+    return { error: genericError };
+  }
   const recoveryToken = String(formData.get("recoveryToken") ?? "").trim();
   const username = String(formData.get("username") ?? "").trim();
   const accessKey = String(formData.get("accessKey") ?? "");
@@ -156,5 +160,5 @@ export async function rotateSuperAdminAccessKey(
     return { error: "La clé Auth est prête, mais la validation finale reste en attente. Réessaie avec exactement le même jeton et la même clé." };
   }
 
-  redirect("/admin-connexion?key-reset=1");
+  redirect("/revant-maitre?key-reset=1");
 }
