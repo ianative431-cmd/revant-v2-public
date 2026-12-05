@@ -165,14 +165,14 @@ begin;
 set local role authenticated;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002',true);
 select set_config('request.jwt.claims','{"sub":"00000000-0000-4000-8000-000000000002","role":"authenticated","aal":"aal1"}',true);
-do $ begin
+do $permission_test$ begin
   if public.current_user_has_permission('users.view') then
     raise exception 'team member retained a permission revoked from the owner';
   end if;
   if not public.current_user_has_permission('products.manage') then
     raise exception 'unrevoked owner permission was unexpectedly removed';
   end if;
-end $;
+end $permission_test$;
 reset role;
 commit;
 delete from public.admin_user_permission_overrides
