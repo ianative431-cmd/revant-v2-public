@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { isAdminSurfacePath, isPrivateAdminAllowedPath, resolveDeploymentMode, shouldBlockDeploymentPath } from "../src/server/deployment-surface.mjs";
+import { isAccessScopeAllowed, isAdminSurfacePath, isPrivateAdminAllowedPath, resolveDeploymentMode, shouldBlockDeploymentPath } from "../src/server/deployment-surface.mjs";
 
 test("production defaults to marketplace mode and never exposes Admin by omission", () => {
   for (const configured of [undefined, "", "   "]) {
@@ -21,6 +21,7 @@ test("local development retains the combined mode only when no mode is configure
 
 test("an explicit deployment mode always takes precedence", () => {
   assert.equal(resolveDeploymentMode(" admin-private ", "production"), "admin-private");
+  assert.equal(resolveDeploymentMode("super-admin-private", "production"), "super-admin-private");
   assert.equal(resolveDeploymentMode("marketplace", "development"), "marketplace");
 });
 
@@ -33,17 +34,37 @@ test("marketplace deployment hides all administrative entry points", () => {
   assert.equal(shouldBlockDeploymentPath("marketplace", "/produits"), false);
 });
 
-test("private admin deployment allows only admin surfaces and required shared resources", () => {
-  for (const path of ["/admin", "/admin/finance", "/admin-connexion", "/revant-gestion", "/revant-maitre", "/admin-invitation", "/api/admin/receipts/123", "/auth/callback", "/compte/notifications", "/images/admin-cover.webp", "/_next/static/app.js"]) {
-    assert.equal(isPrivateAdminAllowedPath(path), true, path);
+test("Admin deployment blocks Super Admin entry points and the marketplace", () => {
+  for (const path of ["/admin", "/admin/finance", "/admin-connexion", "/revant-gestion", "/admin-invitation", "/api/admin/receipts/123", "/auth/callback", "/compte/notifications", "/images/admin-cover.webp", "/_next/static/app.js"]) {
     assert.equal(shouldBlockDeploymentPath("admin-private", path), false, path);
   }
-  for (const path of ["/", "/produits", "/boutiques", "/compte", "/panier"]) {
+  for (const path of ["/super-admin-connexion", "/super-admin-connexion/configurer", "/revant-maitre", "/revant-maitre/reinitialiser-cle", "/", "/produits", "/boutiques", "/compte", "/panier"]) {
     assert.equal(shouldBlockDeploymentPath("admin-private", path), true, path);
   }
+});
+
+test("Super Admin deployment blocks Admin login, invitations and marketplace", () => {
+  for (const path of ["/admin", "/admin/securite", "/api/admin/receipts/123", "/super-admin-connexion", "/revant-maitre", "/revant-maitre/configurer", "/auth/callback", "/legal", "/_next/static/app.js"]) {
+    assert.equal(shouldBlockDeploymentPath("super-admin-private", path), false, path);
+  }
+  for (const path of ["/admin-connexion", "/revant-gestion", "/admin-invitation", "/", "/produits", "/boutiques", "/compte", "/panier"]) {
+    assert.equal(shouldBlockDeploymentPath("super-admin-private", path), true, path);
+  }
+});
+
+test("login scope cannot cross deployment boundaries, even when a client forges the form", () => {
+  assert.equal(isAccessScopeAllowed("admin-private", "admin"), true);
+  assert.equal(isAccessScopeAllowed("admin-private", "super_admin"), false);
+  assert.equal(isAccessScopeAllowed("super-admin-private", "super_admin"), true);
+  assert.equal(isAccessScopeAllowed("super-admin-private", "admin"), false);
+  assert.equal(isAccessScopeAllowed("marketplace", "admin"), false);
+  assert.equal(isAccessScopeAllowed("marketplace", "super_admin"), false);
+  assert.equal(isAccessScopeAllowed("combined", "admin"), true);
+  assert.equal(isAccessScopeAllowed("combined", "super_admin"), true);
 });
 
 test("unknown deployment mode fails closed", () => {
   assert.equal(shouldBlockDeploymentPath("unexpected", "/admin"), true);
   assert.equal(shouldBlockDeploymentPath("unexpected", "/"), true);
+  assert.equal(isAccessScopeAllowed("unexpected", "admin"), false);
 });
