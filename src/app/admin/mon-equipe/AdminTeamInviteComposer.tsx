@@ -16,9 +16,9 @@ const PERMISSIONS = [
   { key: "marketing.manage", label: "Gérer le marketing" },
 ] as const;
 
-export default function AdminTeamInviteComposer() {
+export default function AdminTeamInviteComposer({ permissions }: { permissions: ReadonlyArray<{ key: string; label: string }> }) {
   const [email, setEmail] = useState("");
-  const [selected, setSelected] = useState<string[]>(["users.view"]);
+  const [selected, setSelected] = useState<string[]>(() => permissions.some((permission) => permission.key === "users.view") ? ["users.view"] : permissions[0] ? [permissions[0].key] : []);
   const [inviteUrl, setInviteUrl] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -66,7 +66,7 @@ export default function AdminTeamInviteComposer() {
       </label>
       <fieldset className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
         <legend className="mb-2 text-xs font-semibold text-[#344054]">Permissions accordées après acceptation</legend>
-        {PERMISSIONS.map((permission) => <label key={permission.key} className="flex items-center gap-2 rounded-lg border border-[#EAECF0] p-3 text-[11px] text-[#475467]">
+        {permissions.map((permission) => <label key={permission.key} className="flex items-center gap-2 rounded-lg border border-[#EAECF0] p-3 text-[11px] text-[#475467]">
           <input type="checkbox" checked={selected.includes(permission.key)} onChange={() => togglePermission(permission.key)} className="accent-[#FF914D]"/>{permission.label}
         </label>)}
       </fieldset>
