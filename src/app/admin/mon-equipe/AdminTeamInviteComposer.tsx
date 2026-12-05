@@ -4,17 +4,7 @@ import { useState, type FormEvent } from "react";
 import { createAdminTeamInviteAction } from "./actions";
 import { Copy, Link2, Mail, ShieldCheck } from "lucide-react";
 
-const PERMISSIONS = [
-  { key: "users.view", label: "Consulter les utilisateurs" },
-  { key: "users.manage", label: "Gérer les utilisateurs" },
-  { key: "products.view", label: "Consulter les produits" },
-  { key: "products.manage", label: "Gérer les produits" },
-  { key: "shops.view", label: "Consulter les boutiques" },
-  { key: "shops.manage", label: "Gérer les boutiques" },
-  { key: "catalog.manage", label: "Gérer le catalogue" },
-  { key: "support.manage", label: "Gérer le support et les commandes" },
-  { key: "marketing.manage", label: "Gérer le marketing" },
-] as const;
+
 
 export default function AdminTeamInviteComposer({ permissions }: { permissions: ReadonlyArray<{ key: string; label: string }> }) {
   const [email, setEmail] = useState("");
