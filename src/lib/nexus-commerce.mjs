@@ -46,3 +46,22 @@ export function conversionRate(conversions, visitors) {
   if (!Number.isSafeInteger(conversions) || !Number.isSafeInteger(visitors) || conversions < 0 || visitors < conversions) throw new RangeError("Invalid funnel counts");
   return visitors === 0 ? null : conversions / visitors;
 }
+
+/** Non-personalized contextual recommendations. Uses only verified catalog
+ * attributes; missing sales/trend data are neutral, not fabricated. */
+export function rankContextualProducts(products, now = Date.now()) {
+  return products.map((product,index)=>{
+    const n = Number.isSafeInteger(product.reviewCount) ? Math.max(0,product.reviewCount) : 0;
+    const quality = (unit(Number.isFinite(product.ratingAverage) ? product.ratingAverage/5 : 0.5)*n+5)/(n+10);
+    const timestamp = Date.parse(product.created_at);
+    const ageDays = Number.isFinite(timestamp) ? Math.max(0,(now-timestamp)/86400000) : null;
+    const score = scoreProduct({
+      active:product.status==="active",stock:product.stock_quantity,
+      quality,novelty:ageDays===null?0.5:Math.exp(-ageDays/30),
+      availability:1-Math.exp(-Math.max(0,product.stock_quantity)/5)
+    },null);
+    return {product,index,score};
+  }).filter(row=>row.score!==null)
+    .sort((a,b)=>b.score-a.score||a.index-b.index)
+    .map(row=>row.product);
+}
