@@ -1,13 +1,14 @@
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { getAdminUserDirectory } from "@/server/admin/user-directory";
 import { requireAdminTeamOwner } from "@/server/auth/roles";
+import AdminTeamInviteComposer from "./AdminTeamInviteComposer";
 import {
-  addAdminTeamMemberAction,
   updateAdminTeamMemberPermissionsAction,
   setAdminTeamMemberStatusAction,
   removeAdminTeamMemberAction,
+  revokeAdminTeamInviteAction,
 } from "./actions";
-import { UsersRound, UserPlus, ShieldCheck, Lock, UserX } from "lucide-react";
+import { UsersRound, ShieldCheck, Lock, UserX, MailCheck } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -23,7 +24,6 @@ const PERMISSIONS = [
   { key: "marketing.manage", label: "Gérer le marketing" },
 ] as const;
 
-const ADMIN_ROLES = new Set(["super_admin", "admin", "moderator", "finance_admin", "support_admin", "kyc_admin", "catalog_admin", "associate"]);
 const labelFor = (user: { email: string | null; phone: string | null; id: string }) => user.email ?? user.phone ?? `Compte ${user.id.slice(0, 8)}`;
 
 type Query = PromiseLike<{ data: unknown; error: { message: string } | null }> & {
@@ -43,6 +43,7 @@ export default async function AdminMyTeamPage() {
 
   let members: Array<{ id: string; user_id: string; status: "active" | "suspended"; created_at: string }> = [];
   let teamPermissions: Array<{ member_id: string; permission_id: number }> = [];
+  let invites: Array<{ id: string; email: string; status: string; expires_at: string; created_at: string; permission_keys: string[] }> = [];
   if (team) {
     const { data, error } = await db.from("admin_team_members").select("id,user_id,status,created_at").eq("team_id", team.id).order("created_at", { ascending: false });
     if (error) throw new Error("Impossible de charger les membres de ton équipe.");
@@ -52,10 +53,12 @@ export default async function AdminMyTeamPage() {
       if (permissionError) throw new Error("Impossible de charger les permissions de l’équipe.");
       teamPermissions = (permissionData ?? []) as typeof teamPermissions;
     }
+    const { data: inviteData, error: inviteError } = await db.from("admin_team_invites").select("id,email,status,expires_at,created_at,permission_keys").eq("team_id", team.id).eq("status", "pending").order("created_at", { ascending: false });
+    if (inviteError) throw new Error("Impossible de charger les invitations de ton équipe.");
+    invites = (inviteData ?? []) as typeof invites;
   }
 
   const memberIds = new Set(members.map((member) => member.user_id));
-  const eligibleUsers = directory.filter((user) => !memberIds.has(user.id) && !user.roles.some((role) => ADMIN_ROLES.has(role)));
   const userIds = members.map((member) => member.user_id);
   let profiles: Array<{ id: string; display_name: string | null; first_name: string | null; last_name: string | null }> = [];
   if (userIds.length) {
@@ -82,14 +85,20 @@ export default async function AdminMyTeamPage() {
       <div className="flex items-center gap-2 rounded-lg bg-[#F4F5F7] p-3 text-[11px] text-[#475467]"><Lock size={15}/> Les permissions restent limitées à celles de ton propre rôle Admin.</div>
     </section>
     <section className="sa-reference-card space-y-4">
-      <div className="sa-reference-section-title"><h2 className="flex items-center gap-2"><UserPlus size={18}/>Ajouter un collaborateur</h2><span className="text-[11px] text-[#667085]">{eligibleUsers.length} compte(s) éligible(s)</span></div>
-      <p className="text-xs text-[#667085]">Sélectionne un compte Revant existant. Le collaborateur se connectera ensuite avec ses propres identifiants habituels.</p>
-      {eligibleUsers.length === 0 ? <p className="rounded-xl bg-[#F4F5F7] p-4 text-xs text-[#667085]">Aucun compte éligible disponible dans l’annuaire actuel.</p> : <form action={addAdminTeamMemberAction} className="space-y-4">
-        <label className="grid gap-1.5 text-xs font-semibold text-[#344054]">Compte Revant<select name="userId" required className="sa-filter-input w-full">{eligibleUsers.map((user) => <option key={user.id} value={user.id}>{labelFor(user)}</option>)}</select></label>
-        <fieldset className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3"><legend className="mb-2 text-xs font-semibold text-[#344054]">Permissions à attribuer</legend>{PERMISSIONS.map((permission) => <label key={permission.key} className="flex items-center gap-2 rounded-lg border border-[#EAECF0] p-3 text-[11px] text-[#475467]"><input type="checkbox" name="permissionKeys" value={permission.key} defaultChecked={permission.key === "users.view"} className="accent-[#FF914D]"/>{permission.label}</label>)}</fieldset>
-        <button type="submit" className="sa-primary-button inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-xs font-bold"><UserPlus size={15}/>Ajouter à mon équipe</button>
-      </form>}
+      <div className="sa-reference-section-title"><h2 className="flex items-center gap-2"><MailCheck size={18}/>Inviter un collaborateur</h2><span className="text-[11px] text-[#667085]">Lien à usage unique</span></div>
+      <p className="text-xs leading-relaxed text-[#667085]">Saisis son adresse e-mail et choisis ses droits. Revant crée un lien valable 24 heures. Le collaborateur doit se connecter ou créer son propre compte, vérifier cette adresse, puis accepter l’invitation.</p>
+      <AdminTeamInviteComposer/>
     </section>
+    {invites.length > 0 && <section className="sa-reference-card space-y-4">
+      <div className="sa-reference-section-title"><h2 className="flex items-center gap-2"><MailCheck size={18}/>Invitations en attente</h2><span className="text-[11px] text-[#667085]">{invites.length} invitation(s)</span></div>
+      <div className="space-y-2">{invites.map((invite) => {
+        const expired = new Date(invite.expires_at).getTime() <= Date.now();
+        return <article key={invite.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E7E9EE] p-3">
+          <div className="min-w-0"><strong className="block break-all text-xs text-[#344054]">{invite.email}</strong><span className="text-[10px] text-[#667085]">{expired ? "Lien expiré" : "Expire le " + new Intl.DateTimeFormat("fr-FR", { dateStyle: "short", timeStyle: "short" }).format(new Date(invite.expires_at))}</span><p className="mt-1 text-[10px] text-[#667085]">{invite.permission_keys.join(" · ")}</p></div>
+          <form action={revokeAdminTeamInviteAction}><input type="hidden" name="inviteId" value={invite.id}/><button type="submit" className="sa-outline-button">Révoquer</button></form>
+        </article>;
+      })}</div>
+    </section>}
     <section className="sa-reference-card space-y-4">
       <div className="sa-reference-section-title"><h2 className="flex items-center gap-2"><UsersRound size={18}/>Collaborateurs de mon équipe</h2><span className="text-[11px] text-[#667085]">{members.length} membre(s)</span></div>
       {members.length === 0 ? <p className="py-8 text-center text-xs text-[#667085]">Ton équipe ne contient encore aucun collaborateur.</p> : <div className="space-y-3">{members.map((member) => {
