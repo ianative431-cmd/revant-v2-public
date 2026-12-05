@@ -1,10 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { acceptAdminTeamInviteAction } from "@/app/admin/mon-equipe/actions";
 import { ShieldCheck } from "lucide-react";
 
 export default function AcceptAdminTeamInviteButton({ token }: { token: string }) {
+  const router = useRouter();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -14,6 +16,10 @@ export default function AcceptAdminTeamInviteButton({ token }: { token: string }
     try {
       const result = await acceptAdminTeamInviteAction(token);
       if (result?.error) setError(result.error);
+      else if (result?.success) {
+        router.push("/admin");
+        router.refresh();
+      }
     } catch {
       setError("Impossible d’accepter l’invitation. Réessaie après avoir vérifié ton compte.");
     } finally {
