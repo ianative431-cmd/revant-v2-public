@@ -1,10 +1,16 @@
 const ADMIN_PREFIXES = ["/admin", "/admin-connexion", "/super-admin-connexion", "/revant-gestion", "/revant-maitre", "/admin-invitation", "/api/admin"];
-const PRIVATE_ADMIN_PREFIXES = [...ADMIN_PREFIXES, "/compte/notifications", "/auth/callback", "/legal", "/centre-juridique"];
+const ADMIN_LOGIN_PREFIXES = ["/admin-connexion", "/revant-gestion", "/admin-invitation"];
+const SUPER_ADMIN_LOGIN_PREFIXES = ["/super-admin-connexion", "/revant-maitre"];
+const SHARED_PRIVATE_PREFIXES = ["/compte/notifications", "/auth/callback", "/legal", "/centre-juridique"];
 const STATIC_PREFIXES = ["/_next/", "/images/", "/fonts/", "/icons/"];
-const STATIC_FILE = /\.(?:css|js|mjs|map|woff2?|ttf|otf|ico|svg|png|jpe?g|gif|webp|avif|json|webmanifest)$/i;
+const STATIC_FILE = /\\.(?:css|js|mjs|map|woff2?|ttf|otf|ico|svg|png|jpe?g|gif|webp|avif|json|webmanifest)$/i;
 
 function matchesPrefix(pathname, prefixes) {
   return prefixes.some((prefix) => pathname === prefix || pathname.startsWith(prefix + "/"));
+}
+
+function isStaticResource(pathname) {
+  return STATIC_PREFIXES.some((prefix) => pathname.startsWith(prefix)) || STATIC_FILE.test(pathname);
 }
 
 export function resolveDeploymentMode(configuredMode, nodeEnv) {
@@ -19,15 +25,35 @@ export function isAdminSurfacePath(pathname) {
 }
 
 export function isPrivateAdminAllowedPath(pathname) {
-  if (matchesPrefix(pathname, PRIVATE_ADMIN_PREFIXES)) return true;
-  if (STATIC_PREFIXES.some((prefix) => pathname.startsWith(prefix))) return true;
-  return STATIC_FILE.test(pathname);
+  return matchesPrefix(pathname, [...ADMIN_PREFIXES, ...SHARED_PRIVATE_PREFIXES]) || isStaticResource(pathname);
+}
+
+/** A deployment accepts only the login identity belonging to its own surface. */
+export function isAccessScopeAllowed(mode, accessScope) {
+  if (mode === "combined") return accessScope === "admin" || accessScope === "super_admin";
+  if (mode === "admin-private") return accessScope === "admin";
+  if (mode === "super-admin-private") return accessScope === "super_admin";
+  return false;
+}
+
+function isAdminPrivateAllowedPath(pathname) {
+  if (matchesPrefix(pathname, ADMIN_LOGIN_PREFIXES)) return true;
+  if (matchesPrefix(pathname, ["/admin", "/api/admin"])) return true;
+  return matchesPrefix(pathname, SHARED_PRIVATE_PREFIXES) || isStaticResource(pathname);
+}
+
+function isSuperAdminPrivateAllowedPath(pathname) {
+  if (matchesPrefix(pathname, SUPER_ADMIN_LOGIN_PREFIXES)) return true;
+  // The current dashboard route is shared by role, with authorization enforced server-side.
+  if (matchesPrefix(pathname, ["/admin", "/api/admin"])) return true;
+  return matchesPrefix(pathname, SHARED_PRIVATE_PREFIXES) || isStaticResource(pathname);
 }
 
 /** Unknown deployment modes fail closed. "combined" is for local development only. */
 export function shouldBlockDeploymentPath(mode, pathname) {
   if (mode === "combined") return false;
   if (mode === "marketplace") return isAdminSurfacePath(pathname);
-  if (mode === "admin-private") return !isPrivateAdminAllowedPath(pathname);
+  if (mode === "admin-private") return !isAdminPrivateAllowedPath(pathname);
+  if (mode === "super-admin-private") return !isSuperAdminPrivateAllowedPath(pathname);
   return true;
 }
