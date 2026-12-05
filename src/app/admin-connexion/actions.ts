@@ -9,6 +9,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { checkRateLimit, getClientIdentifier, RATE_LIMIT_ERROR_MESSAGE } from "@/server/security/rate-limit";
 import { createDeviceToken, digestDeviceToken, digestSuperAdminAccessKey, hasAal2, isSuperAdminUser, isTrustedSuperAdminDevice, normalizeAdminName, safeDigestEqual } from "@/server/auth/super-admin";
 import { getSessionIdFromAccessToken } from "@/server/auth/admin-access";
+import { isAccessScopeAllowed, resolveDeploymentMode } from "@/server/deployment-surface.mjs";
 
 export type AdminLoginState = { error: string | null };
 const genericLoginError = "Identifiants incorrects ou accès non autorisé.";
@@ -31,7 +32,8 @@ async function registerOrCheckDevice(userId:string,deviceName:string){
 export async function signInSuperAdmin(_prev:AdminLoginState,formData:FormData):Promise<AdminLoginState>{
   const username=String(formData.get("username")??"").trim(),key=String(formData.get("accessKey")??"");
   const accessScope=String(formData.get("accessScope")??"");
-  if(!["admin","super_admin"].includes(accessScope)||!validName(username)||!/^[a-f0-9]{64}$/i.test(key))return {error:genericLoginError};
+  const deploymentMode=resolveDeploymentMode(process.env.REVANT_DEPLOYMENT_MODE,process.env.NODE_ENV);
+  if(!isAccessScopeAllowed(deploymentMode,accessScope)||!validName(username)||!/^[a-f0-9]{64}$/i.test(key))return {error:genericLoginError};
   const normalizedUsername=normalizeAdminName(username),ip=await getClientIdentifier();
   const checks=[checkRateLimit("admin-access-login:"+normalizedUsername,5,900)];
   if(ip!=="unknown")checks.push(checkRateLimit("admin-access-login:ip:"+ip,10,900));
