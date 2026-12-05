@@ -1,0 +1,5 @@
+import Link from "next/link";
+export const dynamic = "force-dynamic";
+export default function SuperAdminDevicePendingPage() {
+  return <main className="revant-super-admin-auth flex min-h-screen items-center justify-center px-5 py-10"><section className="w-full max-w-md rounded-3xl border p-7 text-center"><p className="text-xs font-semibold uppercase tracking-[.2em] text-white/45">Revant · Sécurité</p><h1 className="mt-3 text-2xl font-semibold">Appareil en attente</h1><p className="mt-3 text-sm leading-6 text-white/60">Cet appareil ne dispose pas encore de l’approbation requise. Connecte-toi depuis un appareil Super Admin déjà approuvé pour autoriser ce nouvel appareil. Aucun accès administratif n’est accordé avant cette approbation.</p><Link href="/super-admin-connexion" className="mt-6 inline-flex rounded-xl border px-4 py-3 text-sm font-semibold">Retour à la connexion Super Admin</Link></section></main>;
+}
