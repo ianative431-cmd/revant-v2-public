@@ -1,0 +1,24 @@
+/* REVANT CORE: only composited motion, no palette/layout changes. */
+@keyframes revant-core-pending-pulse { 0%,100%{opacity:.35} 50%{opacity:1} }
+.revant-admin-shell .revant-core-pending {
+  display:inline-block; flex:none; width:6px; height:6px; border-radius:50%;
+  background:currentColor; margin-inline-start:auto;
+  animation:revant-core-pending-pulse 650ms ease-in-out infinite !important;
+}
+.revant-admin-shell :is(.revant-admin-sidebar,.revant-admin-mobile-nav) a {
+  touch-action:manipulation; transition:background-color 120ms ease,color 120ms ease,transform 100ms ease !important;
+}
+.revant-admin-shell :is(.revant-admin-sidebar,.revant-admin-mobile-nav) a:active {
+  transform:scale(.985); transition-duration:15ms !important;
+}
+.revant-admin-shell :is(.sa-reference-kpi,.revant-admin-stat,.sa-reference-card) {
+  transition:transform 140ms ease,box-shadow 140ms ease !important;
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .revant-admin-shell :is(.sa-reference-kpi,.revant-admin-stat):hover {transform:translateY(-1px)}
+}
+@media (prefers-reduced-motion:reduce) {
+  .revant-admin-shell * {animation:none!important;transition-duration:.01ms!important}
+  .revant-admin-shell .revant-core-pending {opacity:1}
+}
+html[data-revant-motion="reduced"] .revant-admin-shell * {animation:none!important;transition-duration:.01ms!important}
