@@ -58,7 +58,6 @@ export default async function AdminMyTeamPage() {
     invites = (inviteData ?? []) as typeof invites;
   }
 
-  const memberIds = new Set(members.map((member) => member.user_id));
   const userIds = members.map((member) => member.user_id);
   let profiles: Array<{ id: string; display_name: string | null; first_name: string | null; last_name: string | null }> = [];
   if (userIds.length) {
