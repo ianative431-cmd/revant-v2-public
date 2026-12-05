@@ -18,8 +18,8 @@
   --brand-header: #0A0A0A;
   --brand-header-text: #FFFFFF;
   --brand-border: #DEDEDE;
-  --brand-muted: #8A8A8A;
-  --brand-nav: #0A0A0A;
+  --brand-muted: #626262;
+  --brand-nav: #FFFFFF;
   --brand-shadow: 0 8px 24px rgba(0, 0, 0, .06);
 
   display: flex;
