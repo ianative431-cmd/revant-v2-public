@@ -2,8 +2,8 @@ name: Validate Admin-owned team boundaries
 on:
   pull_request:
     paths:
-      - "supabase/migrations/20261205063159_admin_team_scoped_access.sql"
-      - "supabase/migrations/20261205064713_admin_team_invitation_acceptance.sql"
+      - "supabase/migrations/20261205070316_admin_team_scoped_access.sql"
+      - "supabase/migrations/20261205070317_admin_team_invitation_acceptance.sql"
       - "supabase/ci/admin-team-*.sql"
       - ".github/workflows/admin-team-sql.yml"
   push:
@@ -58,11 +58,11 @@ jobs:
       - name: Apply Admin-owned team migration
         env:
           PGPASSWORD: ci-only-password
-        run: psql -v ON_ERROR_STOP=1 -h localhost -U postgres -d revant_admin_team_test -f supabase/migrations/20261205063159_admin_team_scoped_access.sql
+        run: psql -v ON_ERROR_STOP=1 -h localhost -U postgres -d revant_admin_team_test -f supabase/migrations/20261205070316_admin_team_scoped_access.sql
       - name: Apply verified invitation migration
         env:
           PGPASSWORD: ci-only-password
-        run: psql -v ON_ERROR_STOP=1 -h localhost -U postgres -d revant_admin_team_test -f supabase/migrations/20261205064713_admin_team_invitation_acceptance.sql
+        run: psql -v ON_ERROR_STOP=1 -h localhost -U postgres -d revant_admin_team_test -f supabase/migrations/20261205070317_admin_team_invitation_acceptance.sql
       - name: Test Admin-owned team isolation
         env:
           PGPASSWORD: ci-only-password
