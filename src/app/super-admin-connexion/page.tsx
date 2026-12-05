@@ -60,17 +60,17 @@ export default function SuperAdminConnexionPage() {
         </form>
 
         <p className="mt-5 text-center text-sm text-white/50">
-          <Link href="/super-admin-connexion/initialiser" className="underline underline-offset-4">
+          <Link href="/revant-maitre/initialiser" className="underline underline-offset-4">
             Première configuration du Super Admin
           </Link>
         </p>
         <p className="mt-3 text-center text-sm text-white/50">
-          <Link href="/super-admin-connexion/reinitialiser-cle" className="underline underline-offset-4">
+          <Link href="/revant-maitre/reinitialiser-cle" className="underline underline-offset-4">
             Réinitialiser ma clé avec un jeton privé
           </Link>
         </p>
         <p className="mt-4 text-center text-sm text-white/45">
-          Accès équipe Admin ? <Link href="/admin-connexion" className="underline underline-offset-4">Ouvrir la connexion Admin</Link>
+          Accès équipe Admin ? <Link href="/revant-gestion" className="underline underline-offset-4">Ouvrir la connexion Admin</Link>
         </p>
         <p className="mt-3 text-center text-sm text-white/45">
           <Link href="/" className="underline underline-offset-4">Retour à Revant</Link>

@@ -60,7 +60,7 @@ export default function AdminConnexionPage() {
         </form>
 
         <p className="mt-5 text-center text-sm text-white/50">
-          Vous êtes Super Admin ? <Link href="/super-admin-connexion" className="underline underline-offset-4">Accéder à l’espace Super Admin</Link>
+          Vous êtes Super Admin ? <Link href="/revant-maitre" className="underline underline-offset-4">Accéder à l’espace Super Admin</Link>
         </p>
         <p className="mt-4 text-center text-sm text-white/45">
           <Link href="/" className="underline underline-offset-4">Retour à Revant</Link>
