@@ -143,4 +143,85 @@ begin
 end;
 $$;
 
+insert into public.user_roles(user_id, role) values
+ ('00000000-0000-4000-8000-000000000001', 'super_admin');
+
+-- The claim deadline is computed in Postgres, even when the web clock is ahead.
+do $$
+declare
+  uid uuid := '00000000-0000-4000-8000-000000000001';
+  other_uid uuid := '00000000-0000-4000-8000-000000000002';
+  op uuid := '30000000-0000-4000-8000-000000000001';
+  retry_op uuid := '30000000-0000-4000-8000-000000000002';
+  token_digest text := repeat('3',64);
+begin
+  if public.begin_super_admin_key_recovery(uid, op, token_digest, now() + interval '20 minutes 1 second') is not null then
+    raise exception 'a caller deadline beyond the allowed window was accepted';
+  end if;
+
+  if to_regprocedure('public.claim_super_admin_key_recovery(uuid,uuid,text)') is null then
+    raise exception 'recovery needs a claim RPC that uses the database clock';
+  end if;
+
+  if has_function_privilege('anon', 'public.claim_super_admin_key_recovery(uuid,uuid,text)', 'EXECUTE')
+     or has_function_privilege('authenticated', 'public.claim_super_admin_key_recovery(uuid,uuid,text)', 'EXECUTE')
+     or not has_function_privilege('service_role', 'public.claim_super_admin_key_recovery(uuid,uuid,text)', 'EXECUTE') then
+    raise exception 'recovery claim RPC grants are incorrect';
+  end if;
+
+  if to_regprocedure('public.super_admin_recovery_token_consumed(text)') is null then
+    raise exception 'recovery needs a server-only consumption status RPC';
+  end if;
+
+  if has_function_privilege('anon', 'public.super_admin_recovery_token_consumed(text)', 'EXECUTE')
+     or has_function_privilege('authenticated', 'public.super_admin_recovery_token_consumed(text)', 'EXECUTE')
+     or not has_function_privilege('service_role','public.super_admin_recovery_token_consumed(text)', 'EXECUTE') then
+    raise exception 'recovery status RPC grants are incorrect';
+  end if;
+
+  if public.super_admin_recovery_token_consumed(token_digest) is distinct from false then
+    raise exception 'a fresh token appears consumed';
+  end if;
+
+  if public.claim_super_admin_key_recovery(other_uid, retry_op, token_digest) is not null then
+    raise exception 'recovery accepted an account without the Super Admin role';
+  end if;
+
+  if public.claim_super_admin_key_recovery(uid, op, token_digest) is distinct from op then
+    raise exception 'fresh recovery token was rejected';
+  end if;
+
+  if (select expires_at from public.super_admin_key_recovery_claims c where c.token_digest = repeat('3',64))
+     is distinct from now() + interval '20 minutes' then
+    raise exception 'the claim has the wrong database deadline';
+  end if;
+
+  if public.claim_super_admin_key_recovery(uid, retry_op, token_digest) is distinct from op then
+    raise exception 'the same identity could not resume the original claim';
+  end if;
+
+  if public.begin_super_admin_key_rotation(uid, op, repeat('e',48), repeat('4',64), now() + interval '15 minutes') is distinct from true then
+    raise exception 'the recovery could not be staged';
+  end if;
+
+  if public.finalize_super_admin_key_recovery(uid, op, token_digest) is distinct from true then
+    raise exception 'the staged recovery could not be finalized';
+  end if;
+
+  if public.claim_super_admin_key_recovery(uid, retry_op, token_digest) is not null then
+    raise exception 'a consumed recovery token was accepted again';
+  end if;
+
+  if public.super_admin_recovery_token_consumed(token_digest) is distinct from true then
+    raise exception 'the completed token does not appear consumed';
+  end if;
+
+  if (select access_key_digest from public.super_admin_identities where user_id = uid) is distinct from repeat('4',64)
+     or (select count(*) from public.admin_actions where target_id = uid and action = 'super_admin_access_key_rotated') <> 1
+     or (select count(*) from public.audit_logs where entity_id = uid and metadata->>'recovery_token_consumed' = 'true') <> 1 then
+    raise exception 'the new identity digest or recovery audit records are missing';
+  end if;
+end;
+$$;
+
 select 'super-admin recovery migration tests passed' as result;

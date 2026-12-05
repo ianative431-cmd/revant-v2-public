@@ -32,3 +32,29 @@ create table public.super_admin_devices (
   revoked_at timestamptz,
   created_at timestamptz not null default now()
 );
+
+create table public.user_roles (
+  user_id uuid not null references auth.users(id),
+  role text not null,
+  primary key (user_id, role)
+);
+
+create type public.audit_action as enum ('update');
+
+create table public.admin_actions (
+  admin_id uuid not null,
+  action text not null,
+  target_type text not null,
+  target_id uuid not null,
+  reason text not null,
+  metadata jsonb not null
+);
+
+create table public.audit_logs (
+  actor_id uuid not null,
+  action public.audit_action not null,
+  entity_type text not null,
+  entity_id uuid not null,
+  description text not null,
+  metadata jsonb not null
+);

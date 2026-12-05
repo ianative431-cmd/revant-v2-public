@@ -3188,6 +3188,10 @@ export type Database = {
         Args: { p_user_id: string }
         Returns: boolean
       }
+      claim_super_admin_key_recovery: {
+        Args: { p_operation_id: string; p_token_digest: string; p_user_id: string }
+        Returns: string
+      }
       claim_support_ticket: {
         Args: { p_ticket_id: string }
         Returns: undefined
@@ -3368,6 +3372,10 @@ export type Database = {
       staff_reply_to_support_ticket: {
         Args: { p_body: string; p_ticket_id: string }
         Returns: undefined
+      }
+      super_admin_recovery_token_consumed: {
+        Args: { p_token_digest: string }
+        Returns: boolean
       }
       update_support_ticket: {
         Args: { p_priority: string; p_status: string; p_ticket_id: string }

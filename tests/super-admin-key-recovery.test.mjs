@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { parseRecoveryDigest } from "../src/server/auth/super-admin-recovery-config.mjs";
 
 const migration = readFileSync(
   new URL("../supabase/migrations/20261130133500_super_admin_key_recovery_token.sql", import.meta.url),
@@ -14,6 +15,17 @@ const form = readFileSync(
   new URL("../src/app/admin-connexion/reinitialiser-cle/SecureKeyRecoveryForm.tsx", import.meta.url),
   "utf8",
 );
+
+test("a configured recovery digest accepts surrounding whitespace and hexadecimal case", () => {
+  const digest = "abcdef0123456789".repeat(4);
+  assert.equal(parseRecoveryDigest(` ${digest.toUpperCase()}\r\n`), digest);
+});
+
+test("missing or malformed recovery configuration cannot authorize a token", () => {
+  for (const value of [undefined, " ", "a".repeat(63), `sha256:${"a".repeat(64)}`, "g".repeat(64)]) {
+    assert.equal(parseRecoveryDigest(value), null);
+  }
+});
 
 test("recovery token is stored as a digest and consumed once", () => {
   assert.match(migration, /token_digest text primary key/i);

@@ -1,6 +1,7 @@
 const ADMIN_PREFIXES = ["/admin", "/admin-connexion", "/super-admin-connexion", "/revant-gestion", "/revant-maitre", "/admin-invitation", "/api/admin"];
 const ADMIN_LOGIN_PREFIXES = ["/admin-connexion", "/revant-gestion", "/admin-invitation"];
 const SUPER_ADMIN_LOGIN_PREFIXES = ["/super-admin-connexion", "/revant-maitre"];
+const LEGACY_SUPER_ADMIN_RECOVERY_PREFIXES = ["/admin-connexion/reinitialiser-cle", "/revant-gestion/reinitialiser-cle"];
 const SHARED_PRIVATE_PREFIXES = ["/compte/notifications", "/auth/callback", "/legal", "/centre-juridique"];
 const STATIC_PREFIXES = ["/_next/", "/images/", "/fonts/", "/icons/"];
 const STATIC_ROOT_FILES = new Set(["/favicon.ico", "/manifest.webmanifest", "/robots.txt"]);
@@ -39,6 +40,7 @@ export function isAccessScopeAllowed(mode, accessScope) {
 }
 
 function isAdminPrivateAllowedPath(pathname) {
+  if (matchesPrefix(pathname, LEGACY_SUPER_ADMIN_RECOVERY_PREFIXES)) return false;
   if (matchesPrefix(pathname, ADMIN_LOGIN_PREFIXES)) return true;
   if (matchesPrefix(pathname, ["/admin", "/api/admin"])) return true;
   return matchesPrefix(pathname, SHARED_PRIVATE_PREFIXES) || isStaticResource(pathname);
