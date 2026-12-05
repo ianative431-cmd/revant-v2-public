@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { requireSuperAdmin, type AppRole } from "@/server/auth/roles";
+import { checkRateLimit } from "@/server/security/rate-limit";
 
 export type NotificationCampaignState={error:string|null;success?:boolean;message?:string;recipientCount?:number};
 const TEAM_ROLES=["super_admin","admin","moderator","finance_admin","support_admin","kyc_admin","catalog_admin","associate"] as const;
@@ -41,7 +42,13 @@ export async function sendNotificationCampaignAction(_previous:NotificationCampa
    if(administrative.test(pathname))throw new Error("Les notifications publiques ne peuvent pas pointer vers un espace administratif.");
   }
   if(actionLabel.length>32||(Boolean(actionLabel)!==Boolean(actionUrl)))throw new Error("Le bouton d’action doit avoir un libellé et un lien.");
+  const campaignId=String(formData.get("requestId")??"");
+  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(campaignId))throw new Error("Identifiant de diffusion invalide. Recharge le studio.");
   const admin=createSupabaseAdminClient();
+  const {data:existing,error:lookupError}=await admin.from("notification_campaigns").select("status,recipient_count").eq("id",campaignId).eq("created_by",actor.id).maybeSingle();
+  if(lookupError)throw new Error("Impossible de vérifier le registre de diffusion.");
+  if(existing)return {error:null,success:existing.status==="sent",recipientCount:existing.recipient_count,message:"Cette diffusion est déjà enregistrée. Aucun nouvel envoi n’a été effectué. Consulte son état dans l’historique."};
+  if(!(await checkRateLimit("signal-campaign:"+actor.id,3,60)))throw new Error("Limite de diffusion atteinte. Consulte l’historique avant un nouvel envoi.");
   const profiles=await activeProfileIds(admin);
   if(!profiles.length)throw new Error("Aucun compte actif à notifier.");
   let recipients=profiles;
@@ -87,10 +94,10 @@ export async function sendNotificationCampaignAction(_previous:NotificationCampa
    imageUrl=admin.storage.from("notification-media").getPublicUrl(imagePath).data.publicUrl;
   }
   const {data:campaign,error:campaignError}=await admin.from("notification_campaigns").insert({
-   created_by:actor.id,title,body,notification_type:notificationType,audience,image_url:imageUrl,accent_color:accentColor,
+   id:campaignId,created_by:actor.id,title,body,notification_type:notificationType,audience,image_url:imageUrl,accent_color:accentColor,
    action_label:actionLabel||null,action_url:actionUrl,status:"sending"
   }).select("id").single();
-  if(campaignError||!campaign){if(imagePath)await admin.storage.from("notification-media").remove([imagePath]);throw new Error("Impossible d’enregistrer la campagne.");}
+  if(campaignError||!campaign){if(imagePath)await admin.storage.from("notification-media").remove([imagePath]);if(campaignError?.code==="23505")return {error:null,success:false,message:"Cette diffusion est déjà enregistrée. Aucun nouvel envoi n’a été effectué."};throw new Error("Impossible d’enregistrer la campagne.");}
   const {error:auditError}=await admin.from("admin_actions").insert({
    admin_id:actor.id,action:"create",target_type:"notification_campaign",target_id:campaign.id,
    reason:"Diffusion de notification Revant",metadata:{audience,notification_type:notificationType,title,recipient_count:recipients.length,has_image:Boolean(imageUrl),accent_color:accentColor}

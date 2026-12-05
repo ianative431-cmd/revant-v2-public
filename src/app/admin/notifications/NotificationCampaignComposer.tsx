@@ -2,7 +2,7 @@
 import { useActionState,useEffect,useState } from "react";
 import { sendNotificationCampaignAction,type NotificationCampaignState } from "./actions";
 const initial:NotificationCampaignState={error:null};
-export default function NotificationCampaignComposer(){
+export default function NotificationCampaignComposer({requestId}:{requestId:string}){
  const [state,action,pending]=useActionState(sendNotificationCampaignAction,initial);
  const [title,setTitle]=useState("");const [body,setBody]=useState("");const [color,setColor]=useState("#F46A18");const [image,setImage]=useState<string|null>(null);const [actionLabel,setActionLabel]=useState("");
  useEffect(()=>()=>{if(image)URL.revokeObjectURL(image);},[image]);
@@ -10,6 +10,7 @@ export default function NotificationCampaignComposer(){
   <div className="mb-5"><h2 className="text-base font-bold">Créer une notification</h2><p className="mt-1 text-xs text-[var(--sa-muted)]">Une diffusion crée une notification dans la boîte de réception de chaque compte ciblé. Les promotions ne sont diffusées qu’aux comptes ayant explicitement activé les offres commerciales. Le push dépend aussi des autorisations de l’appareil.</p></div>
   <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
    <form action={action} className="space-y-4">
+    <input type="hidden" name="requestId" value={requestId}/>
     <label className="block"><span className="mb-1 block text-xs font-semibold">Destinataires</span><select name="audience" defaultValue="all" className="w-full rounded-xl border border-[var(--sa-border)] bg-white px-3 py-3 text-sm text-[#202939]"><option value="all">Tous les utilisateurs</option><option value="buyers">Acheteurs</option><option value="sellers">Vendeurs</option><option value="drivers">Livreurs actifs</option><option value="team">Équipe Revant</option></select></label>
     <label className="block"><span className="mb-1 block text-xs font-semibold">Nature de la notification</span><select name="notificationType" defaultValue="system" className="w-full rounded-xl border border-[var(--sa-border)] bg-white px-3 py-3 text-sm text-[#202939]"><option value="system">Information importante Revant</option><option value="promotion">Promotion / offre commerciale</option></select></label>
     <label className="block"><span className="mb-1 block text-xs font-semibold">Titre (3 à 90 caractères)</span><input name="title" required minLength={3} maxLength={90} value={title} onChange={e=>setTitle(e.target.value)} className="w-full rounded-xl border border-[var(--sa-border)] bg-white px-3 py-3 text-sm text-[#202939]" placeholder="Ex. Une nouveauté arrive sur Revant"/></label>
