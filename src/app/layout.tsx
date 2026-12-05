@@ -29,13 +29,11 @@ export const metadata: Metadata = {
 };
 
 export async function generateViewport(): Promise<Viewport> {
-  const mode = await getDisplayMode();
-  const themeColor = "#050508";
   return {
     width: "device-width",
     initialScale: 1,
     viewportFit: "cover",
-    themeColor,
+    themeColor: "#050508",
   };
 }
 
