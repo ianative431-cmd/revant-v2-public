@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - "supabase/migrations/20261205063159_admin_team_scoped_access.sql"
+      - "supabase/migrations/20261205064713_admin_team_invitation_acceptance.sql"
       - "supabase/ci/admin-team-*.sql"
       - ".github/workflows/admin-team-sql.yml"
   push:
