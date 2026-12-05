@@ -4,6 +4,7 @@ import "server-only";
 import { createHash, randomUUID } from "node:crypto";
 import { redirect } from "next/navigation";
 import { isAccessScopeAllowed, resolveDeploymentMode } from "@/server/deployment-surface.mjs";
+import { parseRecoveryDigest } from "@/server/auth/super-admin-recovery-config.mjs";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { checkRateLimit, getClientIdentifier, RATE_LIMIT_ERROR_MESSAGE } from "@/server/security/rate-limit";
 import {
@@ -37,9 +38,8 @@ export async function rotateSuperAdminAccessKey(
   }
 
   const suppliedTokenDigest = createHash("sha256").update(recoveryToken).digest("hex");
-  const expectedTokenDigest = process.env.REVANT_SUPER_ADMIN_KEY_RECOVERY_TOKEN_SHA256 ?? "";
-  if (!/^[a-f0-9]{64}$/i.test(expectedTokenDigest) ||
-      !safeDigestEqual(suppliedTokenDigest, expectedTokenDigest)) {
+  const expectedTokenDigest = parseRecoveryDigest(process.env.REVANT_SUPER_ADMIN_KEY_RECOVERY_TOKEN_SHA256);
+  if (!expectedTokenDigest || !safeDigestEqual(suppliedTokenDigest, expectedTokenDigest)) {
     return { error: genericError };
   }
 
@@ -72,23 +72,17 @@ export async function rotateSuperAdminAccessKey(
   }
   const userId = identity.user_id;
 
-  const recoveryRpc = db as unknown as {
-    rpc: (name: string, args: Record<string, unknown>) => Promise<{
-      data: unknown;
-      error: { message: string } | null;
-    }>;
-  };
   const proposedOperationId = randomUUID();
-  const { data: claimedOperation, error: claimError } = await recoveryRpc.rpc(
-    "begin_super_admin_key_recovery",
+  const { data: claimedOperation, error: claimError } = await db.rpc(
+    "claim_super_admin_key_recovery",
     {
       p_user_id: userId,
       p_operation_id: proposedOperationId,
       p_token_digest: suppliedTokenDigest,
-      p_expires_at: new Date(Date.now() + 20 * 60 * 1000).toISOString(),
     },
   );
   if (claimError || typeof claimedOperation !== "string") {
+    if (claimError) console.error("[super-admin-recovery] claim RPC failed");
     return { error: genericError };
   }
 
@@ -135,7 +129,7 @@ export async function rotateSuperAdminAccessKey(
     return { error: "Supabase Auth n’a pas confirmé la nouvelle clé. Réessaie avec exactement la même clé." };
   }
 
-  const { data: finalized, error: finalizeError } = await recoveryRpc.rpc(
+  const { data: finalized, error: finalizeError } = await db.rpc(
     "finalize_super_admin_key_recovery",
     {
       p_user_id: userId,
@@ -146,17 +140,24 @@ export async function rotateSuperAdminAccessKey(
 
   let completed = !finalizeError && finalized === true;
   if (!completed) {
-    const { data: updatedIdentity } = await db
-      .from("super_admin_identities")
-      .select("access_key_salt,access_key_digest")
-      .eq("user_id", userId)
-      .maybeSingle();
-    completed = Boolean(updatedIdentity && safeDigestEqual(
+    const [{ data: finalClaim }, { data: updatedIdentity }] = await Promise.all([
+      db.from("super_admin_key_recovery_claims")
+        .select("consumed_at")
+        .eq("operation_id", operationId)
+        .eq("user_id", userId)
+        .maybeSingle(),
+      db.from("super_admin_identities")
+        .select("access_key_salt,access_key_digest")
+        .eq("user_id", userId)
+        .maybeSingle(),
+    ]);
+    completed = Boolean(finalClaim?.consumed_at && updatedIdentity && safeDigestEqual(
       digestSuperAdminAccessKey(accessKey, updatedIdentity.access_key_salt),
       updatedIdentity.access_key_digest,
     ));
   }
   if (!completed) {
+    console.error("[super-admin-recovery] finalization not confirmed");
     return { error: "La clé Auth est prête, mais la validation finale reste en attente. Réessaie avec exactement le même jeton et la même clé." };
   }
 

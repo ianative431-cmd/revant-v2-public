@@ -44,12 +44,13 @@ Recopier les valeurs requises depuis le service existant via le tableau de bord 
 - `SUPABASE_URL`
 - `NOTIFICATION_WEBHOOK_SECRET`
 - `REVANT_SUPER_ADMIN_BOOTSTRAP_TOKEN_SHA256`
-- `REVANT_SUPER_ADMIN_KEY_RECOVERY_TOKEN_SHA256`
 - `WEB_PUSH_VAPID_PRIVATE_KEY`
 - `WEB_PUSH_VAPID_PUBLIC_KEY`
 - `WEB_PUSH_VAPID_SUBJECT`
 
 Ajouter sur chaque service privé sa variable `REVANT_DEPLOYMENT_MODE` avec la valeur du tableau ci-dessus. Ne jamais copier de valeurs secrètes dans GitHub, dans ce fichier ou dans une conversation.
+
+Configurer `REVANT_SUPER_ADMIN_KEY_RECOVERY_TOKEN_SHA256` sur le service Super Admin uniquement, selon le [guide de récupération](./super-admin-key-recovery.md).
 
 ## Contrôles obligatoires avant bascule
 

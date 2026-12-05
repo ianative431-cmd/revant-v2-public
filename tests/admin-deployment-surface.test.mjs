@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { isAccessScopeAllowed, isAdminSurfacePath, isPrivateAdminAllowedPath, resolveDeploymentMode, shouldBlockDeploymentPath } from "../src/server/deployment-surface.mjs";
+import { isAccessScopeAllowed, isAdminSurfacePath, resolveDeploymentMode, shouldBlockDeploymentPath } from "../src/server/deployment-surface.mjs";
 
 test("production defaults to marketplace mode and never exposes Admin by omission", () => {
   for (const configured of [undefined, "", "   "]) {
@@ -38,7 +38,7 @@ test("Admin deployment blocks Super Admin entry points and the marketplace", () 
   for (const path of ["/admin", "/admin/finance", "/admin-connexion", "/revant-gestion", "/admin-invitation", "/api/admin/receipts/123", "/auth/callback", "/compte/notifications", "/images/admin-cover.webp", "/_next/static/app.js"]) {
     assert.equal(shouldBlockDeploymentPath("admin-private", path), false, path);
   }
-  for (const path of ["/super-admin-connexion", "/super-admin-connexion/configurer", "/revant-maitre", "/revant-maitre/reinitialiser-cle", "/", "/produits", "/boutiques", "/compte", "/panier"]) {
+  for (const path of ["/super-admin-connexion", "/super-admin-connexion/configurer", "/revant-maitre", "/revant-maitre/reinitialiser-cle", "/admin-connexion/reinitialiser-cle", "/revant-gestion/reinitialiser-cle", "/", "/produits", "/boutiques", "/compte", "/panier"]) {
     assert.equal(shouldBlockDeploymentPath("admin-private", path), true, path);
   }
 });
