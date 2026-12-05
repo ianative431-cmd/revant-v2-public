@@ -95,6 +95,7 @@ export default async function AdminDashboardPage() {
           <p className="mt-1 text-sm text-brand-muted">Données réelles de la marketplace, actualisées à chaque chargement.</p>
         </div>
         <div className="flex flex-wrap gap-2">
+          {role === "super_admin" && <Link href="/admin/nexus" className="rounded-xl border border-brand-border px-4 py-2 text-xs font-semibold text-brand-text hover:bg-brand-bg">NEXUS · Marketing Studio</Link>}
           {canManageReports && (
             <Link href="/admin/avis" className="rounded-xl border border-brand-border px-4 py-2 text-xs font-semibold text-brand-text hover:bg-brand-bg">
               Avis et signalements

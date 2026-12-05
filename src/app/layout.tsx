@@ -16,6 +16,8 @@ import CookieConsentBanner from "@/components/cookie-consent/CookieConsentBanner
 import ServiceWorkerRegister from "@/components/pwa/ServiceWorkerRegister";
 import NativePushRegistration from "@/components/native/NativePushRegistration";
 import NativeOAuthCallbackHandler from "@/components/auth/NativeOAuthCallbackHandler";
+import NexusEvents from "@/components/analytics/NexusEvents";
+import { resolveDeploymentMode } from "@/server/deployment-surface.mjs";
 import LaunchExperience from "@/components/pwa/LaunchExperience";
 import DisplayPreferencesBootstrap from "@/components/layout/DisplayPreferencesBootstrap";
 import { getDisplayMode } from "@/server/theme/display-mode";
@@ -54,6 +56,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           <Footer />
         </ReferenceThemeBoundary>
         <CookieConsentBanner />
+        {process.env.REVANT_NEXUS_ANALYTICS === "enabled" && resolveDeploymentMode(process.env.REVANT_DEPLOYMENT_MODE,process.env.NODE_ENV) === "marketplace" && <NexusEvents />}
       </body>
     </html>
   );
