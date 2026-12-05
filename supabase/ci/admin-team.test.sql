@@ -71,8 +71,8 @@ do $$ begin
   if exists(select 1 from public.admin_team_invites where token_hash !~ '^[a-f0-9]{64}$') then
     raise exception 'invite token hash was not stored safely';
   end if;
-  if exists(select 1 from public.admin_team_invites where token_hash in (repeat('a',64),repeat('b',64),repeat('c',64),repeat('d',64)) is false) then
-    raise exception 'unexpected invite token storage state';
+  if (select count(*) from public.admin_team_invites where token_hash in (repeat('a',64),repeat('b',64),repeat('c',64),repeat('d',64))) <> 4 then
+    raise exception 'expected invite token hashes were not stored';
   end if;
 end $$;
 
