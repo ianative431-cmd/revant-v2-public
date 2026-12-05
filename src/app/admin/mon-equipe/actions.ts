@@ -47,7 +47,7 @@ async function callOwnerRpc(name: string, args: Record<string, unknown>) {
   revalidatePath("/admin");
 }
 
-export async function createAdminTeamInviteAction(emailValue: string, permissionValues: string[]) {
+export async function createAdminTeamInviteAction(emailValue: string, permissionValues: string[]): Promise<{ error?: string; inviteUrl?: string }> {
   await requireAdminTeamOwner();
   const email = String(emailValue ?? "").trim().toLowerCase();
   if (email.length > 254 || !EMAIL_RE.test(email)) return { error: "Adresse e-mail invalide." };
@@ -116,7 +116,7 @@ export async function removeAdminTeamMemberAction(formData: FormData) {
   await callOwnerRpc("admin_team_remove_member", { p_member_id: memberId });
 }
 
-export async function acceptAdminTeamInviteAction(tokenValue: string) {
+export async function acceptAdminTeamInviteAction(tokenValue: string): Promise<{ error?: string; success?: true }> {
   const token = String(tokenValue ?? "").trim();
   if (!TOKEN_RE.test(token)) return { error: "Lien d’invitation invalide ou expiré." };
   await requireUserWithLegalConsent();
