@@ -1,14 +1,14 @@
 import { randomUUID } from "node:crypto";
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { shouldBlockDeploymentPath } from "@/server/deployment-surface.mjs";
+import { resolveDeploymentMode, shouldBlockDeploymentPath } from "@/server/deployment-surface.mjs";
 
 /**
  * Refreshes the Supabase session and creates a strict CSP with a per-request nonce.
  * Deployment mode is checked before any Admin route or Server Action is served.
  */
 export async function proxy(request: NextRequest) {
-  const deploymentMode = process.env.REVANT_DEPLOYMENT_MODE ?? "combined";
+  const deploymentMode = resolveDeploymentMode(process.env.REVANT_DEPLOYMENT_MODE, process.env.NODE_ENV);
   if (shouldBlockDeploymentPath(deploymentMode, request.nextUrl.pathname)) {
     return new NextResponse(null, {
       status: 404,
