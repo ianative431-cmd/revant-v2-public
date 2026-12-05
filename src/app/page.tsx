@@ -5,7 +5,6 @@ import { getCurrentUser } from "@/server/auth/session";
 import { getActiveProducts } from "@/server/products/products";
 import { getActiveCategories, type Category } from "@/server/catalog/categories";
 import { resolveCatalogCategoryFilter } from "@/lib/catalog-category-filter.mjs";
-import { referenceTheme } from "@/lib/reference-theme";
 import type { Product } from "@/types/product";
 import BottomNav from "@/components/layout/BottomNav";
 import HomeHeader from "@/components/home/HomeHeader";
@@ -125,7 +124,6 @@ export default async function Home({ searchParams }: Props) {
   return (
     <div
       className="min-h-screen bg-[var(--brand-bg)] pb-[calc(7.5rem+env(safe-area-inset-bottom,0px))] text-[var(--brand-text)]"
-      style={referenceTheme}
     >
       <HomeHeader displayName={displayName} signedIn={Boolean(user)} />
 
