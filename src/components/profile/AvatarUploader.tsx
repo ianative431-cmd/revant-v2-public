@@ -46,6 +46,8 @@ export default function AvatarUploader({
   const [status, setStatus] = useState<Status>("idle");
   const [pendingBlob, setPendingBlob] = useState<Blob | null>(null);
   const [pendingPreviewUrl, setPendingPreviewUrl] = useState<string | null>(null);
+  const galleryInput = useRef<HTMLInputElement>(null);
+  const cameraInput = useRef<HTMLInputElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
@@ -162,6 +164,8 @@ export default function AvatarUploader({
 
   return (
     <div className="flex flex-col items-center gap-3 mb-6">
+      <input ref={galleryInput} type="file" accept="image/*" className="sr-only" tabIndex={-1} aria-label="Choisir une photo" onChange={(e) => { handleFileSelected(e.currentTarget.files?.[0]); e.currentTarget.value = ""; }} />
+      <input ref={cameraInput} type="file" accept="image/*" capture="user" className="sr-only" tabIndex={-1} aria-label="Prendre une photo" onChange={(e) => { handleFileSelected(e.currentTarget.files?.[0]); e.currentTarget.value = ""; }} />
       <div className="relative">
         <button
           type="button"
@@ -188,37 +192,12 @@ export default function AvatarUploader({
 
         {menuOpen && status !== "cropping" && (
           <div className="absolute z-10 top-full mt-2 left-1/2 -translate-x-1/2 bg-[var(--brand-surface)] border border-[var(--brand-border)] text-brand-text rounded-xl shadow-md text-sm overflow-hidden w-48">
-            <div className="relative border-b border-[var(--brand-border)]">
-              <span className="block w-full px-4 py-3 text-left">
-                Choisir dans la galerie
-              </span>
-              <input
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                aria-label="Choisir une photo de profil dans la galerie"
-                className="absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0"
-                onChange={(e) => {
-                  handleFileSelected(e.currentTarget.files?.[0]);
-                  e.currentTarget.value = "";
-                }}
-              />
-            </div>
-            <div className="relative">
-              <span className="block w-full px-4 py-3 text-left">
-                Prendre une photo
-              </span>
-              <input
-                type="file"
-                accept="image/*"
-                capture="environment"
-                aria-label="Prendre une photo de profil avec la caméra"
-                className="absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0"
-                onChange={(e) => {
-                  handleFileSelected(e.currentTarget.files?.[0]);
-                  e.currentTarget.value = "";
-                }}
-              />
-            </div>
+            <button type="button" className="block w-full px-4 py-3 text-left border-b border-[var(--brand-border)] touch-manipulation" onClick={() => galleryInput.current?.click()}>
+              Choisir dans la galerie
+            </button>
+            <button type="button" className="block w-full px-4 py-3 text-left touch-manipulation" onClick={() => cameraInput.current?.click()}>
+              Prendre une photo
+            </button>
             {avatarUrl && (
               <button
                 type="button"
