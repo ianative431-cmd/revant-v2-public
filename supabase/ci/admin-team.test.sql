@@ -156,6 +156,29 @@ end $$;
 reset role;
 commit;
 
+-- A collaborator cannot retain a permission after the Admin owner loses it.
+insert into public.admin_user_permission_overrides(user_id,permission_id,granted,changed_by,note)
+select '00000000-0000-4000-8000-000000000001',p.id,false,'00000000-0000-4000-8000-000000000001','CI owner permission revocation'
+from public.permissions p where p.key='users.view'
+on conflict (user_id,permission_id) do update set granted=false,changed_by=excluded.changed_by,note=excluded.note;
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002',true);
+select set_config('request.jwt.claims','{"sub":"00000000-0000-4000-8000-000000000002","role":"authenticated","aal":"aal1"}',true);
+do $ begin
+  if public.current_user_has_permission('users.view') then
+    raise exception 'team member retained a permission revoked from the owner';
+  end if;
+  if not public.current_user_has_permission('products.manage') then
+    raise exception 'unrevoked owner permission was unexpectedly removed';
+  end if;
+end $;
+reset role;
+commit;
+delete from public.admin_user_permission_overrides
+where user_id='00000000-0000-4000-8000-000000000001'
+  and permission_id=(select id from public.permissions where key='users.view');
+
 -- An unverified email and an existing Admin account cannot accept invitations.
 begin;
 set local role authenticated;
