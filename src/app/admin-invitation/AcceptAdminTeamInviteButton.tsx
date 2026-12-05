@@ -23,7 +23,7 @@ export default function AcceptAdminTeamInviteButton({ token }: { token: string }
 
   return <div className="space-y-3">
     {error && <p role="alert" className="rounded-lg border border-[#F2C7C7] bg-[#FFF5F5] p-3 text-xs text-[#B42318]">{error}</p>}
-    <button type="button" onClick={accept} disabled={busy} className="sa-primary-button w-full rounded-lg px-4 py-3 text-xs font-bold disabled:cursor-not-allowed disabled:opacity-50">
+    <button type="button" onClick={accept} disabled={busy} className="w-full rounded-lg bg-[#FF914D] px-4 py-3 text-xs font-bold text-white disabled:cursor-not-allowed disabled:opacity-50">
       <ShieldCheck size={15} className="mr-2 inline-block"/>{busy ? "Vérification…" : "Accepter et rejoindre l’équipe"}
     </button>
   </div>;
