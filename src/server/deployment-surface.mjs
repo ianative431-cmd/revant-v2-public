@@ -7,6 +7,13 @@ function matchesPrefix(pathname, prefixes) {
   return prefixes.some((prefix) => pathname === prefix || pathname.startsWith(prefix + "/"));
 }
 
+export function resolveDeploymentMode(configuredMode, nodeEnv) {
+  if (typeof configuredMode !== "string" || configuredMode.trim() === "") {
+    return nodeEnv === "production" ? "marketplace" : "combined";
+  }
+  return configuredMode.trim();
+}
+
 export function isAdminSurfacePath(pathname) {
   return matchesPrefix(pathname, ADMIN_PREFIXES);
 }

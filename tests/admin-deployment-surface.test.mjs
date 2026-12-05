@@ -1,6 +1,26 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { isAdminSurfacePath, isPrivateAdminAllowedPath, shouldBlockDeploymentPath } from "../src/server/deployment-surface.mjs";
+import { isAdminSurfacePath, isPrivateAdminAllowedPath, resolveDeploymentMode, shouldBlockDeploymentPath } from "../src/server/deployment-surface.mjs";
+
+test("production defaults to marketplace mode and never exposes Admin by omission", () => {
+  for (const configured of [undefined, "", "   "]) {
+    const mode = resolveDeploymentMode(configured, "production");
+    assert.equal(mode, "marketplace");
+    assert.equal(shouldBlockDeploymentPath(mode, "/admin"), true);
+    assert.equal(shouldBlockDeploymentPath(mode, "/admin-connexion"), true);
+    assert.equal(shouldBlockDeploymentPath(mode, "/"), false);
+  }
+});
+
+test("local development retains the combined mode only when no mode is configured", () => {
+  assert.equal(resolveDeploymentMode(undefined, "development"), "combined");
+  assert.equal(resolveDeploymentMode("", "test"), "combined");
+});
+
+test("an explicit deployment mode always takes precedence", () => {
+  assert.equal(resolveDeploymentMode(" admin-private ", "production"), "admin-private");
+  assert.equal(resolveDeploymentMode("marketplace", "development"), "marketplace");
+});
 
 test("marketplace deployment hides all administrative entry points", () => {
   for (const path of ["/admin", "/admin/finance", "/admin-connexion", "/admin-connexion/mfa", "/admin-invitation", "/api/admin/receipts/123"]) {

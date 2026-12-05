@@ -12,7 +12,7 @@ Définir `REVANT_DEPLOYMENT_MODE` sur chaque instance :
 - `admin-private` : n'autorise que les surfaces d'administration, les ressources statiques et les quelques routes partagées indispensables à la session et aux notifications administratives. Les routes de la marketplace répondent 404.
 - `combined` : conserve l'ancien comportement et doit rester réservé au développement local/transitoire. Ne pas l'utiliser en production après bascule.
 
-Un mode inconnu bloque les requêtes.
+Un mode inconnu bloque les requêtes. **En production, si `REVANT_DEPLOYMENT_MODE` est absent ou vide, l'application choisit automatiquement `marketplace`** : une variable oubliée ne doit jamais réexposer l'interface Admin. En développement local, l'absence de variable conserve `combined`.
 
 ## Frontière réseau obligatoire
 
