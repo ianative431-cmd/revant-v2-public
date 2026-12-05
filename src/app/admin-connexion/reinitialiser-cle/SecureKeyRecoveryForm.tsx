@@ -131,7 +131,7 @@ export default function SecureKeyRecoveryForm() {
         </form>
 
         <p className="mt-5 text-center text-sm text-white/50">
-          <Link href="/admin-connexion" className="underline underline-offset-4">
+          <Link href="/super-admin-connexion" className="underline underline-offset-4">
             Retour à la connexion Super Admin
           </Link>
         </p>
