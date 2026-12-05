@@ -7,19 +7,6 @@ insert into public.profiles(id,is_suspended) values
 insert into public.user_roles(user_id,role) values ('00000000-0000-4000-8000-000000000001','super_admin');
 do $$ begin if has_table_privilege('authenticated','public.admin_access_identities','SELECT') then raise exception 'authenticated clients can read Admin key identities'; end if; end $$;
 insert into public.super_admin_identities(user_id,first_name_normalized,last_name_normalized) values ('00000000-0000-4000-8000-000000000001','owner','super admin');
-insert into public.permissions(key,description) values
- ('users.view','View users'),('users.manage','Manage users'),
- ('products.view','View products'),('products.manage','Manage products'),
- ('shops.view','View shops'),('shops.manage','Manage shops'),('catalog.manage','Manage catalog'),
- ('support.manage','Manage support'),('whatsapp.manage','Manage WhatsApp'),('marketing.manage','Manage marketing'),
- ('audit.view','View audit logs'),('kyc.manage','Manage KYC'),('settings.manage','Manage global settings'),
- ('finance.view','View finance'),('finance.manage','Manage finance'),('payouts.manage','Manage payouts')
-on conflict(key) do nothing;
-insert into public.role_permissions(role,permission_id)
-select 'associate'::public.user_role,id from public.permissions
-where key in ('users.view','users.manage','products.view','products.manage','shops.view','shops.manage','catalog.manage','support.manage','whatsapp.manage','marketing.manage','audit.view','kyc.manage','settings.manage','finance.view','finance.manage','payouts.manage')
-on conflict do nothing;
-
 -- A normal authenticated session is not sufficient to issue an Admin key.
 begin;
 set local role authenticated;
