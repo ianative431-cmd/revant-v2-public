@@ -349,3 +349,119 @@
   .revant-wallet-page section[aria-labelledby="buyer-wallet-title"] > :nth-child(4) { grid-column: 3 !important; grid-row: 1; }
   .revant-wallet-page section[aria-labelledby="buyer-wallet-title"] > :nth-child(5) { grid-column: 3 !important; grid-row: 3; }
 }
+
+
+/* Marketplace home: real theme switching, with high-contrast violet dark mode.
+   The home page must not pin inline light-theme values over these tokens. */
+:root[data-theme-mode="dark"] .revant-reference-theme,
+:root[data-theme-mode="dark"] .revant-reference-theme[data-reference-page="true"],
+:root[data-theme-mode="system"] .revant-reference-theme {
+  color-scheme: dark;
+  --brand-bg: #050508;
+  --brand-surface: #101018;
+  --brand-surface-raised: #171722;
+  --brand-surface-soft: #20202D;
+  --brand-accent: #9068E8;
+  --brand-accent-hover: #A98AF2;
+  --brand-accent-soft: rgba(144, 104, 232, .20);
+  --brand-accent-text: #C7B9EF;
+  --brand-accent-contrast: #FFFFFF;
+  --brand-text: #F4F3FA;
+  --brand-on-surface: #F4F3FA;
+  --brand-header: #08080D;
+  --brand-header-text: #F4F3FA;
+  --brand-border: #39334C;
+  --brand-muted: #B9B4C8;
+  --brand-nav: rgba(8, 8, 13, .98);
+  --brand-shadow: 0 14px 36px rgba(0, 0, 0, .42);
+  --revant-forest: #9068E8;
+  --revant-forest-deep: #7251C0;
+  --revant-citrus: #F4F3FA;
+  --revant-orange-bright: #A98AF2;
+  background: var(--brand-bg) !important;
+  color: var(--brand-text) !important;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme-mode="system"] .revant-reference-theme {
+    color-scheme: dark;
+    --brand-bg: #050508;
+    --brand-surface: #101018;
+    --brand-surface-raised: #171722;
+    --brand-surface-soft: #20202D;
+    --brand-accent: #9068E8;
+    --brand-accent-hover: #A98AF2;
+    --brand-accent-soft: rgba(144, 104, 232, .20);
+    --brand-accent-text: #C7B9EF;
+    --brand-accent-contrast: #FFFFFF;
+    --brand-text: #F4F3FA;
+    --brand-on-surface: #F4F3FA;
+    --brand-header: #08080D;
+    --brand-header-text: #F4F3FA;
+    --brand-border: #39334C;
+    --brand-muted: #B9B4C8;
+    --brand-nav: rgba(8, 8, 13, .98);
+    --brand-shadow: 0 14px 36px rgba(0, 0, 0, .42);
+  }
+}
+/* Readability: non-image text uses the bright foreground, never near-black. */
+:root[data-theme-mode="dark"] .revant-reference-theme :where(h1,h2,h3,h4,p,span,label,small,strong,em,li),
+:root[data-theme-mode="system"] .revant-reference-theme :where(h1,h2,h3,h4,p,span,label,small,strong,em,li) {
+  color: inherit;
+}
+:root[data-theme-mode="dark"] .revant-reference-theme :where(input,select,textarea),
+:root[data-theme-mode="system"] .revant-reference-theme :where(input,select,textarea) {
+  background-color: #101018;
+  color: #F4F3FA;
+  border-color: #39334C;
+}
+:root[data-theme-mode="dark"] .revant-reference-theme :where(input,select,textarea)::placeholder,
+:root[data-theme-mode="system"] .revant-reference-theme :where(input,select,textarea)::placeholder {
+  color: #B9B4C8;
+  opacity: 1;
+}
+:root[data-theme-mode="dark"] .revant-reference-theme nav[aria-label="Catégories"] a:not([aria-current="page"]),
+:root[data-theme-mode="system"] .revant-reference-theme nav[aria-label="Catégories"] a:not([aria-current="page"]) {
+  background: #171722;
+  color: #F4F3FA;
+  border: 1px solid #39334C;
+}
+:root[data-theme-mode="dark"] .revant-reference-theme nav[aria-label="Catégories"] a[aria-current="page"],
+:root[data-theme-mode="system"] .revant-reference-theme nav[aria-label="Catégories"] a[aria-current="page"] {
+  background: linear-gradient(110deg, #7770D2, #9068E8);
+  color: #FFFFFF;
+}
+:root[data-theme-mode="dark"] .revant-reference-theme .revant-bottom-nav,
+:root[data-theme-mode="system"] .revant-reference-theme .revant-bottom-nav {
+  background: #101018 !important;
+  border: 1px solid #39334C;
+  box-shadow: 0 14px 34px rgba(0,0,0,.55);
+}
+:root[data-theme-mode="dark"] .revant-reference-theme .revant-bottom-nav a[aria-current="page"],
+:root[data-theme-mode="system"] .revant-reference-theme .revant-bottom-nav a[aria-current="page"] {
+  background: linear-gradient(110deg, #7770D2, #9068E8) !important;
+  color: #FFFFFF !important;
+}
+:root[data-theme-mode="dark"] .revant-reference-theme .revant-bottom-nav a:not([aria-current="page"]),
+:root[data-theme-mode="system"] .revant-reference-theme .revant-bottom-nav a:not([aria-current="page"]) {
+  color: #D5D0E2 !important;
+}
+:root[data-theme-mode="dark"] .revant-reference-theme header a,
+:root[data-theme-mode="dark"] .revant-reference-theme header summary,
+:root[data-theme-mode="system"] .revant-reference-theme header a,
+:root[data-theme-mode="system"] .revant-reference-theme header summary {
+  color: #F4F3FA;
+}
+:root[data-theme-mode="dark"] .revant-reference-theme header nav,
+:root[data-theme-mode="system"] .revant-reference-theme header nav {
+  background: #101018;
+  border-color: #39334C;
+  color: #F4F3FA;
+}
+:root[data-theme-mode="dark"] .revant-reference-theme header nav a,
+:root[data-theme-mode="system"] .revant-reference-theme header nav a {
+  color: #F4F3FA;
+}
+:root[data-theme-mode="dark"] .revant-reference-theme header nav a:hover,
+:root[data-theme-mode="system"] .revant-reference-theme header nav a:hover {
+  background: #20202D;
+}
