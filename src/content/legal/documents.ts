@@ -125,7 +125,7 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
     slug: "cookies",
     title: "Politique relative aux cookies",
     category: "Confidentialité et cookies",
-    version: "1.0.0",
+    version: "1.1.0",
     effectiveDate: EFFECTIVE_DATE,
     requiresExplicitConsent: false,
     summary:
@@ -141,7 +141,7 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
         heading: "Catégories de cookies utilisées",
         body: [
           "Cookies strictement nécessaires : indispensables au fonctionnement du service (session, sécurité, préférences de consentement). Ils ne peuvent pas être désactivés.",
-          "Cookies analytiques : mesure d'audience et compréhension de l'usage de la plateforme, pour l'améliorer.",
+          "Cookies analytiques : avec l’accord de l’utilisateur, NEXUS comptabilise les clics et consultations de produits par jour et par produit. Les compteurs ne contiennent ni identifiant de client, ni historique individuel, ni contenu de messages. L’adresse réseau peut servir séparément à limiter les abus de collecte. Les achats ne sont pas déduits des clics.",
           "Cookies de personnalisation : mémorisation de préférences d'affichage.",
           "Cookies publicitaires : mesure ou personnalisation de contenus publicitaires, le cas échéant.",
         ],
@@ -156,7 +156,7 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
       {
         heading: "Modifier son choix",
         body: [
-          "Le consentement peut être modifié ou retiré à tout moment depuis le centre de préférences, accessible en bas de chaque page ou depuis la section Confidentialité et données du compte.",
+          "Le consentement peut être modifié ou retiré à tout moment depuis le centre de préférences, accessible en bas du site ou dans Paramètres, section Confidentialité, y compris dans l’application. Le retrait interrompt la collecte ultérieure.",
         ],
       },
     ],
