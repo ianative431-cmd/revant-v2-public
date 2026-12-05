@@ -4,19 +4,19 @@
  * Wallet and Admin/Super Admin are intentionally outside this boundary.
  */
 .revant-reference-theme {
-  --brand-bg: #ECECEC;
+  --brand-bg: #FFFFFF;
   --brand-surface: #FFFFFF;
   --brand-surface-raised: #FFFFFF;
   --brand-surface-soft: #F3F3F3;
-  --brand-accent: #0A0A0A;
-  --brand-accent-hover: #2B2B2B;
-  --brand-accent-soft: #E4E4E4;
+  --brand-accent: #FF914D;
+  --brand-accent-hover: #F47E38;
+  --brand-accent-soft: #FFF0E6;
   --brand-accent-text: #0A0A0A;
-  --brand-accent-contrast: #FFFFFF;
+  --brand-accent-contrast: #171717;
   --brand-text: #0A0A0A;
   --brand-on-surface: #0A0A0A;
-  --brand-header: #0A0A0A;
-  --brand-header-text: #FFFFFF;
+  --brand-header: #FFFFFF;
+  --brand-header-text: #0A0A0A;
   --brand-border: #DEDEDE;
   --brand-muted: #626262;
   --brand-nav: #FFFFFF;
