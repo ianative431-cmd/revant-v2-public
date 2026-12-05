@@ -93,9 +93,9 @@ export default async function AdminMyTeamPage() {
     {invites.length > 0 && <section className="sa-reference-card space-y-4">
       <div className="sa-reference-section-title"><h2 className="flex items-center gap-2"><MailCheck size={18}/>Invitations en attente</h2><span className="text-[11px] text-[#667085]">{invites.length} invitation(s)</span></div>
       <div className="space-y-2">{invites.map((invite) => {
-        const expired = new Date(invite.expires_at).getTime() <= Date.now();
+        const expiresLabel = new Intl.DateTimeFormat("fr-FR", { dateStyle: "short", timeStyle: "short" }).format(new Date(invite.expires_at));
         return <article key={invite.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E7E9EE] p-3">
-          <div className="min-w-0"><strong className="block break-all text-xs text-[#344054]">{invite.email}</strong><span className="text-[10px] text-[#667085]">{expired ? "Lien expiré" : "Expire le " + new Intl.DateTimeFormat("fr-FR", { dateStyle: "short", timeStyle: "short" }).format(new Date(invite.expires_at))}</span><p className="mt-1 text-[10px] text-[#667085]">{invite.permission_keys.join(" · ")}</p></div>
+          <div className="min-w-0"><strong className="block break-all text-xs text-[#344054]">{invite.email}</strong><span className="text-[10px] text-[#667085]">{"Expire le " + expiresLabel}</span><p className="mt-1 text-[10px] text-[#667085]">{invite.permission_keys.join(" · ")}</p></div>
           <form action={revokeAdminTeamInviteAction}><input type="hidden" name="inviteId" value={invite.id}/><button type="submit" className="sa-outline-button">Révoquer</button></form>
         </article>;
       })}</div>
