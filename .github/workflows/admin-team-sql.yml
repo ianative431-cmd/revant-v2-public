@@ -58,6 +58,10 @@ jobs:
         env:
           PGPASSWORD: ci-only-password
         run: psql -v ON_ERROR_STOP=1 -h localhost -U postgres -d revant_admin_team_test -f supabase/migrations/20261205063159_admin_team_scoped_access.sql
+      - name: Apply verified invitation migration
+        env:
+          PGPASSWORD: ci-only-password
+        run: psql -v ON_ERROR_STOP=1 -h localhost -U postgres -d revant_admin_team_test -f supabase/migrations/20261205064713_admin_team_invitation_acceptance.sql
       - name: Test Admin-owned team isolation
         env:
           PGPASSWORD: ci-only-password
