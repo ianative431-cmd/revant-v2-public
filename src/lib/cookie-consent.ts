@@ -1,7 +1,7 @@
 export const COOKIE_CONSENT_NAME = "revant_consent";
 // Incrémenter cette valeur si les catégories proposées changent, pour
 // forcer un nouveau passage devant la bannière.
-export const COOKIE_CONSENT_SHAPE_VERSION = "1";
+export const COOKIE_CONSENT_SHAPE_VERSION = "2";
 const MAX_AGE_SECONDS = 60 * 60 * 24 * 182; // ~6 mois
 
 export type CookieCategories = {
@@ -31,7 +31,7 @@ export function parseConsentCookie(raw: string | undefined | null): CookieConsen
   if (!raw) return null;
   try {
     const parsed = JSON.parse(decodeURIComponent(raw));
-    if (parsed && parsed.shapeVersion === COOKIE_CONSENT_SHAPE_VERSION && parsed.categories) {
+    if (parsed && parsed.shapeVersion === COOKIE_CONSENT_SHAPE_VERSION && parsed.categories?.necessary === true && ["analytics","personalization","advertising"].every(key => typeof parsed.categories[key] === "boolean") && ["accept_all","reject_non_essential","custom"].includes(parsed.consentType) && Number.isFinite(Date.parse(parsed.consentedAt))) {
       return parsed as CookieConsentRecord;
     }
     return null;
@@ -47,7 +47,7 @@ export function serializeConsentCookieValue(record: CookieConsentRecord): string
 /** Écrit le cookie côté navigateur (utilisé par la bannière flottante). */
 export function writeConsentCookieClient(record: CookieConsentRecord) {
   const value = serializeConsentCookieValue(record);
-  document.cookie = `${COOKIE_CONSENT_NAME}=${value}; path=/; max-age=${MAX_AGE_SECONDS}; SameSite=Lax`;
+  document.cookie = `${COOKIE_CONSENT_NAME}=${value}; path=/; max-age=${MAX_AGE_SECONDS}; SameSite=Lax${location.protocol === "https:" ? "; Secure" : ""}`;
 }
 
 export function readConsentCookieClient(): CookieConsentRecord | null {
@@ -65,7 +65,7 @@ export const COOKIE_CATEGORY_LABELS: Record<keyof CookieCategories, { label: str
   },
   analytics: {
     label: "Analytiques",
-    description: "Mesure d'audience anonymisée pour comprendre et améliorer l'usage de Revant.",
+    description: "Comptage agrégé des clics et consultations de produits pour améliorer Revant, sans identifiant individuel dans ces compteurs.",
   },
   personalization: {
     label: "Personnalisation",
