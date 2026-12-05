@@ -62,7 +62,7 @@ test("marketing access is separate from catalogue access", () => {
 
 
 test("Admin Marketing gets operational permissions but not finance or sensitive system controls", () => {
-  const migration = read("../supabase/migrations/20261205060323_associate_operational_access.sql");
+  const migration = read("../supabase/migrations/20261205060625_associate_operational_access.sql");
   for (const key of ["users.manage", "products.manage", "shops.manage", "catalog.manage", "support.manage", "whatsapp.manage", "marketing.manage"]) assert.match(migration, new RegExp(key.replaceAll(".", "\\.")));
   for (const key of ["finance.view", "finance.manage", "payouts.manage", "kyc.manage", "audit.view", "settings.manage"]) assert.match(migration, new RegExp(key.replaceAll(".", "\\.")));
 });

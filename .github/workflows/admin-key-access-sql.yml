@@ -5,7 +5,7 @@ on:
       - "supabase/migrations/20261204215115_super_admin_manage_admin_roles.sql"
       - "supabase/migrations/20261204215136_admin_individual_permission_overrides.sql"
       - "supabase/migrations/20261204215141_admin_key_access_and_withdrawal_lock.sql"
-      - "supabase/migrations/20261205060323_associate_operational_access.sql"
+      - "supabase/migrations/20261205060625_associate_operational_access.sql"
       - "supabase/ci/admin-key-access-*.sql"
       - ".github/workflows/admin-key-access-sql.yml"
   workflow_dispatch:
@@ -53,7 +53,7 @@ jobs:
       - name: Grant Admin Marketing operational permissions
         env:
           PGPASSWORD: ci-only-password
-        run: psql -v ON_ERROR_STOP=1 -h localhost -U postgres -d revant_admin_access_test -f supabase/migrations/20261205060323_associate_operational_access.sql
+        run: psql -v ON_ERROR_STOP=1 -h localhost -U postgres -d revant_admin_access_test -f supabase/migrations/20261205060625_associate_operational_access.sql
       - name: Run Admin key and payout lock tests
         env:
           PGPASSWORD: ci-only-password
