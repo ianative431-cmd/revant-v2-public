@@ -1,13 +1,21 @@
 import { randomUUID } from "node:crypto";
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { shouldBlockDeploymentPath } from "@/server/deployment-surface.mjs";
 
 /**
- * Rafraîchit la session Supabase et génère une CSP stricte avec un nonce
- * imprévisible par requête. Next.js réutilise le nonce de la CSP transmise
- * dans les en-têtes de requête pour ses scripts de framework et d'hydratation.
+ * Refreshes the Supabase session and creates a strict CSP with a per-request nonce.
+ * Deployment mode is checked before any Admin route or Server Action is served.
  */
 export async function proxy(request: NextRequest) {
+  const deploymentMode = process.env.REVANT_DEPLOYMENT_MODE ?? "combined";
+  if (shouldBlockDeploymentPath(deploymentMode, request.nextUrl.pathname)) {
+    return new NextResponse(null, {
+      status: 404,
+      headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow" },
+    });
+  }
+
   const nonce = Buffer.from(randomUUID()).toString("base64");
   const isDev = process.env.NODE_ENV === "development";
 
@@ -36,15 +44,11 @@ export async function proxy(request: NextRequest) {
     "upgrade-insecure-requests",
   ].join("; ");
 
-  // Next.js doit recevoir la même CSP dans la requête pour extraire le nonce
-  // et l'appliquer automatiquement aux scripts de framework.
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-nonce", nonce);
   requestHeaders.set("Content-Security-Policy", cspHeader);
 
-  let response = NextResponse.next({
-    request: { headers: requestHeaders },
-  });
+  let response = NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set("Content-Security-Policy", cspHeader);
 
   const supabaseKey =
@@ -52,9 +56,8 @@ export async function proxy(request: NextRequest) {
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ??
     process.env.SUPABASE_ANON_KEY;
 
-  // Ne pas initialiser le client avec une clé absente.
   if (!supabaseUrl || !supabaseKey) {
-    console.error("[supabase-proxy] URL ou clé publique Supabase manquante");
+    console.error("[supabase-proxy] Supabase URL or public key missing");
     return response;
   }
 
@@ -65,17 +68,12 @@ export async function proxy(request: NextRequest) {
       },
       setAll(cookiesToSet) {
         cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
-
-        // Répercute les cookies rafraîchis dans les en-têtes transmis au rendu.
         const cookieHeader = request.cookies.toString();
         if (cookieHeader) requestHeaders.set("cookie", cookieHeader);
         else requestHeaders.delete("cookie");
 
-        response = NextResponse.next({
-          request: { headers: requestHeaders },
-        });
+        response = NextResponse.next({ request: { headers: requestHeaders } });
         response.headers.set("Content-Security-Policy", cspHeader);
-
         cookiesToSet.forEach(({ name, value, options }) =>
           response.cookies.set(name, value, options)
         );
@@ -86,7 +84,7 @@ export async function proxy(request: NextRequest) {
   try {
     await supabase.auth.getUser();
   } catch (error) {
-    console.error("[supabase-proxy] Échec du rafraîchissement de session", error);
+    console.error("[supabase-proxy] Session refresh failed", error);
   }
 
   return response;
