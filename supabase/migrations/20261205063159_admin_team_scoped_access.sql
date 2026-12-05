@@ -77,41 +77,54 @@ stable
 security definer
 set search_path = ''
 as $function$
+  with team_context as (
+    select m.id as member_id, m.status as member_status, t.owner_user_id
+    from public.admin_team_members m
+    join public.admin_teams t on t.id = m.team_id
+    where m.user_id = (select auth.uid())
+  )
   select case
     when exists (
       select 1 from public.user_roles ur
       where ur.user_id = (select auth.uid()) and ur.role = 'super_admin'::public.user_role
     ) then true
-    when public.current_user_is_admin_team_member() then exists (
+    when exists (select 1 from team_context tc where tc.member_status = 'active') then exists (
       select 1
-      from public.admin_team_members m
-      join public.admin_teams t on t.id = m.team_id
-      join public.admin_team_permissions tp on tp.member_id = m.id
+      from team_context tc
+      join public.admin_team_permissions tp on tp.member_id = tc.member_id
       join public.permissions p on p.id = tp.permission_id
-      where m.user_id = (select auth.uid())
-        and m.status = 'active'
+      where tc.member_status = 'active'
         and p.key = p_permission_key
         and p.key = any(array[
           'users.view', 'users.manage', 'products.view', 'products.manage',
           'shops.view', 'shops.manage', 'catalog.manage', 'support.manage',
           'marketing.manage'
         ]::text[])
-        and coalesce(
-          (
-            select owner_override.granted
-            from public.admin_user_permission_overrides owner_override
-            join public.permissions owner_permission on owner_permission.id = owner_override.permission_id
-            where owner_override.user_id = t.owner_user_id
-              and owner_permission.key = p_permission_key
-            limit 1
-          ),
+        and (
           exists (
             select 1
-            from public.user_roles owner_role
-            join public.role_permissions owner_role_permission on owner_role_permission.role = owner_role.role
-            join public.permissions owner_permission on owner_permission.id = owner_role_permission.permission_id
-            where owner_role.user_id = t.owner_user_id
+            from public.admin_user_permission_overrides owner_override
+            join public.permissions owner_permission on owner_permission.id = owner_override.permission_id
+            where owner_override.user_id = tc.owner_user_id
               and owner_permission.key = p_permission_key
+              and owner_override.granted = true
+          )
+          or (
+            not exists (
+              select 1
+              from public.admin_user_permission_overrides owner_override
+              join public.permissions owner_permission on owner_permission.id = owner_override.permission_id
+              where owner_override.user_id = tc.owner_user_id
+                and owner_permission.key = p_permission_key
+            )
+            and exists (
+              select 1
+              from public.user_roles owner_role
+              join public.role_permissions owner_role_permission on owner_role_permission.role = owner_role.role
+              join public.permissions owner_permission on owner_permission.id = owner_role_permission.permission_id
+              where owner_role.user_id = tc.owner_user_id
+                and owner_permission.key = p_permission_key
+            )
           )
         )
     )
