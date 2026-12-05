@@ -1,6 +1,6 @@
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { getAdminUserDirectory } from "@/server/admin/user-directory";
-import { requireAdminTeamOwner } from "@/server/auth/roles";
+import { requireAdminTeamOwner, getCurrentUserPermissions } from "@/server/auth/roles";
 import AdminTeamInviteComposer from "./AdminTeamInviteComposer";
 import {
   updateAdminTeamMemberPermissionsAction,
@@ -35,6 +35,8 @@ type Query = PromiseLike<{ data: unknown; error: { message: string } | null }> &
 
 export default async function AdminMyTeamPage() {
   const owner = await requireAdminTeamOwner();
+  const ownerPermissionKeys = new Set(await getCurrentUserPermissions());
+  const availablePermissions = PERMISSIONS.filter((permission) => ownerPermissionKeys.has(permission.key));
   const directory = await getAdminUserDirectory(500);
   const db = createSupabaseAdminClient() as unknown as { from: (table: string) => { select: (columns: string) => Query } };
   const { data: teamData, error: teamError } = await db.from("admin_teams").select("id").eq("owner_user_id", owner.id).maybeSingle();
@@ -86,7 +88,7 @@ export default async function AdminMyTeamPage() {
     <section className="sa-reference-card space-y-4">
       <div className="sa-reference-section-title"><h2 className="flex items-center gap-2"><MailCheck size={18}/>Inviter un collaborateur</h2><span className="text-[11px] text-[#667085]">Lien à usage unique</span></div>
       <p className="text-xs leading-relaxed text-[#667085]">Saisis son adresse e-mail et choisis ses droits. Revant crée un lien valable 24 heures. Le collaborateur doit se connecter ou créer son propre compte, vérifier cette adresse, puis accepter l’invitation.</p>
-      <AdminTeamInviteComposer/>
+      <AdminTeamInviteComposer permissions={availablePermissions}/>
     </section>
     {invites.length > 0 && <section className="sa-reference-card space-y-4">
       <div className="sa-reference-section-title"><h2 className="flex items-center gap-2"><MailCheck size={18}/>Invitations en attente</h2><span className="text-[11px] text-[#667085]">{invites.length} invitation(s)</span></div>
@@ -107,7 +109,7 @@ export default async function AdminMyTeamPage() {
         const selectedIds = permissionIdsByMember.get(member.id) ?? new Set<number>();
         return <article key={member.id} className="rounded-xl border border-[#E7E9EE] p-4">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><div><strong className="block text-xs text-[#344054]">{displayName}</strong><span className="text-[10px] text-[#667085]">{directoryUser ? labelFor(directoryUser) : member.user_id}</span></div><span className={"rounded-full px-2.5 py-1 text-[10px] font-semibold "+(member.status === "active" ? "bg-[#E8F7EF] text-[#167447]" : "bg-[#FDECEC] text-[#B42318]")}>{member.status === "active" ? "Actif" : "Suspendu"}</span></div>
-          <form action={updateAdminTeamMemberPermissionsAction} className="space-y-3"><input type="hidden" name="memberId" value={member.id}/><fieldset className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{PERMISSIONS.map((permission) => <label key={permission.key} className="flex items-center gap-2 rounded-lg border border-[#EAECF0] p-2.5 text-[10px] text-[#475467]"><input type="checkbox" name="permissionKeys" value={permission.key} defaultChecked={permissionIdByKey.has(permission.key) && selectedIds.has(permissionIdByKey.get(permission.key)!)} className="accent-[#FF914D]"/>{permission.label}</label>)}</fieldset><button type="submit" className="sa-outline-button">Enregistrer les permissions</button></form>
+          <form action={updateAdminTeamMemberPermissionsAction} className="space-y-3"><input type="hidden" name="memberId" value={member.id}/><fieldset className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{availablePermissions.map((permission) => <label key={permission.key} className="flex items-center gap-2 rounded-lg border border-[#EAECF0] p-2.5 text-[10px] text-[#475467]"><input type="checkbox" name="permissionKeys" value={permission.key} defaultChecked={permissionIdByKey.has(permission.key) && selectedIds.has(permissionIdByKey.get(permission.key)!)} className="accent-[#FF914D]"/>{permission.label}</label>)}</fieldset><button type="submit" className="sa-outline-button">Enregistrer les permissions</button></form>
           <div className="mt-3 flex flex-wrap gap-2 border-t border-[#EAECF0] pt-3"><form action={setAdminTeamMemberStatusAction} className="flex items-center gap-2"><input type="hidden" name="memberId" value={member.id}/><input type="hidden" name="status" value={member.status === "active" ? "suspended" : "active"}/><button type="submit" className="sa-outline-button">{member.status === "active" ? "Suspendre l’accès" : "Réactiver l’accès"}</button></form><form action={removeAdminTeamMemberAction}><input type="hidden" name="memberId" value={member.id}/><button type="submit" className="inline-flex items-center gap-1.5 rounded-lg border border-[#F2C7C7] px-3 py-2 text-[11px] font-semibold text-[#B42318]"><UserX size={13}/>Retirer de l’équipe</button></form></div>
         </article>;
       })}</div>}
