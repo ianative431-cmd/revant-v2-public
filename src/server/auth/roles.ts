@@ -1,9 +1,10 @@
 import "server-only";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { requireUserWithLegalConsent } from "@/server/legal/consent";
 import { getCurrentUser } from "@/server/auth/session";
 import { hasAdminAccessIdentity, hasValidAdminAccessSession } from "@/server/auth/admin-access";
+import { resolveDeploymentMode } from "@/server/deployment-surface.mjs";
 import type { Enums } from "@/types/database";
 
 export type AppRole = Enums<"user_role">;
@@ -90,12 +91,22 @@ export async function isCurrentAdminTeamMember(): Promise<boolean> {
   return data === true;
 }
 
+function adminDeploymentMode() {
+  const mode = resolveDeploymentMode(process.env.REVANT_DEPLOYMENT_MODE, process.env.NODE_ENV);
+  if (mode !== "combined" && mode !== "admin-private" && mode !== "super-admin-private") notFound();
+  return mode;
+}
+
 export async function requireAdmin() {
+  const mode = adminDeploymentMode();
+  const login = mode === "super-admin-private" ? "/super-admin-connexion" : "/admin-connexion";
   const currentUser = await getCurrentUser();
-  if (!currentUser) redirect("/admin-connexion");
+  if (!currentUser) redirect(login);
 
   const user = await requireUserWithLegalConsent();
   const roles = await getCurrentUserRoles();
+  if (mode === "super-admin-private" && !roles.includes("super_admin")) notFound();
+  if (mode === "admin-private" && roles.includes("super_admin")) notFound();
   const teamMember = await isCurrentAdminTeamMember();
 
   if (!roles.some((role) => ADMIN_ROLES.includes(role)) && !teamMember) redirect("/admin-connexion?reason=not-admin");
@@ -136,12 +147,10 @@ export async function requireAdminTeamOwner() {
 }
 
 export async function requireSuperAdmin() {
-  const currentUser = await getCurrentUser();
-  if (!currentUser) redirect("/admin-connexion");
-
-  const user = await requireUserWithLegalConsent();
+  const mode = adminDeploymentMode();
+  if (mode === "admin-private") notFound();
+  const user = await requireAdmin();
   const roles = await getCurrentUserRoles();
-
-  if (!roles.includes("super_admin")) redirect("/admin");
+  if (!roles.includes("super_admin")) notFound();
   return user;
 }

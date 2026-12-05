@@ -3,21 +3,23 @@ const ADMIN_LOGIN_PREFIXES = ["/admin-connexion", "/revant-gestion", "/admin-inv
 const SUPER_ADMIN_LOGIN_PREFIXES = ["/super-admin-connexion", "/revant-maitre"];
 const SHARED_PRIVATE_PREFIXES = ["/compte/notifications", "/auth/callback", "/legal", "/centre-juridique"];
 const STATIC_PREFIXES = ["/_next/", "/images/", "/fonts/", "/icons/"];
-const STATIC_FILE = /\.(?:css|js|mjs|map|woff2?|ttf|otf|ico|svg|png|jpe?g|gif|webp|avif|json|webmanifest)$/i;
+const STATIC_ROOT_FILES = new Set(["/favicon.ico", "/manifest.webmanifest", "/robots.txt"]);
 
 function matchesPrefix(pathname, prefixes) {
   return prefixes.some((prefix) => pathname === prefix || pathname.startsWith(prefix + "/"));
 }
 
 function isStaticResource(pathname) {
-  return STATIC_PREFIXES.some((prefix) => pathname.startsWith(prefix)) || STATIC_FILE.test(pathname);
+  return STATIC_PREFIXES.some((prefix) => pathname.startsWith(prefix)) || STATIC_ROOT_FILES.has(pathname);
 }
 
 export function resolveDeploymentMode(configuredMode, nodeEnv) {
   if (typeof configuredMode !== "string" || configuredMode.trim() === "") {
     return nodeEnv === "production" ? "marketplace" : "combined";
   }
-  return configuredMode.trim();
+  const mode = configuredMode.trim();
+  // Never allow the development-only combined surface on a production host.
+  return nodeEnv === "production" && mode === "combined" ? "marketplace" : mode;
 }
 
 export function isAdminSurfacePath(pathname) {

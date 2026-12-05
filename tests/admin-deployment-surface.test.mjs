@@ -68,3 +68,23 @@ test("unknown deployment mode fails closed", () => {
   assert.equal(shouldBlockDeploymentPath("unexpected", "/"), true);
   assert.equal(isAccessScopeAllowed("unexpected", "admin"), false);
 });
+
+
+test("combined cannot expose administration in production", () => {
+  const mode = resolveDeploymentMode("combined", "production");
+  assert.equal(mode, "marketplace");
+  for (const path of ["/admin", "/admin/sw.js", "/api/admin/receipts/123", "/super-admin-connexion", "/revant-maitre"]) {
+    assert.equal(shouldBlockDeploymentPath(mode, path), true);
+  }
+  assert.equal(isAccessScopeAllowed(mode, "super_admin"), false);
+  assert.equal(resolveDeploymentMode("combined", "development"), "combined");
+});
+
+test("private mode does not treat arbitrary application routes as static assets", () => {
+  for (const mode of ["admin-private", "super-admin-private"]) {
+    for (const path of ["/produits/export.json", "/boutiques/test.png", "/compte/test.js", "/api/products/report.json"]) {
+      assert.equal(shouldBlockDeploymentPath(mode, path), true, path);
+    }
+    assert.equal(shouldBlockDeploymentPath(mode, "/_next/static/app.js"), false);
+  }
+});
