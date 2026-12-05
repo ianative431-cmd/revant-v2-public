@@ -67,6 +67,12 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
     ],
   },
   {
+    label: "Mon espace",
+    items: [
+      { label: "Mon équipe", href: "/admin/mon-equipe", ready: true, requiredPermissions: ["team.manage"] },
+    ],
+  },
+  {
     label: "Configuration",
     items: [
       { label: "Centre de configuration", href: "/admin/parametres", ready: true, requiredPermissions: ["settings.manage"] },
