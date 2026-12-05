@@ -93,7 +93,7 @@ as $function$
         and p.key = any(array[
           'users.view', 'users.manage', 'products.view', 'products.manage',
           'shops.view', 'shops.manage', 'catalog.manage', 'support.manage',
-          'whatsapp.manage', 'marketing.manage'
+          'marketing.manage'
         ]::text[])
     )
     when p_permission_key = 'payouts.manage' and (
@@ -163,7 +163,7 @@ begin
   where requested.key not in (
     'users.view', 'users.manage', 'products.view', 'products.manage',
     'shops.view', 'shops.manage', 'catalog.manage', 'support.manage',
-    'whatsapp.manage', 'marketing.manage'
+    'marketing.manage'
   ) or not public.current_user_has_permission(requested.key);
   if v_invalid_count > 0 then raise exception 'permission_outside_admin_scope'; end if;
 
@@ -214,7 +214,7 @@ begin
   where requested.key not in (
     'users.view', 'users.manage', 'products.view', 'products.manage',
     'shops.view', 'shops.manage', 'catalog.manage', 'support.manage',
-    'whatsapp.manage', 'marketing.manage'
+    'marketing.manage'
   ) or not public.current_user_has_permission(requested.key);
   if v_invalid_count > 0 then raise exception 'permission_outside_admin_scope'; end if;
 
