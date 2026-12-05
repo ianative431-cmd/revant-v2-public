@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { rankContextualProducts } from "@/lib/nexus-commerce.mjs";
 import Link from "next/link";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "@/server/auth/session";
@@ -132,7 +133,7 @@ export default async function ProductPage({ params }: Props) {
           <section aria-labelledby="related-products-title" className="mt-9">
             <h2 id="related-products-title" className="mb-3 text-lg font-bold tracking-tight">Vous aimerez aussi</h2>
             <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 lg:grid-cols-4">
-              {relatedProducts.map((item) => <ProductCard key={item.id} product={item} />)}
+              {rankContextualProducts(relatedProducts).map((item) => <ProductCard key={item.id} product={item} />)}
             </div>
           </section>
         )}
@@ -141,7 +142,7 @@ export default async function ProductPage({ params }: Props) {
           <section aria-labelledby="discover-products-title" className="mt-9">
             <h2 id="discover-products-title" className="mb-3 text-lg font-bold tracking-tight">À découvrir sur Revant</h2>
             <InfiniteProductFeed
-              initialProducts={discoveryProducts}
+              initialProducts={rankContextualProducts(discoveryProducts)}
               category=""
               search=""
               excludeIds={excludedRecommendationIds}

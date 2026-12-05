@@ -58,7 +58,7 @@ export default function CookieConsentBanner() {
           <>
             <p className="text-sm mb-4">
               Revant utilise des cookies strictement nécessaires au fonctionnement du service, et,
-              avec ton accord, des cookies analytiques, de personnalisation ou publicitaires.{" "}
+              avec ton accord, des cookies analytiques (comptage des clics et consultations de produits), de personnalisation ou publicitaires.{" "}
               <Link href="/legal/cookies" className="underline">
                 En savoir plus
               </Link>

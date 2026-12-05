@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { normalizeCommerceEvent, canPersonalize, scoreProduct, rankProducts, smoothedConversion, conversionRate } from "../src/lib/nexus-commerce.mjs";
+import { rankContextualProducts, normalizeCommerceEvent, canPersonalize, scoreProduct, rankProducts, smoothedConversion, conversionRate } from "../src/lib/nexus-commerce.mjs";
 const id = "12345678-1234-4234-8234-123456789abc";
 const consent = {categories:{analytics:true,personalization:true}};
 const base = {active:true,stock:10,interest:0.5,purchases:0,exposures:0};
@@ -34,4 +34,11 @@ test("ranking excludes unavailable products and preserves ties", () => {
     const score=scoreProduct({...base,interest},consent);
     assert.ok(score>=0 && score<=1);
   }
+});
+
+test("contextual catalog ranking is stable and rejects unavailable items",()=>{
+ const now=Date.parse("2026-12-05T00:00:00Z");
+ const base={status:"active",stock_quantity:10,created_at:"2026-12-01",ratingAverage:4,reviewCount:20};
+ const items=[{...base,id:"a"},{...base,id:"b",status:"pending"},{...base,id:"c",stock_quantity:0},{...base,id:"d",ratingAverage:5,reviewCount:100},{...base,id:"e"}];
+ assert.deepEqual(rankContextualProducts(items,now).map(p=>p.id),["d","a","e"]);
 });

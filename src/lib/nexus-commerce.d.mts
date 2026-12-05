@@ -7,3 +7,4 @@ export type ProductSignals={active:boolean;stock:number;interest?:number;purchas
 export function scoreProduct(product:ProductSignals,consent:unknown):number|null;
 export function rankProducts<T extends ProductSignals>(products:T[],consent:unknown):{product:T;score:number}[];
 export function conversionRate(conversions:number,visitors:number):number|null;
+export function rankContextualProducts<T extends {status:string;stock_quantity:number;reviewCount?:number;ratingAverage?:number|null;created_at:string}>(products:T[],now?:number):T[];
