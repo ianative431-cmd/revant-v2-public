@@ -20,7 +20,6 @@ const PERMISSIONS = [
   { key: "shops.manage", label: "Gérer les boutiques" },
   { key: "catalog.manage", label: "Gérer le catalogue" },
   { key: "support.manage", label: "Gérer le support et les commandes" },
-  { key: "whatsapp.manage", label: "Gérer WhatsApp Business" },
   { key: "marketing.manage", label: "Gérer le marketing" },
 ] as const;
 
