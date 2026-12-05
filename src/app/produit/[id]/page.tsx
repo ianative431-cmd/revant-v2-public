@@ -6,7 +6,6 @@ import { getCurrentUser } from "@/server/auth/session";
 import { getActiveProducts } from "@/server/products/products";
 import { getProductById } from "@/server/products/products";
 import { getPublishedProductReviews } from "@/server/products/reviews";
-import { referenceTheme } from "@/lib/reference-theme";
 import ProductDetailReference from "@/components/products/ProductDetailReference";
 import ProductCard from "@/components/products/ProductCard";
 import ProductReviews from "@/components/products/ProductReviews";
@@ -63,7 +62,6 @@ export default async function ProductPage({ params }: Props) {
   return (
     <div
       className="min-h-screen bg-[var(--brand-bg)] pb-[calc(7.5rem+env(safe-area-inset-bottom,0px))] text-[var(--brand-text)]"
-      style={referenceTheme}
     >
       <div className="mx-auto w-full max-w-[560px]">
         <div className="relative">
