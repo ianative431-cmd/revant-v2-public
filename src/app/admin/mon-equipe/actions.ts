@@ -117,21 +117,21 @@ export async function removeAdminTeamMemberAction(formData: FormData) {
   await callOwnerRpc("admin_team_remove_member", { p_member_id: memberId });
 }
 
-export async function acceptAdminTeamInviteAction(formData: FormData) {
-  const token = String(formData.get("token") ?? "").trim();
-  if (!TOKEN_RE.test(token)) throw new Error("Lien d’invitation invalide ou expiré.");
+export async function acceptAdminTeamInviteAction(tokenValue: string) {
+  const token = String(tokenValue ?? "").trim();
+  if (!TOKEN_RE.test(token)) return { error: "Lien d’invitation invalide ou expiré." };
   await requireUserWithLegalConsent();
   const tokenHash = createHash("sha256").update(token.toLowerCase()).digest("hex");
   const rpc = await rpcClient();
   const { error } = await rpc("admin_team_accept_invite", { p_token_hash: tokenHash });
   if (error) {
     const message = error.message;
-    if (message.includes("email_not_verified")) throw new Error("Vérifie d’abord l’adresse e-mail de ton compte Revant.");
-    if (message.includes("invite_email_mismatch")) throw new Error("Connecte-toi avec l’adresse e-mail qui a reçu cette invitation.");
-    if (message.includes("admin_account_not_eligible")) throw new Error("Un compte qui possède déjà un rôle administratif ne peut pas rejoindre cette équipe.");
-    if (message.includes("invite_invalid_or_expired")) throw new Error("Cette invitation est invalide, expirée ou déjà utilisée.");
-    if (message.includes("team_owner_not_active")) throw new Error("L’accès de l’administrateur qui t’a invité n’est plus actif.");
-    throw new Error("Impossible d’accepter cette invitation.");
+    if (message.includes("email_not_verified")) return { error: "Vérifie d’abord l’adresse e-mail de ton compte Revant." };
+    if (message.includes("invite_email_mismatch")) return { error: "Connecte-toi avec l’adresse e-mail qui a reçu cette invitation." };
+    if (message.includes("admin_account_not_eligible")) return { error: "Un compte qui possède déjà un rôle administratif ne peut pas rejoindre cette équipe." };
+    if (message.includes("invite_invalid_or_expired")) return { error: "Cette invitation est invalide, expirée ou déjà utilisée." };
+    if (message.includes("team_owner_not_active")) return { error: "L’accès de l’administrateur qui t’a invité n’est plus actif." };
+    return { error: "Impossible d’accepter cette invitation." };
   }
   revalidatePath("/admin");
   redirect("/admin");
