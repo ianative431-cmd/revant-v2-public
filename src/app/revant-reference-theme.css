@@ -4,19 +4,19 @@
  * Wallet and Admin/Super Admin are intentionally outside this boundary.
  */
 .revant-reference-theme {
-  --brand-bg: #ECECEC;
+  --brand-bg: #FFFFFF;
   --brand-surface: #FFFFFF;
   --brand-surface-raised: #FFFFFF;
   --brand-surface-soft: #F3F3F3;
-  --brand-accent: #0A0A0A;
-  --brand-accent-hover: #2B2B2B;
-  --brand-accent-soft: #E4E4E4;
+  --brand-accent: #7C3AED;
+  --brand-accent-hover: #6D28D9;
+  --brand-accent-soft: #F3E8FF;
   --brand-accent-text: #0A0A0A;
   --brand-accent-contrast: #FFFFFF;
   --brand-text: #0A0A0A;
   --brand-on-surface: #0A0A0A;
-  --brand-header: #0A0A0A;
-  --brand-header-text: #FFFFFF;
+  --brand-header: #FFFFFF;
+  --brand-header-text: #0A0A0A;
   --brand-border: #DEDEDE;
   --brand-muted: #626262;
   --brand-nav: #FFFFFF;
@@ -36,7 +36,7 @@
   --revant-forest: #0A0A0A;
   --revant-forest-deep: #000000;
   --revant-citrus: #FFFFFF;
-  --revant-orange-bright: #0A0A0A;
+  --revant-orange-bright: var(--brand-accent);
 }
 
 /* The wrapper previously pinned every buyer/seller screen to light mode.
@@ -46,10 +46,10 @@
   --brand-surface: #111111;
   --brand-surface-raised: #191919;
   --brand-surface-soft: #202020;
-  --brand-accent: #FF914D;
-  --brand-accent-hover: #FFAA70;
-  --brand-accent-soft: #2A1B14;
-  --brand-accent-text: #FF914D;
+  --brand-accent: #A78BFA;
+  --brand-accent-hover: #C4B5FD;
+  --brand-accent-soft: #251B38;
+  --brand-accent-text: #A78BFA;
   --brand-accent-contrast: #171717;
   --brand-text: #F4F1EB;
   --brand-on-surface: #F4F1EB;
@@ -63,10 +63,10 @@
 }
 
 :root[data-theme-mode="dark"] .revant-reference-theme:not([data-reference-page="true"]) {
-  --revant-forest: #FF914D;
-  --revant-forest-deep: #E97835;
+  --revant-forest: #A78BFA;
+  --revant-forest-deep: #7C3AED;
   --revant-citrus: #171717;
-  --revant-orange-bright: #FF914D;
+  --revant-orange-bright: #A78BFA;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -75,10 +75,10 @@
     --brand-surface: #111111;
     --brand-surface-raised: #191919;
     --brand-surface-soft: #202020;
-    --brand-accent: #FF914D;
-    --brand-accent-hover: #FFAA70;
-    --brand-accent-soft: #2A1B14;
-    --brand-accent-text: #FF914D;
+    --brand-accent: #A78BFA;
+    --brand-accent-hover: #C4B5FD;
+    --brand-accent-soft: #251B38;
+    --brand-accent-text: #A78BFA;
     --brand-accent-contrast: #171717;
     --brand-text: #F4F1EB;
     --brand-on-surface: #F4F1EB;
@@ -92,10 +92,10 @@
   }
 
   :root[data-theme-mode="system"] .revant-reference-theme:not([data-reference-page="true"]) {
-    --revant-forest: #FF914D;
-    --revant-forest-deep: #E97835;
+    --revant-forest: #A78BFA;
+    --revant-forest-deep: #7C3AED;
     --revant-citrus: #171717;
-    --revant-orange-bright: #FF914D;
+    --revant-orange-bright: #A78BFA;
   }
 }
 
@@ -120,5 +120,29 @@
     animation-duration: .01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: .01ms !important;
+  }
+}
+
+/* Palette is independent of system luminosity. Legacy cookie IDs retained. */
+:root[data-site-palette="terracotta"] .revant-reference-theme {
+  --brand-accent: #F46A18;
+  --brand-accent-hover: #D95812;
+  --brand-accent-soft: #FFF0E6;
+  --brand-accent-text: #B54708;
+  --brand-accent-contrast: #171717;
+  --revant-orange-bright: var(--brand-accent);
+}
+:root[data-theme-mode="dark"][data-site-palette="terracotta"] .revant-reference-theme {
+  --brand-accent: #FF914D;
+  --brand-accent-hover: #FFAA70;
+  --brand-accent-soft: #2A1B14;
+  --brand-accent-text: #FF914D;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme-mode="system"][data-site-palette="terracotta"] .revant-reference-theme {
+    --brand-accent: #FF914D;
+    --brand-accent-hover: #FFAA70;
+    --brand-accent-soft: #2A1B14;
+    --brand-accent-text: #FF914D;
   }
 }

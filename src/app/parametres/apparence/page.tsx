@@ -5,7 +5,7 @@ import SettingsFeaturePage from "@/components/layout/SettingsFeaturePage";
 const ITEMS = [
   { href: "/parametres/apparence/theme", title: "Thème et luminosité", description: "Automatique, clair ou sombre", Icon: Moon },
   { href: "/parametres/apparence/liquid-glass", title: "Effet Liquid Glass", description: "Régler la transparence et le flou des surfaces de paramètres", Icon: Sparkles },
-  { href: "/parametres/apparence/identite-visuelle", title: "Identité visuelle", description: "Consulter la palette officielle Tangerine électrique de Revant", Icon: Palette },
+  { href: "/parametres/apparence/identite-visuelle", title: "Identité visuelle", description: "Personnaliser la palette de couleurs de Revant", Icon: Palette },
 ];
 
 export default function ApparenceSettingsPage() {
