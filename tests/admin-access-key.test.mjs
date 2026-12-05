@@ -25,7 +25,7 @@ test("key-bound Admin sessions are checked against the active identity and Supab
 });
 
 test("Admin access identities cannot manage payouts or view payout rows", () => {
-  const migration = read("../supabase/migrations/20261204210700_admin_key_access_and_withdrawal_lock.sql");
+  const migration = read("../supabase/migrations/20261204215141_admin_key_access_and_withdrawal_lock.sql");
   assert.match(migration, /p_permission_key='payouts\.manage'/);
   assert.match(migration, /payouts_locked_for_admin_access_identity/);
   assert.match(migration, /current_user_has_permission\('payouts\.manage'\)/);
@@ -33,7 +33,7 @@ test("Admin access identities cannot manage payouts or view payout rows", () => 
 });
 
 test("associate role can only be issued through the key manager", () => {
-  const migration = read("../supabase/migrations/20261203171429_super_admin_manage_admin_roles.sql");
+  const migration = read("../supabase/migrations/20261204215115_super_admin_manage_admin_roles.sql");
   const actions = read("../src/server/admin/team-actions.ts");
   assert.match(migration, /admin_access_key_required/);
   assert.doesNotMatch(actions, /\"associate\"\s*,/);
@@ -54,7 +54,7 @@ test("Super Admin UI can issue, rotate and revoke keys and permanently locks wit
 test("marketing access is separate from catalogue access", () => {
   const nav = read("../src/content/admin/nav.ts");
   const page = read("../src/app/admin/promotions/page.tsx");
-  const migration = read("../supabase/migrations/20261204210700_admin_key_access_and_withdrawal_lock.sql");
+  const migration = read("../supabase/migrations/20261204215141_admin_key_access_and_withdrawal_lock.sql");
   assert.match(nav, /requiredPermissions: \[\"marketing\.manage\"\]/);
   assert.match(page, /requirePermission\(\"marketing\.manage\"\)/);
   assert.match(migration, /'marketing\.manage'/);
