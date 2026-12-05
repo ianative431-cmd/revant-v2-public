@@ -10,12 +10,16 @@ const OPTIONS: { id: DisplayMode; label: string; Icon: typeof Monitor }[] = [
   { id: "dark", label: "Sombre", Icon: Moon },
 ];
 
+function applyDisplayMode(mode: DisplayMode) {
+  document.documentElement.dataset.themeMode = mode;
+  document.cookie = `${DISPLAY_MODE_COOKIE}=${mode}; path=/; max-age=31536000; SameSite=Lax${location.protocol === "https:" ? "; Secure" : ""}`;
+}
+
 export default function DisplayModeSwitcher({ current }: { current: DisplayMode }) {
   const [active, setActive] = useState(current);
 
   function choose(mode: DisplayMode) {
-    document.documentElement.dataset.themeMode = mode;
-    document.cookie = `${DISPLAY_MODE_COOKIE}=${mode}; path=/; max-age=31536000; SameSite=Lax${location.protocol === "https:" ? "; Secure" : ""}`;
+    applyDisplayMode(mode);
     setActive(mode);
   }
 
