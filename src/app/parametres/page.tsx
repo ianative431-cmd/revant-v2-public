@@ -8,6 +8,7 @@ import {
 import BottomNav from "@/components/layout/BottomNav";
 import SiteHeader from "@/components/layout/SiteHeader";
 import SettingsSearch from "@/components/layout/SettingsSearch";
+import ManageCookiesButton from "@/components/cookie-consent/ManageCookiesButton";
 
 type SettingsItem = { href: string; label: string; description: string; Icon: LucideIcon };
 
@@ -95,6 +96,7 @@ export default function ParametresPage() {
           {GROUPS.map((group) => (
             <SettingsGroup key={group.id} title={group.title} id={group.id}>
               {group.items.map((item) => <SettingsLink key={item.label} {...item} />)}
+              {group.id === "confidentialite" && <div className="px-4 py-3 text-sm text-brand-text"><ManageCookiesButton /><p className="mt-1 text-xs text-brand-muted">Modifier ou retirer tes choix de mesure d’audience, de personnalisation et de publicité.</p></div>}
               {group.id === "securite" && <p className="px-4 py-3 text-xs leading-relaxed text-brand-muted sm:px-5">La gestion des appareils et la fermeture des sessions à distance nécessitent encore un service sécurisé dédié.</p>}
             </SettingsGroup>
           ))}
