@@ -3,7 +3,7 @@ const ADMIN_LOGIN_PREFIXES = ["/admin-connexion", "/revant-gestion", "/admin-inv
 const SUPER_ADMIN_LOGIN_PREFIXES = ["/super-admin-connexion", "/revant-maitre"];
 const SHARED_PRIVATE_PREFIXES = ["/compte/notifications", "/auth/callback", "/legal", "/centre-juridique"];
 const STATIC_PREFIXES = ["/_next/", "/images/", "/fonts/", "/icons/"];
-const STATIC_FILE = /\\.(?:css|js|mjs|map|woff2?|ttf|otf|ico|svg|png|jpe?g|gif|webp|avif|json|webmanifest)$/i;
+const STATIC_FILE = /\.(?:css|js|mjs|map|woff2?|ttf|otf|ico|svg|png|jpe?g|gif|webp|avif|json|webmanifest)$/i;
 
 function matchesPrefix(pathname, prefixes) {
   return prefixes.some((prefix) => pathname === prefix || pathname.startsWith(prefix + "/"));
