@@ -25,6 +25,9 @@ create index if not exists admin_team_invites_team_status_idx
   on public.admin_team_invites(team_id, status, expires_at);
 create index if not exists admin_team_invites_email_idx
   on public.admin_team_invites(email, status);
+create unique index if not exists admin_team_invites_one_pending_idx
+  on public.admin_team_invites(team_id, email)
+  where status = 'pending';
 
 alter table public.admin_team_invites enable row level security;
 revoke all on public.admin_team_invites from anon, authenticated;
