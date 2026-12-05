@@ -1,0 +1,30 @@
+"use client";
+
+import { useState } from "react";
+import { acceptAdminTeamInviteAction } from "@/app/admin/mon-equipe/actions";
+import { ShieldCheck } from "lucide-react";
+
+export default function AcceptAdminTeamInviteButton({ token }: { token: string }) {
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function accept() {
+    setBusy(true);
+    setError("");
+    try {
+      const result = await acceptAdminTeamInviteAction(token);
+      if (result?.error) setError(result.error);
+    } catch {
+      setError("Impossible d’accepter l’invitation. Réessaie après avoir vérifié ton compte.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return <div className="space-y-3">
+    {error && <p role="alert" className="rounded-lg border border-[#F2C7C7] bg-[#FFF5F5] p-3 text-xs text-[#B42318]">{error}</p>}
+    <button type="button" onClick={accept} disabled={busy} className="sa-primary-button w-full rounded-lg px-4 py-3 text-xs font-bold disabled:cursor-not-allowed disabled:opacity-50">
+      <ShieldCheck size={15} className="mr-2 inline-block"/>{busy ? "Vérification…" : "Accepter et rejoindre l’équipe"}
+    </button>
+  </div>;
+}
