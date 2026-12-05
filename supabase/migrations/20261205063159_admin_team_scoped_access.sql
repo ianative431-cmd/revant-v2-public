@@ -95,6 +95,24 @@ as $function$
           'shops.view', 'shops.manage', 'catalog.manage', 'support.manage',
           'marketing.manage'
         ]::text[])
+        and coalesce(
+          (
+            select owner_override.granted
+            from public.admin_user_permission_overrides owner_override
+            join public.permissions owner_permission on owner_permission.id = owner_override.permission_id
+            where owner_override.user_id = t.owner_user_id
+              and owner_permission.key = p_permission_key
+            limit 1
+          ),
+          exists (
+            select 1
+            from public.user_roles owner_role
+            join public.role_permissions owner_role_permission on owner_role_permission.role = owner_role.role
+            join public.permissions owner_permission on owner_permission.id = owner_role_permission.permission_id
+            where owner_role.user_id = t.owner_user_id
+              and owner_permission.key = p_permission_key
+          )
+        )
     )
     when p_permission_key = 'payouts.manage' and (
       exists (select 1 from public.admin_access_identities a where a.user_id = (select auth.uid()))
