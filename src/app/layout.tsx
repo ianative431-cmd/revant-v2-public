@@ -20,6 +20,7 @@ import NexusEvents from "@/components/analytics/NexusEvents";
 import { resolveDeploymentMode } from "@/server/deployment-surface.mjs";
 import LaunchExperience from "@/components/pwa/LaunchExperience";
 import DisplayPreferencesBootstrap from "@/components/layout/DisplayPreferencesBootstrap";
+import { getSitePalette } from "@/server/theme/site-palette";
 import { getDisplayMode } from "@/server/theme/display-mode";
 
 export const metadata: Metadata = {
@@ -35,14 +36,18 @@ export async function generateViewport(): Promise<Viewport> {
     width: "device-width",
     initialScale: 1,
     viewportFit: "cover",
-    themeColor: "#050508",
+    themeColor: [
+      { media: "(prefers-color-scheme: light)", color: "#FFFFFF" },
+      { media: "(prefers-color-scheme: dark)", color: "#080808" },
+    ],
+    colorScheme: "light dark",
   };
 }
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const mode = await getDisplayMode();
+  const [mode, palette] = await Promise.all([getDisplayMode(), getSitePalette()]);
   return (
-    <html lang="fr" className="h-full antialiased" data-theme-mode={mode}>
+    <html lang="fr" className="h-full antialiased" data-theme-mode={mode} data-site-palette={palette}>
       <body className="min-h-full flex flex-col bg-brand-bg text-brand-text">
         <DisplayPreferencesBootstrap />
         <GlobalDismissibleDetails />

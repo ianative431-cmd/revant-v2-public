@@ -1,10 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Moon, Sun } from "lucide-react";
 import { SITE_PALETTES, setSitePaletteCookie, type SitePaletteId } from "@/content/theme/site-palette";
 
-const ORDER: SitePaletteId[] = ["terracotta", "slate-lilac"];
+const ORDER: SitePaletteId[] = ["slate-lilac", "terracotta"];
 
 export default function PaletteSwitcher({ current }: { current: SitePaletteId }) {
   const [active, setActive] = useState(current);
@@ -17,11 +16,9 @@ export default function PaletteSwitcher({ current }: { current: SitePaletteId })
   }
 
   return (
-    <div className="inline-flex items-center gap-1 rounded-full border border-[var(--brand-border)] bg-[var(--brand-surface)] p-1 shadow-sm" role="group" aria-label="Thème du site Revant">
+    <div className="inline-flex items-center gap-1 rounded-full border border-[var(--brand-border)] bg-[var(--brand-surface)] p-1 shadow-sm" role="group" aria-label="Palette de couleurs Revant">
       {ORDER.map((id) => {
         const isActive = active === id;
-        const isDark = id === "slate-lilac";
-        const Icon = isDark ? Moon : Sun;
         return (
           <button
             key={id}
@@ -34,8 +31,8 @@ export default function PaletteSwitcher({ current }: { current: SitePaletteId })
               ? "border border-[var(--brand-accent)] bg-[var(--brand-accent-soft)] text-[var(--brand-text)] shadow-sm"
               : "border border-transparent text-[var(--brand-muted)] hover:bg-[var(--brand-accent-soft)]"}`}
           >
-            <Icon size={14} strokeWidth={2.2} aria-hidden="true" />
-            <span>{isDark ? "Sombre" : "Clair"}</span>
+            <span className="h-3.5 w-3.5 rounded-full" style={{ backgroundColor: SITE_PALETTES[id].accent }} aria-hidden="true" />
+            <span>{SITE_PALETTES[id].label}</span>
           </button>
         );
       })}
