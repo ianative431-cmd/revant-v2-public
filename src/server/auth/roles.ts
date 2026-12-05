@@ -36,7 +36,15 @@ export async function getCurrentUserRoles(): Promise<AppRole[]> {
     throw new Error("Impossible de charger les rôles : " + error.message);
   }
 
-  return (data ?? []).map((r) => r.role);
+  const roles = (data ?? []).map((r) => r.role);
+  const membershipRpc = supabase.rpc.bind(supabase) as unknown as (
+    name: string, args?: Record<string, never>
+  ) => Promise<{ data: unknown; error: { message: string } | null }>;
+  const { data: teamMember, error: teamMemberError } = await membershipRpc("current_user_is_admin_team_member", {});
+  if (teamMemberError) throw new Error("Impossible de vérifier l’appartenance à l’équipe Admin.");
+  // Virtual app role only: team members are never inserted into public.user_roles.
+  if (teamMember === true && !roles.includes("associate")) roles.push("associate");
+  return roles;
 }
 
 /**
@@ -72,15 +80,26 @@ export async function getCurrentUserPermissions(): Promise<string[]> {
  * Garde-fou serveur pour toute page ou Server Action réservée à
  * l'administration. Les rôles sont relus depuis la base à chaque requête.
  */
+export async function isCurrentAdminTeamMember(): Promise<boolean> {
+  const supabase = await createSupabaseServerClient();
+  const membershipRpc = supabase.rpc.bind(supabase) as unknown as (
+    name: string, args?: Record<string, never>
+  ) => Promise<{ data: unknown; error: { message: string } | null }>;
+  const { data, error } = await membershipRpc("current_user_is_admin_team_member", {});
+  if (error) throw new Error("Impossible de vérifier l’appartenance à l’équipe Admin.");
+  return data === true;
+}
+
 export async function requireAdmin() {
   const currentUser = await getCurrentUser();
   if (!currentUser) redirect("/admin-connexion");
 
   const user = await requireUserWithLegalConsent();
   const roles = await getCurrentUserRoles();
+  const teamMember = await isCurrentAdminTeamMember();
 
-  if (!roles.some((role) => ADMIN_ROLES.includes(role))) redirect("/admin-connexion?reason=not-admin");
-  const keyBound = !roles.includes("super_admin") && (roles.includes("associate") || await hasAdminAccessIdentity(user.id));
+  if (!roles.some((role) => ADMIN_ROLES.includes(role)) && !teamMember) redirect("/admin-connexion?reason=not-admin");
+  const keyBound = !roles.includes("super_admin") && !teamMember && (roles.includes("associate") || await hasAdminAccessIdentity(user.id));
   if (keyBound && !(await hasValidAdminAccessSession(user.id))) redirect("/admin-connexion?reason=key-required");
   return user;
 }
@@ -106,6 +125,13 @@ export async function requirePayoutReadPermission() {
   const user = await requirePermission("finance.view");
   const roles = await getCurrentUserRoles();
   if (!roles.includes("super_admin") && (roles.includes("associate") || await hasAdminAccessIdentity(user.id))) redirect("/admin");
+  return user;
+}
+
+export async function requireAdminTeamOwner() {
+  const user = await requirePermission("team.manage");
+  const roles = await getCurrentUserRoles();
+  if (!roles.includes("admin") || roles.includes("super_admin")) redirect("/admin");
   return user;
 }
 

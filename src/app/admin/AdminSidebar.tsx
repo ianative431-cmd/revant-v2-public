@@ -5,7 +5,7 @@ import {
   LayoutDashboard, ChartNoAxesCombined, Users, UsersRound, Store, Package,
   ShoppingCart, Wallet, ShieldCheck, Settings, LogOut, Truck, CreditCard,
   ReceiptText, Banknote, FolderTree, Scale, Headset, UserCheck, Megaphone,
-  Gift, MessageCircle, BadgePercent, Bell, Home, Image, Smartphone, type LucideIcon
+  Gift, MessageCircle, BadgePercent, Bell, Home, Image, Smartphone, UserPlus, type LucideIcon
 } from "lucide-react";
 import {ADMIN_NAV_GROUPS} from "@/content/admin/nav";
 import {signOutSuperAdminAction} from "@/app/admin-connexion/actions";
@@ -66,7 +66,7 @@ const ICONS:Record<string,LucideIcon>={
  "/admin/securite":ShieldCheck,"/admin/parametres":Settings,"/compte/notifications":Bell,
  "/admin/promotions":Megaphone,"/admin/notifications":Bell,"/admin/livraisons":Truck,
  "/admin/support":Headset,"/admin/litiges":Scale,"/admin/kyc":UserCheck,
- "/admin/avis":MessageCircle,"/admin/paiements":CreditCard,"/admin/documents-financiers":ReceiptText,
+ "/admin/avis":MessageCircle,"/admin/mon-equipe":UserPlus,"/admin/paiements":CreditCard,"/admin/documents-financiers":ReceiptText,
  "/admin/retraits":Banknote,"/admin/abonnements":BadgePercent,"/admin/messages":MessageCircle,
  "/admin/whatsapp":MessageCircle,"/admin/parrainages":Gift,"/admin/demandes-suppression":UserCheck
 };

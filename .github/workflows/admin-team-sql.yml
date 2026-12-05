@@ -1,0 +1,69 @@
+name: Validate Admin-owned team boundaries
+on:
+  pull_request:
+    paths:
+      - "supabase/migrations/20261205070316_admin_team_scoped_access.sql"
+      - "supabase/migrations/20261205070317_admin_team_invitation_acceptance.sql"
+      - "supabase/ci/admin-team-*.sql"
+      - ".github/workflows/admin-team-sql.yml"
+  push:
+    branches:
+      - "feat/**"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  admin-team-postgres:
+    name: PostgreSQL 17 Admin team isolation tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: revant_admin_team_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci-only-password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d revant_admin_team_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install --yes postgresql-client
+      - name: Bootstrap isolated Supabase schema
+        env:
+          PGPASSWORD: ci-only-password
+        run: psql -v ON_ERROR_STOP=1 -h localhost -U postgres -d revant_admin_team_test -f supabase/ci/admin-key-access-bootstrap.sql
+      - name: Apply Admin role migration
+        env:
+          PGPASSWORD: ci-only-password
+        run: psql -v ON_ERROR_STOP=1 -h localhost -U postgres -d revant_admin_team_test -f supabase/migrations/20261204215115_super_admin_manage_admin_roles.sql
+      - name: Apply individual permission migration
+        env:
+          PGPASSWORD: ci-only-password
+        run: psql -v ON_ERROR_STOP=1 -h localhost -U postgres -d revant_admin_team_test -f supabase/migrations/20261204215136_admin_individual_permission_overrides.sql
+      - name: Apply Admin key access migration
+        env:
+          PGPASSWORD: ci-only-password
+        run: psql -v ON_ERROR_STOP=1 -h localhost -U postgres -d revant_admin_team_test -f supabase/migrations/20261204215141_admin_key_access_and_withdrawal_lock.sql
+      - name: Apply existing associate permission boundary
+        env:
+          PGPASSWORD: ci-only-password
+        run: psql -v ON_ERROR_STOP=1 -h localhost -U postgres -d revant_admin_team_test -f supabase/migrations/20261205060625_associate_operational_access.sql
+      - name: Apply Admin-owned team migration
+        env:
+          PGPASSWORD: ci-only-password
+        run: psql -v ON_ERROR_STOP=1 -h localhost -U postgres -d revant_admin_team_test -f supabase/migrations/20261205070316_admin_team_scoped_access.sql
+      - name: Apply verified invitation migration
+        env:
+          PGPASSWORD: ci-only-password
+        run: psql -v ON_ERROR_STOP=1 -h localhost -U postgres -d revant_admin_team_test -f supabase/migrations/20261205070317_admin_team_invitation_acceptance.sql
+      - name: Test Admin-owned team isolation
+        env:
+          PGPASSWORD: ci-only-password
+        run: psql -v ON_ERROR_STOP=1 -h localhost -U postgres -d revant_admin_team_test -f supabase/ci/admin-team.test.sql
