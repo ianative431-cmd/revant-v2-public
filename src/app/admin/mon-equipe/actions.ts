@@ -2,7 +2,6 @@
 
 import { createHash, randomBytes } from "node:crypto";
 import { headers } from "next/headers";
-import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { requireAdminTeamOwner } from "@/server/auth/roles";
@@ -134,5 +133,5 @@ export async function acceptAdminTeamInviteAction(tokenValue: string) {
     return { error: "Impossible d’accepter cette invitation." };
   }
   revalidatePath("/admin");
-  redirect("/admin");
+  return { success: true as const };
 }
