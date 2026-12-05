@@ -1,4 +1,4 @@
-const ADMIN_PREFIXES = ["/admin", "/admin-connexion", "/admin-invitation", "/api/admin"];
+const ADMIN_PREFIXES = ["/admin", "/admin-connexion", "/super-admin-connexion", "/admin-invitation", "/api/admin"];
 const PRIVATE_ADMIN_PREFIXES = [...ADMIN_PREFIXES, "/compte/notifications", "/auth/callback", "/legal", "/centre-juridique"];
 const STATIC_PREFIXES = ["/_next/", "/images/", "/fonts/", "/icons/"];
 const STATIC_FILE = /\.(?:css|js|mjs|map|woff2?|ttf|otf|ico|svg|png|jpe?g|gif|webp|avif|json|webmanifest)$/i;

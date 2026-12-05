@@ -1,7 +1,5 @@
-import SecureKeyRecoveryForm from "./SecureKeyRecoveryForm";
+import { redirect } from "next/navigation";
 
-export const dynamic = "force-dynamic";
-
-export default function RecoverSuperAdminKeyPage() {
-  return <SecureKeyRecoveryForm />;
+export default function LegacySuperAdminRecoveryRoute(): never {
+  redirect("/super-admin-connexion/reinitialiser-cle");
 }

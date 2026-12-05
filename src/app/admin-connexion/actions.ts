@@ -20,17 +20,18 @@ async function getCurrentSuperAdmin(){const supabase=await createSupabaseServerC
 
 async function registerOrCheckDevice(userId:string,deviceName:string){
   const db=createSupabaseAdminClient();const store=await cookies();const token=store.get(DEVICE_COOKIE)?.value;
-  if(token){const {data:existing}=await db.from("super_admin_devices").select("id,status").eq("user_id",userId).eq("device_token_digest",digestDeviceToken(token)).maybeSingle();if(existing?.status==="approved"){await db.from("super_admin_devices").update({last_seen_at:new Date().toISOString()}).eq("id",existing.id);redirect("/admin");}if(existing?.status==="pending")redirect("/admin-connexion/appareil-en-attente");store.delete(DEVICE_COOKIE);}
+  if(token){const {data:existing}=await db.from("super_admin_devices").select("id,status").eq("user_id",userId).eq("device_token_digest",digestDeviceToken(token)).maybeSingle();if(existing?.status==="approved"){await db.from("super_admin_devices").update({last_seen_at:new Date().toISOString()}).eq("id",existing.id);redirect("/admin");}if(existing?.status==="pending")redirect("/super-admin-connexion/appareil-en-attente");store.delete(DEVICE_COOKIE);}
   // A fresh device must never approve itself, even if every previously trusted device was revoked.
   // The one-time bootstrap path explicitly registers the first trusted device in configureSuperAdminIdentity.
   const fresh=createDeviceToken();const status="pending";
   const {error}=await db.from("super_admin_devices").insert({user_id:userId,device_name:deviceName,device_token_digest:digestDeviceToken(fresh),status,approved_at:null,last_seen_at:new Date().toISOString()});
-  if(error)return {error:"Impossible d'enregistrer cet appareil."};store.set(DEVICE_COOKIE,fresh,DEVICE_COOKIE_OPTIONS);if(status==="pending")redirect("/admin-connexion/appareil-en-attente");redirect("/admin");
+  if(error)return {error:"Impossible d'enregistrer cet appareil."};store.set(DEVICE_COOKIE,fresh,DEVICE_COOKIE_OPTIONS);if(status==="pending")redirect("/super-admin-connexion/appareil-en-attente");redirect("/admin");
 }
 
 export async function signInSuperAdmin(_prev:AdminLoginState,formData:FormData):Promise<AdminLoginState>{
   const username=String(formData.get("username")??"").trim(),key=String(formData.get("accessKey")??"");
-  if(!validName(username)||!/^[a-f0-9]{64}$/i.test(key))return {error:genericLoginError};
+  const accessScope=String(formData.get("accessScope")??"");
+  if(!["admin","super_admin"].includes(accessScope)||!validName(username)||!/^[a-f0-9]{64}$/i.test(key))return {error:genericLoginError};
   const normalizedUsername=normalizeAdminName(username),ip=await getClientIdentifier();
   const checks=[checkRateLimit("admin-access-login:"+normalizedUsername,5,900)];
   if(ip!=="unknown")checks.push(checkRateLimit("admin-access-login:ip:"+ip,10,900));
@@ -41,7 +42,9 @@ export async function signInSuperAdmin(_prev:AdminLoginState,formData:FormData):
   type AccessQuery={eq:(column:string,value:unknown)=>AccessQuery;limit:(count:number)=>PromiseLike<{data:AccessRow[]|null;error:{message:string}|null}>};
   type AccessDb={from:(table:string)=>{select:(columns:string)=>AccessQuery;insert:(values:Record<string,unknown>)=>PromiseLike<{error:{message:string}|null}>}};
   const accessDb=db as unknown as AccessDb;
-  const {data:superIdentities,error:superIdentityError}=await db.from("super_admin_identities").select("user_id,access_key_salt,access_key_digest").eq("first_name_normalized",normalizedUsername).eq("last_name_normalized",normalizeAdminName("Super Admin")).limit(2);
+  const {data:superIdentities,error:superIdentityError}=accessScope==="super_admin"
+    ? await db.from("super_admin_identities").select("user_id,access_key_salt,access_key_digest").eq("first_name_normalized",normalizedUsername).eq("last_name_normalized",normalizeAdminName("Super Admin")).limit(2)
+    : {data:[],error:null};
   if(superIdentityError)return {error:genericLoginError};
   if(superIdentities?.length){
     const identity=superIdentities[0];
@@ -53,6 +56,7 @@ export async function signInSuperAdmin(_prev:AdminLoginState,formData:FormData):
     redirect("/admin");
   }
 
+  if(accessScope==="super_admin")return {error:genericLoginError};
   const {data:memberIdentities,error:memberIdentityError}=await accessDb.from("admin_access_identities").select("id,user_id,access_key_salt,access_key_digest").eq("username_normalized",normalizedUsername).eq("active",true).limit(2);
   if(memberIdentityError||!memberIdentities?.length)return {error:genericLoginError};
   const memberIdentity=memberIdentities[0];
@@ -85,8 +89,8 @@ export async function verifySuperAdminTotpEnrollment(_prev:AdminLoginState,_form
 export async function verifySuperAdminMfa(formData:FormData){
   const code=String(formData.get("code")??"").trim(),deviceName=String(formData.get("deviceName")??"").trim(),next=String(formData.get("next")??"admin");if(!/^\d{6,8}$/.test(code)||deviceName.length<2||deviceName.length>80)return {error:"Code ou nom d'appareil invalide."};const current=await getCurrentSuperAdmin();if(!current)return {error:"Session expirée. Recommence la connexion."};
   const ip=await getClientIdentifier();const checks=[checkRateLimit(`super-admin-mfa:${current.user.id}`,5,900)];if(ip!=="unknown")checks.push(checkRateLimit(`super-admin-mfa:ip:${ip}`,10,900));if((await Promise.all(checks)).some(x=>!x))return {error:RATE_LIMIT_ERROR_MESSAGE};
-  const {data:factors,error:factorsError}=await current.supabase.auth.mfa.listFactors();if(factorsError||!factors)return {error:"Impossible de vérifier les facteurs de sécurité."};const factor=factors.totp.find(f=>f.status==="verified");if(!factor)redirect("/admin-connexion/securite");
-  const {data:challenge,error:challengeError}=await current.supabase.auth.mfa.challenge({factorId:factor.id});if(challengeError||!challenge)return {error:"Impossible de vérifier le code."};const {error}=await current.supabase.auth.mfa.verify({factorId:factor.id,challengeId:challenge.id,code});if(error||!(await hasAal2(current.supabase)))return {error:"Code incorrect ou authentification renforcée non confirmée."};if(next==="setup")redirect("/admin-connexion/configurer");return registerOrCheckDevice(current.user.id,deviceName);
+  const {data:factors,error:factorsError}=await current.supabase.auth.mfa.listFactors();if(factorsError||!factors)return {error:"Impossible de vérifier les facteurs de sécurité."};const factor=factors.totp.find(f=>f.status==="verified");if(!factor)redirect("/super-admin-connexion/securite");
+  const {data:challenge,error:challengeError}=await current.supabase.auth.mfa.challenge({factorId:factor.id});if(challengeError||!challenge)return {error:"Impossible de vérifier le code."};const {error}=await current.supabase.auth.mfa.verify({factorId:factor.id,challengeId:challenge.id,code});if(error||!(await hasAal2(current.supabase)))return {error:"Code incorrect ou authentification renforcée non confirmée."};if(next==="setup")redirect("/super-admin-connexion/configurer");return registerOrCheckDevice(current.user.id,deviceName);
 }
 
 export async function configureSuperAdminIdentity(_prev:AdminLoginState,_formData:FormData):Promise<AdminLoginState>{void _prev;void _formData;return {error:"Ancien parcours désactivé. Recommence la configuration sécurisée."};}
