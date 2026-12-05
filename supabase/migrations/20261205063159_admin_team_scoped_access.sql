@@ -85,6 +85,7 @@ as $function$
     when public.current_user_is_admin_team_member() then exists (
       select 1
       from public.admin_team_members m
+      join public.admin_teams t on t.id = m.team_id
       join public.admin_team_permissions tp on tp.member_id = m.id
       join public.permissions p on p.id = tp.permission_id
       where m.user_id = (select auth.uid())
