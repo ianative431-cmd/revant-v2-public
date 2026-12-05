@@ -1,14 +1,11 @@
-import DisplayModeSwitcher from "@/components/layout/DisplayModeSwitcher";
 import SettingsFeaturePage from "@/components/layout/SettingsFeaturePage";
-import { getDisplayMode } from "@/server/theme/display-mode";
+import { Monitor } from "lucide-react";
 
-export default async function ThemeSettingsPage() {
-  const currentMode = await getDisplayMode();
-  return <SettingsFeaturePage title="Thème et luminosité" description="Choisis comment Revant adapte son apparence à tes préférences.">
-    <fieldset>
-      <legend className="text-sm font-semibold">Mode d’affichage</legend>
-      <p className="mt-1 text-xs leading-relaxed text-brand-muted">Le mode Système suit automatiquement le réglage de ton appareil. Clair et Sombre permettent de choisir manuellement.</p>
-      <div className="mt-4"><DisplayModeSwitcher current={currentMode} /></div>
-    </fieldset>
+export default function ThemeSettingsPage() {
+  return <SettingsFeaturePage title="Thème et luminosité" description="Revant suit automatiquement l’apparence de ton appareil.">
+    <div className="flex items-center gap-3 rounded-2xl border border-brand-border bg-brand-surface p-4">
+      <Monitor size={20} aria-hidden="true" />
+      <div><p className="text-sm font-semibold">Automatique</p><p className="mt-1 text-xs text-brand-muted">Le mode clair ou sombre suit les réglages du téléphone, sans configuration dans Revant.</p></div>
+    </div>
   </SettingsFeaturePage>;
 }
