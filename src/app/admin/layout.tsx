@@ -15,6 +15,7 @@ import "../super-admin-contrast-overrides.css";
 import "../super-admin-design-system.css";
 import "../super-admin-minimal.css";
 import "../super-admin-pay-reference.css";
+import "../revant-violet-wallet.css";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title:"Revant — Super Admin", applicationName:"Revant Super Admin", manifest:"/admin/manifest.webmanifest", appleWebApp:{capable:true,title:"Revant Admin",statusBarStyle:"black-translucent"} };
 export default async function AdminLayout({children}:{children:React.ReactNode}){

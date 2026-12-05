@@ -1,0 +1,351 @@
+/* Revant violet-black reference skin: shared across marketplace, Admin and Super Admin. */
+:root,
+:root[data-theme-mode="light"],
+:root[data-theme-mode="dark"],
+:root[data-theme-mode="system"] {
+  color-scheme: dark;
+  --brand-bg: #050508;
+  --brand-surface: #101018;
+  --brand-surface-raised: #171722;
+  --brand-surface-soft: #20202D;
+  --brand-accent: #9068E8;
+  --brand-accent-hover: #A98AF2;
+  --brand-accent-soft: rgba(144, 104, 232, .16);
+  --brand-accent-contrast: #FFFFFF;
+  --brand-text: #F4F3FA;
+  --brand-on-surface: #F4F3FA;
+  --brand-header: #08080D;
+  --brand-header-text: #F4F3FA;
+  --brand-border: #292638;
+  --brand-muted: #A5A0B6;
+  --brand-nav: rgba(8, 8, 13, .98);
+  --brand-shadow: 0 14px 36px rgba(0, 0, 0, .36);
+}
+:root[data-theme-mode="light"] body,
+:root[data-theme-mode="dark"] body,
+:root[data-theme-mode="system"] body { background: #050508; color: #F4F3FA; }
+
+/* Shared marketplace surfaces. */
+.revant-reference-theme,
+.revant-reference-theme[data-reference-page="true"] {
+  color-scheme: dark;
+  --brand-bg: #050508;
+  --brand-surface: #101018;
+  --brand-surface-raised: #171722;
+  --brand-surface-soft: #20202D;
+  --brand-accent: #9068E8;
+  --brand-accent-hover: #A98AF2;
+  --brand-accent-soft: rgba(144, 104, 232, .16);
+  --brand-accent-text: #B9A5F0;
+  --brand-accent-contrast: #FFFFFF;
+  --brand-text: #F4F3FA;
+  --brand-on-surface: #F4F3FA;
+  --brand-header: #08080D;
+  --brand-header-text: #F4F3FA;
+  --brand-border: #292638;
+  --brand-muted: #A5A0B6;
+  --brand-nav: rgba(8, 8, 13, .98);
+  --brand-shadow: 0 14px 36px rgba(0, 0, 0, .36);
+  background: var(--brand-bg);
+  color: var(--brand-text);
+}
+.revant-reference-theme:not([data-reference-page="true"]) {
+  --revant-forest: #9068E8;
+  --revant-forest-deep: #7251C0;
+  --revant-citrus: #F4F3FA;
+  --revant-orange-bright: #A98AF2;
+}
+.revant-reference-theme :where(button, a, [role="button"]).bg-brand-accent,
+.revant-reference-theme :where(button, a, [role="button"])[class*="bg-[#F46A18]"] {
+  background-color: #9068E8 !important;
+  border-color: #9068E8 !important;
+  color: #FFFFFF !important;
+}
+
+/* Admin and Super Admin share the same dark violet visual language. */
+.revant-super-admin-theme,
+.revant-super-admin-theme[data-super-admin-mode="light"],
+.revant-super-admin-theme[data-super-admin-mode="dark"],
+.revant-admin-shell[data-super-admin-mode] {
+  color-scheme: dark;
+  --brand-bg: #050508;
+  --brand-surface: #101018;
+  --brand-surface-raised: #171722;
+  --brand-surface-soft: #20202D;
+  --brand-accent: #9068E8;
+  --brand-accent-hover: #A98AF2;
+  --brand-accent-soft: rgba(144, 104, 232, .16);
+  --brand-accent-contrast: #FFFFFF;
+  --brand-text: #F4F3FA;
+  --brand-on-surface: #F4F3FA;
+  --brand-header: #08080D;
+  --brand-header-text: #F4F3FA;
+  --brand-border: #292638;
+  --brand-muted: #A5A0B6;
+  --brand-nav: #08080D;
+  --brand-shadow: 0 14px 36px rgba(0, 0, 0, .36);
+  --sa-bg: #050508;
+  --sa-surface: #101018;
+  --sa-surface-strong: #171722;
+  --sa-text: #F4F3FA;
+  --sa-muted: #A5A0B6;
+  --sa-border: #292638;
+  --sa-track: #292638;
+  --sa-accent: #9068E8;
+  --sa-accent-strong: #A98AF2;
+  --sa-accent-soft: rgba(144, 104, 232, .16);
+  --sa-sidebar: #08080D;
+  --sa-sidebar-text: #F4F3FA;
+  --sa-violet: #B9A5F0;
+  --sa-teal: #8B83D8;
+  --sa-positive: #6FC9A5;
+  --sa-warning: #D9B66F;
+  --sa-danger: #E8899A;
+  --sa-shadow: 0 14px 36px rgba(0, 0, 0, .36);
+  background: #050508;
+  color: #F4F3FA;
+}
+.revant-super-admin-theme .revant-admin-sidebar,
+.revant-super-admin-theme .revant-admin-mobile-nav,
+.revant-admin-shell .revant-admin-sidebar,
+.revant-admin-shell .revant-admin-mobile-nav {
+  background: #08080D !important;
+  border-color: #292638 !important;
+  color: #F4F3FA !important;
+}
+.revant-super-admin-theme .sa-main-column,
+.revant-super-admin-theme .sa-page,
+.revant-admin-shell .sa-main-column,
+.revant-admin-shell .sa-page { background: #050508 !important; color: #F4F3FA !important; }
+.revant-super-admin-theme .sa-topbar,
+.revant-admin-shell .sa-topbar {
+  background: #101018 !important;
+  border-color: #292638 !important;
+  color: #F4F3FA !important;
+}
+.revant-super-admin-theme .sa-reference-nav a[aria-current="page"],
+.revant-admin-shell .sa-reference-nav a[aria-current="page"] {
+  background: rgba(144, 104, 232, .22) !important;
+  border-left-color: #9068E8 !important;
+  color: #E8DFFF !important;
+}
+.revant-super-admin-theme .sa-reference-brand i,
+.revant-admin-shell .sa-reference-brand i {
+  background: linear-gradient(90deg, #9068E8, #B9A5F0) !important;
+}
+.revant-super-admin-theme .sa-reference-premium,
+.revant-admin-shell .sa-reference-premium {
+  border-color: rgba(144, 104, 232, .34) !important;
+  background: rgba(144, 104, 232, .12) !important;
+  color: #D9CCFA !important;
+}
+.revant-super-admin-theme .sa-reference-premium span,
+.revant-admin-shell .sa-reference-premium span { color: #B9A5F0 !important; }
+.revant-super-admin-theme .sa-global-search,
+.revant-admin-shell .sa-global-search {
+  background: #08080D !important;
+  border-color: #292638 !important;
+  color: #F4F3FA !important;
+}
+.revant-super-admin-theme .sa-avatar,
+.revant-admin-shell .sa-avatar { background: #7251C0 !important; color: #FFFFFF !important; }
+.revant-super-admin-theme .sa-page-heading:before,
+.revant-admin-shell .sa-page-heading:before { background: #9068E8 !important; }
+.revant-super-admin-theme .sa-reference-kpi-icon.blue,
+.revant-super-admin-theme .sa-reference-kpi-icon.violet,
+.revant-admin-shell .sa-reference-kpi-icon.blue,
+.revant-admin-shell .sa-reference-kpi-icon.violet {
+  background: rgba(144, 104, 232, .18) !important;
+  color: #B9A5F0 !important;
+}
+.revant-super-admin-theme .sa-tabs button.is-active,
+.revant-super-admin-theme[data-super-admin-mode="dark"] .sa-tabs button.is-active,
+.revant-admin-shell .sa-tabs button.is-active {
+  border-color: #9068E8 !important;
+  background: rgba(144, 104, 232, .18) !important;
+  color: #E8DFFF !important;
+  box-shadow: inset 0 -2px 0 #9068E8 !important;
+}
+.revant-super-admin-theme .sa-primary-button,
+.revant-super-admin-theme[data-super-admin-mode="dark"] .sa-primary-button,
+.revant-admin-shell .sa-primary-button {
+  border-color: #9068E8 !important;
+  background: #9068E8 !important;
+  color: #FFFFFF !important;
+}
+.revant-super-admin-theme .sa-theme-toggle,
+.revant-admin-shell .sa-theme-toggle {
+  border-color: rgba(144, 104, 232, .42) !important;
+  background: rgba(144, 104, 232, .16) !important;
+  color: #D9CCFA !important;
+}
+.revant-super-admin-theme .sa-hero,
+.revant-super-admin-theme[data-super-admin-mode="dark"] .sa-hero,
+.revant-admin-shell .sa-hero {
+  background: linear-gradient(125deg, #171326 0%, #241A3B 52%, #101018 100%) !important;
+  border-color: #44365F !important;
+  color: #F4F3FA !important;
+}
+.revant-super-admin-theme .sa-panel,
+.revant-super-admin-theme .sa-kpi,
+.revant-super-admin-theme .sa-reference-card,
+.revant-admin-shell .sa-panel,
+.revant-admin-shell .sa-kpi,
+.revant-admin-shell .sa-reference-card {
+  background: #101018 !important;
+  border-color: #292638 !important;
+  color: #F4F3FA !important;
+}
+.revant-super-admin-theme .sa-reference-table th,
+.revant-super-admin-theme[data-super-admin-mode="dark"] .sa-reference-table th,
+.revant-admin-shell .sa-reference-table th {
+  background: #171722 !important;
+  color: #B9B2CB !important;
+}
+.revant-super-admin-theme .sa-dark-button,
+.revant-admin-shell .sa-dark-button { background: #7251C0 !important; color: #FFFFFF !important; }
+.revant-super-admin-theme :where(input, select, textarea),
+.revant-admin-shell :where(input, select, textarea) {
+  background: #08080D !important;
+  border-color: #39334C !important;
+  color: #F4F3FA !important;
+}
+.revant-super-admin-theme :where(input, select, textarea):focus,
+.revant-admin-shell :where(input, select, textarea):focus {
+  border-color: #9068E8 !important;
+  box-shadow: 0 0 0 3px rgba(144, 104, 232, .18) !important;
+}
+
+/* Wallet: desktop dashboard composition inspired by the supplied tablet reference. */
+.revant-wallet-page {
+  background:
+    radial-gradient(ellipse at 78% 4%, rgba(112, 82, 184, .13), transparent 34%),
+    #050508 !important;
+  color: #F4F3FA !important;
+}
+.revant-wallet-page .revant-wallet-v2 {
+  width: min(100% - 32px, 1440px) !important;
+  max-width: 1440px !important;
+  padding-top: 28px !important;
+}
+.revant-wallet-page .revant-wallet-v2 > header {
+  padding: 12px 4px 18px;
+}
+.revant-wallet-page .revant-wallet-v2 > header h1 {
+  font-size: clamp(22px, 2vw, 30px) !important;
+  font-weight: 800 !important;
+  letter-spacing: -.04em;
+}
+.revant-wallet-page .revant-wallet-v2 > header a {
+  background: #101018 !important;
+  border: 1px solid #292638;
+  color: #F4F3FA !important;
+}
+.revant-wallet-page .revant-wallet-v2 > nav {
+  max-width: 420px;
+  background: #101018 !important;
+  border-color: #292638 !important;
+}
+.revant-wallet-page .revant-wallet-v2 > nav a[aria-current="page"] {
+  background: linear-gradient(110deg, #7770D2, #9068E8) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 8px 24px rgba(144, 104, 232, .24);
+}
+.revant-wallet-page .revant-wallet-v2 > section {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(280px, .9fr) minmax(260px, .82fr);
+  align-items: start;
+  gap: 18px;
+}
+.revant-wallet-page .revant-wallet-v2 > section > * { min-width: 0; margin-top: 0 !important; }
+.revant-wallet-page .revant-wallet-v2 > section > div,
+.revant-wallet-page .revant-wallet-v2 > section > nav {
+  border: 1px solid #292638;
+  border-radius: 22px !important;
+  background: linear-gradient(145deg, #12121C, #0D0D14) !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .22);
+}
+.revant-wallet-page .revant-wallet-v2 > section > div:first-child {
+  min-height: 205px;
+  justify-content: center;
+  background:
+    radial-gradient(ellipse at 82% 100%, rgba(144, 104, 232, .24), transparent 54%),
+    linear-gradient(145deg, #151322, #101018 70%) !important;
+  border-color: #39304F;
+  text-align: left !important;
+}
+.revant-wallet-page .revant-wallet-v2 > section > div:first-child h2 { color: #F4F3FA !important; }
+.revant-wallet-page .revant-wallet-v2 > section > div:first-child p { color: #AAA4BD !important; }
+.revant-wallet-page .revant-wallet-v2 .bg-brand-surface {
+  background-color: #101018 !important;
+}
+.revant-wallet-page .revant-wallet-v2 .bg-brand-surface-soft {
+  background-color: #20202D !important;
+  color: #C7B9EF !important;
+}
+.revant-wallet-page .revant-wallet-v2 .text-brand-accent { color: #B9A5F0 !important; }
+.revant-wallet-page .revant-wallet-v2 .border-brand-border { border-color: #292638 !important; }
+.revant-wallet-page .revant-wallet-v2 .revant-wallet-card,
+.revant-wallet-page .revant-wallet-v2 .bg-gradient-to-br {
+  background: linear-gradient(132deg, #7770D2 0%, #403466 42%, #151322 100%) !important;
+  border: 1px solid rgba(185, 165, 240, .42);
+  box-shadow: 0 18px 38px rgba(0, 0, 0, .34), 0 0 34px rgba(144, 104, 232, .14);
+}
+.revant-wallet-page .revant-wallet-v2 .bg-brand-accent {
+  background: linear-gradient(110deg, #7770D2, #9068E8) !important;
+  color: #FFFFFF !important;
+}
+.revant-wallet-page .revant-wallet-v2 .text-brand-muted { color: #A5A0B6 !important; }
+.revant-wallet-page .revant-wallet-v2 .text-brand-text { color: #F4F3FA !important; }
+.revant-wallet-page .revant-wallet-v2 .revant-wallet-actions,
+.revant-wallet-page .revant-wallet-v2 [class*="grid-cols-4"] {
+  background: #101018 !important;
+  border: 1px solid #292638;
+  border-radius: 22px !important;
+}
+.revant-wallet-page .revant-wallet-v2 a:hover { color: #D9CCFA; }
+.revant-wallet-page .revant-wallet-v2 .bg-brand-surface-soft.text-brand-text {
+  color: #B9A5F0 !important;
+  background: rgba(144, 104, 232, .15) !important;
+}
+.revant-wallet-page .revant-wallet-v2 > section > :last-child {
+  border-color: #39304F !important;
+}
+@media (min-width: 1100px) {
+  .revant-wallet-page .revant-wallet-v2 > section > div:first-child { grid-column: 1 / 3; }
+  .revant-wallet-page .revant-wallet-v2 > section > :nth-child(2) { grid-column: 3; }
+  .revant-wallet-page .revant-wallet-v2 > section > :nth-child(3) { grid-column: 1 / 3; }
+  .revant-wallet-page .revant-wallet-v2 > section > :nth-child(4) { grid-column: 1 / 3; }
+  .revant-wallet-page .revant-wallet-v2 > section > :nth-child(5) { grid-column: 3; }
+  .revant-wallet-page .revant-wallet-v2 > section > :nth-child(n+6) { grid-column: 3; }
+}
+@media (max-width: 1099px) {
+  .revant-wallet-page .revant-wallet-v2 > section { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .revant-wallet-page .revant-wallet-v2 > section > * { grid-column: auto !important; }
+  .revant-wallet-page .revant-wallet-v2 > section > :first-child { grid-column: 1 / -1 !important; }
+}
+@media (max-width: 680px) {
+  .revant-wallet-page .revant-wallet-v2 { width: 100% !important; padding: 18px 16px 120px !important; }
+  .revant-wallet-page .revant-wallet-v2 > section { grid-template-columns: minmax(0, 1fr); gap: 13px; }
+  .revant-wallet-page .revant-wallet-v2 > section > * { grid-column: 1 !important; }
+  .revant-wallet-page .revant-wallet-v2 > section > div:first-child { min-height: 190px; padding: 22px !important; }
+}
+
+@media (min-width: 1100px) {
+  .revant-wallet-page section[aria-labelledby="buyer-wallet-title"] > :nth-child(4),
+  .revant-wallet-page section[aria-labelledby="buyer-wallet-title"] > :nth-child(5) {
+    grid-column: 3 !important;
+  }
+  .revant-wallet-page section[aria-labelledby="seller-wallet-title"] > :nth-child(4),
+  .revant-wallet-page section[aria-labelledby="seller-wallet-title"] > :nth-child(5) {
+    grid-column: 1 / 3 !important;
+  }
+}
+
+@media (min-width: 1100px) {
+  .revant-wallet-page section[aria-labelledby="buyer-wallet-title"] > :first-child { grid-column: 1 / 3 !important; grid-row: 1; }
+  .revant-wallet-page section[aria-labelledby="buyer-wallet-title"] > :nth-child(2) { grid-column: 3 !important; grid-row: 2; }
+  .revant-wallet-page section[aria-labelledby="buyer-wallet-title"] > :nth-child(3) { grid-column: 1 / 3 !important; grid-row: 2; }
+  .revant-wallet-page section[aria-labelledby="buyer-wallet-title"] > :nth-child(4) { grid-column: 3 !important; grid-row: 1; }
+  .revant-wallet-page section[aria-labelledby="buyer-wallet-title"] > :nth-child(5) { grid-column: 3 !important; grid-row: 3; }
+}
