@@ -8,7 +8,7 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-
 const ALLOWED = new Set([
   "users.view", "users.manage", "products.view", "products.manage",
   "shops.view", "shops.manage", "catalog.manage", "support.manage",
-  "whatsapp.manage", "marketing.manage",
+  "marketing.manage",
 ]);
 
 function readPermissionKeys(formData: FormData): string[] {
