@@ -7,6 +7,7 @@ import "./revant-editorial-extended.css";
 import "./revant-editorial-experience.css";
 import "./revant-reference-theme.css";
 import "./super-admin-theme.css";
+import "./revant-violet-wallet.css";
 import Footer from "@/components/layout/Footer";
 import GlobalDismissibleDetails from "@/components/layout/GlobalDismissibleDetails";
 import FloatingBackButton from "@/components/layout/FloatingBackButton";
@@ -29,14 +30,7 @@ export const metadata: Metadata = {
 
 export async function generateViewport(): Promise<Viewport> {
   const mode = await getDisplayMode();
-  const themeColor = mode === "dark"
-    ? "#080808"
-    : mode === "light"
-      ? "#F46A18"
-      : [
-          { media: "(prefers-color-scheme: light)", color: "#F46A18" },
-          { media: "(prefers-color-scheme: dark)", color: "#080808" },
-        ];
+  const themeColor = "#050508";
   return {
     width: "device-width",
     initialScale: 1,
