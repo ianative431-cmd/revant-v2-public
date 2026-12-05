@@ -15,10 +15,11 @@ export default function AdminConnexionPage() {
         <div className="mb-8 text-center">
           <p className="text-xs font-semibold uppercase tracking-[.22em] text-white/45">Revant · Accès privé</p>
           <h1 className="mt-3 text-2xl font-semibold">Accès administratif</h1>
-          <p className="mt-2 text-sm text-white/55">Super Admin et administrateurs autorisés · connexion par nom et clé.</p>
+          <p className="mt-2 text-sm text-white/55">Administrateurs et collaborateurs autorisés · accès réservé.</p>
         </div>
 
         <form action={action} className="space-y-4 rounded-3xl border p-6">
+          <input type="hidden" name="accessScope" value="admin" />
           <div>
             <label htmlFor="admin-username" className="mb-2 block text-sm text-white/75">Nom d’accès</label>
             <input
@@ -59,14 +60,7 @@ export default function AdminConnexionPage() {
         </form>
 
         <p className="mt-5 text-center text-sm text-white/50">
-          <Link href="/admin-connexion/initialiser" className="underline underline-offset-4">
-            Première configuration du Super Admin
-          </Link>
-        </p>
-        <p className="mt-3 text-center text-sm text-white/50">
-          <Link href="/admin-connexion/reinitialiser-cle" className="underline underline-offset-4">
-            Réinitialiser ma clé avec un jeton privé
-          </Link>
+          Vous êtes Super Admin ? <Link href="/super-admin-connexion" className="underline underline-offset-4">Accéder à l’espace Super Admin</Link>
         </p>
         <p className="mt-4 text-center text-sm text-white/45">
           <Link href="/" className="underline underline-offset-4">Retour à Revant</Link>
