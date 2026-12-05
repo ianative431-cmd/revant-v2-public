@@ -1,9 +1,15 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { getCurrentUser } from "@/server/auth/session";
 import AcceptAdminTeamInviteButton from "./AcceptAdminTeamInviteButton";
 import { ShieldCheck, MailCheck, LockKeyhole } from "lucide-react";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = {
+  title: "Invitation à rejoindre une équipe Revant",
+  robots: { index: false, follow: false },
+  referrer: "no-referrer",
+};
 
 type PageProps = { searchParams: Promise<{ token?: string }> };
 const TOKEN_RE = /^[a-f0-9]{64}$/i;
