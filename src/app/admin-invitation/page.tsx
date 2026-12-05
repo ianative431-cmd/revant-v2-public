@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getCurrentUser } from "@/server/auth/session";
-import { acceptAdminTeamInviteAction } from "@/app/admin/mon-equipe/actions";
+import AcceptAdminTeamInviteButton from "./AcceptAdminTeamInviteButton";
 import { ShieldCheck, MailCheck, LockKeyhole } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -31,6 +31,6 @@ export default async function AcceptAdminTeamInvitePage({ searchParams }: PagePr
     <h1 className="text-lg font-bold">Accepter l’invitation Admin</h1>
     <p className="text-sm leading-relaxed text-[#667085]">Tu es connecté avec <strong className="text-[#344054]">{user.email ?? "ton compte Revant"}</strong>. L’accès sera activé uniquement si cette adresse correspond à celle de l’invitation et si elle est vérifiée.</p>
     <div className="flex items-start gap-2 rounded-lg bg-[#F4F5F7] p-3 text-[11px] leading-relaxed text-[#475467]"><LockKeyhole size={15} className="mt-0.5 shrink-0"/>Tu conserveras ton propre compte, ton mot de passe et ta session. Tu ne recevras aucun accès Super Admin ni permission financière.</div>
-    <form action={acceptAdminTeamInviteAction} className="space-y-3"><input type="hidden" name="token" value={token}/><button type="submit" className="sa-primary-button w-full rounded-lg px-4 py-3 text-xs font-bold">Accepter et rejoindre l’équipe</button></form>
+    <AcceptAdminTeamInviteButton token={token}/>
   </section></main>;
 }
