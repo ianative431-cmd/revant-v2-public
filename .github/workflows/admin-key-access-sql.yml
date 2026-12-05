@@ -2,9 +2,9 @@ name: Validate Admin key access and withdrawal lock
 on:
   pull_request:
     paths:
-      - "supabase/migrations/20261203171429_super_admin_manage_admin_roles.sql"
-      - "supabase/migrations/20261203190000_admin_individual_permission_overrides.sql"
-      - "supabase/migrations/20261204210700_admin_key_access_and_withdrawal_lock.sql"
+      - "supabase/migrations/20261204215115_super_admin_manage_admin_roles.sql"
+      - "supabase/migrations/20261204215136_admin_individual_permission_overrides.sql"
+      - "supabase/migrations/20261204215141_admin_key_access_and_withdrawal_lock.sql"
       - "supabase/ci/admin-key-access-*.sql"
       - ".github/workflows/admin-key-access-sql.yml"
   workflow_dispatch:
@@ -40,15 +40,15 @@ jobs:
       - name: Apply Admin role migration
         env:
           PGPASSWORD: ci-only-password
-        run: psql -v ON_ERROR_STOP=1 -h localhost -U postgres -d revant_admin_access_test -f supabase/migrations/20261203171429_super_admin_manage_admin_roles.sql
+        run: psql -v ON_ERROR_STOP=1 -h localhost -U postgres -d revant_admin_access_test -f supabase/migrations/20261204215115_super_admin_manage_admin_roles.sql
       - name: Apply individual permission override migration
         env:
           PGPASSWORD: ci-only-password
-        run: psql -v ON_ERROR_STOP=1 -h localhost -U postgres -d revant_admin_access_test -f supabase/migrations/20261203190000_admin_individual_permission_overrides.sql
+        run: psql -v ON_ERROR_STOP=1 -h localhost -U postgres -d revant_admin_access_test -f supabase/migrations/20261204215136_admin_individual_permission_overrides.sql
       - name: Apply Admin key and payout lock migration
         env:
           PGPASSWORD: ci-only-password
-        run: psql -v ON_ERROR_STOP=1 -h localhost -U postgres -d revant_admin_access_test -f supabase/migrations/20261204210700_admin_key_access_and_withdrawal_lock.sql
+        run: psql -v ON_ERROR_STOP=1 -h localhost -U postgres -d revant_admin_access_test -f supabase/migrations/20261204215141_admin_key_access_and_withdrawal_lock.sql
       - name: Run Admin key and payout lock tests
         env:
           PGPASSWORD: ci-only-password
