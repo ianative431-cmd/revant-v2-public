@@ -442,3 +442,10 @@ html[data-theme-mode="system"] select option {
 }
 
 }
+
+/* The site footer remains available in browsers, including mobile browsers. */
+html[data-revant-native] .revant-website-footer,
+.revant-website-footer[data-app-surface] { display: none !important; }
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  .revant-website-footer { display: none !important; }
+}
