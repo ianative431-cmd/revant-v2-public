@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
-import { signInSuperAdmin, type AdminLoginState } from "./actions";
+import { signInSuperAdmin, type AdminLoginState } from "../admin-connexion/actions";
 
 const initial: AdminLoginState = { error: null };
 
