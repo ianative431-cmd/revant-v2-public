@@ -30,7 +30,8 @@ async function registerOrCheckDevice(userId:string,deviceName:string){
 
 export async function signInSuperAdmin(_prev:AdminLoginState,formData:FormData):Promise<AdminLoginState>{
   const username=String(formData.get("username")??"").trim(),key=String(formData.get("accessKey")??"");
-  if(!validName(username)||!/^[a-f0-9]{64}$/i.test(key))return {error:genericLoginError};
+  const accessScope=String(formData.get("accessScope")??"");
+  if(!["admin","super_admin"].includes(accessScope)||!validName(username)||!/^[a-f0-9]{64}$/i.test(key))return {error:genericLoginError};
   const normalizedUsername=normalizeAdminName(username),ip=await getClientIdentifier();
   const checks=[checkRateLimit("admin-access-login:"+normalizedUsername,5,900)];
   if(ip!=="unknown")checks.push(checkRateLimit("admin-access-login:ip:"+ip,10,900));
@@ -41,7 +42,9 @@ export async function signInSuperAdmin(_prev:AdminLoginState,formData:FormData):
   type AccessQuery={eq:(column:string,value:unknown)=>AccessQuery;limit:(count:number)=>PromiseLike<{data:AccessRow[]|null;error:{message:string}|null}>};
   type AccessDb={from:(table:string)=>{select:(columns:string)=>AccessQuery;insert:(values:Record<string,unknown>)=>PromiseLike<{error:{message:string}|null}>}};
   const accessDb=db as unknown as AccessDb;
-  const {data:superIdentities,error:superIdentityError}=await db.from("super_admin_identities").select("user_id,access_key_salt,access_key_digest").eq("first_name_normalized",normalizedUsername).eq("last_name_normalized",normalizeAdminName("Super Admin")).limit(2);
+  const {data:superIdentities,error:superIdentityError}=accessScope==="super_admin"
+    ? await db.from("super_admin_identities").select("user_id,access_key_salt,access_key_digest").eq("first_name_normalized",normalizedUsername).eq("last_name_normalized",normalizeAdminName("Super Admin")).limit(2)
+    : {data:[],error:null};
   if(superIdentityError)return {error:genericLoginError};
   if(superIdentities?.length){
     const identity=superIdentities[0];
@@ -53,6 +56,7 @@ export async function signInSuperAdmin(_prev:AdminLoginState,formData:FormData):
     redirect("/admin");
   }
 
+  if(accessScope==="super_admin")return {error:genericLoginError};
   const {data:memberIdentities,error:memberIdentityError}=await accessDb.from("admin_access_identities").select("id,user_id,access_key_salt,access_key_digest").eq("username_normalized",normalizedUsername).eq("active",true).limit(2);
   if(memberIdentityError||!memberIdentities?.length)return {error:genericLoginError};
   const memberIdentity=memberIdentities[0];
