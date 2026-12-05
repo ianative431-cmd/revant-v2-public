@@ -88,7 +88,7 @@ export async function createAdminTeamInviteAction(emailValue: string, permission
   }
 
   revalidatePath("/admin/mon-equipe");
-  return { inviteUrl: new URL("/admin/accepter-invitation?token=" + token, origin).toString() };
+  return { inviteUrl: new URL("/admin-invitation?token=" + token, origin).toString() };
 }
 
 export async function revokeAdminTeamInviteAction(formData: FormData) {
