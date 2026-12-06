@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { nativeOAuthFlow } from "@/lib/native-oauth-flow.mjs";
 
 const CALLBACK_SCHEME = "ne.revant.marketplace:";
 function safeDestination(value: string | null): "/compte" | "/compte/boutique" {
@@ -45,6 +46,9 @@ export default function NativeOAuthCallbackHandler() {
         return;
       }
 
+      // getLaunchUrl can return an already consumed launch URL after navigation.
+      // Never exchange it again or send an authenticated user to an error page.
+      if (!nativeOAuthFlow.claim()) return;
       handledUrls.current.add(rawUrl);
       const destination = safeDestination(callback.searchParams.get("next"));
       const error = callback.searchParams.get("error");
@@ -84,6 +88,10 @@ export default function NativeOAuthCallbackHandler() {
         void handleCallback(url);
       });
 
+      if (disposed) {
+        await appUrlListener.remove();
+        return;
+      }
       const launch = await App.getLaunchUrl();
       if (launch?.url) {
         void handleCallback(launch.url);
