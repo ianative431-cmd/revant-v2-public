@@ -84,6 +84,16 @@ function EmailSignupForm() {
   const [state, formAction, pending] = useActionState(signUpWithEmail, { error: null });
   const [showPassword, setShowPassword] = useState(false);
 
+  if (state.success) {
+    return (
+      <div className="flex flex-col gap-3 text-sm" role="status">
+        <p>Si ton inscription est éligible, un e-mail de confirmation a été envoyé. Vérifie ta boîte de réception et les courriers indésirables.</p>
+        <p className="text-[var(--brand-muted)]">Après avoir confirmé ton adresse, reviens dans Revant et connecte-toi avec ton e-mail et ton mot de passe.</p>
+        <Link href="/connexion" className="bg-brand-accent text-white rounded-full py-3 text-center font-medium">Se connecter</Link>
+      </div>
+    );
+  }
+
   return (
     <form action={formAction} className="flex flex-col gap-3">
       <input
@@ -139,14 +149,19 @@ function PhoneSignupForm() {
   async function handleSend(formData: FormData) {
     setSending(true);
     setSendError(null);
-    const result = await sendPhoneOtp({ error: null }, formData);
-    setSending(false);
-    if (result.error) {
-      setSendError(result.error);
-      return;
+    try {
+      const result = await sendPhoneOtp({ error: null }, formData);
+      if (result.error) {
+        setSendError(result.error);
+        return;
+      }
+      setPhone(String(formData.get("phone") ?? "").trim());
+      setOtpSent(true);
+    } catch {
+      setSendError("Impossible d’envoyer le code. Réessaie plus tard.");
+    } finally {
+      setSending(false);
     }
-    setPhone(String(formData.get("phone") ?? ""));
-    setOtpSent(true);
   }
 
   if (!otpSent) {
@@ -181,6 +196,7 @@ function PhoneSignupForm() {
         name="code"
         type="text"
         inputMode="numeric"
+        autoComplete="one-time-code"
         required
         maxLength={8}
         placeholder="Code reçu par SMS"

@@ -113,14 +113,19 @@ function PhoneLoginForm() {
   async function handleSend(formData: FormData) {
     setSending(true);
     setSendError(null);
-    const result = await sendPhoneOtp({ error: null }, formData);
-    setSending(false);
-    if (result.error) {
-      setSendError(result.error);
-      return;
+    try {
+      const result = await sendPhoneOtp({ error: null }, formData);
+      if (result.error) {
+        setSendError(result.error);
+        return;
+      }
+      setPhone(String(formData.get("phone") ?? "").trim());
+      setOtpSent(true);
+    } catch {
+      setSendError("Impossible d’envoyer le code. Réessaie plus tard.");
+    } finally {
+      setSending(false);
     }
-    setPhone(String(formData.get("phone") ?? ""));
-    setOtpSent(true);
   }
 
   if (!otpSent) {
@@ -153,6 +158,7 @@ function PhoneLoginForm() {
         name="code"
         type="text"
         inputMode="numeric"
+        autoComplete="one-time-code"
         required
         maxLength={8}
         placeholder="Code reçu par SMS"

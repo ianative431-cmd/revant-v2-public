@@ -82,10 +82,14 @@ export async function signUpWithEmail(
   if (consentResult.error) return { error: consentResult.error };
 
   const supabase = await createSupabaseServerClient();
-  const { error } = await supabase.auth.signUp({
+  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://revant-v2-ui-premium.onrender.com").replace(/\/+$/, "");
+  const { data, error } = await supabase.auth.signUp({
     email,
     password,
-    options: { data: { legal_consent: consentResult.legal_consent } },
+    options: {
+      data: { legal_consent: consentResult.legal_consent },
+      emailRedirectTo: `${siteUrl}/auth/callback?next=%2Fcompte`,
+    },
   });
 
   if (error) {
@@ -94,6 +98,7 @@ export async function signUpWithEmail(
     return { error: "Impossible de créer le compte. Réessaie plus tard." };
   }
 
+  if (!data.session) return { error: null, success: true };
   redirect("/compte");
 }
 
@@ -134,6 +139,7 @@ export async function sendPhoneOtp(
 ): Promise<AuthActionState> {
   const phone = String(formData.get("phone") ?? "").trim();
   const mode = String(formData.get("mode") ?? "connexion");
+  if (mode !== "connexion" && mode !== "inscription") return { error: "Mode de connexion invalide." };
 
   if (!isValidNigerPhone(phone)) {
     return { error: "Numéro invalide. Format attendu : +227XXXXXXXX." };
@@ -163,7 +169,10 @@ export async function sendPhoneOtp(
     return { error: null };
   }
 
-  const { error } = await supabase.auth.signInWithOtp({ phone });
+  const { error } = await supabase.auth.signInWithOtp({
+    phone,
+    options: { shouldCreateUser: false },
+  });
   if (error) {
     return { error: "Impossible d'envoyer le code. Réessaie plus tard." };
   }
