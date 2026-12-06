@@ -41,6 +41,7 @@ const nextConfig: NextConfig = {
 
   async redirects() {
     return [
+      { source: "/offline.html", destination: "/", permanent: false },
       {
         source: "/centre-juridique",
         destination: "/legal",
