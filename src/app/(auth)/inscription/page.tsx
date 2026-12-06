@@ -101,6 +101,7 @@ function EmailSignupForm() {
         type="email"
         required
         maxLength={254}
+        autoComplete="email"
         placeholder="E-mail"
         className="border border-[var(--brand-border)] bg-[var(--brand-bg)] text-brand-text rounded-xl px-4 py-3 text-sm"
       />
@@ -111,6 +112,7 @@ function EmailSignupForm() {
           required
           minLength={8}
           maxLength={128}
+          autoComplete="new-password"
           placeholder="Mot de passe (8 caractères min.)"
           className="w-full border border-[var(--brand-border)] bg-[var(--brand-bg)] text-brand-text rounded-xl px-4 py-3 pr-20 text-sm"
         />
@@ -124,6 +126,17 @@ function EmailSignupForm() {
           {showPassword ? "Masquer" : "Afficher"}
         </button>
       </div>
+      <input
+        name="confirmation"
+        type={showPassword ? "text" : "password"}
+        required
+        minLength={8}
+        maxLength={128}
+        autoComplete="new-password"
+        aria-label="Confirmer le mot de passe"
+        placeholder="Confirmer le mot de passe"
+        className="border border-[var(--brand-border)] bg-[var(--brand-bg)] text-brand-text rounded-xl px-4 py-3 text-sm"
+      />
       <LegalSummaryAndConsent />
       {state.error && <p className="text-red-600 text-sm">{state.error}</p>}
       <button
