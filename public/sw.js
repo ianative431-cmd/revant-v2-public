@@ -1,7 +1,6 @@
-const CACHE_NAME = "revant-shell-v10";
-const OFFLINE_URL = "/offline.html";
+const CACHE_NAME = "revant-shell-v11";
 const LAUNCH_VIDEO_URL = "/media/revant-launch.mp4";
-const SHELL_URLS = [OFFLINE_URL, LAUNCH_VIDEO_URL];
+const SHELL_URLS = [LAUNCH_VIDEO_URL];
 const CATALOGUE_CACHE_NAME = "revant-public-catalogue-v1";
 const CATALOGUE_KEY = "/__revant_public_catalogue__";
 const MAX_CATALOGUE_ITEMS = 12;
@@ -183,35 +182,9 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // The private inbox response is never cached. Only the static offline shell is returned.
-  if (url.pathname === "/compte/notifications" && request.mode === "navigate") {
-    event.respondWith(fetch(request).catch(async () => {
-      const offlinePage = await caches.match(OFFLINE_URL);
-      return offlinePage || new Response("Revant hors connexion", { headers: { "Content-Type": "text/plain; charset=utf-8" } });
-    }));
-    return;
-  }
-  // Never cache personalized, authenticated, administrative, or API responses.
-  if (
-    url.pathname.startsWith("/admin") ||
-    url.pathname.startsWith("/api") ||
-    url.pathname.startsWith("/compte") ||
-    url.pathname.startsWith("/connexion") ||
-    url.pathname.startsWith("/inscription")
-  ) return;
+  // All other requests, including every navigation, use the browser network.
+  // Never replace a failed navigation with the retired marketplace offline page.
 
-  // Keep the live site fresh; show the small, self-contained shell on network failure.
-  if (request.mode === "navigate") {
-    event.respondWith(
-      fetch(request).catch(async () => {
-        const offlinePage = await caches.match(OFFLINE_URL);
-        return offlinePage || new Response(
-          "<!doctype html><html lang=\"fr\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Revant hors connexion</title><body style=\"font:16px system-ui;padding:32px;color:#111\"><h1>Revant</h1><p>Connexion indisponible. Réessaie lorsque le réseau sera revenu.</p></body></html>",
-          { headers: { "Content-Type": "text/html; charset=utf-8" } }
-        );
-      })
-    );
-  }
 });
 
 function safeNotificationTarget(value) {
