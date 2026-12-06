@@ -44,7 +44,10 @@ export default function InscriptionPage() {
       <p className="text-sm text-[var(--brand-muted)] mb-4">
         Rejoins Revant — seconde vie, nouvelle valeur.
       </p>
-      <GoogleSignInButton nextPath="/compte" />
+      <div className="flex flex-col gap-2">
+        <GoogleSignInButton nextPath="/compte" />
+        {process.env.NEXT_PUBLIC_APPLE_AUTH_ENABLED === "true" && <GoogleSignInButton provider="apple" nextPath="/compte" />}
+      </div>
       <p className="my-4 text-center text-xs text-[var(--brand-muted)]">ou inscris-toi avec</p>
 
       <div className="flex gap-2 mb-6">
@@ -115,10 +118,11 @@ function EmailSignupForm() {
         </button>
       </div>
       <LegalSummaryAndConsent />
-      {state.error && <p className="text-red-600 text-sm">{state.error}</p>}
+      {state.error && <p role="alert" className="text-red-600 text-sm">{state.error}</p>}
+      {state.success && <p role="status" className="text-sm text-brand-text">Vérifie ta boîte e-mail et tes courriers indésirables : ouvre le lien de confirmation pour terminer ton inscription.</p>}
       <button
         type="submit"
-        disabled={pending}
+        disabled={pending || state.success}
         className="bg-brand-accent text-white rounded-full py-3 text-sm font-medium disabled:opacity-50"
       >
         {pending ? "Création..." : "Créer mon compte"}
