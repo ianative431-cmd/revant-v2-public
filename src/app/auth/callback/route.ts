@@ -8,36 +8,39 @@ const ALLOWED_DESTINATIONS = new Set([
   "/admin-connexion/initialiser", "/admin-connexion/recuperer-cle",
 ]);
 
-function redirectNoStore(url: URL) {
-  const response = NextResponse.redirect(url);
-  response.headers.set("Cache-Control", "private, no-store");
-  return response;
+// Keep the browser on its original public origin behind Render's reverse proxy.
+// request.url can contain the internal bind address 0.0.0.0:10000.
+function redirectNoStore(path: string) {
+  return new NextResponse(null, {
+    status: 303,
+    headers: { Location: path, "Cache-Control": "private, no-store" },
+  });
+}
+
+function authErrorPath(reason: string, code?: string) {
+  const params = new URLSearchParams({ flow: "seller", reason });
+  if (code) params.set("code", code);
+  return `/auth/erreur?${params.toString()}`;
 }
 
 export async function GET(request: Request) {
   const requestUrl = new URL(request.url);
-  const appOrigin = requestUrl.origin;
   const code = requestUrl.searchParams.get("code");
   const nativeFlow = requestUrl.searchParams.get("native") === "1";
   const requestedNext = requestUrl.searchParams.get("next") ?? "/compte";
   const next = ALLOWED_DESTINATIONS.has(requestedNext) ? requestedNext : "/compte";
-  const errorUrl = new URL("/auth/erreur", appOrigin);
-  errorUrl.searchParams.set("flow", "seller");
   const supabase = await createSupabaseServerClient();
 
   if (!nativeFlow) {
     if (!code) {
-      errorUrl.searchParams.set("reason", "callback");
-      return redirectNoStore(errorUrl);
+      return redirectNoStore(authErrorPath("callback"));
     }
     const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(code);
     if (exchangeError) {
       console.error("[auth-callback] exchangeCodeForSession failed", {
         code: exchangeError.code, status: exchangeError.status, message: exchangeError.message,
       });
-      errorUrl.searchParams.set("reason", "exchange");
-      if (exchangeError.code) errorUrl.searchParams.set("code", exchangeError.code);
-      return redirectNoStore(errorUrl);
+      return redirectNoStore(authErrorPath("exchange", exchangeError.code));
     }
   }
 
@@ -46,9 +49,8 @@ export async function GET(request: Request) {
     if (userError || !user) {
       console.error("[auth-callback] session missing after OAuth exchange", userError?.message);
       await supabase.auth.signOut();
-      errorUrl.searchParams.set("reason", "session");
-      return redirectNoStore(errorUrl);
+      return redirectNoStore(authErrorPath("session"));
     }
   }
-  return redirectNoStore(new URL(next, appOrigin));
+  return redirectNoStore(next);
 }
