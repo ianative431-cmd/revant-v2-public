@@ -62,12 +62,17 @@ export async function signUpWithEmail(
 ): Promise<AuthActionState> {
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
+  const confirmation = String(formData.get("confirmation") ?? "");
 
   if (!isValidEmail(email)) {
     return { error: "Adresse e-mail invalide." };
   }
   if (!isValidPassword(password)) {
     return { error: "Le mot de passe doit contenir au moins 8 caractères." };
+  }
+
+  if (password !== confirmation) {
+    return { error: "Les deux mots de passe ne correspondent pas." };
   }
 
   const ip = await getClientIdentifier();

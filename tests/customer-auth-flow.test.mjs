@@ -39,7 +39,7 @@ function form(fields) {
   return data;
 }
 const previous = { error: null };
-const signup = () => form({ email: "test@example.com", password: "test-password", acceptCgu: "on", acceptConfidentialite: "on" });
+const signup = () => form({ email: "test@example.com", password: "test-password", confirmation: "test-password", acceptCgu: "on", acceptConfidentialite: "on" });
 
 test("signup without session requests confirmation rather than redirecting to account", async () => {
   const { actions, calls } = fixture();
@@ -73,4 +73,15 @@ test("unknown phone mode sends no SMS", async () => {
   const result = await actions.sendPhoneOtp(previous, form({ phone: "+22790000000", mode: "invalid" }));
   assert.ok(result.error);
   assert.equal(calls.length, 0);
+});
+
+test("email signup rejects mismatched or missing password confirmation before calling Auth", async () => {
+  for (const confirmation of ["different-password", ""]) {
+    const { actions, calls } = fixture();
+    const data = signup();
+    data.set("confirmation", confirmation);
+    const result = await actions.signUpWithEmail(previous, data);
+    assert.ok(result.error);
+    assert.equal(calls.length, 0);
+  }
 });
