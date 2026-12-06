@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { nativeOAuthFlow } from "@/lib/native-oauth-flow.mjs";
 
 type Props = {
   nextPath?: "/compte" | "/compte/boutique";
@@ -55,8 +56,10 @@ export default function GoogleSignInButton({ nextPath = "/compte", variant = "li
         }
 
         try {
+          nativeOAuthFlow.begin();
           await Browser.open({ url: data.url });
         } catch {
+          nativeOAuthFlow.clear();
           await browserFinished?.remove();
           setError("Le navigateur sécurisé de connexion n'est pas disponible. Mets à jour l'application Revant.");
           setPending(false);
