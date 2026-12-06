@@ -19,7 +19,10 @@ export default function ConnexionPage() {
       </Link>
       <h1 className="text-xl font-bold mb-1">Connexion</h1>
       <p className="text-sm text-[var(--brand-muted)] mb-4">Accède à ton compte Revant.</p>
-      <GoogleSignInButton nextPath="/compte" />
+      <div className="flex flex-col gap-2">
+        <GoogleSignInButton nextPath="/compte" />
+        {process.env.NEXT_PUBLIC_APPLE_AUTH_ENABLED === "true" && <GoogleSignInButton provider="apple" nextPath="/compte" />}
+      </div>
       <p className="my-4 text-center text-xs text-[var(--brand-muted)]">ou continue avec</p>
 
       <div className="flex gap-2 mb-6">
