@@ -53,6 +53,7 @@ const SUPER_ADMIN_GROUPS:Array<{label:string;priority?:boolean;items:SuperAdminL
   {label:"Messages",href:"/admin/messages",icon:MessageCircle}
  ]},
  {label:"Administration",items:[
+  {label:"Centre de ressources",href:"/admin/ressources",icon:FolderTree},
   {label:"Sécurité",href:"/admin/securite",icon:ShieldCheck},
   {label:"Demandes de suppression",href:"/admin/demandes-suppression",icon:UserCheck},
   {label:"Configuration",href:"/admin/parametres",icon:Settings}
