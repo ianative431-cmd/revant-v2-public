@@ -1,11 +1,6 @@
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getCurrentUser } from "@/server/auth/session";
 import FloatingNavigation from "./FloatingNavigation";
-export default async function SiteHeader({hideSearch=false}:{hideSearch?:boolean}){
- let allowAdd=false;
- try{
-  const supabase=await createSupabaseServerClient();
-  const {data:{user}}=await supabase.auth.getUser();
-  if(user){allowAdd=true;}
- }catch{allowAdd=false;}
- return <FloatingNavigation hideSearch={hideSearch} allowAdd={allowAdd}/>;
+export default async function SiteHeader({ hideSearch = false }: { hideSearch?: boolean }) {
+  const user = await getCurrentUser();
+  return <FloatingNavigation hideSearch={hideSearch} allowAdd={Boolean(user)} />;
 }

@@ -1,4 +1,5 @@
 import "server-only";
+import { postToApple } from "@/server/notifications/apns-http2";
 
 import { createSign } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
@@ -85,39 +86,43 @@ export async function sendApplePushAlertToUser(
   title: string,
   body: string,
   data: Record<string, string> = {},
-  preferenceKey?: string
-): Promise<void> {
+  preferenceKey?: string,
+  collapseId = data.notificationId
+) {
   try {
     const [admin, providerToken] = await Promise.all([
       createAppleAdminClient(),
       Promise.resolve(createAPNsProviderToken()),
     ]);
-    if (!admin || !providerToken) return;
+    if (!admin || !providerToken) return { configured: false };
 
-    const { data: preferences } = await admin
+    const { data: preferences,error: prefError } = await admin
       .from("user_notification_preferences")
-      .select(`${preferenceKey ?? category},sound_enabled`)
+      .select(`${preferenceKey ?? category},sound_enabled,web_push_enabled`)
       .eq("user_id", userId)
       .maybeSingle();
     const preferenceRecord = preferences as Record<string, boolean> | null;
     const enabled = preferenceRecord?.[preferenceKey ?? category] ?? DEFAULT_PREFERENCES[category];
-    if (!enabled) return;
+    if (prefError) return {error:"preferences"};
+    if (!enabled || preferenceRecord?.web_push_enabled === false) return {skipped:true};
 
     const { data: devices, error } = await admin
       .from("user_push_tokens")
       .select("token")
       .eq("user_id", userId);
-    if (error || !devices?.length) return;
+    if (error) return {error:"devices"};
+    if (!devices?.length) return {configured:true,accepted:0,failed:0};
 
     const bundleId = process.env.APNS_BUNDLE_ID || "ne.revant.marketplace";
-    await Promise.all(devices.map(async (device: { token: string }) => {
+    const results = await Promise.allSettled(devices.map(async (device: { token: string }) => {
       if (!/^[a-f0-9]{64}$/i.test(device.token)) return;
-      const response = await fetch(`${apnsHost()}/3/device/${device.token}`, {
+      const response = await postToApple(`${apnsHost()}/3/device/${device.token}`, {
         method: "POST",
         headers: {
           authorization: `bearer ${providerToken}`,
           "apns-topic": bundleId,
           "apns-push-type": "alert",
+          ...(collapseId ? {"apns-collapse-id":collapseId.slice(0,64)} : {}),
           "apns-priority": "10",
           "content-type": "application/json",
         },
@@ -129,11 +134,15 @@ export async function sendApplePushAlertToUser(
         signal: AbortSignal.timeout(4000),
       });
       if (response.status === 410) {
-        await admin.from("user_push_tokens").delete().eq("token", device.token);
+        await admin.from("user_push_tokens").delete().eq("user_id",userId).eq("token", device.token);
       }
+      return response.ok;
     }));
+    const accepted = results.filter(result => result.status === "fulfilled" && result.value).length;
+    return {configured:true,accepted,failed:results.length-accepted};
   } catch (error) {
     console.error("Revant APNs alert failed", error instanceof Error ? error.message : "unknown error");
+    return {error:"apns"};
   }
 }
 
@@ -277,7 +286,7 @@ export async function sendAppleLiveActivityUpdateForDelivery(
 
     await Promise.all(activityTokens.map(async (row: ActivityTokenRow) => {
       if (!/^[a-f0-9]{64}$/i.test(row.token)) return;
-      const response = await fetch(`${apnsHost()}/3/device/${row.token}`, {
+      const response = await postToApple(`${apnsHost()}/3/device/${row.token}`, {
         method: "POST",
         headers: {
           authorization: `bearer ${providerToken}`,

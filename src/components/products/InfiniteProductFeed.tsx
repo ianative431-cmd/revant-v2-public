@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import ProductCard from "@/components/products/ProductCard";
 import type { Product } from "@/types/product";
-import { safeProductImageUrl } from "@/lib/product-image";
+
 
 type FeedResponse = { products: Product[]; hasMore: boolean };
 
@@ -29,47 +29,6 @@ export default function InfiniteProductFeed({
   const sentinel = useRef<HTMLDivElement | null>(null);
   const loadingRef = useRef(false);
   const excludeKey = excludeIds.join(",");
-
-  useEffect(() => {
-    if (category || search || excludeKey || initialProducts.length === 0 || !("serviceWorker" in navigator)) return;
-    let cancelled = false;
-    const seedCatalogue = async () => {
-      try {
-        const registration = await navigator.serviceWorker.ready;
-        if (cancelled) return;
-        const worker = registration.active ?? navigator.serviceWorker.controller;
-        if (!worker) return;
-        let storageOrigin = "";
-        try {
-          const configuredStorage = process.env.NEXT_PUBLIC_SUPABASE_URL;
-          if (configuredStorage) storageOrigin = new URL(configuredStorage).origin;
-        } catch {
-          storageOrigin = "";
-        }
-        const publicProducts = initialProducts.slice(0, 12).map((product) => ({
-          id: product.id,
-          name: product.name,
-          price: product.base_price,
-          currency: product.currency,
-          stock: product.stock_quantity,
-          category: product.categoryName ?? "",
-          image: safeProductImageUrl(product.images[0]) ?? "",
-        }));
-        worker.postMessage({
-          type: "REVANT_CACHE_PUBLIC_CATALOGUE",
-          savedAt: Date.now(),
-          storageOrigin,
-          products: publicProducts,
-        });
-      } catch {
-        // Offline caching is an enhancement; it must never interrupt the live feed.
-      }
-    };
-    void seedCatalogue();
-    return () => {
-      cancelled = true;
-    };
-  }, [category, excludeKey, initialProducts, search]);
 
   const loadMore = useCallback(async () => {
     if (loadingRef.current || !hasMore) return;
@@ -124,10 +83,10 @@ export default function InfiniteProductFeed({
         {products.map((product) => <ProductCard key={product.id} product={product} hideCategory={hideCategory} />)}
       </div>
       <div ref={sentinel} aria-live="polite" className="flex min-h-16 items-center justify-center py-5">
-        {loading && <p className="text-xs text-neutral-500">Chargement des produits suivants…</p>}
-        {!hasMore && products.length > 0 && <p className="text-xs text-neutral-500">Tu as vu tous les produits disponibles pour le moment.</p>}
+        {loading && <p className="text-xs text-brand-muted">Chargement des produits suivants…</p>}
+        {!hasMore && products.length > 0 && <p className="text-xs text-brand-muted">Tu as vu tous les produits disponibles pour le moment.</p>}
         {error && (
-          <button type="button" onClick={() => void loadMore()} className="rounded-full border border-neutral-300 bg-white px-4 py-2 text-xs font-semibold">
+          <button type="button" onClick={() => void loadMore()} className="rounded-full border border-brand-border bg-brand-surface px-4 py-2 text-xs font-semibold">
             Réessayer le chargement
           </button>
         )}

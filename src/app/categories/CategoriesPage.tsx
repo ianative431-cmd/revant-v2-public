@@ -1,8 +1,9 @@
 import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import SiteHeader from "@/components/layout/SiteHeader";
 import BottomNav from "@/components/layout/BottomNav";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { getActiveCategories } from "@/server/catalog/categories";
+import { categoryDirectory } from "@/server/catalog/categories";
 import { getCategoryCoverImage } from "@/content/products/category-cover-images";
 
 export const dynamic = "force-dynamic";
@@ -24,35 +25,24 @@ const categoryDescriptions: Record<string, string> = {
 };
 
 export default async function CategoriesPage() {
-  let categories: Awaited<ReturnType<typeof getActiveCategories>> = [];
+  let categories: Awaited<ReturnType<typeof categoryDirectory>> = [];
   let categoriesUnavailable = false;
   try {
-    categories = await getActiveCategories(await createSupabaseServerClient());
+    categories = await categoryDirectory(await createSupabaseServerClient());
   } catch {
     categories = [];
     categoriesUnavailable = true;
   }
 
-  const categoriesBySlug = new Map(categories.map((item) => [item.slug, item]));
-  const items = [
-    ...virtualCategories.map((item) => {
-      const stored = categoriesBySlug.get(item.slug);
-      return {
+  const items = categoriesUnavailable
+    ? virtualCategories.map((item) => ({ ...item, count: null }))
+    : categories.map((item) => ({
         ...item,
-        description: stored?.description ?? item.description,
-        image_url: stored?.image_url ?? null,
-      };
-    }),
-    ...categories
-      .filter((item) => !["mode", "parfums"].includes(item.slug))
-      .map((item) => ({
-        slug: item.slug,
-        name: item.name,
-        description: item.description?.trim() || categoryDescriptions[item.slug] || "Parcourez les produits proposés par les boutiques Revant.",
-        image_url: item.image_url,
-      })),
-  ];
-
+        description:
+          item.description?.trim() ||
+          categoryDescriptions[item.slug] ||
+          "Découvre les articles des boutiques Revant.",
+      }));
   return (
     <div className="revant-category-page min-h-screen bg-brand-bg pb-28 text-brand-text">
       <SiteHeader />
@@ -66,44 +56,29 @@ export default async function CategoriesPage() {
             Accueil
           </Link>
 
-          <section className="revant-category-hero relative mt-5 overflow-hidden rounded-[28px] border border-[var(--brand-border)] bg-[var(--brand-surface)] px-5 py-7 shadow-sm sm:px-8 sm:py-9">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -right-16 -top-24 h-64 w-64 rounded-full bg-brand-accent/10 blur-3xl"
-            />
-            <div className="relative max-w-2xl">
-              <span className="inline-flex items-center gap-2 rounded-full border border-[var(--brand-border)] bg-brand-bg px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.18em] text-brand-accent sm:text-xs">
-                Explorer Revant
-              </span>
-              <h1 className="mt-4 text-3xl font-black tracking-tight sm:text-4xl">
-                Trouve ton univers.
-              </h1>
-              <p className="mt-3 max-w-xl text-sm leading-6 text-[var(--brand-muted)] sm:text-base">
-                Mode, parfums et bien plus : choisis une catégorie pour découvrir les produits proposés par les boutiques Revant.
-              </p>
-              <div className="mt-5 inline-flex items-center gap-2 text-xs font-semibold text-[var(--brand-muted)]">
-                <span className="h-2 w-2 rounded-full bg-brand-accent" />
-                {items.length} {items.length > 1 ? "catégories à explorer" : "catégorie à explorer"}
-              </div>
-            </div>
-          </section>
-
-          {categoriesUnavailable && <p role="status" className="mt-6 rounded-2xl border border-brand-border bg-brand-surface px-4 py-3 text-xs leading-relaxed text-brand-muted">La liste complète des catégories est temporairement indisponible. Les catégories principales restent accessibles.</p>}
-          <section className="mt-8 sm:mt-10" aria-labelledby="categories-list-title">
-            <div className="mb-4 flex items-end justify-between gap-3">
-              <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-brand-accent">
-                  Le catalogue
-                </p>
-                <h2 id="categories-list-title" className="mt-1 text-xl font-black tracking-tight sm:text-2xl">
-                  Explorer par catégorie
-                </h2>
-              </div>
-              <span className="hidden rounded-full border border-[var(--brand-border)] px-3 py-1.5 text-xs font-semibold text-[var(--brand-muted)] sm:inline-flex">
-                {items.length} disponibles
-              </span>
-            </div>
-
+          <header className="mb-6 mt-6">
+            <p className="text-[10px] font-bold uppercase tracking-[.18em] text-brand-accent">
+              Catalogue Revant
+            </p>
+            <h1 className="mt-1 text-3xl font-bold tracking-tight">Catégories</h1>
+            <p className="mt-2 text-sm text-brand-muted">
+              {!items.length
+                ? "Aucune catégorie disponible pour le moment."
+                : items.some((item) => item.count === null)
+                  ? "Choisis une catégorie pour découvrir les produits."
+                  : "Les catégories avec le plus d’articles apparaissent en premier."}
+            </p>
+          </header>
+          {categoriesUnavailable && (
+            <p
+              role="status"
+              className="mt-6 rounded-2xl border border-brand-border bg-brand-surface px-4 py-3 text-xs leading-relaxed text-brand-muted"
+            >
+              La liste complète des catégories est temporairement indisponible. Les catégories principales
+              restent accessibles.
+            </p>
+          )}
+          <section aria-label="Explorer par catégorie">
             <div className="revant-category-directory-grid grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
               {items.map((item) => {
                 const photo = getCategoryCoverImage(item.slug, item.image_url);
@@ -118,11 +93,14 @@ export default async function CategoriesPage() {
                       <div
                         role="img"
                         aria-label={`Illustration de la catégorie ${item.name}`}
-                        className={`absolute inset-0 transition duration-500 group-hover:scale-105 ${photo ? "bg-cover bg-center" : "bg-gradient-to-br from-[#142B45] via-[#3E3D38] to-[#803E2F]"}`}
+                        className={`absolute inset-0 transition duration-500 group-hover:scale-105 ${photo ? "bg-cover bg-center" : "bg-gradient-to-br from-[var(--brand-accent)] to-[#201f30]"}`}
                         style={photo ? { backgroundImage: `url("${photo}")` } : undefined}
                       >
                         {!photo && (
-                          <span aria-hidden="true" className="absolute inset-0 flex items-center justify-center pb-3 text-6xl font-black text-white/20">
+                          <span
+                            aria-hidden="true"
+                            className="absolute inset-0 flex items-center justify-center pb-3 text-6xl font-black text-white/20"
+                          >
                             {item.name.slice(0, 1).toLocaleUpperCase("fr")}
                           </span>
                         )}
@@ -138,7 +116,7 @@ export default async function CategoriesPage() {
                         aria-hidden="true"
                         className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full border border-white/40 bg-black/20 text-sm font-semibold text-white backdrop-blur-sm transition group-hover:translate-x-0.5 group-hover:bg-brand-accent sm:right-4 sm:top-4"
                       >
-                        ↗
+                        <ArrowUpRight size={16} />
                       </span>
                     </div>
                     <div className="flex min-h-[92px] flex-col justify-between p-3 sm:min-h-[104px] sm:p-4">
@@ -150,8 +128,14 @@ export default async function CategoriesPage() {
                         <p className="text-xs text-[var(--brand-muted)]">Découvre notre sélection</p>
                       )}
                       <span className="mt-3 inline-flex items-center gap-1 text-[11px] font-extrabold text-brand-accent sm:text-xs">
-                        Voir les produits
-                        <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">→</span>
+                        {item.count === null
+                          ? "Voir les produits"
+                          : item.count === 0
+                            ? "Aucun article"
+                            : item.count + " article" + (item.count > 1 ? "s" : "")}
+                        <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">
+                          →
+                        </span>
                       </span>
                     </div>
                   </Link>
@@ -159,12 +143,6 @@ export default async function CategoriesPage() {
               })}
             </div>
           </section>
-
-          {items.length === virtualCategories.length && (
-            <p className="mt-6 rounded-2xl border border-dashed border-[var(--brand-border)] px-4 py-3 text-xs leading-5 text-[var(--brand-muted)]">
-              Les catégories supplémentaires s’afficheront dès que le catalogue sera disponible.
-            </p>
-          )}
         </div>
       </main>
       <BottomNav />

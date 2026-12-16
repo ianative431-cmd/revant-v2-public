@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 
 const TOKEN_PATTERN = /^[a-f0-9]{64}$/i;
 
@@ -11,14 +12,16 @@ type LiveActivityTokenPayload = {
 };
 
 export default function NativePushRegistration() {
+  const pathname = usePathname();
+  const lastSubmittedToken = useRef<string | null>(null);
+  const activities = useRef(new Map<string, string>());
   useEffect(() => {
     let disposed = false;
-    let lastSubmittedToken: string | null = null;
-    const submittedActivityTokens = new Map<string, string>();
+    const submittedActivityTokens = activities.current;
+    if (!window.__revantAPNSToken) lastSubmittedToken.current = null;
 
     async function registerToken(token: string) {
-      if (disposed || !TOKEN_PATTERN.test(token) || token === lastSubmittedToken) return;
-      lastSubmittedToken = token;
+      if (disposed || !TOKEN_PATTERN.test(token) || token === lastSubmittedToken.current) return;
 
       try {
         const response = await fetch("/api/native/push-token", {
@@ -27,9 +30,9 @@ export default function NativePushRegistration() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ token }),
         });
-        if (!response.ok) lastSubmittedToken = null;
+        if (!disposed && response.ok && !response.redirected) lastSubmittedToken.current = token;
       } catch {
-        lastSubmittedToken = null;
+        if (!disposed) lastSubmittedToken.current = null;
       }
     }
 
@@ -46,7 +49,8 @@ export default function NativePushRegistration() {
         orderReference.length < 1 ||
         orderReference.length > 80 ||
         submittedActivityTokens.get(activityId) === token
-      ) return;
+      )
+        return;
 
       submittedActivityTokens.set(activityId, token);
       try {
@@ -85,7 +89,7 @@ export default function NativePushRegistration() {
       window.removeEventListener("revant:push-token", onPushToken);
       window.removeEventListener("revant:live-activity-token", onLiveActivityToken);
     };
-  }, []);
+  }, [pathname]);
 
   return null;
 }

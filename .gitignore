@@ -39,3 +39,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+android-apps/*/node_modules/
+android-apps/*/android/
+**/google-services.json
+!.env.example

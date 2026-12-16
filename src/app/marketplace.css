@@ -1,0 +1,247 @@
+/* Use the same tokens outside and inside the marketplace shell, including the cookie prompt. */
+:root[data-theme-mode][data-site-palette] {
+  color-scheme: light;
+  --brand-bg: #f7f7fb;
+  --brand-surface: #fff;
+  --brand-surface-raised: #fff;
+  --brand-surface-soft: #efeff6;
+  --brand-text: #191928;
+  --brand-muted: #5b596c;
+  --brand-border: #dedee9;
+  --brand-nav: #fffffffa;
+  --brand-shadow: 0 6px 24px #27274b0a;
+  --brand-accent: #6940c6;
+  --brand-accent-hover: #5631a4;
+  --brand-accent-text: #6036b9;
+  --brand-accent-contrast: white;
+  --brand-accent-soft: color-mix(in srgb, var(--brand-accent) 12%, var(--brand-surface));
+  --brand-on-surface: var(--brand-text);
+  --brand-header: var(--brand-surface);
+  --brand-header-text: var(--brand-text);
+  --revant-forest: var(--brand-accent);
+  --revant-forest-deep: var(--brand-accent-hover);
+}
+:root[data-site-palette="terracotta"][data-theme-mode] {
+  --brand-accent: #b5410d;
+  --brand-accent-hover: #963009;
+  --brand-accent-text: #a5390a;
+}
+
+:root[data-theme-mode="dark"][data-site-palette] {
+  color-scheme: dark;
+  --brand-bg: #080810;
+  --brand-surface: #151520;
+  --brand-surface-raised: #1d1d29;
+  --brand-surface-soft: #242434;
+  --brand-text: #f5f4fc;
+  --brand-muted: #bcbad0;
+  --brand-border: #37364c;
+  --brand-nav: #151520fa;
+  --brand-accent-text: #cbb5ff;
+}
+:root[data-theme-mode="dark"][data-site-palette="terracotta"] {
+  --brand-accent-text: #ffbb91;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme-mode="system"][data-site-palette] {
+    color-scheme: dark;
+    --brand-bg: #080810;
+    --brand-surface: #151520;
+    --brand-surface-raised: #1d1d29;
+    --brand-surface-soft: #242434;
+    --brand-text: #f5f4fc;
+    --brand-muted: #bcbad0;
+    --brand-border: #37364c;
+    --brand-nav: #151520fa;
+    --brand-accent-text: #cbb5ff;
+  }
+  :root[data-theme-mode="system"][data-site-palette="terracotta"] {
+    --brand-accent-text: #ffbb91;
+  }
+}
+:root[data-theme-mode][data-site-palette] body,
+:root[data-theme-mode][data-site-palette] .revant-reference-theme {
+  color-scheme: inherit;
+  --brand-bg: inherit;
+  --brand-surface: inherit;
+  --brand-surface-raised: inherit;
+  --brand-surface-soft: inherit;
+  --brand-text: inherit;
+  --brand-muted: inherit;
+  --brand-border: inherit;
+  --brand-nav: inherit;
+  --brand-shadow: inherit;
+  --brand-header: inherit;
+  --brand-header-text: inherit;
+  --brand-on-surface: inherit;
+  --brand-accent: inherit;
+  --brand-accent-hover: inherit;
+  --brand-accent-text: inherit;
+  --brand-accent-contrast: inherit;
+  --brand-accent-soft: inherit;
+  --revant-forest: inherit;
+  --revant-forest-deep: inherit;
+  background: var(--brand-bg) !important;
+  color: var(--brand-text) !important;
+}
+:root[data-theme-mode] .revant-reference-theme .text-brand-accent {
+  color: var(--brand-accent-text) !important;
+}
+:root[data-theme-mode] .revant-reference-theme .text-brand-muted {
+  color: var(--brand-muted) !important;
+}
+:root[data-theme-mode] .revant-reference-theme .bg-brand-accent,
+:root[data-theme-mode] .revant-reference-theme .sell-link {
+  background: var(--brand-accent) !important;
+  color: white !important;
+  border-color: var(--brand-accent) !important;
+}
+:root[data-theme-mode] .revant-reference-theme .revant-bottom-nav {
+  background: var(--brand-nav) !important;
+  border-color: var(--brand-border) !important;
+}
+:root[data-theme-mode] .revant-reference-theme .revant-bottom-nav a[aria-current="page"] {
+  background: var(--brand-text) !important;
+  color: var(--brand-bg) !important;
+}
+:root[data-theme-mode] .revant-reference-theme .revant-bottom-nav a:not([aria-current]) {
+  color: var(--brand-muted) !important;
+}
+:root[data-theme-mode] .revant-reference-theme :is(a, button, summary):active {
+  opacity: 0.78;
+  transition-duration: 0s !important;
+}
+.revant-settings-page main {
+  padding-top: calc(1.25rem + env(safe-area-inset-top, 0px));
+}
+.revant-settings-page .revant-settings-row:hover {
+  background: var(--brand-accent-soft);
+}
+.mode-option {
+  position: relative;
+  display: grid;
+  gap: 0.65rem;
+  cursor: pointer;
+  min-width: 0;
+}
+.mode-sample {
+  position: relative;
+  padding: clamp(6px, 2vw, 14px);
+  border-radius: 18px;
+  background: #f3f2fb;
+  border: 2px solid var(--brand-border);
+  color: #171728;
+}
+.mode-sample[data-mode="dark"] {
+  background: #10101a;
+  color: white;
+}
+.mode-sample[data-mode="system"] {
+  background: linear-gradient(110deg, #f3f2fb 50%, #10101a 50%);
+}
+.mode-ui {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  max-width: 114px;
+  margin: auto;
+}
+.mode-ui i {
+  height: clamp(22px, 6vw, 42px);
+  background: #938bab42;
+  border-radius: 6px;
+}
+.mode-ui i:first-child,
+.mode-ui i:nth-child(2),
+.mode-ui i:last-child {
+  height: 7px;
+  grid-column: span 2;
+  background: #938bab66;
+}
+.mode-ui i:first-child,
+.mode-ui i:last-child {
+  width: 62%;
+  background: var(--brand-accent);
+}
+.mode-sample svg {
+  position: absolute;
+  bottom: 4px;
+  right: 4px;
+  padding: 3px;
+  background: var(--brand-accent);
+  color: white;
+  border-radius: 50%;
+}
+.mode-option input:checked + span {
+  border-color: var(--brand-accent);
+}
+.mode-option input:focus-visible + span {
+  outline: 2px solid var(--brand-text);
+  outline-offset: 2px;
+}
+@media (max-width: 360px) {
+  .mode-option span.flex svg {
+    display: none;
+  }
+}
+
+:root[data-theme-mode] .revant-cart-group > header,
+:root[data-theme-mode] .revant-cart-group > header h2,
+:root[data-theme-mode] .revant-cart-group > header p {
+  color: var(--brand-text) !important;
+}
+:root[data-theme-mode] .revant-cart-group > header p:first-child {
+  color: var(--brand-muted) !important;
+}
+:root[data-theme-mode] :is(button, a, summary, label) {
+  touch-action: manipulation;
+}
+
+/* Les cinq destinations doivent rester utilisables avec le texte agrandi. */
+nav.revant-bottom-nav .revant-nav-item.is-active {
+  width: auto;
+  min-width: 104px;
+  padding-inline: 12px;
+}
+nav.revant-bottom-nav .revant-nav-item {
+  transition-duration: 90ms !important;
+  will-change: auto;
+}
+:root[data-revant-motion="reduced"] nav.revant-bottom-nav .revant-nav-item,
+:root[data-revant-motion="reduced"] nav.revant-bottom-nav .revant-nav-item > span {
+  animation: none !important;
+  transition: none !important;
+}
+@media (max-width: 390px) {
+  nav.revant-bottom-nav .revant-nav-item {
+    flex-shrink: 1;
+    min-width: 40px;
+  }
+  nav.revant-bottom-nav .revant-nav-item.is-active {
+    flex-shrink: 0;
+    min-width: 44px;
+    padding-inline: 8px;
+    gap: 4px;
+  }
+}
+@media (max-width: 355px) {
+  nav.revant-bottom-nav:has(> a:nth-child(5)) .revant-nav-label {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  nav.revant-bottom-nav .revant-nav-item {
+    transition: none !important;
+  }
+}
+@media (max-width: 360px) {
+  .revant-settings-page main > header {
+    margin-bottom: 1rem;
+  }
+  .revant-settings-page main > a:first-child {
+    margin-bottom: 0.65rem;
+  }
+  .revant-settings-page .mode-sample {
+    border-radius: 13px;
+  }
+}

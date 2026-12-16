@@ -1,4 +1,5 @@
 import "server-only";
+import {cache} from "react";
 import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -8,7 +9,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
  * qu'une notion de compte authentifié, pas encore de rôle acheteur/
  * vendeur/admin (voir Étape 3).
  */
-export async function getCurrentUser() {
+export const getCurrentUser=cache(async function getCurrentUser() {
   try {
     const supabase = await createSupabaseServerClient();
     const {
@@ -24,7 +25,7 @@ export async function getCurrentUser() {
     // de connexion à Supabase est traité comme "non connecté".
     return null;
   }
-}
+});
 
 /**
  * À utiliser en haut de toute page/route qui exige un compte connecté.

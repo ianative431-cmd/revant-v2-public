@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 
 const AUTH_ROUTES = new Set([
@@ -22,16 +22,19 @@ const ROOT_SECTIONS = new Set([
 ]);
 
 function shouldShowBackButton(pathname: string): boolean {
-  if (
-    pathname.startsWith("/admin") ||
-    pathname.startsWith("/api") ||
-    pathname.startsWith("/auth/")
-  ) {
+  if (pathname.startsWith("/admin") || pathname.startsWith("/api") || pathname.startsWith("/auth/")) {
     return false;
   }
 
-  if (AUTH_ROUTES.has(pathname)) return true;
-  if (pathname === "/categories" || pathname.startsWith("/categories/")) return true;
+  if (
+    AUTH_ROUTES.has(pathname) ||
+    ["/categories", "/compte/notifications", "/boutiques/creer"].includes(pathname) ||
+    pathname.startsWith("/commande/") ||
+    pathname.startsWith("/compte/boutique/produits") ||
+    pathname.startsWith("/parametres/")
+  )
+    return false;
+  if (pathname.startsWith("/categories/")) return true;
   if (pathname.startsWith("/produit/") || pathname.startsWith("/shop/")) return true;
   if (ROOT_SECTIONS.has(pathname)) return false;
 
@@ -57,12 +60,14 @@ function getFallbackPath(pathname: string): string {
 
 export default function FloatingBackButton() {
   const pathname = usePathname();
+  const search = useSearchParams().toString();
+  const current = pathname + (search ? "?" + search : "");
   const router = useRouter();
   const routeStack = useRef<string[]>([]);
 
   useEffect(() => {
     const handlePopState = () => {
-      const currentPath = window.location.pathname;
+      const currentPath = window.location.pathname + window.location.search;
       const existingIndex = routeStack.current.lastIndexOf(currentPath);
 
       if (existingIndex >= 0) {
@@ -78,23 +83,23 @@ export default function FloatingBackButton() {
 
   useEffect(() => {
     const stack = routeStack.current;
-    if (stack[stack.length - 1] !== pathname) {
-      stack.push(pathname);
+    if (stack[stack.length - 1] !== current) {
+      stack.push(current);
       if (stack.length > 40) stack.splice(0, stack.length - 40);
     }
-  }, [pathname]);
+  }, [current]);
 
   if (!pathname || !shouldShowBackButton(pathname)) return null;
 
   function handleBack() {
     const stack = routeStack.current;
 
-    if (stack[stack.length - 1] === pathname && stack.length > 1) {
+    if (stack[stack.length - 1] === current && stack.length > 1) {
       stack.pop();
     }
 
     const previousPath = stack[stack.length - 1];
-    router.push(previousPath && previousPath !== pathname ? previousPath : getFallbackPath(pathname));
+    router.push(previousPath && previousPath !== current ? previousPath : getFallbackPath(pathname));
   }
 
   return (
@@ -103,8 +108,11 @@ export default function FloatingBackButton() {
       onClick={handleBack}
       aria-label="Retour à la page précédente"
       title="Retour"
-      className="fixed left-3 top-[calc(env(safe-area-inset-top,0px)+76px)] z-[45] flex h-11 w-11 items-center justify-center rounded-full border border-brand-border/80 text-brand-text shadow-[0_4px_18px_rgba(0,0,0,.12)] backdrop-blur-xl transition hover:-translate-x-0.5 hover:border-brand-accent/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent"
-      style={{ backgroundColor: "color-mix(in srgb, var(--brand-surface) 84%, transparent)" }}
+      className="absolute left-3 top-[calc(env(safe-area-inset-top,0px)+76px)] z-[45] flex h-11 w-11 items-center justify-center rounded-full border border-brand-border/80 text-brand-text shadow-[0_4px_18px_rgba(0,0,0,.12)] backdrop-blur-xl transition hover:-translate-x-0.5 hover:border-brand-accent/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent"
+      style={{
+        ...(pathname.startsWith("/produit/") ? { top: "calc(env(safe-area-inset-top, 0px) + 18px)" } : {}),
+        backgroundColor: "color-mix(in srgb, var(--brand-surface) 84%, transparent)",
+      }}
     >
       <ArrowLeft size={19} strokeWidth={2} aria-hidden="true" />
     </button>

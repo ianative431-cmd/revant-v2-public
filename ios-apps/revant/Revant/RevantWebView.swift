@@ -3,11 +3,13 @@ import WebKit
 
 struct RevantWebView: UIViewRepresentable {
     let path: String
+    let navigationID: UUID
+    let applyAppearance: (String, String) -> Void
 
     private static let baseURL = URL(string: "https://revant-v2-ui-premium.onrender.com")!
 
     func makeCoordinator() -> Coordinator {
-        Coordinator()
+        Coordinator(applyAppearance: applyAppearance)
     }
 
     func makeUIView(context: Context) -> WKWebView {
@@ -25,23 +27,32 @@ struct RevantWebView: UIViewRepresentable {
         webView.allowsBackForwardNavigationGestures = true
         webView.scrollView.contentInsetAdjustmentBehavior = .never
         context.coordinator.webView = webView
-        context.coordinator.lastRequestedPath = path
+        context.coordinator.lastNavigationID = navigationID
         webView.load(URLRequest(url: Self.url(for: path)))
         return webView
     }
 
     func updateUIView(_ webView: WKWebView, context: Context) {
-        guard context.coordinator.lastRequestedPath != path else { return }
-        context.coordinator.lastRequestedPath = path
+        guard context.coordinator.lastNavigationID != navigationID else { return }
+        context.coordinator.lastNavigationID = navigationID
         webView.load(URLRequest(url: Self.url(for: path)))
     }
 
     private static func url(for path: String) -> URL {
-        URL(string: path, relativeTo: baseURL)!.absoluteURL
+        guard let url = URL(string: path, relativeTo: baseURL)?.absoluteURL,
+              isMarketplace(url) else { return baseURL }
+        return url
+    }
+
+    private static func isMarketplace(_ url: URL?) -> Bool {
+        guard let url = url else { return false }
+        return url.scheme == baseURL.scheme && url.host == baseURL.host &&
+            url.port == baseURL.port && url.user == nil && url.password == nil
     }
 
     private static let bridgeScript = """
     (function () {
+      if (window.location.origin !== "\(baseURL.absoluteString)") return;
       document.documentElement.setAttribute("data-revant-native", "ios");
       const nativeStyle = document.createElement("style");
       nativeStyle.textContent =
@@ -52,6 +63,16 @@ struct RevantWebView: UIViewRepresentable {
 
       const nativeHandler = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.revantNative;
       if (!nativeHandler) return;
+      const root = document.documentElement;
+      const applyAppearance = () => nativeHandler.postMessage({
+        action: "appearance",
+        mode: root.dataset.themeMode || "system",
+        palette: root.dataset.sitePalette || "slate-lilac"
+      });
+      new MutationObserver(applyAppearance).observe(root, {
+        attributes: true, attributeFilter: ["data-theme-mode", "data-site-palette"]
+      });
+      applyAppearance();
       window.RevantNative = {
         requestPushPermission: function () {
           nativeHandler.postMessage({ action: "requestPushPermission" });
@@ -77,9 +98,12 @@ struct RevantWebView: UIViewRepresentable {
 
     final class Coordinator: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
         weak var webView: WKWebView?
-        var lastRequestedPath: String?
+        var lastNavigationID: UUID?
 
-        override init() {
+        let applyAppearance: (String, String) -> Void
+
+        init(applyAppearance: @escaping (String, String) -> Void) {
+            self.applyAppearance = applyAppearance
             super.init()
             NotificationCenter.default.addObserver(
                 self,
@@ -101,11 +125,16 @@ struct RevantWebView: UIViewRepresentable {
 
         func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
             guard
+                message.frameInfo.isMainFrame,
+                RevantWebView.isMarketplace(message.frameInfo.request.url),
                 let body = message.body as? [String: Any],
                 let action = body["action"] as? String
             else { return }
 
             switch action {
+            case "appearance":
+                guard let mode = body["mode"] as? String, let palette = body["palette"] as? String else { return }
+                DispatchQueue.main.async { [weak self] in self?.applyAppearance(mode, palette) }
             case "requestPushPermission":
                 RevantPushRegistration.requestPermission()
             case "startDeliveryActivity":
@@ -156,6 +185,7 @@ struct RevantWebView: UIViewRepresentable {
         }
 
         private func deliverStoredPushToken() {
+            guard RevantWebView.isMarketplace(webView?.url) else { return }
             guard let token = UserDefaults.standard.string(forKey: "revant.apns.deviceToken") else { return }
             webView?.evaluateJavaScript("window.__revantSetPushToken && window.__revantSetPushToken('\(token)')")
         }
@@ -171,6 +201,7 @@ struct RevantWebView: UIViewRepresentable {
 
         private func deliverLiveActivityToken(_ payload: [String: String]) {
             guard
+                RevantWebView.isMarketplace(webView?.url),
                 let data = try? JSONSerialization.data(withJSONObject: payload),
                 let json = String(data: data, encoding: .utf8)
             else { return }

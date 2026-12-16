@@ -12,10 +12,10 @@ private enum RevantTab: String, CaseIterable, Identifiable {
     var title: String {
         switch self {
         case .home: return "Accueil"
-        case .categories: return "Catégorie"
-        case .messages: return "Message"
+        case .categories: return "Catégories"
+        case .messages: return "Messages"
         case .cart: return "Panier"
-        case .account: return "Mon Revante"
+        case .account: return "Compte"
         }
     }
 
@@ -42,6 +42,10 @@ private enum RevantTab: String, CaseIterable, Identifiable {
 
 struct RevantRootView: View {
     @State private var selectedTab: RevantTab = .home
+    @State private var destination: String?
+    @State private var navigationID = UUID()
+    @State private var appearance: ColorScheme?
+    @State private var orangeAccent = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -78,20 +82,37 @@ struct RevantRootView: View {
             marketplaceNavigation
         }
         .background(Color(uiColor: .systemBackground))
-        .tint(Color(red: 0.96, green: 0.42, blue: 0.09))
+        .preferredColorScheme(appearance)
+        .tint(orangeAccent ? Color(red: 0.71, green: 0.255, blue: 0.051)
+                            : Color(red: 0.412, green: 0.251, blue: 0.776))
+        .onReceive(RevantNotificationDestination.shared.$path) { path in
+            guard let path = path else { return }
+            selectedTab = path.hasPrefix("/messages") ? .messages : .account
+            destination = path
+            navigationID = UUID()
+            DispatchQueue.main.async { RevantNotificationDestination.shared.consume() }
+        }
+
+    }
+
+    private var marketplace: some View {
+        RevantWebView(path: destination ?? selectedTab.path, navigationID: navigationID) { mode, palette in
+            appearance = mode == "dark" ? .dark : mode == "light" ? .light : nil
+            orangeAccent = palette == "terracotta"
+        }
     }
 
     @ViewBuilder
     private var marketplaceNavigation: some View {
         if #available(iOS 26.0, *) {
-            RevantWebView(path: selectedTab.path)
+            marketplace
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .safeAreaBar(edge: .bottom, spacing: 0) {
                     tabBar
                 }
         } else {
             VStack(spacing: 0) {
-                RevantWebView(path: selectedTab.path)
+                marketplace
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 tabBar
             }
@@ -99,7 +120,14 @@ struct RevantRootView: View {
     }
 
     private var tabBar: some View {
-        RevantTabBar(selection: $selectedTab)
+        RevantTabBar(selection: Binding(
+            get: { selectedTab },
+            set: { tab in
+                destination = nil
+                selectedTab = tab
+                navigationID = UUID()
+            }
+        ))
             .padding(.horizontal, 14)
             .padding(.top, 8)
             .padding(.bottom, 6)

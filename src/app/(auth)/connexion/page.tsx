@@ -1,4 +1,5 @@
 "use client";
+import {useSearchParams} from "next/navigation";
 
 import { useActionState, useState } from "react";
 import Link from "next/link";
@@ -6,6 +7,7 @@ import { signInWithEmail, sendPhoneOtp, verifyPhoneOtp } from "../actions";
 import GoogleSignInButton from "@/components/auth/GoogleSignInButton";
 
 export default function ConnexionPage() {
+  const seller=useSearchParams().get("intent")==="sell";
   const [mode, setMode] = useState<"email" | "phone">("email");
 
   return (
@@ -18,8 +20,8 @@ export default function ConnexionPage() {
         <span aria-hidden="true">←</span> Retour
       </Link>
       <h1 className="text-xl font-bold mb-1">Connexion</h1>
-      <p className="text-sm text-[var(--brand-muted)] mb-4">Accède à ton compte Revant.</p>
-      <GoogleSignInButton nextPath="/compte" />
+      <p className="text-sm text-[var(--brand-muted)] mb-4">{seller?"Connecte-toi pour ouvrir ou retrouver ta boutique.":"Accède à ton compte Revant."}</p>
+      <GoogleSignInButton nextPath={seller?"/compte/boutique":"/compte"} />
       <p className="my-4 text-center text-xs text-[var(--brand-muted)]">ou continue avec</p>
 
       <div className="flex gap-2 mb-6">
@@ -47,7 +49,7 @@ export default function ConnexionPage() {
 
       <p className="text-sm text-[var(--brand-muted)] mt-6 text-center">
         Pas encore de compte ?{" "}
-        <Link href="/inscription" className="text-brand-accent font-medium underline">
+        <Link href={seller?"/inscription?intent=sell":"/inscription"} className="text-brand-accent font-medium underline">
           Inscris-toi
         </Link>
       </p>
@@ -56,11 +58,13 @@ export default function ConnexionPage() {
 }
 
 function EmailLoginForm() {
+  const seller=useSearchParams().get("intent")==="sell";
   const [state, formAction, pending] = useActionState(signInWithEmail, { error: null });
   const [showPassword, setShowPassword] = useState(false);
 
   return (
     <form action={formAction} className="flex flex-col gap-3">
+      {seller&&<input type="hidden" name="intent" value="sell"/>}
       <input
         name="email"
         type="email"
@@ -102,6 +106,7 @@ function EmailLoginForm() {
 }
 
 function PhoneLoginForm() {
+  const seller=useSearchParams().get("intent")==="sell";
   const [otpSent, setOtpSent] = useState(false);
   const [phone, setPhone] = useState("");
   const [sendError, setSendError] = useState<string | null>(null);
@@ -152,6 +157,7 @@ function PhoneLoginForm() {
 
   return (
     <form action={verifyAction} className="flex flex-col gap-3">
+      {seller&&<input type="hidden" name="intent" value="sell"/>}
       <input type="hidden" name="phone" value={phone} />
       <p className="text-sm text-[var(--brand-muted)]">Code envoyé au {phone}</p>
       <input

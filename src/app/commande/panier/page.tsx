@@ -66,6 +66,7 @@ export default async function GuestCartCheckoutPage({ searchParams }: Props) {
     const total = items.filter((item) => item.productId === productId).reduce((sum, item) => sum + item.quantity, 0);
     return total > product.stock_quantity;
   });
+  const units=items.reduce((sum,item)=>sum+item.quantity,0);
   const unavailable = !validScope || invalidProducts.length > 0 || aggregateStockInvalid;
   const subtotal = resolved.reduce((sum, item) => sum + item.product!.base_price * item.quantity, 0);
   const currency = resolved[0]?.product?.currency ?? "XOF";
@@ -97,8 +98,9 @@ export default async function GuestCartCheckoutPage({ searchParams }: Props) {
             </div>
           </div>
 
-          {unavailable && <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">Un article n’est plus disponible, une taille a changé ou le panier ne correspond pas à une seule boutique et une seule devise. Retourne au panier pour corriger ta sélection.</p>}
+          {unavailable && <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{!validScope?"Choisis une seule boutique et une seule devise.":invalidProducts.length?invalidProducts.map(({product,variantLabel})=>product!.name+(variantLabel?" ("+variantLabel+")":"")+" : quantité ou taille indisponible.").join(" "):"La quantité cumulée dépasse le stock."} <Link href="/panier" className="underline">Corriger le panier</Link></p>}
           {erreur && <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{erreur === "stock" ? "Le stock vient de changer. Vérifie les quantités dans ton panier." : erreur === "variant" ? "Une taille n’est plus disponible. Modifie ta sélection." : erreur === "validation" ? "La sélection ne peut pas être commandée en une seule demande." : "La commande n’a pas pu être créée. Vérifie les informations et réessaie."}</p>}
+          <p className="mt-4 text-sm text-brand-muted">Livraison à confirmer par la boutique. Attends son retour avec les frais et le total avant de payer.</p>
           <div role="note" className="mt-5 rounded-xl border border-brand-border bg-brand-bg p-4 text-xs leading-relaxed text-brand-muted"><strong className="text-brand-text">Paiement en ligne indisponible.</strong> La demande sera envoyée à la boutique et restera en attente de confirmation. Revant n’encaisse aucun paiement à cette étape.</div>
 
           <form action={createGuestOrderBatch} className="revant-checkout-form mt-6 grid gap-4">
@@ -109,7 +111,7 @@ export default async function GuestCartCheckoutPage({ searchParams }: Props) {
             <div><label htmlFor="guest-cart-city" className="mb-1 block text-xs font-semibold">Ville</label><input id="guest-cart-city" name="city" required minLength={2} maxLength={100} autoComplete="address-level2" className="w-full rounded-xl border border-brand-border bg-brand-bg px-4 py-3 text-sm text-brand-text outline-none placeholder:text-brand-muted focus:border-brand-accent" placeholder="Niamey, Maradi..." /></div>
             <div><label htmlFor="guest-cart-address" className="mb-1 block text-xs font-semibold">Adresse ou point de repère</label><textarea id="guest-cart-address" name="address" required minLength={5} maxLength={300} autoComplete="street-address" rows={3} className="w-full resize-y rounded-xl border border-brand-border bg-brand-bg px-4 py-3 text-sm text-brand-text outline-none placeholder:text-brand-muted focus:border-brand-accent" placeholder="Quartier, rue, repère proche..." /></div>
             <div aria-hidden="true" className="absolute -left-[10000px] top-auto h-px w-px overflow-hidden"><label htmlFor="guest-cart-website">Ne pas remplir</label><input id="guest-cart-website" name="website" tabIndex={-1} autoComplete="off" /></div>
-            <button type="submit" disabled={unavailable} className="mt-2 w-full rounded-full bg-brand-accent px-6 py-4 text-sm font-bold text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50">Envoyer la demande pour {items.length} article{items.length > 1 ? "s" : ""}</button>
+            <button type="submit" disabled={unavailable} className="mt-2 w-full rounded-full bg-brand-accent px-6 py-4 text-sm font-bold text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50">Envoyer la demande pour {units} article{units > 1 ? "s" : ""}</button>
             <p className="text-center text-xs text-brand-muted">Les prix, les tailles et les stocks sont revérifiés dans une transaction côté serveur.</p>
           </form>
         </div>

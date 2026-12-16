@@ -1,11 +1,22 @@
 import SettingsFeaturePage from "@/components/layout/SettingsFeaturePage";
-import { Monitor } from "lucide-react";
+import ThemePicker from "@/components/layout/ThemePicker";
+import PaletteSwitcher from "@/components/layout/PaletteSwitcher";
+import { getDisplayMode } from "@/server/theme/display-mode";
+import { getSitePalette } from "@/server/theme/site-palette";
 
-export default function ThemeSettingsPage() {
-  return <SettingsFeaturePage title="Thème et luminosité" description="Revant suit automatiquement l’apparence de ton appareil.">
-    <div className="flex items-center gap-3 rounded-2xl border border-brand-border bg-brand-surface p-4">
-      <Monitor size={20} aria-hidden="true" />
-      <div><p className="text-sm font-semibold">Automatique</p><p className="mt-1 text-xs text-brand-muted">Le mode clair ou sombre suit les réglages du téléphone, sans configuration dans Revant.</p></div>
-    </div>
-  </SettingsFeaturePage>;
+export default async function ThemeSettingsPage() {
+  const [mode, palette] = await Promise.all([getDisplayMode(), getSitePalette()]);
+  return (
+    <SettingsFeaturePage
+      title="Thème et couleurs"
+      backHref="/parametres/apparence"
+      description="Aperçu immédiat. Ton choix reste sur cet appareil."
+    >
+      <ThemePicker current={mode} />
+      <div className="mt-6 border-t border-brand-border pt-5">
+        <h2 className="mb-3 font-bold">Couleur d’accent</h2>
+        <PaletteSwitcher current={palette} />
+      </div>
+    </SettingsFeaturePage>
+  );
 }

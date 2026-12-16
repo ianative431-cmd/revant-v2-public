@@ -10,14 +10,14 @@ export const SITE_PALETTES: Record<
     label: "Orange Tangerine",
     bg: "#FFFFFF",
     surface: "#FFFFFF",
-    accent: "#F46A18",
+    accent: "#b5410d",
     text: "#20252B",
   },
   "slate-lilac": {
     label: "Violet Améthyste",
     bg: "#FFFFFF",
     surface: "#FFFFFF",
-    accent: "#7C3AED",
+    accent: "#6940c6",
     text: "#171717",
   },
 };

@@ -13,7 +13,7 @@ export default function ProductCard({ product, hideCategory = false }: { product
   const imageUrl = safeProductImageUrl(product.images[0]);
   const ratingAverage = product.ratingAverage ?? null;
   const reviewCount = product.reviewCount ?? 0;
-  const roundedRating = ratingAverage === null ? 0 : Math.round(ratingAverage);
+
 
   return (
     <article className="group flex min-w-0 flex-col text-[var(--brand-text)]">
@@ -36,31 +36,20 @@ export default function ProductCard({ product, hideCategory = false }: { product
               <ProductImageFallback />
             )}
             {!hideCategory && product.categoryName && (
-              <span className="absolute left-2 top-2 max-w-[68%] truncate rounded-full bg-white/90 px-2 py-1 text-[9px] font-semibold text-black shadow-sm backdrop-blur-sm">
+              <span className="absolute left-2 top-2 max-w-[68%] truncate rounded-full bg-white/90 px-2 py-1 text-[11px] font-semibold text-black shadow-sm backdrop-blur-sm">
                 {product.categoryName}
               </span>
             )}
             {product.stock_quantity <= 0 && (
-              <span className="absolute bottom-2 left-2 rounded-full bg-black/80 px-2 py-1 text-[9px] font-semibold text-white">
+              <span className="absolute bottom-2 left-2 rounded-full bg-black/80 px-2 py-1 text-[11px] font-semibold text-white">
                 Épuisé
               </span>
             )}
-            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/55 to-transparent px-2.5 pb-2.5 pt-14">
-              <div className="mb-1 flex items-center gap-1" aria-label={ratingAverage === null ? "Aucun avis" : `Note moyenne : ${ratingAverage.toFixed(1)} sur 5`}>
-                <span className="text-[10px] leading-none tracking-[-0.08em] text-amber-400">
-                  {Array.from({ length: 5 }, (_, index) => index < roundedRating ? "★" : "☆").join("")}
-                </span>
-                <span className="text-[9px] font-medium leading-none text-white/90">
-                  {ratingAverage === null ? "0 avis" : `${ratingAverage.toFixed(1)} · ${reviewCount} avis`}
-                </span>
-              </div>
-              <p className="line-clamp-1 text-[10px] font-semibold leading-4 text-white drop-shadow-sm">
-                {product.name}
-              </p>
-              <p className="mt-0.5 text-[12px] font-extrabold leading-tight text-white drop-shadow-sm">
-                {formatPrice(product.base_price, product.currency)}
-              </p>
-            </div>
+          </div>
+          <div className="px-1 pt-2">
+            <p className="line-clamp-2 break-words text-sm font-semibold leading-5">{product.name}</p>
+            <p className="mt-1 text-base font-extrabold">{formatPrice(product.base_price,product.currency)}</p>
+            {ratingAverage!==null && <p className="text-xs text-brand-muted">★ {ratingAverage.toLocaleString("fr-FR",{maximumFractionDigits:1})} / 5 · {reviewCount} avis</p>}
           </div>
         </Link>
 

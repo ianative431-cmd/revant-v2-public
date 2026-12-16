@@ -1,7 +1,8 @@
 import "server-only";
-import type { DisplayMode } from "@/content/theme/display-mode";
+import { cookies } from "next/headers";
+import { DEFAULT_DISPLAY_MODE, DISPLAY_MODE_COOKIE, isDisplayMode, type DisplayMode } from "@/content/theme/display-mode";
 
-// Follow the OS preference via CSS, ignoring legacy manual theme cookies.
 export async function getDisplayMode(): Promise<DisplayMode> {
-  return "system";
+  const value = (await cookies()).get(DISPLAY_MODE_COOKIE)?.value;
+  return isDisplayMode(value) ? value : DEFAULT_DISPLAY_MODE;
 }

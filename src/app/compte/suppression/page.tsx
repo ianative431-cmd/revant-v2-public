@@ -47,7 +47,7 @@ export default async function AccountDeletionPage({
 }: {
   searchParams: Promise<{ status?: string }>;
 }) {
-  const user = await requireUserWithLegalConsent();
+  await requireUserWithLegalConsent();
   const { status: notice } = await searchParams;
   const roles = await getCurrentUserRoles();
   const isAdmin = ADMIN_ROLES.some((role) => roles.includes(role));

@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { Lock, LockOpen, RefreshCw, Wifi, WifiOff } from "lucide-react";
 import { syncOfflineSuspensionRequests } from "./offline-actions";
 
-type PendingRequest = RevantOfflinePendingSuspension;
 type OfflineStore = RevantOfflineStoreAPI;
 
 function loadStore(): Promise<OfflineStore> {

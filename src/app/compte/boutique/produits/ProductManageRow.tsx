@@ -77,7 +77,7 @@ export default function ProductManageRow({ product, shopStatus }: { product: Pro
   const imageUrl = safeProductImageUrl(product.images[0]);
 
   return (
-    <div className="flex min-w-0 gap-3 rounded-2xl border border-[var(--brand-border)] bg-[var(--brand-surface)] p-3 shadow-sm sm:p-4">
+    <div id={"annonce-"+product.id} className="scroll-mt-6 target:ring-2 target:ring-brand-accent flex min-w-0 gap-3 rounded-2xl border border-[var(--brand-border)] bg-[var(--brand-surface)] p-3 shadow-sm sm:p-4">
       <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-[var(--brand-border)] bg-[var(--brand-bg)] sm:h-24 sm:w-24">
         {imageUrl ? (
           <Image src={imageUrl} alt={product.name} fill sizes="64px" className="object-contain" />
@@ -95,6 +95,7 @@ export default function ProductManageRow({ product, shopStatus }: { product: Pro
           {product.base_price.toLocaleString("fr-FR")} {product.currency}
         </p>
 
+        {status==="pending" && <p className="mt-2 text-xs text-brand-muted">{shopStatus==="active"?"En attente de publication. Vérifie le statut avant de créer une autre annonce.":"La boutique doit être validée avant la mise en vente."}</p>}
         <div className="mt-2 flex flex-wrap gap-2">
           <Link
             href={"/compte/boutique/produits/" + product.id + "/modifier"}

@@ -46,3 +46,8 @@ test("offline shell never caches authenticated admin pages or API responses", ()
   assert.match(worker, /url\.pathname === "\/admin"/);
   assert.doesNotMatch(worker, /cache\.put\(request/);
 });
+
+test("reconnection starts the pending suspension sync", () => {
+  assert.match(status, /if \(navigator\.onLine\) void syncQueue\(\)/);
+  assert.match(status, /await syncOfflineSuspensionRequests\(requests\)/);
+});

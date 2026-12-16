@@ -1,18 +1,18 @@
 import Link from "next/link";
-import { ShoppingBag, User } from "lucide-react";
-import CartDot from "@/components/home/CartDot";
+import { Plus, User } from "lucide-react";
+
 
 const menuLinks = [
   { href: "/compte/notifications", label: "Notifications" },
   { href: "/compte/commandes", label: "Mes commandes" },
-  { href: "/recherche-photo", label: "Recherche par photo" },
-  { href: "/boutiques/creer", label: "Vendre sur Revant" },
+  { href: "/recherche-photo", label: "Recherche avec photo repère" },
+  { href: "/vendre", label: "Vendre sur Revant" },
   { href: "/parametres", label: "Paramètres" },
   { href: "/legal", label: "Centre juridique" },
 ];
 
 /**
- * En-tête de l’accueil : avatar, message de bienvenue et panier.
+ * En-tête de l’accueil : avatar, message de bienvenue et bouton de vente.
  * L’avatar ouvre le menu rapide principal.
  */
 export default function HomeHeader({
@@ -63,16 +63,7 @@ export default function HomeHeader({
         </nav>
       </details>
 
-      <div className="flex shrink-0 items-center gap-2.5">
-      <Link
-          href="/panier"
-          aria-label="Panier"
-          className="relative flex h-11 w-11 items-center justify-center rounded-full bg-[var(--brand-surface)] text-[var(--brand-text)] shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-text)]"
-        >
-          <ShoppingBag size={20} strokeWidth={1.8} aria-hidden="true" />
-          <CartDot />
-        </Link>
-      </div>
+      <Link href="/vendre" className="sell-link inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full bg-brand-accent px-4 text-sm font-bold text-white"><Plus size={19} aria-hidden/>Vendre</Link>
     </header>
   );
 }

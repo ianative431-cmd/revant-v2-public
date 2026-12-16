@@ -1,3 +1,4 @@
+import { AndroidPushBridge } from "@/components/native/AndroidNotifications";
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import "./globals.css";
@@ -8,6 +9,7 @@ import "./revant-editorial-experience.css";
 import "./revant-reference-theme.css";
 import "./super-admin-theme.css";
 import "./revant-violet-wallet.css";
+import "./marketplace.css";
 import Footer from "@/components/layout/Footer";
 import GlobalDismissibleDetails from "@/components/layout/GlobalDismissibleDetails";
 import FloatingBackButton from "@/components/layout/FloatingBackButton";
@@ -18,7 +20,7 @@ import NativePushRegistration from "@/components/native/NativePushRegistration";
 import NativeOAuthCallbackHandler from "@/components/auth/NativeOAuthCallbackHandler";
 import NexusEvents from "@/components/analytics/NexusEvents";
 import { resolveDeploymentMode } from "@/server/deployment-surface.mjs";
-import LaunchExperience from "@/components/pwa/LaunchExperience";
+
 import DisplayPreferencesBootstrap from "@/components/layout/DisplayPreferencesBootstrap";
 import { getSitePalette } from "@/server/theme/site-palette";
 import { getDisplayMode } from "@/server/theme/display-mode";
@@ -52,9 +54,9 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <DisplayPreferencesBootstrap />
         <GlobalDismissibleDetails />
         <ServiceWorkerRegister />
-        <NativePushRegistration />
+        <NativePushRegistration /><AndroidPushBridge />
         <NativeOAuthCallbackHandler />
-        <LaunchExperience />
+
         <Suspense fallback={null}><FloatingBackButton /></Suspense>
         <ReferenceThemeBoundary>
           <div className="flex-1 flex flex-col">{children}</div>

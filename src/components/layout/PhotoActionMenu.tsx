@@ -30,7 +30,7 @@ export default function PhotoActionMenu({ allowAdd = false }: { allowAdd?: boole
   const restoreTriggerFocus = useCallback(() => {
     closeFloatingPanel();
     rootRef.current
-      ?.querySelector<HTMLButtonElement>('button[aria-label="Rechercher par photo"]')
+      ?.querySelector<HTMLButtonElement>('button[aria-label="Recherche avec photo repère"]')
       ?.focus();
   }, [closeFloatingPanel]);
 
@@ -115,7 +115,7 @@ export default function PhotoActionMenu({ allowAdd = false }: { allowAdd?: boole
 
   return (
     <div ref={rootRef} className="relative flex shrink-0 items-center gap-1">
-      <button type="button" aria-label="Rechercher par photo" title="Rechercher par photo" onClick={() => choose("search")} disabled={saving} className="flex h-10 w-8 items-center justify-center text-brand-muted transition hover:text-[var(--brand-accent)] disabled:opacity-50">
+      <button type="button" aria-label="Recherche avec photo repère" title="Recherche avec photo repère" onClick={() => choose("search")} disabled={saving} className="flex h-10 w-8 items-center justify-center text-brand-muted transition hover:text-[var(--brand-accent)] disabled:opacity-50">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className="h-5 w-5" aria-hidden="true">
           <circle cx="10.5" cy="10.5" r="6.5" />
           <path d="m15.5 15.5 5 5M8 10.5h5M10.5 8v5" strokeLinecap="round" />

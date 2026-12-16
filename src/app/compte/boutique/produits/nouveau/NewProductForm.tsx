@@ -27,6 +27,7 @@ type Status =
   | "error-network"
   | "error-generic"
   | "error-validation"
+  | "error-sizes"
   | "error-count"
   | "error-publish";
 
@@ -37,8 +38,9 @@ const ERROR_MESSAGES: Record<string, string> = {
   "error-network": "L'envoi a échoué. Vérifie ta connexion et réessaie.",
   "error-generic": "Une erreur est survenue. Réessaie dans un instant.",
   "error-validation": "Vérifie le titre, le prix et ajoute au moins une photo.",
+  "error-sizes": "Indique une taille par ligne sans doublon, par exemple M : 2. La quantité doit être un entier positif ou nul.",
   "error-count": "Tu peux ajouter jusqu’à 5 photos par produit.",
-  "error-publish": "Produit enregistré, mais publication automatique non finalisée. Il reste en attente ; réessaie plus tard.",
+  "error-publish": "Annonce enregistrée. Sa publication reste à confirmer. Consulte son statut avant d’en créer une autre.",
 };
 
 export default function NewProductForm({
@@ -55,6 +57,9 @@ export default function NewProductForm({
   const [productType, setProductType] = useState<"clothing" | "perfume" | "other">("other");
   const [previewUrls, setPreviewUrls] = useState<string[]>([]);
   const previewUrlsRef = useRef<string[]>([]);
+  const [progress,setProgress]=useState("");
+  const [savedId,setSavedId]=useState<string | null>(null);
+  const [retryAllowed,setRetryAllowed]=useState(false);
   const [status, setStatus] = useState<Status>("idle");
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
@@ -164,12 +169,26 @@ export default function NewProductForm({
     setStatus("idle");
   }
 
+  async function retryPublication() {
+    if (!savedId || status !== "error-publish" || !retryAllowed) return;
+    setStatus("submitting");
+    setProgress("Vérification de l’annonce…");
+    const result = await publishNewProductAction(savedId,shopId).catch(()=>({ok:false as const,reason:"failed"}));
+    if(result.ok){
+      router.replace("/compte/boutique/produits#annonce-"+savedId);
+      return;
+    }
+    setRetryAllowed(result.reason==="failed");
+    setStatus("error-publish");
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if(status==="submitting" || savedId)return;
 
     const formData = new FormData(event.currentTarget);
     const name = String(formData.get("name") ?? "").trim();
-    const description = String(formData.get("description") ?? "").trim();
+    const description = "État : "+String(formData.get("condition"))+"\n"+String(formData.get("description")??"").trim();
     const priceRaw = String(formData.get("price") ?? "").trim();
     const categoryId = String(formData.get("categoryId") ?? "");
     const productType = String(formData.get("productType") ?? "other");
@@ -181,14 +200,16 @@ export default function NewProductForm({
       const match = line.match(/^([^:]{1,20}):\s*(\d+)$/);
       if (match) sizeStock[match[1].trim().toUpperCase()] = Number(match[2]);
     }
+    if(productType==="clothing" && (sizeLines.length!==Object.keys(sizeStock).length || sizeLines.length===0 || Object.keys(sizeStock).some(k=>!k||!Number.isSafeInteger(sizeStock[k])))){
+      setStatus("error-sizes");event.currentTarget.querySelector<HTMLTextAreaElement>("textarea[name=sizeStock]")?.focus();return;
+    }
     const price = Number(priceRaw);
 
     if (
       name.length < 2 || name.length > 120 || !Number.isFinite(price) || price <= 0 || files.length === 0 ||
       files.length > MAX_PRODUCT_IMAGES ||
       !["clothing", "perfume", "other"].includes(productType) ||
-      (productType === "perfume" && perfumeVolumeMl !== null && (!Number.isInteger(perfumeVolumeMl) || perfumeVolumeMl < 1 || perfumeVolumeMl > 5000)) ||
-      (productType === "clothing" && (sizeLines.length === 0 || Object.keys(sizeStock).length !== sizeLines.length || Object.values(sizeStock).some((qty) => !Number.isInteger(qty) || qty < 0)))
+      (productType === "perfume" && perfumeVolumeMl !== null && (!Number.isInteger(perfumeVolumeMl) || perfumeVolumeMl < 1 || perfumeVolumeMl > 5000))
     ) {
       setStatus("error-validation");
       return;
@@ -203,6 +224,7 @@ export default function NewProductForm({
       const client = createSupabaseBrowserClient();
       supabase = client;
       for (let index = 0; index < files.length; index += 1) {
+        setProgress("Photo "+(index+1)+" sur "+files.length+"…");
         const compressed = await compressProductImage(files[index]);
         if (compressed.size > PRODUCT_IMAGE_STORAGE_MAX_BYTES) {
           if (uploadedPaths.length > 0) {
@@ -225,6 +247,7 @@ export default function NewProductForm({
         uploadedPaths.push(path);
       }
 
+      setProgress("Enregistrement…");
       const { data: product, error: insertError } = await client
         .from("products")
         .insert({
@@ -270,13 +293,20 @@ export default function NewProductForm({
       }
 
       if (shopStatus === "active") {
-        const publication = await publishNewProductAction(product.id, shopId);
+        // Le produit et les images existent déjà. Une coupure réseau après l’appel
+        // de publication ne doit pas supprimer l’annonce enregistrée.
+        setProgress("Publication…");
+        const publication = await publishNewProductAction(product.id, shopId).catch(()=>({ok:false as const,reason:"failed"}));
         if (!publication.ok) {
+          setSavedId(product.id);
+          setRetryAllowed(publication.reason==="failed");
           setStatus("error-publish");
           return;
         }
       }
 
+      createdProductId=null;
+      uploadedPaths.length=0;
       router.push("/compte/boutique/produits");
       router.refresh();
     } catch {
@@ -297,6 +327,7 @@ export default function NewProductForm({
           ? "Ton produit sera publié automatiquement dès son enregistrement."
           : "Ta boutique doit d’abord être validée. Ton produit sera publié automatiquement dès que ta boutique sera active."}
       </p>
+      <fieldset className="contents" disabled={status==="submitting"||status==="error-publish"}>
       <section className="grid gap-3 rounded-2xl border border-[var(--brand-border)] bg-[var(--brand-bg)] p-4 text-sm font-medium" aria-label="Photos du produit">
         <p>Photos du produit (jusqu&apos;à 5)</p>
         <div className="flex flex-wrap gap-2">
@@ -370,14 +401,14 @@ export default function NewProductForm({
       <div hidden={productType === "clothing"}>
         <label className="grid gap-1.5 text-sm font-semibold">
           Stock disponible (unités)
-          <input name="stockQuantity" type="number" min={0} step={1} defaultValue={1} className="w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-3 text-sm font-normal text-[var(--brand-text)] focus:border-[var(--brand-accent)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-accent)]/15" />
+          <input name="stockQuantity" disabled={productType==="clothing"} type="number" min={0} step={1} defaultValue={1} className="w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-3 text-sm font-normal text-[var(--brand-text)] focus:border-[var(--brand-accent)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-accent)]/15" />
         </label>
       </div>
 
       <div hidden={productType !== "clothing"}>
         <label className="grid gap-1.5 text-sm font-semibold">
           Tailles et quantités
-          <textarea name="sizeStock" rows={3} placeholder={"S : 5\nM : 8\nL : 3"} className="w-full resize-y rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-3 text-sm font-normal text-[var(--brand-text)] placeholder:text-[var(--brand-muted)] focus:border-[var(--brand-accent)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-accent)]/15" />
+          <textarea name="sizeStock" disabled={productType!=="clothing"} required={productType==="clothing"} rows={3} placeholder={"S : 5\nM : 8\nL : 3"} className="w-full resize-y rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-3 text-sm font-normal text-[var(--brand-text)] placeholder:text-[var(--brand-muted)] focus:border-[var(--brand-accent)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-accent)]/15" />
           <span className="text-xs font-normal leading-relaxed text-[var(--brand-muted)]">Une taille par ligne, au format « taille : quantité ». Exemple : S : 5.</span>
         </label>
       </div>
@@ -385,7 +416,7 @@ export default function NewProductForm({
       <div hidden={productType !== "perfume"}>
         <label className="grid gap-1.5 text-sm font-semibold">
           Volume du parfum (ml, facultatif)
-          <input name="perfumeVolumeMl" type="number" min={1} max={5000} step={1} placeholder="Ex. 100" className="w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-3 text-sm font-normal text-[var(--brand-text)] placeholder:text-[var(--brand-muted)] focus:border-[var(--brand-accent)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-accent)]/15" />
+          <input name="perfumeVolumeMl" disabled={productType!=="perfume"} type="number" min={1} max={5000} step={1} placeholder="Ex. 100" className="w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-3 text-sm font-normal text-[var(--brand-text)] placeholder:text-[var(--brand-muted)] focus:border-[var(--brand-accent)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-accent)]/15" />
         </label>
       </div>
 
@@ -396,11 +427,22 @@ export default function NewProductForm({
 
       <label className="grid gap-1.5 text-sm font-semibold">
         Description (facultatif)
-        <textarea name="description" maxLength={2000} rows={4} placeholder="Décris les caractéristiques utiles du produit…" className="w-full resize-y rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-3 text-sm font-normal text-[var(--brand-text)] placeholder:text-[var(--brand-muted)] focus:border-[var(--brand-accent)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-accent)]/15" />
+        <textarea name="description" maxLength={1960} rows={4} placeholder="Précise le modèle, les défauts, les accessoires et le format…" className="w-full resize-y rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-3 text-sm font-normal text-[var(--brand-text)] placeholder:text-[var(--brand-muted)] focus:border-[var(--brand-accent)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-accent)]/15" />
       </label>
 
+      <label className="grid gap-1.5 text-sm font-semibold">État du produit
+        <select name="condition" required defaultValue="" className="rounded-xl border border-brand-border bg-brand-surface p-3">
+          <option value="" disabled>Choisir l’état</option>
+          {["Neuf","Comme neuf","Bon état","État correct","À réparer","Non applicable"].map(value=><option key={value}>{value}</option>)}
+        </select>
+      </label>
+      </fieldset>
+      {status==="error-publish"&&savedId&&<div className="flex flex-wrap gap-3 text-sm">
+        <a className="inline-flex min-h-11 items-center underline" href={"/compte/boutique/produits#annonce-"+savedId}>Retrouver mon annonce</a>
+        {retryAllowed&&<button type="button" onClick={retryPublication} className="min-h-11 rounded-full border border-brand-border px-4 font-semibold">Réessayer la publication</button>}
+      </div>}
       {status !== "idle" && status !== "submitting" && (
-        <p className="text-red-600 text-sm">{ERROR_MESSAGES[status]}</p>
+        <p role="alert" className="text-red-600 text-sm">{ERROR_MESSAGES[status]}</p>
       )}
 
       <button
@@ -408,7 +450,7 @@ export default function NewProductForm({
         disabled={status === "submitting" || status === "error-publish"}
         className="rounded-full bg-[var(--brand-accent)] py-3 text-sm font-semibold text-[var(--brand-accent-contrast)] transition hover:brightness-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)] disabled:cursor-not-allowed disabled:opacity-50"
       >
-        {status === "submitting" ? "Publication..." : shopStatus === "active" ? "Publier le produit" : "Enregistrer le produit"}
+        {status === "submitting" ? progress : shopStatus === "active" ? "Publier le produit" : "Enregistrer le produit"}
       </button>
     </form>
   );
