@@ -1,3 +1,4 @@
+import { catalogOptions } from "@/lib/catalog-options.mjs";
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getActiveCategories } from "@/server/catalog/categories";
@@ -22,7 +23,10 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "Paramètres de recommandation invalides." }, { status: 400 });
   }
   const excludeIds = [...new Set(rawExcludeIds)];
-  const inStockOnly = searchParams.get("stock") === "1";
+  const includeIds = searchParams.get("ids")?.split(",");
+  if (includeIds && (includeIds.length > PAGE_SIZE || includeIds.some((id) => !UUID_PATTERN.test(id)))) {
+    return NextResponse.json({ error: "Sélection invalide." }, { status: 400 });
+  }
 
   try {
     const supabase = await createSupabaseServerClient();
@@ -39,7 +43,10 @@ export async function GET(request: NextRequest) {
       const resolvedFilter = resolveCatalogCategoryFilter(categorySlug, categories, categoriesUnavailable);
       if (!resolvedFilter) {
         if (categoriesUnavailable) {
-          return NextResponse.json({ error: "Les catégories sont temporairement indisponibles." }, { status: 503 });
+          return NextResponse.json(
+            { error: "Les catégories sont temporairement indisponibles." },
+            { status: 503 },
+          );
         }
         return NextResponse.json({ products: [], hasMore: false });
       }
@@ -51,8 +58,9 @@ export async function GET(request: NextRequest) {
       offset,
       limit,
       searchTerm: searchTerm || undefined,
-      inStockOnly,
+      ...catalogOptions(searchParams),
       excludeIds,
+      includeIds,
     });
 
     return NextResponse.json(

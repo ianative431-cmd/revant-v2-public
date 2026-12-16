@@ -104,12 +104,29 @@ export async function getActiveProducts(
     searchTerm?: string;
     inStockOnly?: boolean;
     excludeIds?: string[];
+    minPrice?: number;
+    maxPrice?: number;
+    priceOrder?: "asc" | "desc";
+    includeIds?: string[];
   }
 ): Promise<Product[]> {
   let query = supabase
     .from("products")
     .select(PRODUCT_SELECT)
-    .eq("status", "active")
+    .eq("status", "active");
+  if (options?.includeIds) {
+    if (!options.includeIds.length) return [];
+    query = query.in("id", options.includeIds);
+  }
+  if (options?.minPrice !== undefined || options?.maxPrice !== undefined) {
+    query = query.eq("currency", "XOF");
+    if (options.minPrice !== undefined) query = query.gte("base_price", options.minPrice);
+    if (options.maxPrice !== undefined) query = query.lte("base_price", options.maxPrice);
+  }
+  if (options?.priceOrder) {
+    query = query.order("base_price", { ascending: options.priceOrder === "asc" });
+  }
+  query = query
     .order("created_at", { ascending: false })
     .order("id", { ascending: false })
     .range(options?.offset ?? 0, (options?.offset ?? 0) + (options?.limit ?? 24) - 1);

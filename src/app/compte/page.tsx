@@ -1,3 +1,4 @@
+import BottomNav from "@/components/layout/BottomNav";
 import { requireUserWithLegalConsent } from "@/server/legal/consent";
 import { signOutAction } from "../(auth)/actions";
 import Link from "next/link";
@@ -32,6 +33,7 @@ const quickLinks = [
 ];
 
 const accountLinks = [
+  { href: "/messages", title: "Messages", description: "Retrouver vos conversations" },
   { href: "/wallet", title: "Mon Wallet", description: "Consulter votre espace portefeuille" },
   { href: "/compte/notifications", title: "Notifications", description: "Gérer vos alertes" },
   { href: "/compte/blocages", title: "Comptes bloqués", description: "Gérer les comptes masqués" },
@@ -51,7 +53,8 @@ export default async function ComptePage() {
       });
 
   return (
-    <main className="min-h-screen bg-[var(--brand-bg)] px-4 pb-10 pt-6 text-[var(--brand-text)] sm:px-6 sm:pb-12 sm:pt-10">
+    <>
+    <main className="min-h-screen bg-[var(--brand-bg)] px-4 pb-32 pt-6 text-[var(--brand-text)] sm:px-6 sm:pt-10">
       <div className="mx-auto w-full max-w-2xl space-y-5">
         <header className="space-y-1 px-1">
           <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-[var(--brand-muted)]">
@@ -205,5 +208,7 @@ export default async function ComptePage() {
         </section>
       </div>
     </main>
+    <BottomNav />
+    </>
   );
 }

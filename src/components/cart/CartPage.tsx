@@ -1,6 +1,7 @@
 "use client";
 
 import { stockLimit } from "@/lib/cart-stock.mjs";
+import { Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
@@ -85,6 +86,13 @@ export default function CartPage() {
   const [warning, setWarning] = useState("");
   const [limits, setLimits] = useState<Record<string, number>>({});
   const [items, setItems] = useState<CartItem[]>([]);
+  const [removed, setRemoved] = useState<{ item: CartItem; index: number } | null>(null);
+  useEffect(() => {
+    if (!removed) return;
+    const timer = window.setTimeout(() => setRemoved(null), 6500);
+    return () => window.clearTimeout(timer);
+  }, [removed]);
+
   const refresh = useCallback(() => {
     try {
       setItems(normalizeItems(JSON.parse(localStorage.getItem("revant-cart") || "[]")));
@@ -149,14 +157,26 @@ export default function CartPage() {
       localStorage.setItem("revant-cart", JSON.stringify(next));
     } catch {
       setWarning("Enregistrement du panier impossible.");
-      return;
+      return false;
     }
 
     window.dispatchEvent(new Event("revant-cart-updated"));
+    return true;
   }
 
   function remove(key: string) {
-    save(items.filter((item) => cartLineKey(item) !== key));
+    const index = items.findIndex((item) => cartLineKey(item) === key);
+    if (index >= 0 && save(items.filter((_, i) => i !== index))) setRemoved({ item: items[index], index });
+  }
+
+  function undo() {
+    if (!removed) return;
+    if (!items.some((item) => cartLineKey(item) === cartLineKey(removed.item))) {
+      const next = [...items];
+      next.splice(removed.index, 0, removed.item);
+      if (!save(next)) return;
+    }
+    setRemoved(null);
   }
 
   function updateQuantity(key: string, quantity: number) {
@@ -169,55 +189,47 @@ export default function CartPage() {
   }
 
   const groups = groupItems(items);
-  const totalLines = items.length;
+
   const totalUnits = items.reduce((sum, item) => sum + (item.quantity ?? 1), 0);
 
   return (
-    <main className="revant-cart-page min-h-screen bg-brand-bg px-4 py-8 text-brand-text">
-      <div className="revant-cart-layout mx-auto max-w-5xl">
-        <Link href="/" className="text-sm text-[var(--brand-muted)]">
-          ← Continuer les achats
-        </Link>
-        <div className="mt-4 flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <p className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[var(--brand-accent)]">
-              Sélection Revant
-            </p>
-            <h1 className="mt-1 text-2xl font-black">Mon panier</h1>
-          </div>
-          {items.length > 0 && (
-            <span className="rounded-full border border-[var(--brand-border)] bg-[var(--brand-surface)] px-3 py-1.5 text-xs font-bold text-[var(--brand-muted)]">
-              {totalLines} ligne{totalLines > 1 ? "s" : ""} · {totalUnits} article{totalUnits > 1 ? "s" : ""}
+    <main className="market-cart">
+      <div className="market-cart-body">
+        <header>
+          <h1>Mon panier</h1>
+          {totalUnits > 0 && (
+            <span>
+              {totalUnits} article{totalUnits > 1 ? "s" : ""}
             </span>
           )}
-        </div>
-
+        </header>
+        {removed && (
+          <div role="status" className="market-undo">
+            <span className="truncate">{removed.item.name} retiré</span>
+            <button onClick={undo}>Annuler</button>
+          </div>
+        )}
         {warning && <p role="status">{warning}</p>}
         {!restored ? (
           <p role="status" className="py-8">
             Chargement du panier…
           </p>
         ) : items.length === 0 ? (
-          <section className="mt-5 rounded-[26px] border border-[var(--brand-border)] bg-[var(--brand-surface)] p-8 text-center shadow-sm">
-            <div
-              aria-hidden="true"
-              className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-[var(--brand-bg)] text-2xl"
-            >
-              ◇
-            </div>
-            <p className="mt-4 font-semibold">Ton panier est vide.</p>
-            <p className="mt-2 text-sm text-[var(--brand-muted)]">
-              Ouvre une fiche produit, puis touche « Ajouter au panier ».
-            </p>
-            <Link
-              href="/#produits"
-              className="mt-5 inline-block rounded-full bg-brand-accent px-5 py-3 text-sm font-bold text-white"
-            >
-              Découvrir les produits
+          <section className="market-empty">
+            <ShoppingBag aria-hidden size={32} />
+            <h2>Ton panier est vide</h2>
+            <p>Choisis un article et touche « Ajouter au panier ».</p>
+            <Link className="market-cta" href="/#produits">
+              Découvrir les articles
             </Link>
           </section>
         ) : (
-          <div className="mt-5 space-y-5">
+          <div className="space-y-6">
+            {groups.length > 1 && (
+              <p className="text-sm text-brand-muted">
+                Passe une commande par boutique. Les autres articles restent dans le panier.
+              </p>
+            )}
             {groups.map((group) => {
               const totals = currencyTotals(group.items);
               const groupUnits = group.items.reduce((sum, item) => sum + (item.quantity ?? 1), 0);
@@ -233,160 +245,142 @@ export default function CartPage() {
               }));
               const checkoutHref = `/commande/panier?items=${encodeURIComponent(JSON.stringify(checkoutItems))}`;
 
+              const dock = groups.length === 1 && canBatchCheckout && !invalidStock;
               return (
-                <section
-                  key={group.id}
-                  className="revant-cart-group overflow-hidden rounded-[26px] border border-[var(--brand-border)] bg-[var(--brand-surface)] shadow-sm"
-                >
-                  <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--brand-border)] bg-[var(--brand-bg)] px-4 py-4 sm:px-5">
-                    <div className="min-w-0">
-                      <p className="text-[9px] font-extrabold uppercase tracking-[0.18em] text-[var(--brand-muted)]">
-                        Vendeur
-                      </p>
-                      <h2 className="mt-1 truncate text-sm font-black">{group.name}</h2>
-                      <p className="mt-1 text-[10px] text-[var(--brand-muted)]">
-                        {group.items.length} ligne{group.items.length > 1 ? "s" : ""} · {groupUnits} article
-                        {groupUnits > 1 ? "s" : ""}
-                      </p>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-[var(--brand-muted)]">
-                        Sous-total indicatif
-                      </p>
-                      {totals.map(([currency, amount]) => (
-                        <p key={currency} className="mt-1 text-sm font-black">
-                          {amount.toLocaleString("fr-FR")} {currency}
-                        </p>
-                      ))}
-                    </div>
-                  </header>
-
-                  <div className="divide-y divide-[var(--brand-border)]">
-                    {group.items.map((item) => {
-                      const quantity = item.quantity ?? 1;
-                      const imageUrl = safeProductImageUrl(item.image);
-                      return (
-                        <article
-                          key={cartLineKey(item)}
-                          className="flex items-start gap-3 p-3 sm:gap-4 sm:p-4"
-                        >
-                          {imageUrl ? (
-                            <div className="revant-cart-product-image relative h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-[var(--brand-bg)] sm:h-24 sm:w-24">
+                <section key={group.id} className="market-cart-shop">
+                  <h2>{group.name}</h2>
+                  {group.items.map((item) => {
+                    const key = cartLineKey(item);
+                    const quantity = item.quantity ?? 1;
+                    const limit = limitFor(item);
+                    const imageUrl = safeProductImageUrl(item.image);
+                    const productHref = "/produit/" + encodeURIComponent(item.id);
+                    return (
+                      <div className="cart-swipe" key={key}>
+                        <article>
+                          <Link href={productHref} className="cart-photo" aria-label={"Voir " + item.name}>
+                            {imageUrl ? (
                               <Image
                                 src={imageUrl}
                                 alt=""
                                 fill
                                 sizes="96px"
                                 unoptimized
-                                className="object-contain"
+                                className="object-cover"
                               />
-                            </div>
-                          ) : (
-                            <div className="grid h-20 w-20 shrink-0 place-items-center rounded-xl bg-[var(--brand-bg)] text-xl text-[var(--brand-muted)] sm:h-24 sm:w-24">
-                              ◇
-                            </div>
-                          )}
-                          <div className="min-w-0 flex-1">
-                            <h3 className="line-clamp-2 text-sm font-bold">{item.name}</h3>
-                            <p className="mt-1 text-sm font-extrabold text-[var(--brand-accent)]">
-                              {item.price.toLocaleString("fr-FR")} {item.currency}
-                            </p>
-                            {item.variantLabel && (
-                              <p className="mt-1 text-xs font-semibold text-[var(--brand-muted)]">
-                                Taille : {item.variantLabel}
-                              </p>
+                            ) : (
+                              <ShoppingBag aria-hidden />
                             )}
-                            <div className="mt-3 flex flex-wrap items-center gap-2">
-                              <button
-                                type="button"
-                                aria-label={`Diminuer la quantité de ${item.name}`}
-                                onClick={() => updateQuantity(cartLineKey(item), quantity - 1)}
-                                disabled={quantity <= 1 || !limitFor(item)}
-                                className="h-10 w-10 rounded-full border border-[var(--brand-border)] disabled:opacity-40"
-                              >
-                                −
-                              </button>
-                              <span className="min-w-6 text-center text-sm font-semibold" aria-live="polite">
-                                {quantity}
-                              </span>
-                              <button
-                                type="button"
-                                aria-label={`Augmenter la quantité de ${item.name}`}
-                                onClick={() => updateQuantity(cartLineKey(item), quantity + 1)}
-                                disabled={quantity >= limitFor(item)}
-                                className="h-10 w-10 rounded-full border border-[var(--brand-border)] disabled:opacity-40"
-                              >
-                                +
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => remove(cartLineKey(item))}
-                                className="ml-1 text-xs text-[var(--brand-muted)] underline"
-                              >
-                                Retirer
-                              </button>
+                          </Link>
+                          <div className="cart-details">
+                            <h3>
+                              <Link href={productHref}>{item.name}</Link>
+                            </h3>
+                            <button
+                              className="cart-remove"
+                              aria-label={"Retirer " + item.name}
+                              onClick={() => remove(key)}
+                            >
+                              <X size={17} />
+                            </button>
+                            <p>{item.variantLabel ? "Taille · " + item.variantLabel : "Prix unitaire"}</p>
+                            <div className="cart-controls">
+                              <strong>
+                                {item.price.toLocaleString("fr-FR")} {item.currency}
+                              </strong>
+                              <div>
+                                <button
+                                  type="button"
+                                  aria-label={"Diminuer la quantité de " + item.name}
+                                  onClick={() => updateQuantity(key, quantity - 1)}
+                                  disabled={quantity <= 1 || !limit}
+                                >
+                                  <Minus size={16} />
+                                </button>
+                                <span aria-live="polite">{quantity}</span>
+                                <button
+                                  type="button"
+                                  aria-label={"Augmenter la quantité de " + item.name}
+                                  onClick={() => updateQuantity(key, quantity + 1)}
+                                  disabled={quantity >= limit}
+                                >
+                                  <Plus size={16} />
+                                </button>
+                              </div>
                             </div>
-                            {quantity >= limitFor(item) && (
-                              <p role="status" className="mt-2 text-xs font-semibold">
-                                {limitFor(item) === 0
+                            {quantity >= limit && (
+                              <p role="status">
+                                {limit === 0
                                   ? "Indisponible. Retire cet article."
-                                  : quantity > limitFor(item)
-                                    ? "Stock insuffisant. Réduis la quantité à " + limitFor(item) + "."
-                                    : "Limite atteinte · " + quantity + " disponible(s)"}
+                                  : quantity > limit
+                                    ? "Stock insuffisant. Réduis la quantité à " + limit + "."
+                                    : "Stock maximal atteint"}
                               </p>
                             )}
-                            {!canBatchCheckout && quantity <= limitFor(item) && (
+                            {!canBatchCheckout && quantity <= limit && (
                               <Link
                                 href={`/commande/visiteur?productId=${encodeURIComponent(item.id)}&quantity=${quantity}${item.variantLabel ? `&variantLabel=${encodeURIComponent(item.variantLabel)}` : ""}`}
-                                className="mt-3 inline-flex rounded-full border border-[var(--brand-border)] px-4 py-2.5 text-[10px] font-bold"
+                                className="inline-flex items-center min-h-11 text-sm font-bold underline"
                               >
                                 Commander cet article
                               </Link>
                             )}
                           </div>
                         </article>
-                      );
-                    })}
+                        <button
+                          className="cart-delete"
+                          tabIndex={-1}
+                          aria-label={"Supprimer " + item.name}
+                          onClick={() => remove(key)}
+                        >
+                          <Trash2 size={21} />
+                        </button>
+                      </div>
+                    );
+                  })}
+                  <div className={dock ? "cart-summary docked" : "cart-summary"}>
+                    <div>
+                      <div aria-live="polite">
+                        <p>Sous-total hors livraison</p>
+                        {totals.map(([currency, amount]) => (
+                          <strong key={currency}>
+                            {amount.toLocaleString("fr-FR")} {currency}
+                          </strong>
+                        ))}
+                      </div>
+                      {invalidStock ? (
+                        <p role="alert">Vérifie les quantités avant de commander.</p>
+                      ) : canBatchCheckout ? (
+                        <Link
+                          href={checkoutHref}
+                          className="market-cta"
+                          aria-label={
+                            groupUnits === 1
+                              ? "Commander cet article"
+                              : "Commander les " + groupUnits + " articles"
+                          }
+                        >
+                          Commander
+                        </Link>
+                      ) : (
+                        <p>
+                          {!shopScoped
+                            ? "Boutique à confirmer."
+                            : group.items.length > 20
+                              ? "20 lignes maximum par commande."
+                              : "Plusieurs devises."}{" "}
+                          Commande chaque article séparément.
+                        </p>
+                      )}
+                    </div>
                   </div>
-                  <footer className="border-t border-[var(--brand-border)] bg-[var(--brand-bg)] p-4">
-                    {invalidStock ? (
-                      <p role="alert" className="text-sm">
-                        Vérifie le stock indiqué sur les articles avant de commander.
-                      </p>
-                    ) : canBatchCheckout ? (
-                      <Link
-                        href={checkoutHref}
-                        className="flex min-h-12 w-full items-center justify-center rounded-full bg-brand-accent px-5 py-3 text-center text-sm font-bold text-white"
-                      >
-                        {groupUnits === 1
-                          ? "Commander cet article"
-                          : "Commander les " + groupUnits + " articles"}
-                      </Link>
-                    ) : shopScoped ? (
-                      <p className="text-xs leading-relaxed text-[var(--brand-muted)]">
-                        {group.items.length > 20
-                          ? "Cette boutique dépasse la limite de 20 lignes par demande. Tu peux commander chaque ligne séparément."
-                          : "Les articles de cette boutique utilisent plusieurs devises. Ils doivent être commandés séparément."}
-                      </p>
-                    ) : (
-                      <p className="text-xs leading-relaxed text-[var(--brand-muted)]">
-                        Les anciennes lignes sans identifiant de boutique ne peuvent pas être regroupées
-                        automatiquement.
-                      </p>
-                    )}
-                  </footer>
                 </section>
               );
             })}
           </div>
         )}
-
         {items.length > 0 && (
-          <aside className="revant-cart-note mt-5 rounded-2xl border border-[var(--brand-border)] bg-[var(--brand-surface)] p-4 text-xs leading-relaxed text-[var(--brand-muted)]">
-            Les commandes sont regroupées par boutique : chaque boutique reçoit une demande distincte, qui
-            peut contenir plusieurs articles. Les prix et les stocks sont revérifiés côté serveur. Les frais
-            de livraison sont confirmés par la boutique. Le paiement en ligne n’est pas activé.
-          </aside>
+          <aside>La boutique confirme les frais de livraison avant le paiement. Aucun débit en ligne.</aside>
         )}
       </div>
     </main>

@@ -30,6 +30,7 @@ function shouldShowBackButton(pathname: string): boolean {
     AUTH_ROUTES.has(pathname) ||
     ["/categories", "/compte/notifications", "/boutiques/creer"].includes(pathname) ||
     pathname.startsWith("/commande/") ||
+    (pathname.startsWith("/compte/commandes/") && pathname.endsWith("/recu")) ||
     pathname.startsWith("/compte/boutique/produits") ||
     pathname.startsWith("/parametres/")
   )
