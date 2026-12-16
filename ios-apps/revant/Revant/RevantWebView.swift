@@ -4,6 +4,7 @@ import WebKit
 struct RevantWebView: UIViewRepresentable {
     let path: String
     let navigationID: UUID
+    let didNavigate: (String) -> Void
     let applyAppearance: (String, String) -> Void
 
     private static let baseURL = URL(string: "https://revant-v2-ui-premium.onrender.com")!
@@ -27,6 +28,12 @@ struct RevantWebView: UIViewRepresentable {
         webView.allowsBackForwardNavigationGestures = true
         webView.scrollView.contentInsetAdjustmentBehavior = .never
         context.coordinator.webView = webView
+        // URL observation also tracks client-side Next.js transitions.
+        let onNavigate = didNavigate
+        context.coordinator.urlObservation = webView.observe(\.url, options: [.new]) { view, _ in
+            guard let url = view.url, Self.isMarketplace(url) else { return }
+            DispatchQueue.main.async { onNavigate(url.path) }
+        }
         context.coordinator.lastNavigationID = navigationID
         webView.load(URLRequest(url: Self.url(for: path)))
         return webView
@@ -67,7 +74,7 @@ struct RevantWebView: UIViewRepresentable {
       const applyAppearance = () => nativeHandler.postMessage({
         action: "appearance",
         mode: root.dataset.themeMode || "system",
-        palette: root.dataset.sitePalette || "slate-lilac"
+        palette: root.dataset.sitePalette || "lime"
       });
       new MutationObserver(applyAppearance).observe(root, {
         attributes: true, attributeFilter: ["data-theme-mode", "data-site-palette"]
@@ -99,6 +106,7 @@ struct RevantWebView: UIViewRepresentable {
     final class Coordinator: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
         weak var webView: WKWebView?
         var lastNavigationID: UUID?
+        var urlObservation: NSKeyValueObservation?
 
         let applyAppearance: (String, String) -> Void
 

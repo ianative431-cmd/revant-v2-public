@@ -1,69 +1,55 @@
+import Image from "next/image";
 import Link from "next/link";
-import { Plus, User } from "lucide-react";
-
+import { ChevronDown, ShoppingBag, UserRound } from "lucide-react";
 
 const menuLinks = [
+  { href: "/messages", label: "Messages" },
   { href: "/compte/notifications", label: "Notifications" },
   { href: "/compte/commandes", label: "Mes commandes" },
-  { href: "/recherche-photo", label: "Recherche avec photo repère" },
+  { href: "/wallet", label: "Portefeuille" },
+  { href: "/recherche-photo", label: "Recherche par photo" },
   { href: "/vendre", label: "Vendre sur Revant" },
   { href: "/parametres", label: "Paramètres" },
   { href: "/legal", label: "Centre juridique" },
 ];
 
-/**
- * En-tête de l’accueil : avatar, message de bienvenue et bouton de vente.
- * L’avatar ouvre le menu rapide principal.
- */
 export default function HomeHeader({
   displayName,
   signedIn,
+  avatar,
 }: {
   displayName: string | null;
   signedIn: boolean;
+  avatar?: string;
 }) {
-  const initial = displayName?.charAt(0).toUpperCase() ?? null;
-
   return (
-    <header
-      className="relative z-[70] flex items-center justify-between gap-3 px-5 pb-1"
-      style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 16px)" }}
-      aria-label="En-tête de l’accueil"
-    >
+    <header className="market-header" aria-label="En-tête de l’accueil">
       <details className="relative min-w-0">
-        <summary
-          aria-label="Ouvrir le menu principal"
-          className="flex cursor-pointer list-none items-center gap-3 rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--brand-text)] [&::-webkit-details-marker]:hidden"
-        >
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--brand-text)] text-sm font-bold text-[var(--brand-bg)]">
-            {initial ?? <User size={20} aria-hidden="true" />}
+        <summary aria-label="Ouvrir le menu principal">
+          <span className="market-avatar">
+            {avatar ? (
+              <Image src={avatar} width={34} height={34} alt="" unoptimized />
+            ) : (
+              displayName?.charAt(0).toUpperCase() || <UserRound size={19} aria-hidden />
+            )}
           </span>
-          <span className="min-w-0 text-left leading-tight">
-            <span className="block truncate text-[11px] text-[var(--brand-muted)]">
-              {signedIn ? "Bon retour," : "Bienvenue sur"}
-            </span>
-            <span className="block truncate text-[15px] font-bold">
-              {signedIn ? (displayName ?? "sur Revant") : "Revant"}
-            </span>
-          </span>
+          <span className="truncate">{signedIn ? displayName || "Mon profil" : "Revant"}</span>
+          <ChevronDown aria-hidden size={18} />
         </summary>
-        <nav
-          aria-label="Menu principal"
-          className="absolute left-0 top-14 z-[90] w-64 rounded-2xl border border-[var(--brand-border)] bg-[var(--brand-surface)] p-2 text-sm shadow-2xl"
-        >
-          {menuLinks.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="block rounded-xl px-3 py-3 font-medium hover:bg-[var(--brand-surface-soft)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--brand-text)]"
-            >
-              {item.label}
-            </Link>
-          ))}
+        <nav aria-label="Menu principal">
+          <Link href={signedIn ? "/compte" : "/connexion"}>{signedIn ? "Mon profil" : "Se connecter"}</Link>
+          {menuLinks
+            .filter((item) => signedIn || item.href !== "/wallet")
+            .map((item) => (
+              <Link key={item.href} href={item.href}>
+                {item.label}
+              </Link>
+            ))}
         </nav>
       </details>
-
-      <Link href="/vendre" className="sell-link inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full bg-brand-accent px-4 text-sm font-bold text-white"><Plus size={19} aria-hidden/>Vendre</Link>
+      <Link href="/panier" aria-label="Ouvrir le panier">
+        <ShoppingBag size={23} aria-hidden />
+      </Link>
     </header>
   );
 }

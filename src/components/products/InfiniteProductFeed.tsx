@@ -4,13 +4,13 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import ProductCard from "@/components/products/ProductCard";
 import type { Product } from "@/types/product";
 
-
 type FeedResponse = { products: Product[]; hasMore: boolean };
 
 export default function InfiniteProductFeed({
   initialProducts,
   category,
   search,
+  options = "",
   excludeIds = [],
   inStockOnly = false,
   hideCategory = false,
@@ -18,6 +18,7 @@ export default function InfiniteProductFeed({
   initialProducts: Product[];
   category: string;
   search: string;
+  options?: string;
   excludeIds?: string[];
   inStockOnly?: boolean;
   hideCategory?: boolean;
@@ -36,10 +37,9 @@ export default function InfiniteProductFeed({
     setLoading(true);
     setError(false);
     try {
-      const params = new URLSearchParams({
-        offset: String(products.length),
-        limit: "24",
-      });
+      const params = new URLSearchParams(options);
+      params.set("offset", String(products.length));
+      params.set("limit", "24");
       if (category) params.set("categorie", category);
       if (search) params.set("q", search);
       if (excludeKey) params.set("excludeIds", excludeKey);
@@ -62,7 +62,7 @@ export default function InfiniteProductFeed({
       loadingRef.current = false;
       setLoading(false);
     }
-  }, [category, excludeKey, hasMore, inStockOnly, products.length, search]);
+  }, [category, options, excludeKey, hasMore, inStockOnly, products.length, search]);
 
   useEffect(() => {
     const node = sentinel.current;
@@ -71,7 +71,7 @@ export default function InfiniteProductFeed({
       (entries) => {
         if (entries.some((entry) => entry.isIntersecting)) void loadMore();
       },
-      { rootMargin: "700px 0px" }
+      { rootMargin: "700px 0px" },
     );
     observer.observe(node);
     return () => observer.disconnect();
@@ -79,14 +79,22 @@ export default function InfiniteProductFeed({
 
   return (
     <>
-      <div className="revant-product-feed-grid grid w-full min-w-0 grid-cols-2 gap-2 sm:gap-3 sm:grid-cols-3 lg:grid-cols-5">
-        {products.map((product) => <ProductCard key={product.id} product={product} hideCategory={hideCategory} />)}
+      <div className="market-grid">
+        {products.map((product) => (
+          <ProductCard key={product.id} product={product} hideCategory={hideCategory} />
+        ))}
       </div>
       <div ref={sentinel} aria-live="polite" className="flex min-h-16 items-center justify-center py-5">
         {loading && <p className="text-xs text-brand-muted">Chargement des produits suivants…</p>}
-        {!hasMore && products.length > 0 && <p className="text-xs text-brand-muted">Tu as vu tous les produits disponibles pour le moment.</p>}
+        {!hasMore && products.length > 0 && (
+          <p className="text-xs text-brand-muted">Tu as vu tous les produits disponibles pour le moment.</p>
+        )}
         {error && (
-          <button type="button" onClick={() => void loadMore()} className="rounded-full border border-brand-border bg-brand-surface px-4 py-2 text-xs font-semibold">
+          <button
+            type="button"
+            onClick={() => void loadMore()}
+            className="rounded-full border border-brand-border bg-brand-surface px-4 py-2 text-xs font-semibold"
+          >
             Réessayer le chargement
           </button>
         )}

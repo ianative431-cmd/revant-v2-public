@@ -96,17 +96,6 @@
   color: white !important;
   border-color: var(--brand-accent) !important;
 }
-:root[data-theme-mode] .revant-reference-theme .revant-bottom-nav {
-  background: var(--brand-nav) !important;
-  border-color: var(--brand-border) !important;
-}
-:root[data-theme-mode] .revant-reference-theme .revant-bottom-nav a[aria-current="page"] {
-  background: var(--brand-text) !important;
-  color: var(--brand-bg) !important;
-}
-:root[data-theme-mode] .revant-reference-theme .revant-bottom-nav a:not([aria-current]) {
-  color: var(--brand-muted) !important;
-}
 :root[data-theme-mode] .revant-reference-theme :is(a, button, summary):active {
   opacity: 0.78;
   transition-duration: 0s !important;
@@ -185,55 +174,10 @@
   }
 }
 
-:root[data-theme-mode] .revant-cart-group > header,
-:root[data-theme-mode] .revant-cart-group > header h2,
-:root[data-theme-mode] .revant-cart-group > header p {
-  color: var(--brand-text) !important;
-}
-:root[data-theme-mode] .revant-cart-group > header p:first-child {
-  color: var(--brand-muted) !important;
-}
 :root[data-theme-mode] :is(button, a, summary, label) {
   touch-action: manipulation;
 }
 
-/* Les cinq destinations doivent rester utilisables avec le texte agrandi. */
-nav.revant-bottom-nav .revant-nav-item.is-active {
-  width: auto;
-  min-width: 104px;
-  padding-inline: 12px;
-}
-nav.revant-bottom-nav .revant-nav-item {
-  transition-duration: 90ms !important;
-  will-change: auto;
-}
-:root[data-revant-motion="reduced"] nav.revant-bottom-nav .revant-nav-item,
-:root[data-revant-motion="reduced"] nav.revant-bottom-nav .revant-nav-item > span {
-  animation: none !important;
-  transition: none !important;
-}
-@media (max-width: 390px) {
-  nav.revant-bottom-nav .revant-nav-item {
-    flex-shrink: 1;
-    min-width: 40px;
-  }
-  nav.revant-bottom-nav .revant-nav-item.is-active {
-    flex-shrink: 0;
-    min-width: 44px;
-    padding-inline: 8px;
-    gap: 4px;
-  }
-}
-@media (max-width: 355px) {
-  nav.revant-bottom-nav:has(> a:nth-child(5)) .revant-nav-label {
-    display: none;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  nav.revant-bottom-nav .revant-nav-item {
-    transition: none !important;
-  }
-}
 @media (max-width: 360px) {
   .revant-settings-page main > header {
     margin-bottom: 1rem;

@@ -3,8 +3,8 @@ import SwiftUI
 private enum RevantTab: String, CaseIterable, Identifiable {
     case home
     case categories
-    case messages
     case cart
+    case favorites
     case account
 
     var id: String { rawValue }
@@ -13,9 +13,9 @@ private enum RevantTab: String, CaseIterable, Identifiable {
         switch self {
         case .home: return "Accueil"
         case .categories: return "Catégories"
-        case .messages: return "Messages"
+        case .favorites: return "Favoris"
         case .cart: return "Panier"
-        case .account: return "Compte"
+        case .account: return "Profil"
         }
     }
 
@@ -23,9 +23,9 @@ private enum RevantTab: String, CaseIterable, Identifiable {
         switch self {
         case .home: return "house"
         case .categories: return "square.grid.2x2"
-        case .messages: return "bubble.left.and.bubble.right"
+        case .favorites: return "bookmark"
         case .cart: return "bag"
-        case .account: return "person.crop.circle"
+        case .account: return "person"
         }
     }
 
@@ -33,7 +33,7 @@ private enum RevantTab: String, CaseIterable, Identifiable {
         switch self {
         case .home: return "/"
         case .categories: return "/categories"
-        case .messages: return "/messages"
+        case .favorites: return "/favoris"
         case .cart: return "/panier"
         case .account: return "/compte"
         }
@@ -45,7 +45,24 @@ struct RevantRootView: View {
     @State private var destination: String?
     @State private var navigationID = UUID()
     @State private var appearance: ColorScheme?
-    @State private var orangeAccent = false
+    @State private var sitePalette = "lime"
+
+    private var accent: Color {
+        switch sitePalette {
+        case "terracotta": return Color(red: 0.71, green: 0.255, blue: 0.051)
+        case "slate-lilac": return Color(red: 0.412, green: 0.251, blue: 0.776)
+        default: return Color(uiColor: .systemGreen)
+        }
+    }
+
+    private func syncTab(_ path: String) {
+        if let tab = RevantTab.allCases.first(where: { $0.path == path }) {
+            selectedTab = tab
+        } else if path.hasPrefix("/compte/") || path.hasPrefix("/messages")
+            || path.hasPrefix("/wallet") || path.hasPrefix("/parametres") {
+            selectedTab = .account
+        }
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -83,11 +100,10 @@ struct RevantRootView: View {
         }
         .background(Color(uiColor: .systemBackground))
         .preferredColorScheme(appearance)
-        .tint(orangeAccent ? Color(red: 0.71, green: 0.255, blue: 0.051)
-                            : Color(red: 0.412, green: 0.251, blue: 0.776))
+        .tint(accent)
         .onReceive(RevantNotificationDestination.shared.$path) { path in
             guard let path = path else { return }
-            selectedTab = path.hasPrefix("/messages") ? .messages : .account
+            syncTab(path)
             destination = path
             navigationID = UUID()
             DispatchQueue.main.async { RevantNotificationDestination.shared.consume() }
@@ -96,9 +112,9 @@ struct RevantRootView: View {
     }
 
     private var marketplace: some View {
-        RevantWebView(path: destination ?? selectedTab.path, navigationID: navigationID) { mode, palette in
+        RevantWebView(path: destination ?? selectedTab.path, navigationID: navigationID, didNavigate: syncTab) { mode, palette in
             appearance = mode == "dark" ? .dark : mode == "light" ? .light : nil
-            orangeAccent = palette == "terracotta"
+            sitePalette = palette
         }
     }
 
@@ -138,36 +154,37 @@ private struct RevantTabBar: View {
     @Binding var selection: RevantTab
 
     var body: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: 0) {
             ForEach(RevantTab.allCases) { tab in
+                let selected = selection == tab
                 Button {
                     selection = tab
                 } label: {
-                    VStack(spacing: 4) {
-                        Image(systemName: tab.symbol)
-                            .font(.system(size: 18, weight: selection == tab ? .semibold : .regular))
-                        Text(tab.title)
-                            .font(.caption2.weight(selection == tab ? .semibold : .medium))
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.75)
+                    HStack(spacing: 6) {
+                        Image(systemName: selected ? tab.symbol + ".fill" : tab.symbol)
+                            .font(.system(size: 19, weight: .regular))
+                        if selected {
+                            Text(tab.title)
+                                .font(.system(size: 13, weight: .semibold))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.8)
+                        }
                     }
-                    .foregroundStyle(selection == tab ? Color.accentColor : Color.secondary)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 48)
-                    .contentShape(Rectangle())
+                    .foregroundStyle(.white)
+                    .frame(minWidth: 44, maxWidth: selected ? 116 : .infinity, minHeight: 46)
+                    .background(Capsule().fill(selected ? Color(white: 0.17) : .clear))
+                    .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
-                .accessibilityAddTraits(selection == tab ? .isSelected : [])
+                .layoutPriority(selected ? 1 : 0)
+                .accessibilityLabel(tab.title)
+                .accessibilityAddTraits(selected ? .isSelected : [])
             }
         }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 5)
-        .background {
-            if #available(iOS 26.0, *) {
-                Capsule().fill(.clear).glassEffect(.regular)
-            } else {
-                Capsule().fill(.ultraThinMaterial)
-            }
-        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 9)
+        .frame(maxWidth: 500)
+        .background(Capsule().fill(Color.black))
+        .overlay(Capsule().stroke(Color.white.opacity(0.14)))
     }
 }

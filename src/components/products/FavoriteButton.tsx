@@ -6,15 +6,40 @@ import { Heart } from "lucide-react";
 const STORAGE_KEY = "revant-favorites";
 const EVENT_NAME = "revant-favorites-updated";
 
-function readFavorites(): string[] {
+function snapshot() {
   try {
-    const parsed: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-    return Array.isArray(parsed)
-      ? parsed.filter((value): value is string => typeof value === "string")
-      : [];
+    return localStorage.getItem(STORAGE_KEY) || "[]";
   } catch {
-    return [];
+    return "[]";
   }
+}
+
+let cached: { raw: string; ids: string[] } | undefined;
+function readFavorites(): string[] {
+  const raw = snapshot();
+  if (cached?.raw === raw) return cached.ids;
+  let ids: string[] = [];
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (Array.isArray(parsed))
+      ids = [
+        ...new Set(
+          parsed.filter(
+            (value): value is string =>
+              typeof value === "string" &&
+              /^[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(value),
+          ),
+        ),
+      ].slice(-200);
+  } catch {
+    /* Favoris locaux illisibles. */
+  }
+  cached = { raw, ids };
+  return ids;
+}
+
+export function useFavoriteIds() {
+  return useSyncExternalStore(subscribe, readFavorites, () => null);
 }
 
 function subscribe(onChange: () => void) {
@@ -26,7 +51,7 @@ function subscribe(onChange: () => void) {
   };
 }
 
-/** Favoris stockés sur l'appareil (aucune donnée envoyée au serveur). */
+/** Favoris stockés sur l’appareil. Les fiches sont actualisées à l’ouverture des favoris. */
 export default function FavoriteButton({
   productId,
   variant = "round",
@@ -56,7 +81,7 @@ export default function FavoriteButton({
   const sizeClass =
     variant === "square"
       ? "h-14 w-14 rounded-2xl border border-[var(--brand-text)] bg-[var(--brand-surface)]"
-      : "h-7 w-7 rounded-full bg-[var(--brand-surface)] shadow-sm";
+      : "market-heart h-11 w-11 rounded-full";
 
   return (
     <button
@@ -67,7 +92,7 @@ export default function FavoriteButton({
       className={`inline-flex shrink-0 items-center justify-center text-[var(--brand-text)] transition active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-text)] ${sizeClass}`}
     >
       <Heart
-        size={variant === "square" ? 22 : 14}
+        size={variant === "square" ? 22 : 19}
         strokeWidth={1.8}
         fill={liked ? "currentColor" : "none"}
         aria-hidden="true"

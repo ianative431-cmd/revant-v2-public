@@ -10,6 +10,7 @@ import "./revant-reference-theme.css";
 import "./super-admin-theme.css";
 import "./revant-violet-wallet.css";
 import "./marketplace.css";
+import "./market-design.css";
 import Footer from "@/components/layout/Footer";
 import GlobalDismissibleDetails from "@/components/layout/GlobalDismissibleDetails";
 import FloatingBackButton from "@/components/layout/FloatingBackButton";

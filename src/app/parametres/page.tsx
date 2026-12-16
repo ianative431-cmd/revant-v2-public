@@ -3,6 +3,8 @@ import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import {
   ChevronRight,
+  MessageCircle,
+  Wallet,
   CircleHelp,
   FileText,
   Globe2,
@@ -29,6 +31,18 @@ const GROUPS: { title: string; id: string; items: SettingsItem[] }[] = [
         label: "Profil et coordonnées",
         description: "Photo, informations personnelles et coordonnées",
         Icon: UserRound,
+      },
+      {
+        href: "/messages",
+        label: "Messages",
+        description: "Retrouver tes conversations",
+        Icon: MessageCircle,
+      },
+      {
+        href: "/wallet",
+        label: "Portefeuille",
+        description: "Consulter ton solde et tes opérations",
+        Icon: Wallet,
       },
     ],
   },

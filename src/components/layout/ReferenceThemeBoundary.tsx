@@ -12,15 +12,18 @@ export default function ReferenceThemeBoundary({ children }: { children: ReactNo
     pathname.startsWith("/admin/") ||
     pathname === "/admin-connexion" ||
     pathname.startsWith("/admin-connexion/");
-  const isReferencePage =
-    pathname === "/" ||
-    pathname.startsWith("/produit/");
+  const isReferencePage = pathname === "/" || pathname.startsWith("/produit/");
+
+  const isMarketDesign =
+    ["/", "/panier", "/favoris", "/commande/panier"].includes(pathname) ||
+    (pathname.startsWith("/compte/commandes/") && pathname.endsWith("/recu"));
 
   if (isExcluded) return <>{children}</>;
 
   return (
     <div
       className="revant-reference-theme"
+      data-market-design={isMarketDesign ? "true" : undefined}
       data-reference-page={isReferencePage ? "true" : undefined}
     >
       {children}

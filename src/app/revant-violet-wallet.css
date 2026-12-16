@@ -381,19 +381,16 @@
   background: var(--brand-bg) !important;
   color: var(--brand-text) !important;
 }
-:root[data-theme-mode="dark"] .revant-reference-theme :where(h1,h2,h3,h4,p,span,label,small,strong,em,li) { color: inherit; }
-:root[data-theme-mode="dark"] .revant-reference-theme :where(input,select,textarea) { background-color:#101018; color:#F4F3FA; border-color:#39334C; }
-:root[data-theme-mode="dark"] .revant-reference-theme :where(input,select,textarea)::placeholder { color:#B9B4C8; opacity:1; }
-:root[data-theme-mode="dark"] .revant-reference-theme nav[aria-label="Catégories"] a:not([aria-current="page"]) { background:#171722; color:#F4F3FA; border:1px solid #39334C; }
-:root[data-theme-mode="dark"] .revant-reference-theme nav[aria-label="Catégories"] a[aria-current="page"] { background:linear-gradient(110deg,#7770D2,#9068E8); color:#FFFFFF; }
-:root[data-theme-mode="dark"] .revant-reference-theme .revant-bottom-nav { background:#101018 !important; border:1px solid #39334C; box-shadow:0 14px 34px rgba(0,0,0,.55); }
-:root[data-theme-mode="dark"] .revant-reference-theme .revant-bottom-nav a[aria-current="page"] { background:linear-gradient(110deg,#7770D2,#9068E8) !important; color:#FFFFFF !important; }
-:root[data-theme-mode="dark"] .revant-reference-theme .revant-bottom-nav a:not([aria-current="page"]) { color:#D5D0E2 !important; }
-:root[data-theme-mode="dark"] .revant-reference-theme header a,
-:root[data-theme-mode="dark"] .revant-reference-theme header summary { color:#F4F3FA; }
-:root[data-theme-mode="dark"] .revant-reference-theme header nav { background:#101018; border-color:#39334C; color:#F4F3FA; }
-:root[data-theme-mode="dark"] .revant-reference-theme header nav a { color:#F4F3FA; }
-:root[data-theme-mode="dark"] .revant-reference-theme header nav a:hover { background:#20202D; }
+:root[data-theme-mode="dark"] .revant-reference-theme:where(:not([data-market-design])) :where(h1,h2,h3,h4,p,span,label,small,strong,em,li) { color: inherit; }
+:root[data-theme-mode="dark"] .revant-reference-theme:where(:not([data-market-design])) :where(input,select,textarea) { background-color:#101018; color:#F4F3FA; border-color:#39334C; }
+:root[data-theme-mode="dark"] .revant-reference-theme:where(:not([data-market-design])) :where(input,select,textarea)::placeholder { color:#B9B4C8; opacity:1; }
+:root[data-theme-mode="dark"] .revant-reference-theme:where(:not([data-market-design])) nav[aria-label="Catégories"] a:not([aria-current="page"]) { background:#171722; color:#F4F3FA; border:1px solid #39334C; }
+:root[data-theme-mode="dark"] .revant-reference-theme:where(:not([data-market-design])) nav[aria-label="Catégories"] a[aria-current="page"] { background:linear-gradient(110deg,#7770D2,#9068E8); color:#FFFFFF; }
+:root[data-theme-mode="dark"] .revant-reference-theme:where(:not([data-market-design])) header a,
+:root[data-theme-mode="dark"] .revant-reference-theme:where(:not([data-market-design])) header summary { color:#F4F3FA; }
+:root[data-theme-mode="dark"] .revant-reference-theme:where(:not([data-market-design])) header nav { background:#101018; border-color:#39334C; color:#F4F3FA; }
+:root[data-theme-mode="dark"] .revant-reference-theme:where(:not([data-market-design])) header nav a { color:#F4F3FA; }
+:root[data-theme-mode="dark"] .revant-reference-theme:where(:not([data-market-design])) header nav a:hover { background:#20202D; }
 
 @media (prefers-color-scheme: dark) {
 
@@ -424,18 +421,15 @@
   background: var(--brand-bg) !important;
   color: var(--brand-text) !important;
 }
-:root[data-theme-mode="system"] .revant-reference-theme :where(h1,h2,h3,h4,p,span,label,small,strong,em,li) { color: inherit; }
-:root[data-theme-mode="system"] .revant-reference-theme :where(input,select,textarea) { background-color:#101018; color:#F4F3FA; border-color:#39334C; }
-:root[data-theme-mode="system"] .revant-reference-theme :where(input,select,textarea)::placeholder { color:#B9B4C8; opacity:1; }
-:root[data-theme-mode="system"] .revant-reference-theme nav[aria-label="Catégories"] a:not([aria-current="page"]) { background:#171722; color:#F4F3FA; border:1px solid #39334C; }
-:root[data-theme-mode="system"] .revant-reference-theme nav[aria-label="Catégories"] a[aria-current="page"] { background:linear-gradient(110deg,#7770D2,#9068E8); color:#FFFFFF; }
-:root[data-theme-mode="system"] .revant-reference-theme .revant-bottom-nav { background:#101018 !important; border:1px solid #39334C; box-shadow:0 14px 34px rgba(0,0,0,.55); }
-:root[data-theme-mode="system"] .revant-reference-theme .revant-bottom-nav a[aria-current="page"] { background:linear-gradient(110deg,#7770D2,#9068E8) !important; color:#FFFFFF !important; }
-:root[data-theme-mode="system"] .revant-reference-theme .revant-bottom-nav a:not([aria-current="page"]) { color:#D5D0E2 !important; }
-:root[data-theme-mode="system"] .revant-reference-theme header a,
-:root[data-theme-mode="system"] .revant-reference-theme header summary { color:#F4F3FA; }
-:root[data-theme-mode="system"] .revant-reference-theme header nav { background:#101018; border-color:#39334C; color:#F4F3FA; }
-:root[data-theme-mode="system"] .revant-reference-theme header nav a { color:#F4F3FA; }
-:root[data-theme-mode="system"] .revant-reference-theme header nav a:hover { background:#20202D; }
+:root[data-theme-mode="system"] .revant-reference-theme:where(:not([data-market-design])) :where(h1,h2,h3,h4,p,span,label,small,strong,em,li) { color: inherit; }
+:root[data-theme-mode="system"] .revant-reference-theme:where(:not([data-market-design])) :where(input,select,textarea) { background-color:#101018; color:#F4F3FA; border-color:#39334C; }
+:root[data-theme-mode="system"] .revant-reference-theme:where(:not([data-market-design])) :where(input,select,textarea)::placeholder { color:#B9B4C8; opacity:1; }
+:root[data-theme-mode="system"] .revant-reference-theme:where(:not([data-market-design])) nav[aria-label="Catégories"] a:not([aria-current="page"]) { background:#171722; color:#F4F3FA; border:1px solid #39334C; }
+:root[data-theme-mode="system"] .revant-reference-theme:where(:not([data-market-design])) nav[aria-label="Catégories"] a[aria-current="page"] { background:linear-gradient(110deg,#7770D2,#9068E8); color:#FFFFFF; }
+:root[data-theme-mode="system"] .revant-reference-theme:where(:not([data-market-design])) header a,
+:root[data-theme-mode="system"] .revant-reference-theme:where(:not([data-market-design])) header summary { color:#F4F3FA; }
+:root[data-theme-mode="system"] .revant-reference-theme:where(:not([data-market-design])) header nav { background:#101018; border-color:#39334C; color:#F4F3FA; }
+:root[data-theme-mode="system"] .revant-reference-theme:where(:not([data-market-design])) header nav a { color:#F4F3FA; }
+:root[data-theme-mode="system"] .revant-reference-theme:where(:not([data-market-design])) header nav a:hover { background:#20202D; }
 
 }
