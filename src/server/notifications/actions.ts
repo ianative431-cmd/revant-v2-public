@@ -30,10 +30,7 @@ export async function markNotificationRead(
   return { error: null, success: true };
 }
 
-export async function markAllNotificationsRead(
-  _previousState: NotificationActionState,
-  _formData: FormData
-): Promise<NotificationActionState> {
+export async function markAllNotificationsRead(): Promise<NotificationActionState> {
   await requireUserWithLegalConsent();
   const supabase = await createSupabaseServerClient();
   const rpc = supabase as unknown as NotificationRpc;

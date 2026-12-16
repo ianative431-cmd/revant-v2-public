@@ -1,3 +1,4 @@
+import { alertPolicy, lockScreenText } from "../_shared/alert-policy.mjs";
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.117.1";
 // @ts-expect-error npm:web-push exposes CommonJS typings through Deno's npm compatibility layer.
@@ -5,22 +6,11 @@ import webpush from "npm:web-push@3.6.7";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
-const RENDER_APNS_URL = "https://revant-v2-ui-premium.onrender.com/api/internal/notifications/push";
+const NATIVE_RELAY_URL = Deno.env.get("REVANT_NATIVE_RELAY_URL") ?? "https://revant-v2-ui-premium.onrender.com/api/internal/notifications/push";
 const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
   auth: { autoRefreshToken: false, persistSession: false },
 });
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const DEFAULTS: Record<string, boolean> = {
-  orders: true, payments: true, payouts: true, messages: true, deliveries: true,
-  promotions: false, security: true, system: true, shop_updates: true,
-  team_tasks: true, support: true, kyc: true, referrals: false,
-};
-const PREF: Record<string, string> = {
-  order: "orders", payment: "payments", payout: "payouts", message: "messages",
-  delivery: "deliveries", promotion: "promotions", security: "security", system: "system",
-};
-const ALLOWED_CATEGORIES = new Set(Object.keys(DEFAULTS));
-
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
@@ -53,14 +43,6 @@ function safeImage(value: unknown) {
     return url.protocol === "https:" && url.origin === base && url.pathname.includes("/storage/v1/object/public/notification-media/") ? url.toString() : null;
   } catch { return null; }
 }
-function categoryFor(notificationType: string, data: Record<string, unknown>) {
-  const kind = typeof data.kind === "string" ? data.kind : "";
-  const kindCategory = kind.startsWith("support_ticket") || kind === "dispute_case" ? "support"
-    : kind === "delivery_request" ? "deliveries"
-    : kind === "new_order" || kind === "order_created" ? "orders" : null;
-  const requested = typeof data.category === "string" ? data.category : kindCategory ?? PREF[notificationType] ?? "system";
-  return ALLOWED_CATEGORIES.has(requested) ? requested : "system";
-}
 async function ensureVapidKeys() {
   const { data: existing, error } = await admin.from("notification_vapid_keys")
     .select("public_key,private_key,subject").eq("id", true).maybeSingle();
@@ -92,7 +74,7 @@ async function sendWebPush(userId: string, payload: Record<string, unknown>, key
       await webpush.sendNotification(
         { endpoint: subscription.endpoint, keys: { p256dh: subscription.p256dh, auth: subscription.auth } },
         JSON.stringify(payload),
-        { TTL: 86400, urgency: "high" },
+        { TTL: 86400, urgency: payload.urgency === "high" ? "high" : "normal", timeout: 5000 },
       );
       sent++;
     } catch (error) {
@@ -119,7 +101,7 @@ async function sendExpoPush(userId: string, payload: Record<string, unknown>, so
       title: String(payload.title ?? "Revant"),
       body: String(payload.body ?? ""),
       data: payload.data,
-      priority: "high",
+      priority: payload.urgency === "high" ? "high" : "normal",
       ...(soundEnabled ? { sound: "default" } : {}),
     }));
     try {
@@ -170,27 +152,24 @@ Deno.serve(async (request: Request) => {
     if (!notification) return json({ skipped: true, reason: "not_found" });
 
     const { data: preferences, error: preferenceError } = await admin.from("user_notification_preferences")
-      .select("orders,payments,payouts,messages,deliveries,promotions,security,system,shop_updates,team_tasks,support,kyc,referrals,web_push_enabled,sound_enabled")
+      .select("orders,payments,payouts,messages,deliveries,delivery_assignments,delivery_pickups,delivery_completed,delivery_issues,promotions,security,system,shop_updates,team_tasks,support,kyc,referrals,web_push_enabled,sound_enabled")
       .eq("user_id", notification.user_id).maybeSingle();
     if (preferenceError) return json({ error: "Preference lookup failed" }, 500);
 
     const data = record(notification.data);
-    const category = categoryFor(notification.type, data);
-    const enabled = (preferences as Record<string, boolean> | null)?.[category] ?? DEFAULTS[category] ?? true;
-    if (!enabled || preferences?.web_push_enabled === false) return json({ skipped: true, reason: "preferences" });
-
-    const target = safePath(data.action_url) ?? (notification.type === "message" ? "/messages"
+    const policy=alertPolicy(notification.type,data,preferences,notification.id);
+    if (!policy.enabled) return json({skipped:true,reason:"preferences"});
+    const target = data.kind === "delivery_code" ? "/compte/notifications" : safePath(data.action_url) ?? (notification.type === "message" ? "/messages"
       : notification.type === "order" || notification.type === "delivery" ? "/compte/commandes" : "/compte/notifications");
     const imageUrl = safeImage(data.image_url);
     const accentColor = typeof data.accent_color === "string" && /^#[0-9A-Fa-f]{6}$/.test(data.accent_color) ? data.accent_color : undefined;
     const actionLabel = typeof data.action_label === "string" ? data.action_label.slice(0, 24) : undefined;
     const pushPayload: Record<string, unknown> = {
-      title: String(notification.title ?? "Revant").slice(0, 90),
-      body: String(notification.body ?? "").slice(0, 240),
+      ...lockScreenText(notification),
       icon: "/images/logo-revant-officiel-192.png",
       badge: "/images/logo-revant-officiel-192.png",
       ...(imageUrl ? { image: imageUrl } : {}),
-      tag: "revant-" + notification.id,
+      tag: policy.tag, urgency:policy.urgent?"high":"normal",
       silent: preferences?.sound_enabled === false,
       data: {
         url: target,
@@ -203,22 +182,22 @@ Deno.serve(async (request: Request) => {
       ...(actionLabel ? { actions: [{ action: "open", title: actionLabel }] } : {}),
     };
 
-    const keys = await ensureVapidKeys();
-    const apnsPromise = fetch(RENDER_APNS_URL, {
+    const nativePromise = fetch(NATIVE_RELAY_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: "Bearer " + expectedSecret },
-      body: JSON.stringify({ notification_id: notification.id, apns_only: true }),
-      signal: AbortSignal.timeout(7000),
-    }).then((response) => response.ok).catch(() => false);
+      body: JSON.stringify({ notification_id: notification.id, apns_only: true, native_only: true }),
+      redirect: "error",
+      signal: AbortSignal.timeout(10000),
+    }).then(async response => response.ok ? await response.json() : { error: "native_relay", status: response.status }).catch(() => ({ error: "native_relay" }));
 
-    const [webPush, expoPush, apnsRequested] = await Promise.all([
-      sendWebPush(notification.user_id, pushPayload, keys),
+    const [webPush, expoPush, nativeRelay] = await Promise.all([
+      ensureVapidKeys().then(keys=>sendWebPush(notification.user_id,pushPayload,keys)).catch(()=>({sent:0,failed:1,expired:0})),
       sendExpoPush(notification.user_id, pushPayload, preferences?.sound_enabled !== false),
-      apnsPromise,
+      nativePromise,
     ]);
-    return json({ processed: true, webPush, expoPush, apnsRequested });
-  } catch (error) {
-    console.error("Revant notification dispatch failed", error);
+    return json({ processed: true, webPush, expoPush, nativeRelay });
+  } catch {
+    console.error("Revant notification dispatch failed");
     return json({ error: "Notification dispatch failed" }, 500);
   }
 });

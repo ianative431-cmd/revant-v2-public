@@ -1,5 +1,7 @@
 "use client";
 
+import {stopAndroidPush} from "./AndroidNotifications";
+
 type Props = {
   action: () => Promise<void>;
   className?: string;
@@ -21,7 +23,7 @@ export default function SignOutForm({ action, className, children }: Props) {
       });
     }
 
-    const cleanupRequests: Promise<unknown>[] = [];
+    const cleanupRequests: Promise<unknown>[] = [stopAndroidPush().catch(()=>null)];
     const deviceToken = window.__revantAPNSToken;
     if (deviceToken) {
       cleanupRequests.push(fetch("/api/native/push-token", {
@@ -44,7 +46,8 @@ export default function SignOutForm({ action, className, children }: Props) {
     if ("serviceWorker" in navigator && "PushManager" in window) {
       cleanupRequests.push((async () => {
         try {
-          const registration = await navigator.serviceWorker.ready;
+          const registration = await navigator.serviceWorker.getRegistration();
+          if(!registration)return;
           const subscription = await registration.pushManager.getSubscription();
           if (subscription) {
             await fetch("/api/notifications/subscription", {

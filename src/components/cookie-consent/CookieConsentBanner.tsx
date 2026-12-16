@@ -53,12 +53,11 @@ export default function CookieConsentBanner() {
 
   return (
     <div className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom,0px)+84px)] z-[90] flex justify-center px-3">
-      <div className="max-h-[calc(100dvh-env(safe-area-inset-bottom,0px)-112px)] w-full max-w-lg overflow-y-auto rounded-[22px] border border-brand-border bg-brand-surface p-4 text-brand-text shadow-2xl sm:p-5">
+      <div className="max-h-[calc(100dvh-env(safe-area-inset-bottom,0px)-112px)] w-full max-w-lg overflow-y-auto rounded-[22px] border border-brand-border bg-brand-surface p-3 text-brand-text shadow-2xl sm:p-5">
         {mode === "banner" ? (
           <>
-            <p className="text-sm mb-4">
-              Revant utilise des cookies strictement nécessaires au fonctionnement du service, et,
-              avec ton accord, des cookies analytiques (comptage des clics et consultations de produits), de personnalisation ou publicitaires.{" "}
+            <p className="text-xs leading-relaxed mb-2">
+              Cookies nécessaires au service. Avec ton accord, nous personnalisons Revant et mesurons l’audience et la publicité.{" "}
               <Link href="/legal/cookies" className="underline">
                 En savoir plus
               </Link>
@@ -67,7 +66,7 @@ export default function CookieConsentBanner() {
             <div className="grid grid-cols-2 gap-2">
               <button
                 onClick={() => save({ categories: defaultCategories(true), consentType: "accept_all" })}
-                className="col-span-2 min-h-11 rounded-full bg-brand-accent px-3 py-2.5 text-sm font-semibold text-white"
+                className="min-h-11 rounded-full border border-brand-accent px-2 text-sm font-semibold text-brand-text"
               >
                 Tout accepter
               </button>
@@ -77,11 +76,11 @@ export default function CookieConsentBanner() {
                 }
                 className="min-h-11 rounded-full border border-brand-accent px-3 py-2.5 text-sm font-semibold text-brand-text"
               >
-                Refuser les non essentiels
+                Tout refuser
               </button>
               <button
                 onClick={() => setMode("customize")}
-                className="min-h-11 rounded-full bg-brand-bg px-3 py-2.5 text-sm font-semibold text-brand-text"
+                className="col-span-2 min-h-10 rounded-full text-sm font-semibold text-brand-text underline"
               >
                 Personnaliser
               </button>
@@ -118,7 +117,7 @@ export default function CookieConsentBanner() {
             <div className="grid grid-cols-2 gap-2">
               <button
                 onClick={() => setMode("banner")}
-                className="min-h-11 rounded-full bg-brand-bg px-3 py-2.5 text-sm font-semibold text-brand-text"
+                className="col-span-2 min-h-10 rounded-full text-sm font-semibold text-brand-text underline"
               >
                 Retour
               </button>

@@ -17,7 +17,7 @@ const sandboxEnv = {
   IPAY_MONEY_SECRET_KEY_SANDBOX: "sk_sandbox_test_key_not_real",
 };
 
-const config = { environment: "sandbox", secretKey: "sk_sandbox_test_key_not_real" };
+const config = getIpayMoneyConfig(sandboxEnv);
 
 test("iMoney remains disabled unless the server-side feature flag is explicitly true", () => {
   assert.throws(

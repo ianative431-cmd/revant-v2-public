@@ -140,7 +140,7 @@ export default async function ShopPublicPage({ params }: Props) {
                 {shop.name.slice(0, 1).toLocaleUpperCase("fr")}
               </div>
             )}
-            <div className="absolute inset-x-4 bottom-4 flex items-end justify-between gap-3 sm:inset-x-7 sm:bottom-6">
+            <div className="absolute inset-x-4 top-4 flex items-start justify-between gap-3 sm:inset-x-7 sm:top-6">
               <span className="rounded-full border border-white/30 bg-black/20 px-3 py-1.5 text-[9px] font-extrabold uppercase tracking-[0.2em] text-white backdrop-blur-md">
                 Vitrine officielle Revant
               </span>
@@ -187,9 +187,9 @@ export default async function ShopPublicPage({ params }: Props) {
                 <a href="#produits" className="inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--brand-accent)] px-5 py-3 text-xs font-extrabold text-white shadow-sm transition hover:brightness-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]">
                   Découvrir les produits
                 </a>
-                <a href="#contact" className="inline-flex min-h-11 items-center justify-center rounded-full border border-[var(--brand-border)] bg-[var(--brand-surface)] px-5 py-3 text-xs font-bold text-[var(--brand-text)] transition hover:border-[var(--brand-accent)] hover:text-[var(--brand-accent)]">
+                {(phone||whatsappDigits||socials.length>0) && <a href="#contact" className="inline-flex min-h-11 items-center justify-center rounded-full border border-[var(--brand-border)] bg-[var(--brand-surface)] px-5 py-3 text-xs font-bold text-[var(--brand-text)] transition hover:border-[var(--brand-accent)] hover:text-[var(--brand-accent)]">
                   Contacter la boutique
-                </a>
+                </a>}
               </div>
             </div>
           </div>

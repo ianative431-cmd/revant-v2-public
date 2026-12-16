@@ -1,16 +1,6 @@
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getCurrentUser } from "@/server/auth/session";
 import BottomNavClient from "./BottomNavClient";
-
 export default async function BottomNav() {
-  let showWallet = false;
-
-  try {
-    const supabase = await createSupabaseServerClient();
-    const { data: { user } } = await supabase.auth.getUser();
-    showWallet = Boolean(user);
-  } catch {
-    showWallet = false;
-  }
-
-  return <BottomNavClient showWallet={showWallet} />;
+  const user = await getCurrentUser();
+  return <BottomNavClient showWallet={Boolean(user)} />;
 }

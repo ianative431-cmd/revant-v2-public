@@ -119,14 +119,15 @@ export default function ProductDetailReference({
             <p className="text-[17px] font-extrabold leading-snug">
               {product.price.toLocaleString("fr-FR")} {product.currency}
             </p>
-            {showPurchase && (
+            {showPurchase && maxQuantity===1 && <p className="mt-2 text-xs font-semibold text-brand-muted">1 seul exemplaire</p>}
+            {showPurchase && maxQuantity>1 && (
               <div className="mt-1.5 flex items-center justify-end gap-2 text-[var(--brand-muted)]">
                 <button
                   type="button"
                   aria-label="Diminuer la quantité"
                   disabled={safeQuantity <= 1}
                   onClick={() => setQuantity((value) => Math.max(1, value - 1))}
-                  className="grid h-7 w-7 place-items-center rounded-full border border-[var(--brand-border)] text-sm disabled:opacity-40"
+                  className="grid h-11 w-11 place-items-center rounded-full border border-[var(--brand-border)] text-sm disabled:opacity-40"
                 >
                   −
                 </button>
@@ -138,7 +139,7 @@ export default function ProductDetailReference({
                   aria-label="Augmenter la quantité"
                   disabled={!canOrder || safeQuantity >= maxQuantity}
                   onClick={() => setQuantity((value) => Math.min(maxQuantity, value + 1))}
-                  className="grid h-7 w-7 place-items-center rounded-full border border-[var(--brand-border)] text-sm disabled:opacity-40"
+                  className="grid h-11 w-11 place-items-center rounded-full border border-[var(--brand-border)] text-sm disabled:opacity-40"
                 >
                   +
                 </button>
@@ -188,6 +189,7 @@ export default function ProductDetailReference({
           </div>
         )}
 
+        {showPurchase && <p className="mt-4 text-sm text-brand-muted">Livraison en supplément éventuel. La boutique confirme les frais avant règlement.</p>}
         <div className="mt-7">
           {isOwner ? (
             <p className="rounded-2xl bg-[var(--brand-surface-soft)] p-4 text-sm leading-relaxed">
@@ -217,6 +219,7 @@ export default function ProductDetailReference({
                       shopName: product.shopName,
                       variantLabel: requiresSize ? selectedSize : null,
                       quantity: safeQuantity,
+                      limit: maxQuantity,
                     }}
                   />
                 </div>

@@ -1,4 +1,5 @@
 "use client";
+import {useSearchParams} from "next/navigation";
 
 import { useActionState, useState } from "react";
 import Link from "next/link";
@@ -36,15 +37,16 @@ function LegalSummaryAndConsent() {
 }
 
 export default function InscriptionPage() {
+  const seller=useSearchParams().get("intent")==="sell";
   const [mode, setMode] = useState<"email" | "phone">("email");
 
   return (
     <div>
       <h1 className="text-xl font-bold mb-1">Créer un compte</h1>
       <p className="text-sm text-[var(--brand-muted)] mb-4">
-        Rejoins Revant — seconde vie, nouvelle valeur.
+        {seller?"Crée ton compte pour ouvrir ta boutique.":"Rejoins Revant — seconde vie, nouvelle valeur."}
       </p>
-      <GoogleSignInButton nextPath="/compte" />
+      <GoogleSignInButton nextPath={seller?"/compte/boutique":"/compte"} />
       <p className="my-4 text-center text-xs text-[var(--brand-muted)]">ou inscris-toi avec</p>
 
       <div className="flex gap-2 mb-6">
@@ -72,7 +74,7 @@ export default function InscriptionPage() {
 
       <p className="text-sm text-[var(--brand-muted)] mt-6 text-center">
         Déjà un compte ?{" "}
-        <Link href="/connexion" className="text-brand-accent font-medium underline">
+        <Link href={seller?"/connexion?intent=sell":"/connexion"} className="text-brand-accent font-medium underline">
           Connecte-toi
         </Link>
       </p>
@@ -81,6 +83,7 @@ export default function InscriptionPage() {
 }
 
 function EmailSignupForm() {
+  const seller=useSearchParams().get("intent")==="sell";
   const [state, formAction, pending] = useActionState(signUpWithEmail, { error: null });
   const [showPassword, setShowPassword] = useState(false);
 
@@ -89,13 +92,14 @@ function EmailSignupForm() {
       <div className="flex flex-col gap-3 text-sm" role="status">
         <p>Si ton inscription est éligible, un e-mail de confirmation a été envoyé. Vérifie ta boîte de réception et les courriers indésirables.</p>
         <p className="text-[var(--brand-muted)]">Après avoir confirmé ton adresse, reviens dans Revant et connecte-toi avec ton e-mail et ton mot de passe.</p>
-        <Link href="/connexion" className="bg-brand-accent text-white rounded-full py-3 text-center font-medium">Se connecter</Link>
+        <Link href={seller?"/connexion?intent=sell":"/connexion"} className="bg-brand-accent text-white rounded-full py-3 text-center font-medium">Se connecter</Link>
       </div>
     );
   }
 
   return (
     <form action={formAction} className="flex flex-col gap-3">
+      {seller&&<input type="hidden" name="intent" value="sell"/>}
       <input
         name="email"
         type="email"
@@ -138,6 +142,7 @@ function EmailSignupForm() {
 }
 
 function PhoneSignupForm() {
+  const seller=useSearchParams().get("intent")==="sell";
   const [otpSent, setOtpSent] = useState(false);
   const [phone, setPhone] = useState("");
   const [sendError, setSendError] = useState<string | null>(null);
@@ -190,6 +195,7 @@ function PhoneSignupForm() {
 
   return (
     <form action={verifyAction} className="flex flex-col gap-3">
+      {seller&&<input type="hidden" name="intent" value="sell"/>}
       <input type="hidden" name="phone" value={phone} />
       <p className="text-sm text-[var(--brand-muted)]">Code envoyé au {phone}</p>
       <input

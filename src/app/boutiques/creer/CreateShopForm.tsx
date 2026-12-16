@@ -24,19 +24,27 @@ export default function CreateShopForm() {
               type="button"
               onClick={() => setShopType(option.value)}
               className={`rounded-xl border px-3 py-3 text-left transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)] ${
-                shopType === option.value ? "border-[var(--brand-accent)] bg-[var(--brand-accent-soft)] ring-1 ring-[var(--brand-accent)]/20" : "border-[var(--brand-border)] bg-[var(--brand-surface)] hover:border-[var(--brand-accent)]"
+                shopType === option.value
+                  ? "border-[var(--brand-accent)] bg-[var(--brand-accent-soft)] ring-1 ring-[var(--brand-accent)]/20"
+                  : "border-[var(--brand-border)] bg-[var(--brand-surface)] hover:border-[var(--brand-accent)]"
               }`}
               aria-pressed={shopType === option.value}
             >
               <span className="block text-sm font-bold text-[var(--brand-text)]">{option.label}</span>
-              <span className="mt-1 block text-[11px] leading-4 text-[var(--brand-muted)]">{option.hint}</span>
+              <span className="mt-1 block text-[11px] leading-4 text-[var(--brand-muted)]">
+                {option.hint}
+              </span>
             </button>
           ))}
         </div>
       </div>
       <input type="hidden" name="shopType" value={shopType} />
 
+      <label className="text-sm font-bold" htmlFor="shop-name">
+        Nom public de la boutique · 2 à 80 caractères
+      </label>
       <input
+        id="shop-name"
         name="name"
         type="text"
         required
@@ -45,14 +53,22 @@ export default function CreateShopForm() {
         placeholder="Nom de la boutique"
         className="w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-3 text-sm text-[var(--brand-text)] placeholder:text-[var(--brand-muted)] focus:border-[var(--brand-accent)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-accent)]/15"
       />
+      <label className="text-sm font-bold" htmlFor="shop-slogan">
+        Slogan public · 120 caractères maximum (facultatif)
+      </label>
       <input
+        id="shop-slogan"
         name="slogan"
         type="text"
         maxLength={120}
         placeholder="Slogan (facultatif)"
         className="border rounded-xl px-4 py-3 text-sm"
       />
+      <label className="text-sm font-bold" htmlFor="shop-description">
+        Description publique · 1 000 caractères maximum (facultatif)
+      </label>
       <textarea
+        id="shop-description"
         name="description"
         maxLength={1000}
         rows={4}

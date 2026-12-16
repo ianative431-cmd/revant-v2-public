@@ -8,9 +8,11 @@ export default function ServiceWorkerRegister() {
 
   useEffect(() => {
     let disposed = false;
-    let registration: ServiceWorkerRegistration | undefined;
+    let lastCheck = Date.now();
 
     const checkDeploymentVersion = async () => {
+      if (document.visibilityState !== "visible" || Date.now() - lastCheck < 60_000) return;
+      lastCheck = Date.now();
       try {
         const response = await fetch("/api/version", {
           cache: "no-store",
@@ -36,11 +38,10 @@ export default function ServiceWorkerRegister() {
     const registerWorker = async () => {
       if (!("serviceWorker" in navigator)) return;
       try {
-        registration = await navigator.serviceWorker.register("/sw.js", {
+        await navigator.serviceWorker.register("/sw.js", {
           scope: "/",
           updateViaCache: "none",
         });
-        await registration.update();
       } catch (error) {
         if (process.env.NODE_ENV !== "production") {
           console.error("Revant: impossible d’enregistrer le service worker.", error);
@@ -49,23 +50,12 @@ export default function ServiceWorkerRegister() {
     };
 
     void registerWorker();
-    void checkDeploymentVersion();
-    const pollTimer = setInterval(() => void checkDeploymentVersion(), 60_000);
-
-    const checkWhenVisible = () => {
-      if (document.visibilityState === "visible") {
-        void checkDeploymentVersion();
-        void registration?.update().catch(() => undefined);
-      }
-    };
-    document.addEventListener("visibilitychange", checkWhenVisible);
-    window.addEventListener("focus", checkWhenVisible);
-
+    const pollTimer = setInterval(checkDeploymentVersion, 300_000);
+    document.addEventListener("visibilitychange", checkDeploymentVersion);
     return () => {
       disposed = true;
       clearInterval(pollTimer);
-      document.removeEventListener("visibilitychange", checkWhenVisible);
-      window.removeEventListener("focus", checkWhenVisible);
+      document.removeEventListener("visibilitychange", checkDeploymentVersion);
     };
   }, []);
 

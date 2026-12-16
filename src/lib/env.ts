@@ -17,6 +17,11 @@ function required(name: string): string {
 }
 
 export const env = {
+  firebase: () => ({
+    project: process.env.FCM_PROJECT_ID,
+    email: process.env.FCM_CLIENT_EMAIL,
+    key: process.env.FCM_PRIVATE_KEY,
+  }),
   // Publiques (visibles côté navigateur — jamais de secret ici)
   supabaseUrl: () => required("NEXT_PUBLIC_SUPABASE_URL"),
   supabaseAnonKey: () => required("NEXT_PUBLIC_SUPABASE_ANON_KEY"),

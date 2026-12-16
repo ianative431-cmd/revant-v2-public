@@ -12,7 +12,7 @@ const quickLinks = [
   { href: "/parametres", label: "Paramètres" },
   { href: "/compte/commandes", label: "Livraison" },
   { href: "/compte/commandes", label: "Mes commandes" },
-  { href: "/boutiques/creer", label: "Vendre sur Revant" },
+  { href: "/vendre", label: "Vendre sur Revant" },
   { href: "/legal", label: "Centre juridique" },
 ];
 
