@@ -65,8 +65,10 @@ export default function FloatingBackButton() {
   const current = pathname + (search ? "?" + search : "");
   const router = useRouter();
   const routeStack = useRef<string[]>([]);
+  const initialLength = useRef(0);
 
   useEffect(() => {
+    initialLength.current = window.history.length;
     const handlePopState = () => {
       const currentPath = window.location.pathname + window.location.search;
       const existingIndex = routeStack.current.lastIndexOf(currentPath);
@@ -97,10 +99,14 @@ export default function FloatingBackButton() {
 
     if (stack[stack.length - 1] === current && stack.length > 1) {
       stack.pop();
+      // A direct visit or a replace redirect may not have a previous in-app entry.
+      if (pathname.startsWith("/produit/") && window.history.length > initialLength.current) {
+        router.back();
+        return;
+      }
     }
-
-    const previousPath = stack[stack.length - 1];
-    router.push(previousPath && previousPath !== current ? previousPath : getFallbackPath(pathname));
+    const previous = stack.at(-1);
+    router.push(previous && previous !== current ? previous : getFallbackPath(pathname));
   }
 
   return (

@@ -336,6 +336,7 @@ export default function CartPage() {
                             )}
                             {!canBatchCheckout && quantity <= limit && (
                               <Link
+                                prefetch={false}
                                 href={`/commande/visiteur?productId=${encodeURIComponent(item.id)}&quantity=${quantity}${item.variantLabel ? `&variantLabel=${encodeURIComponent(item.variantLabel)}` : ""}`}
                                 className="inline-flex items-center min-h-11 text-sm font-bold underline"
                               >
@@ -369,6 +370,7 @@ export default function CartPage() {
                         <p role="alert">Vérifie les quantités avant de commander.</p>
                       ) : canBatchCheckout ? (
                         <Link
+                          prefetch={false}
                           href={checkoutHref}
                           className="market-cta"
                           aria-label={

@@ -12,6 +12,7 @@ import "./revant-violet-wallet.css";
 import "./marketplace.css";
 import "./market-design.css";
 import Footer from "@/components/layout/Footer";
+import TouchFeedback from "@/components/layout/TouchFeedback";
 import GlobalDismissibleDetails from "@/components/layout/GlobalDismissibleDetails";
 import FloatingBackButton from "@/components/layout/FloatingBackButton";
 import ReferenceThemeBoundary from "@/components/layout/ReferenceThemeBoundary";
@@ -54,6 +55,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     <html lang="fr" className="h-full antialiased" data-theme-mode={mode} data-site-palette={palette}>
       <body className="min-h-full flex flex-col bg-brand-bg text-brand-text">
         <DisplayPreferencesBootstrap />
+        <TouchFeedback />
         <GlobalDismissibleDetails />
         <ServiceWorkerRegister />
         {resolveDeploymentMode(process.env.REVANT_DEPLOYMENT_MODE,process.env.NODE_ENV) === "marketplace" && <OfflineAccess />}

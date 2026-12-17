@@ -4,8 +4,8 @@ import { rankContextualProducts } from "@/lib/nexus-commerce.mjs";
 import Link from "next/link";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "@/server/auth/session";
-import { getActiveProducts } from "@/server/products/products";
-import { getProductById } from "@/server/products/products";
+import { getActiveProducts, getProductDetails } from "@/server/products/products";
+import type { Product } from "@/types/product";
 import { getPublishedProductReviews } from "@/server/products/reviews";
 import ProductDetailReference from "@/components/products/ProductDetailReference";
 import ProductCard from "@/components/products/ProductCard";
@@ -21,16 +21,10 @@ type Props = { params: Promise<{ id: string }> };
 export default async function ProductPage({ params }: Props) {
   const { id } = await params;
   const supabase = await createSupabaseServerClient();
-  const user = getCurrentUser();
-  const product = await getProductById(supabase, id);
-  if (!product || product.status !== "active") notFound();
-
+  const [details, currentUser] = await Promise.all([getProductDetails(supabase, id), getCurrentUser()]);
+  if (!details || details.product.status !== "active") notFound();
+  const { product, shop } = details;
   const reviews = getPublishedProductReviews(supabase, product.id, 0, 10).catch(() => null);
-  const [{ data: shop, error: shopError }, currentUser] = await Promise.all([
-    supabase.from("shops").select("slug, name, owner_id").eq("id", product.shop_id).maybeSingle(),
-    user,
-  ]);
-  if (shopError) throw shopError;
 
   const isOwner = !!currentUser && !!shop && shop.owner_id === currentUser.id;
   const hasSizeVariants = product.product_type === "clothing" && Object.keys(product.size_stock).length > 0;
@@ -90,6 +84,7 @@ export default async function ProductPage({ params }: Props) {
                 <p className="mt-0.5 truncate text-sm font-extrabold">{shop.name}</p>
               </div>
               <Link
+                prefetch={false}
                 href={`/shop/${shop.slug}`}
                 className="shrink-0 rounded-full border border-[var(--brand-border)] px-4 py-2 text-xs font-bold transition hover:border-[var(--brand-text)]"
               >
@@ -135,7 +130,7 @@ async function Recommendations({
   product,
   supabase,
 }: {
-  product: NonNullable<Awaited<ReturnType<typeof getProductById>>>;
+  product: Product;
   supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>;
 }) {
   const relatedProducts = product.category_id
