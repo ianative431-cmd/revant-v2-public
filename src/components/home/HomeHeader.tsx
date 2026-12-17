@@ -49,7 +49,7 @@ export default function HomeHeader({
             ))}
         </nav>
       </details>
-      <Link href="/panier" aria-label="Ouvrir le panier">
+      <Link href="/panier" prefetch aria-label="Ouvrir le panier">
         <ShoppingBag size={23} aria-hidden />
       </Link>
     </header>

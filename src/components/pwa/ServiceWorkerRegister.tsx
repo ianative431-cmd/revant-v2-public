@@ -38,10 +38,11 @@ export default function ServiceWorkerRegister() {
     const registerWorker = async () => {
       if (!("serviceWorker" in navigator)) return;
       try {
-        await navigator.serviceWorker.register("/sw.js", {
+        const registration = await navigator.serviceWorker.register("/sw.js", {
           scope: "/",
           updateViaCache: "none",
         });
+        registration.active?.postMessage("check-reader");
       } catch (error) {
         if (process.env.NODE_ENV !== "production") {
           console.error("Revant: impossible d’enregistrer le service worker.", error);
@@ -49,11 +50,14 @@ export default function ServiceWorkerRegister() {
       }
     };
 
+    const retryReader = () => navigator.serviceWorker?.controller?.postMessage("check-reader");
     void registerWorker();
+    window.addEventListener("online", retryReader);
     const pollTimer = setInterval(checkDeploymentVersion, 300_000);
     document.addEventListener("visibilitychange", checkDeploymentVersion);
     return () => {
       disposed = true;
+      window.removeEventListener("online", retryReader);
       clearInterval(pollTimer);
       document.removeEventListener("visibilitychange", checkDeploymentVersion);
     };

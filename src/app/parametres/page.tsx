@@ -16,6 +16,7 @@ import {
   UserRound,
 } from "lucide-react";
 import BottomNav from "@/components/layout/BottomNav";
+import { ClearCatalogue } from "@/components/pwa/OfflineAccess";
 import SettingsSearch from "@/components/layout/SettingsSearch";
 import ManageCookiesButton from "@/components/cookie-consent/ManageCookiesButton";
 
@@ -279,6 +280,7 @@ export default function ParametresPage() {
               ))}
               {group.id === "confidentialite" && (
                 <div className="px-4 py-3 text-sm text-brand-text">
+                  <ClearCatalogue />
                   <ManageCookiesButton />
                   <p className="mt-1 text-xs text-brand-muted">
                     Modifier ou retirer tes choix de mesure d’audience, de personnalisation et de publicité.

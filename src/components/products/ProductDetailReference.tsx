@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { remember, rememberPhoto } from "@/components/pwa/catalogue";
 import AddToCartButton from "@/components/products/AddToCartButton";
 import FavoriteButton from "@/components/products/FavoriteButton";
 import { safeProductImageUrl } from "@/lib/product-image";
@@ -50,6 +51,11 @@ export default function ProductDetailReference({
   const selectedIndex = safeImages.length > 0 ? activeIndex % safeImages.length : 0;
   const activeImage = safeImages[selectedIndex] ?? null;
 
+  const cover = safeImages[0] ?? null;
+  useEffect(() => {
+    remember(product, cover, sizeStock);
+  }, [product, cover, sizeStock]);
+
   const sizes = Object.entries(sizeStock).sort(([a], [b]) => a.localeCompare(b, "fr"));
   const requiresSize = sizes.length > 0;
   const selectedStock = selectedSize ? Number(sizeStock[selectedSize] ?? 0) : 0;
@@ -72,6 +78,7 @@ export default function ProductDetailReference({
           {activeImage ? (
             <Image
               src={activeImage}
+              onLoad={event => { if (activeImage === cover) rememberPhoto(product.id,activeImage,event.currentTarget); }}
               alt={`${product.name} — photo ${selectedIndex + 1}`}
               fill
               priority
