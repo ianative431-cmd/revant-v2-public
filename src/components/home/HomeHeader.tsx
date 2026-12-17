@@ -1,3 +1,4 @@
+import { LocalTabLink } from "@/components/layout/LocalTabs";
 import Image from "next/image";
 import Link from "next/link";
 import { ChevronDown, ShoppingBag, UserRound } from "lucide-react";
@@ -43,15 +44,19 @@ export default function HomeHeader({
           {menuLinks
             .filter((item) => signedIn || item.href !== "/wallet")
             .map((item) => (
-              <Link key={item.href} href={item.href}>
+              <LocalTabLink
+                key={item.href}
+                href={item.href}
+                prefetch={item.href === "/favoris" || item.href === "/parametres"}
+              >
                 {item.label}
-              </Link>
+              </LocalTabLink>
             ))}
         </nav>
       </details>
-      <Link href="/panier" prefetch aria-label="Ouvrir le panier">
+      <LocalTabLink href="/panier" prefetch aria-label="Ouvrir le panier">
         <ShoppingBag size={23} aria-hidden />
-      </Link>
+      </LocalTabLink>
     </header>
   );
 }

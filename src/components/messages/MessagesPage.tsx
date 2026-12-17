@@ -14,18 +14,20 @@ export default async function MessagesPage() {
   const conversations = data ?? [];
   const conversationIds = conversations.map((conversation) => conversation.id);
   const shopIds = [...new Set(conversations.map((conversation) => conversation.shop_id).filter((id): id is string => Boolean(id)))];
-  let messages: MessageRow[] = [];
-  let shops: ShopRow[] = [];
-  if (conversationIds.length) {
-    const result = await supabase.from("messages").select("id,conversation_id,sender_id,type,body,created_at").in("conversation_id", conversationIds).order("created_at", { ascending: false }).limit(1000).returns<MessageRow[]>();
-    if (result.error) throw result.error;
-    messages = result.data ?? [];
-  }
-  if (shopIds.length) {
-    const result = await supabase.from("shops").select("id,name,slug").in("id", shopIds).returns<ShopRow[]>();
-    if (result.error) throw result.error;
-    shops = result.data ?? [];
-  }
+  const [recent, sellers] = await Promise.all([
+    conversationIds.length
+      ? supabase.from("messages").select("id,conversation_id,sender_id,type,body,created_at")
+        .in("conversation_id", conversationIds).order("created_at", {ascending:false})
+        .limit(1000).returns<MessageRow[]>()
+      : null,
+    shopIds.length
+      ? supabase.from("shops").select("id,name,slug").in("id", shopIds).returns<ShopRow[]>()
+      : null,
+  ]);
+  if (recent?.error) throw recent.error;
+  if (sellers?.error) throw sellers.error;
+  const messages = recent?.data ?? [];
+  const shops = sellers?.data ?? [];
   const latestByConversation = new Map<string, MessageRow>();
   for (const message of messages) if (!latestByConversation.has(message.conversation_id)) latestByConversation.set(message.conversation_id, message);
   const shopById = new Map(shops.map((shop) => [shop.id, shop]));

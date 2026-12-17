@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { ProductChoiceContext } from "./ProductChoice";
+import { useContext, useEffect, useState } from "react";
 import { remember, rememberPhoto } from "@/components/pwa/catalogue";
 import AddToCartButton from "@/components/products/AddToCartButton";
 import FavoriteButton from "@/components/products/FavoriteButton";
@@ -34,36 +35,56 @@ export default function ProductDetailReference({
   sizeStock,
   outOfStock,
   isOwner,
+  preview = false,
 }: {
   product: DetailProduct;
   images: string[];
   sizeStock: Record<string, number>;
   outOfStock: boolean;
   isOwner: boolean;
+  preview?: boolean;
 }) {
   const safeImages = images
     .map((image) => safeProductImageUrl(image))
     .filter((image): image is string => image !== null);
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [selectedSize, setSelectedSize] = useState("");
-  const [quantity, setQuantity] = useState(1);
+  const transfer = useContext(ProductChoiceContext);
+  const initial = transfer?.choice?.id === product.id ? transfer.choice : null;
+  const [choice, setChoice] = useState(() => ({
+    id: product.id,
+    index: initial?.index ?? 0,
+    size: initial && sizeStock[initial.size] > 0 ? initial.size : "",
+    quantity: initial?.quantity ?? 1,
+    thumbnail: initial?.thumbnail ?? "",
+  }));
+  const { index: activeIndex, size: selectedSize, quantity } = choice;
+  function select(changes: Partial<Pick<typeof choice, "index" | "size" | "quantity">>) {
+    const next = { ...choice, ...changes };
+    setChoice(next);
+    if (preview) transfer?.setChoice(next);
+  }
+  useEffect(() => {
+    if (!preview && initial) transfer?.setChoice(null);
+  }, [preview, initial, transfer]);
 
   const selectedIndex = safeImages.length > 0 ? activeIndex % safeImages.length : 0;
   const activeImage = safeImages[selectedIndex] ?? null;
 
   const cover = safeImages[0] ?? null;
   useEffect(() => {
-    remember(product, cover, sizeStock);
-  }, [product, cover, sizeStock]);
+    if (!preview) remember(product, cover, sizeStock);
+  }, [preview, product, cover, sizeStock]);
 
   const sizes = Object.entries(sizeStock).sort(([a], [b]) => a.localeCompare(b, "fr"));
   const requiresSize = sizes.length > 0;
   const selectedStock = selectedSize ? Number(sizeStock[selectedSize] ?? 0) : 0;
-  const availableStock = requiresSize ? Math.min(selectedStock, product.stockQuantity) : product.stockQuantity;
+  const availableStock = requiresSize
+    ? Math.min(selectedStock, product.stockQuantity)
+    : product.stockQuantity;
   const maxQuantity = Math.min(99, availableStock);
   const canOrder = !outOfStock && availableStock > 0;
   const safeQuantity = Math.min(quantity, Math.max(1, maxQuantity));
-  const variantQuery = requiresSize && selectedSize ? `&variantLabel=${encodeURIComponent(selectedSize)}` : "";
+  const variantQuery =
+    requiresSize && selectedSize ? `&variantLabel=${encodeURIComponent(selectedSize)}` : "";
   const checkoutHref = `/commande/visiteur?productId=${encodeURIComponent(product.id)}&quantity=${safeQuantity}${variantQuery}`;
   const showPurchase = !isOwner && !outOfStock;
   const subtitle = [product.categoryName, product.perfumeVolumeMl ? `${product.perfumeVolumeMl} ml` : null]
@@ -75,10 +96,16 @@ export default function ProductDetailReference({
       {/* Photo + miniatures */}
       <section aria-label="Photos du produit" className="relative">
         <div className="relative aspect-square w-full overflow-hidden bg-[var(--brand-surface-soft)]">
+          {selectedIndex === 0 && choice.thumbnail && activeImage && (
+            <Image unoptimized alt="" aria-hidden src={choice.thumbnail} fill className="object-cover" />
+          )}
           {activeImage ? (
             <Image
               src={activeImage}
-              onLoad={event => { if (activeImage === cover) rememberPhoto(product.id,activeImage,event.currentTarget); }}
+              onLoad={(event) => {
+                if (!preview && activeImage === cover)
+                  rememberPhoto(product.id, activeImage, event.currentTarget);
+              }}
               alt={`${product.name} — photo ${selectedIndex + 1}`}
               fill
               priority
@@ -101,7 +128,7 @@ export default function ProductDetailReference({
               <button
                 key={`${image}-${index}`}
                 type="button"
-                onClick={() => setActiveIndex(index)}
+                onClick={() => select({ index })}
                 aria-label={`Afficher la photo ${index + 1}`}
                 aria-pressed={selectedIndex === index}
                 className={`relative h-14 w-16 shrink-0 overflow-hidden rounded-xl border-2 transition ${selectedIndex === index ? "border-white" : "border-transparent opacity-80 hover:opacity-100"}`}
@@ -130,19 +157,22 @@ export default function ProductDetailReference({
                   type="button"
                   aria-label="Diminuer la quantité"
                   disabled={safeQuantity <= 1}
-                  onClick={() => setQuantity((value) => Math.max(1, value - 1))}
+                  onClick={() => select({ quantity: Math.max(1, safeQuantity - 1) })}
                   className="relative grid h-7 w-7 place-items-center rounded-full border border-[var(--brand-border)] text-sm after:absolute after:-inset-2 disabled:opacity-40"
                 >
                   −
                 </button>
-                <span className="min-w-4 text-center text-xs font-semibold text-[var(--brand-text)]" aria-live="polite">
+                <span
+                  className="min-w-4 text-center text-xs font-semibold text-[var(--brand-text)]"
+                  aria-live="polite"
+                >
                   {safeQuantity}
                 </span>
                 <button
                   type="button"
                   aria-label="Augmenter la quantité"
                   disabled={!canOrder || safeQuantity >= maxQuantity}
-                  onClick={() => setQuantity((value) => Math.min(maxQuantity, value + 1))}
+                  onClick={() => select({ quantity: Math.min(maxQuantity, safeQuantity + 1) })}
                   className="relative grid h-7 w-7 place-items-center rounded-full border border-[var(--brand-border)] text-sm after:absolute after:-inset-2 disabled:opacity-40"
                 >
                   +
@@ -166,8 +196,7 @@ export default function ProductDetailReference({
                     disabled={!inStock}
                     aria-pressed={selected}
                     onClick={() => {
-                      setSelectedSize(size);
-                      setQuantity(1);
+                      select({ size, quantity: 1 });
                     }}
                     className={`min-w-14 rounded-lg border px-3 py-2 text-[11px] font-semibold transition disabled:cursor-not-allowed disabled:line-through disabled:opacity-35 ${selected ? "border-[var(--brand-text)] bg-[var(--brand-text)] text-[var(--brand-bg)]" : "border-[var(--brand-border)] bg-[var(--brand-surface)] text-[var(--brand-muted)] hover:border-[var(--brand-text)] hover:text-[var(--brand-text)]"}`}
                   >
@@ -193,9 +222,23 @@ export default function ProductDetailReference({
           </div>
         )}
 
-        {showPurchase && <p className="mt-4 text-sm text-brand-muted">Livraison en supplément éventuel. La boutique confirme les frais avant règlement.</p>}
+        {showPurchase && (
+          <p className="mt-4 text-sm text-brand-muted">
+            Livraison en supplément éventuel. La boutique confirme les frais avant règlement.
+          </p>
+        )}
         <div className="mt-4">
-          {isOwner ? (
+          {preview ? (
+            <div className="flex items-center gap-3">
+              <p
+                className="flex h-14 flex-1 items-center justify-center rounded-2xl bg-[var(--brand-surface-soft)] text-sm font-semibold"
+                role="status"
+              >
+                Vérification du stock…
+              </p>
+              <FavoriteButton productId={product.id} variant="square" />
+            </div>
+          ) : isOwner ? (
             <p className="rounded-2xl bg-[var(--brand-surface-soft)] p-4 text-sm leading-relaxed">
               C’est ton annonce. Tu ne peux pas acheter ton propre produit.
             </p>
@@ -231,6 +274,7 @@ export default function ProductDetailReference({
               </div>
               {canOrder ? (
                 <Link
+                  prefetch={false}
                   href={checkoutHref}
                   className="mt-4 block text-center text-sm font-semibold underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-text)]"
                 >

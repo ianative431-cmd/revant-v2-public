@@ -1,5 +1,7 @@
 "use client";
 
+import LocalTabs from "./LocalTabs";
+import ProductTransition from "@/components/products/ProductTransition";
 import type { ReactNode } from "react";
 import { usePathname } from "next/navigation";
 
@@ -26,7 +28,9 @@ export default function ReferenceThemeBoundary({ children }: { children: ReactNo
       data-market-design={isMarketDesign ? "true" : undefined}
       data-reference-page={isReferencePage ? "true" : undefined}
     >
-      {children}
+      <ProductTransition>
+        <LocalTabs>{children}</LocalTabs>
+      </ProductTransition>
     </div>
   );
 }

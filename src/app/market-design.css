@@ -381,7 +381,7 @@ nav.revant-bottom-nav {
 }
 nav.revant-bottom-nav .revant-nav-item {
   color: var(--brand-muted);
-  transition-duration: 90ms !important;
+  transition: none !important;
 }
 nav.revant-bottom-nav .revant-nav-item:has(.revant-nav-pending) {
   background: var(--brand-surface-soft);
@@ -995,4 +995,42 @@ html[data-revant-motion="reduced"] nav.revant-bottom-nav .revant-nav-item {
   min-height: 44px;
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+
+/* Touch feedback must not wait for the browser's tap-vs-scroll decision. */
+html[data-theme-mode] body [data-pressed="true"] {
+  opacity: .70 !important;
+  transition: none !important;
+}
+@media (pointer: coarse) {
+  html { scroll-behavior: auto; }
+  html[data-theme-mode] body :is(a,button,summary,label,[role=button],.revant-nav-item > span) {
+    touch-action: manipulation;
+    transition: none !important;
+    animation: none !important;
+  }
+  .revant-reference-theme :is(main, main > section, main > div, main .grid > *, section img, header) {
+    animation: none !important;
+  }
+}
+[data-product-preview],
+[data-tab-preview] {
+  position: fixed;
+  inset: 0;
+  z-index: 79;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--brand-bg);
+  padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px));
+}
+.revant-reference-theme:has([data-product-preview], [data-tab-preview]) .revant-bottom-nav {
+  z-index: 80;
+  visibility: visible;
+}
+.revant-reference-theme:has([data-tab-preview], [data-product-preview]) > .flex-1 {
+  visibility: hidden;
+}
+.revant-reference-theme:has([data-product-preview]) > .local-tab {
+  visibility: hidden;
 }

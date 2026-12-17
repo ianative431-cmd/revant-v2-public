@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect } from "react";
+import { useOpenProduct } from "./ProductTransition";
+import { useEffect, useRef } from "react";
 import PendingIndicator from "@/components/layout/PendingIndicator";
 import { remember, rememberPhoto } from "@/components/pwa/catalogue";
 import Image from "next/image";
@@ -23,6 +24,8 @@ export default function ProductCard({
   hideCategory?: boolean;
   eager?: boolean;
 }) {
+  const open = useOpenProduct();
+  const photo = useRef<HTMLImageElement>(null);
   const imageUrl = safeProductImageUrl(product.images[0]);
   const ratingAverage = product.ratingAverage ?? null;
   const reviewCount = product.reviewCount ?? 0;
@@ -53,6 +56,11 @@ export default function ProductCard({
       <div className="relative">
         <Link
           prefetch={false}
+          onNavigate={(event) => {
+            if (!open || !navigator.onLine || product.status !== "active") return;
+            event.preventDefault();
+            open({ product, thumbnail: photo.current?.currentSrc ?? "" });
+          }}
           href={`/produit/${product.id}`}
           aria-label={`Voir ${product.name}, ${formatPrice(product.base_price, product.currency)}${product.stock_quantity <= 0 ? ", épuisé" : ""}, ${reviews}`}
           className="block rounded-[26px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-text)]"
@@ -60,6 +68,7 @@ export default function ProductCard({
           <div className="relative aspect-square overflow-hidden rounded-[26px] bg-[var(--brand-surface)] ring-1 ring-black/5">
             {imageUrl ? (
               <Image
+                ref={photo}
                 src={imageUrl}
                 loading={eager ? "eager" : "lazy"}
                 onLoad={(event) => rememberPhoto(product.id, imageUrl, event.currentTarget)}

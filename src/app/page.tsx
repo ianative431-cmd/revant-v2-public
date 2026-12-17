@@ -1,8 +1,8 @@
 import Image from "next/image";
-import CatalogSearch from "@/components/home/CatalogSearch";
+import CatalogBrowser from "@/components/home/CatalogBrowser";
 import { catalogOptions, catalogParams } from "@/lib/catalog-options.mjs";
 import Link from "next/link";
-import { Sparkles, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "@/server/auth/session";
 import { getActiveProducts } from "@/server/products/products";
@@ -11,8 +11,6 @@ import { resolveCatalogCategoryFilter } from "@/lib/catalog-category-filter.mjs"
 import type { Product } from "@/types/product";
 import BottomNav from "@/components/layout/BottomNav";
 import HomeHeader from "@/components/home/HomeHeader";
-
-import InfiniteProductFeed from "@/components/products/InfiniteProductFeed";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -29,13 +27,6 @@ export default async function Home({ searchParams }: Props) {
   const productQuery = { ...options, limit: 24, searchTerm: term || undefined };
 
   const userPromise = getCurrentUser();
-  const categoryHref = (slug: string) => {
-    const params = new URLSearchParams(filterQuery);
-    if (browse) params.set("vue", "catalogue");
-    if (term) params.set("q", term);
-    if (slug) params.set("categorie", slug);
-    return params.size ? "/?" + params.toString() : "/";
-  };
   let categories: Category[] = [];
 
   let products: Product[] = [];
@@ -74,107 +65,34 @@ export default async function Home({ searchParams }: Props) {
     )
       ? meta.avatar_url
       : undefined;
-  const selectedCategory = categories.find((category) => category.slug === categorySlug) ?? null;
-  const filtering = Boolean(term || categorySlug || filterQuery || browse);
-  const heading = term
-    ? `Résultats pour « ${term} »`
-    : selectedCategory
-      ? selectedCategory.name
-      : "Tous les articles";
-  const nothingToShow = !productsUnavailable && products.length === 0;
-
   return (
     <div className="market-catalog">
       <main id="produits" className="market-content">
-        {!filtering && <HomeHeader avatar={avatar} displayName={displayName} signedIn={Boolean(user)} />}
-        <CatalogSearch
-          key={JSON.stringify([categorySlug, term, filterQuery, browse])}
+        <CatalogBrowser
+          products={products}
+          categories={categories.map(({ id, slug, name }) => ({ id, slug, name }))}
+          categorySlug={categorySlug}
           term={term}
-          category={categorySlug}
-          options={filterQuery}
+          filterQuery={filterQuery}
+          browse={browse}
+          productsUnavailable={productsUnavailable}
+          header={<HomeHeader avatar={avatar} displayName={displayName} signedIn={Boolean(user)} />}
+          hero={
+            <section className="market-hero">
+              <Image src="/images/hero/revant-mode.webp" alt="" fill unoptimized preload />
+              <h1>
+                Donne une
+                <br />
+                seconde vie
+                <br />à <em>ton style.</em>
+              </h1>
+              <Link href="/vendre" prefetch={false}>
+                Vendre <ArrowUpRight size={18} aria-hidden />
+              </Link>
+            </section>
+          }
         />
-        {!filtering && (
-          <section className="market-hero">
-            <Image src="/images/hero/revant-mode.webp" alt="" fill unoptimized preload />
-            <h1>
-              Donne une
-              <br />
-              seconde vie
-              <br />à <em>ton style.</em>
-            </h1>
-            <Link href="/vendre">
-              Vendre <ArrowUpRight size={18} aria-hidden />
-            </Link>
-          </section>
-        )}
-        {categories.length > 0 && (
-          <nav className="market-categories" aria-label="Catégories">
-            {[{ id: "all", name: "Tout", slug: "" }, ...categories].map(({ id, slug, name }) => (
-              <Link
-                key={id}
-                href={categoryHref(slug)}
-                aria-current={slug === categorySlug ? "page" : undefined}
-              >
-                {slug === categorySlug && <Sparkles size={17} aria-hidden />}
-                {name}
-              </Link>
-            ))}
-          </nav>
-        )}
-        <div className="market-section-title">
-          <h2 id="resultats-titre">{filtering ? heading : "Nouveautés"}</h2>
-          <Link href={filtering ? "/" : "/?vue=catalogue"}>
-            {filtering
-              ? browse && !term && !categorySlug && !filterQuery
-                ? "Accueil"
-                : "Tout effacer"
-              : "Tout voir"}
-          </Link>
-        </div>
-        {productsUnavailable ? (
-          <div
-            role="status"
-            className="mt-8 rounded-3xl bg-[var(--brand-surface)] px-5 py-10 text-center shadow-sm"
-          >
-            <p className="text-sm font-semibold">Catalogue temporairement indisponible</p>
-            <p className="mx-auto mt-2 max-w-md text-xs leading-relaxed text-[var(--brand-muted)]">
-              Nous n’avons pas pu charger les produits. Réessaie dans quelques instants.
-            </p>
-          </div>
-        ) : nothingToShow ? (
-          <div className="mt-8 rounded-3xl bg-[var(--brand-surface)] px-5 py-10 text-center shadow-sm">
-            <p className="text-sm font-semibold">
-              {filtering
-                ? "Aucun produit ne correspond à cette recherche."
-                : "Les premiers produits arrivent bientôt."}
-            </p>
-            <p className="mx-auto mt-2 max-w-md text-xs leading-relaxed text-[var(--brand-muted)]">
-              {filtering
-                ? "Essaie un autre terme ou une autre catégorie."
-                : "Les produits réellement publiés par les boutiques apparaîtront ici avec leurs photos et leurs prix."}
-            </p>
-            {filtering && (
-              <Link
-                className="mt-4 inline-block rounded-full bg-brand-accent px-4 py-3 text-sm font-semibold text-white"
-                href="/"
-              >
-                Voir tous les produits
-              </Link>
-            )}
-          </div>
-        ) : (
-          <section aria-labelledby="resultats-titre">
-            <InfiniteProductFeed
-              key={JSON.stringify([categorySlug, term, filterQuery])}
-              options={filterQuery}
-              initialProducts={products}
-              category={categorySlug}
-              search={term}
-            />
-          </section>
-        )}
       </main>
-
       <BottomNav />
     </div>
   );

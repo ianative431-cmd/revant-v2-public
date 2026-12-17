@@ -171,6 +171,20 @@ export async function getProductsForShop(
   return (data ?? []).map(mapRow);
 }
 
+// Fetch the seller with the listing in the same RLS-protected request.
+export async function getProductDetails(supabase: SupabaseClient, id: string) {
+  type Detail = ProductRow & { shops: { slug: string; name: string; owner_id: string } | null };
+  const { data, error } = await supabase
+    .from("products")
+    .select(PRODUCT_SELECT + ", shops!products_shop_id_fkey(slug,name,owner_id)")
+    .eq("id", id)
+    .eq("status", "active")
+    .maybeSingle()
+    .returns<Detail>();
+  if (error) throw error;
+  return data ? { product: mapRow(data), shop: data.shops } : null;
+}
+
 export async function getProductById(
   supabase: SupabaseClient,
   id: string
