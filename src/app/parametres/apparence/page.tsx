@@ -4,7 +4,7 @@ import SettingsFeaturePage from "@/components/layout/SettingsFeaturePage";
 
 const ITEMS = [
   { href: "/parametres/apparence/theme", title: "Thème et couleurs", description: "Automatique, clair ou sombre", Icon: Moon },
-  { href: "/parametres/apparence/liquid-glass", title: "Effet Liquid Glass", description: "Régler la transparence et le flou des surfaces de paramètres", Icon: Sparkles },
+  { href: "/parametres/apparence/liquid-glass", title: "Effet Liquid Glass", description: "Transparence de la barre, des étiquettes produit et des paramètres", Icon: Sparkles },
   { href: "/parametres/apparence/identite-visuelle", title: "Identité visuelle", description: "Personnaliser la palette de couleurs de Revant", Icon: Palette },
 ];
 

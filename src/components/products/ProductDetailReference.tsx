@@ -53,11 +53,9 @@ export default function ProductDetailReference({
   const sizes = Object.entries(sizeStock).sort(([a], [b]) => a.localeCompare(b, "fr"));
   const requiresSize = sizes.length > 0;
   const selectedStock = selectedSize ? Number(sizeStock[selectedSize] ?? 0) : 0;
-  const maxQuantity = Math.min(
-    99,
-    requiresSize ? Math.min(selectedStock, product.stockQuantity) : product.stockQuantity,
-  );
-  const canOrder = !outOfStock && (requiresSize ? selectedStock > 0 && product.stockQuantity > 0 : product.stockQuantity > 0);
+  const availableStock = requiresSize ? Math.min(selectedStock, product.stockQuantity) : product.stockQuantity;
+  const maxQuantity = Math.min(99, availableStock);
+  const canOrder = !outOfStock && availableStock > 0;
   const safeQuantity = Math.min(quantity, Math.max(1, maxQuantity));
   const variantQuery = requiresSize && selectedSize ? `&variantLabel=${encodeURIComponent(selectedSize)}` : "";
   const checkoutHref = `/commande/visiteur?productId=${encodeURIComponent(product.id)}&quantity=${safeQuantity}${variantQuery}`;
@@ -90,7 +88,7 @@ export default function ProductDetailReference({
         {safeImages.length > 1 && (
           <div
             aria-label="Autres photos du produit"
-            className="absolute inset-x-4 bottom-10 z-10 flex gap-2 overflow-x-auto rounded-2xl bg-white/30 p-1.5 backdrop-blur-md [scrollbar-width:none]"
+            className="product-thumbnails absolute inset-x-4 bottom-10 z-10 flex gap-2 overflow-x-auto rounded-2xl bg-white/30 p-1.5 [scrollbar-width:none]"
           >
             {safeImages.map((image, index) => (
               <button
@@ -112,22 +110,21 @@ export default function ProductDetailReference({
       <section className="relative -mt-7 rounded-t-[32px] bg-[var(--brand-surface)] px-5 pb-6 pt-6">
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
-            <h1 className="text-[17px] font-bold leading-snug">{product.name}</h1>
+            <h1 className="text-[17px] font-bold leading-snug [overflow-wrap:anywhere]">{product.name}</h1>
             {subtitle && <p className="mt-1 text-xs text-[var(--brand-muted)]">{subtitle}</p>}
           </div>
           <div className="shrink-0 text-right">
             <p className="text-[17px] font-extrabold leading-snug">
               {product.price.toLocaleString("fr-FR")} {product.currency}
             </p>
-            {showPurchase && maxQuantity===1 && <p className="mt-2 text-xs font-semibold text-brand-muted">1 seul exemplaire</p>}
-            {showPurchase && maxQuantity>1 && (
+            {showPurchase && (
               <div className="mt-1.5 flex items-center justify-end gap-2 text-[var(--brand-muted)]">
                 <button
                   type="button"
                   aria-label="Diminuer la quantité"
                   disabled={safeQuantity <= 1}
                   onClick={() => setQuantity((value) => Math.max(1, value - 1))}
-                  className="grid h-11 w-11 place-items-center rounded-full border border-[var(--brand-border)] text-sm disabled:opacity-40"
+                  className="relative grid h-7 w-7 place-items-center rounded-full border border-[var(--brand-border)] text-sm after:absolute after:-inset-2 disabled:opacity-40"
                 >
                   −
                 </button>
@@ -139,7 +136,7 @@ export default function ProductDetailReference({
                   aria-label="Augmenter la quantité"
                   disabled={!canOrder || safeQuantity >= maxQuantity}
                   onClick={() => setQuantity((value) => Math.min(maxQuantity, value + 1))}
-                  className="grid h-11 w-11 place-items-center rounded-full border border-[var(--brand-border)] text-sm disabled:opacity-40"
+                  className="relative grid h-7 w-7 place-items-center rounded-full border border-[var(--brand-border)] text-sm after:absolute after:-inset-2 disabled:opacity-40"
                 >
                   +
                 </button>
@@ -149,7 +146,7 @@ export default function ProductDetailReference({
         </div>
 
         {requiresSize && (
-          <fieldset className="mt-6">
+          <fieldset className="mt-4">
             <legend className="text-sm font-semibold">Choisir une taille</legend>
             <div className="mt-3 flex flex-wrap gap-2">
               {sizes.map(([size, available]) => {
@@ -174,14 +171,14 @@ export default function ProductDetailReference({
             </div>
             <p className="mt-2 text-xs text-[var(--brand-muted)]">
               {selectedSize
-                ? `${selectedStock} unité(s) disponible(s) en taille ${selectedSize}`
+                ? `${availableStock} ${availableStock === 1 ? "exemplaire disponible" : "exemplaires disponibles"} en taille ${selectedSize}`
                 : "Sélectionne une taille disponible avant de commander."}
             </p>
           </fieldset>
         )}
 
         {product.description && (
-          <div className="mt-6">
+          <div className="mt-4">
             <h2 className="text-sm font-semibold">Description</h2>
             <p className="mt-2 whitespace-pre-line text-[13px] leading-6 text-[var(--brand-muted)]">
               {product.description}
@@ -190,7 +187,7 @@ export default function ProductDetailReference({
         )}
 
         {showPurchase && <p className="mt-4 text-sm text-brand-muted">Livraison en supplément éventuel. La boutique confirme les frais avant règlement.</p>}
-        <div className="mt-7">
+        <div className="mt-4">
           {isOwner ? (
             <p className="rounded-2xl bg-[var(--brand-surface-soft)] p-4 text-sm leading-relaxed">
               C’est ton annonce. Tu ne peux pas acheter ton propre produit.

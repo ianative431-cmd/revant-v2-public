@@ -3,8 +3,8 @@ import SwiftUI
 private enum RevantTab: String, CaseIterable, Identifiable {
     case home
     case categories
+    case messages
     case cart
-    case favorites
     case account
 
     var id: String { rawValue }
@@ -13,9 +13,9 @@ private enum RevantTab: String, CaseIterable, Identifiable {
         switch self {
         case .home: return "Accueil"
         case .categories: return "Catégories"
-        case .favorites: return "Favoris"
+        case .messages: return "Messages"
         case .cart: return "Panier"
-        case .account: return "Profil"
+        case .account: return "Compte"
         }
     }
 
@@ -23,9 +23,9 @@ private enum RevantTab: String, CaseIterable, Identifiable {
         switch self {
         case .home: return "house"
         case .categories: return "square.grid.2x2"
-        case .favorites: return "bookmark"
+        case .messages: return "bubble.left.and.bubble.right"
         case .cart: return "bag"
-        case .account: return "person"
+        case .account: return "person.crop.circle"
         }
     }
 
@@ -33,7 +33,7 @@ private enum RevantTab: String, CaseIterable, Identifiable {
         switch self {
         case .home: return "/"
         case .categories: return "/categories"
-        case .favorites: return "/favoris"
+        case .messages: return "/messages"
         case .cart: return "/panier"
         case .account: return "/compte"
         }
@@ -58,7 +58,9 @@ struct RevantRootView: View {
     private func syncTab(_ path: String) {
         if let tab = RevantTab.allCases.first(where: { $0.path == path }) {
             selectedTab = tab
-        } else if path.hasPrefix("/compte/") || path.hasPrefix("/messages")
+        } else if path.hasPrefix("/messages/") {
+            selectedTab = .messages
+        } else if path.hasPrefix("/compte/") || path == "/favoris"
             || path.hasPrefix("/wallet") || path.hasPrefix("/parametres") {
             selectedTab = .account
         }
@@ -154,37 +156,36 @@ private struct RevantTabBar: View {
     @Binding var selection: RevantTab
 
     var body: some View {
-        HStack(spacing: 0) {
+        HStack(spacing: 4) {
             ForEach(RevantTab.allCases) { tab in
-                let selected = selection == tab
                 Button {
                     selection = tab
                 } label: {
-                    HStack(spacing: 6) {
-                        Image(systemName: selected ? tab.symbol + ".fill" : tab.symbol)
-                            .font(.system(size: 19, weight: .regular))
-                        if selected {
-                            Text(tab.title)
-                                .font(.system(size: 13, weight: .semibold))
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.8)
-                        }
+                    VStack(spacing: 4) {
+                        Image(systemName: tab.symbol)
+                            .font(.system(size: 18, weight: selection == tab ? .semibold : .regular))
+                        Text(tab.title)
+                            .font(.caption2.weight(selection == tab ? .semibold : .medium))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.75)
                     }
-                    .foregroundStyle(.white)
-                    .frame(minWidth: 44, maxWidth: selected ? 116 : .infinity, minHeight: 46)
-                    .background(Capsule().fill(selected ? Color(white: 0.17) : .clear))
-                    .contentShape(Capsule())
+                    .foregroundStyle(selection == tab ? Color.accentColor : Color.secondary)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 48)
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .layoutPriority(selected ? 1 : 0)
-                .accessibilityLabel(tab.title)
-                .accessibilityAddTraits(selected ? .isSelected : [])
+                .accessibilityAddTraits(selection == tab ? .isSelected : [])
             }
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 9)
-        .frame(maxWidth: 500)
-        .background(Capsule().fill(Color.black))
-        .overlay(Capsule().stroke(Color.white.opacity(0.14)))
+        .padding(.horizontal, 8)
+        .padding(.vertical, 5)
+        .background {
+            if #available(iOS 26.0, *) {
+                Capsule().fill(.clear).glassEffect(.regular)
+            } else {
+                Capsule().fill(.ultraThinMaterial)
+            }
+        }
     }
 }

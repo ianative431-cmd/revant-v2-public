@@ -52,7 +52,7 @@ export default function FavoriteProducts() {
     );
   return (
     <>
-      <div className="market-grid">
+      <div className="revant-product-feed-grid grid w-full min-w-0 grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
         {ids
           .slice()
           .reverse()

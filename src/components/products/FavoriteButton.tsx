@@ -92,7 +92,7 @@ export default function FavoriteButton({
       className={`inline-flex shrink-0 items-center justify-center text-[var(--brand-text)] transition active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-text)] ${sizeClass}`}
     >
       <Heart
-        size={variant === "square" ? 22 : 19}
+        size={variant === "square" ? 22 : 16}
         strokeWidth={1.8}
         fill={liked ? "currentColor" : "none"}
         aria-hidden="true"
