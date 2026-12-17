@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#171916" />
+    <title>Revant · Hors ligne</title>
+    <link rel="stylesheet" href="/offline/style.css" />
+    <script type="module" src="/offline/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="brand">Revant</div>
+      <button type="button" id="reconnect">Réessayer</button>
+    </header>
+    <aside aria-live="polite"><i></i><span id="state">Hors ligne · Articles sur cet appareil</span></aside>
+    <main id="content"></main>
+    <div id="notice" role="status"></div>
+    <nav aria-label="Navigation hors ligne">
+      <a href="/" aria-label="Accueil"
+        ><svg viewBox="0 0 24 24"><path d="M3 10 12 2l9 8v10q0 2-2 2H5q-2 0-2-2z M9 22V13h6v9" /></svg
+        ><span>Accueil</span></a
+      >
+      <a href="/favoris" aria-label="Favoris"
+        ><svg viewBox="0 0 24 24"><path d="M12 21 3.5 12C-2 5 7-1 12 5c5-6 14 0 8.5 7Z" /></svg
+        ><span>Favoris</span></a
+      >
+      <a href="/panier" aria-label="Panier"
+        ><svg viewBox="0 0 24 24">
+          <path d="M2 3h3l3 13h11l3-10H6" />
+          <circle cx="9" cy="20" r="1.4" />
+          <circle cx="18" cy="20" r="1.4" /></svg
+        ><span>Panier</span></a
+      >
+    </nav>
+  </body>
+</html>

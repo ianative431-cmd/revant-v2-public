@@ -1,15 +1,11 @@
 "use client";
 
-import Link, { useLinkStatus } from "next/link";
+import Link from "next/link";
+import PendingIndicator from "./PendingIndicator";
 import { usePathname } from "next/navigation";
 import { Home, MessageCircle, ShoppingCart, Settings, Wallet } from "lucide-react";
 
 type NavIcon = React.ComponentType<{ size?: number; strokeWidth?: number; "aria-hidden"?: boolean }>;
-
-function PendingIndicator() {
-  const { pending } = useLinkStatus();
-  return pending ? <span className="revant-nav-pending" hidden aria-hidden /> : null;
-}
 
 function Item({
   href,
@@ -22,8 +18,11 @@ function Item({
   icon: NavIcon;
   active: boolean;
 }) {
+  // Keep only the three common, read-only destinations warm. Never prefetch a wallet or inbox.
+  const warm = !active && ["/", "/panier", "/parametres"].includes(href);
   return (
     <Link
+      prefetch={warm}
       href={href}
       aria-label={label}
       aria-current={active ? "page" : undefined}

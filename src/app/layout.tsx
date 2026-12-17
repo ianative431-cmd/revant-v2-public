@@ -16,6 +16,7 @@ import GlobalDismissibleDetails from "@/components/layout/GlobalDismissibleDetai
 import FloatingBackButton from "@/components/layout/FloatingBackButton";
 import ReferenceThemeBoundary from "@/components/layout/ReferenceThemeBoundary";
 import CookieConsentBanner from "@/components/cookie-consent/CookieConsentBanner";
+import { OfflineAccess } from "@/components/pwa/OfflineAccess";
 import ServiceWorkerRegister from "@/components/pwa/ServiceWorkerRegister";
 import NativePushRegistration from "@/components/native/NativePushRegistration";
 import NativeOAuthCallbackHandler from "@/components/auth/NativeOAuthCallbackHandler";
@@ -55,6 +56,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <DisplayPreferencesBootstrap />
         <GlobalDismissibleDetails />
         <ServiceWorkerRegister />
+        {resolveDeploymentMode(process.env.REVANT_DEPLOYMENT_MODE,process.env.NODE_ENV) === "marketplace" && <OfflineAccess />}
         <NativePushRegistration /><AndroidPushBridge />
         <NativeOAuthCallbackHandler />
 

@@ -21,13 +21,14 @@ type Props = { params: Promise<{ id: string }> };
 export default async function ProductPage({ params }: Props) {
   const { id } = await params;
   const supabase = await createSupabaseServerClient();
+  const user = getCurrentUser();
   const product = await getProductById(supabase, id);
   if (!product || product.status !== "active") notFound();
 
   const reviews = getPublishedProductReviews(supabase, product.id, 0, 10).catch(() => null);
   const [{ data: shop, error: shopError }, currentUser] = await Promise.all([
     supabase.from("shops").select("slug, name, owner_id").eq("id", product.shop_id).maybeSingle(),
-    getCurrentUser(),
+    user,
   ]);
   if (shopError) throw shopError;
 

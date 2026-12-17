@@ -80,8 +80,13 @@ export default function InfiniteProductFeed({
   return (
     <>
       <div className="revant-product-feed-grid grid w-full min-w-0 grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
-        {products.map((product) => (
-          <ProductCard key={product.id} product={product} hideCategory={hideCategory} />
+        {products.map((product, index) => (
+          <ProductCard
+            key={product.id}
+            product={product}
+            hideCategory={hideCategory}
+            eager={index < 2 && !excludeKey}
+          />
         ))}
       </div>
       <div ref={sentinel} aria-live="polite" className="flex min-h-16 items-center justify-center py-5">

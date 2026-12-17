@@ -1,13 +1,76 @@
-// Les alertes doivent fonctionner même si le catalogue ou les médias sont indisponibles.
-self.addEventListener("install", (event) => event.waitUntil(self.skipWaiting()));
-self.addEventListener("activate", (event) => {
+// Cache a static, account-free reader. Never persist navigation responses or Next.js data.
+const SHELL = "revant-store-v1";
+const ENTRY = "/offline/index.html";
+const FILES = [ENTRY, "/offline/style.css", "/offline/app.js", "/offline/library.js", "/fonts/dm-sans-latin.woff2"];
+
+async function prepare() {
+  const store = await caches.open(SHELL);
+  await store.addAll(FILES.map(path => new Request(new URL(path,self.location.origin), {
+    credentials: "omit", cache: "reload", redirect: "error",
+  })));
+}
+
+self.addEventListener("install", event => {
+  // An inability to save data (quota/private mode) must not disable push.
+  event.waitUntil(prepare().catch(() => {}).then(() => self.skipWaiting()));
+});
+// Retry an interrupted installation once connectivity returns.
+self.addEventListener("message", event => {
+  if (event.data !== "check-reader" || event.origin !== self.location.origin) return;
+  event.waitUntil(readFile(ENTRY).then(page => page ? undefined : prepare()).catch(() => {}));
+});
+self.addEventListener("activate", event => {
   event.waitUntil((async () => {
-    const keys = await caches.keys();
-    await Promise.allSettled(keys
-      .filter(key => key.startsWith("revant-shell-") || key === "revant-public-catalogue-v1")
-      .map(key => caches.delete(key)));
-    await self.clients.claim();
+    try {
+      const keys = await caches.keys();
+      await Promise.allSettled(keys.filter(key => key.startsWith("revant-shell-") ||
+        key === "revant-public-catalogue-v1" || (key.startsWith("revant-store-") && key !== SHELL))
+        .map(key => caches.delete(key)));
+    } finally {
+      await self.clients.claim();
+    }
   })());
+});
+
+function storefront(url) {
+  if (!["/", "/panier", "/favoris", "/categories"].includes(url.pathname) &&
+      !/^\/produit\/[a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12}$/i.test(url.pathname)) return false;
+  // Exclude callbacks and token-bearing URLs, even when landing on the public root.
+  const allowed = ["source", "vue", "categorie", "q", "min", "max", "stock", "tri"];
+  return [...url.searchParams.keys()].every(key => allowed.includes(key));
+}
+
+async function readFile(path) {
+  try {
+    return await (await caches.open(SHELL)).match(path);
+  } catch { return undefined; }
+}
+
+async function navigate(request) {
+  if (self.navigator.onLine === false) {
+    const page = await readFile(ENTRY);
+    if (page) return page;
+  }
+  try {
+    return await fetch(request);
+  } catch (error) {
+    const page = await readFile(ENTRY);
+    if (page) return page;
+    throw error;
+  }
+}
+
+self.addEventListener("fetch", event => {
+  const {request} = event;
+  if (request.method !== "GET" || request.headers.has("authorization") ||
+      request.headers.has("rsc") || request.headers.has("next-action")) return;
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+  if (!url.search && FILES.includes(url.pathname)) {
+    event.respondWith(readFile(url.pathname).then(file => file || fetch(request)));
+  } else if (request.mode === "navigate" && storefront(url)) {
+    event.respondWith(navigate(request));
+  }
 });
 
 function safeNotificationTarget(value) {

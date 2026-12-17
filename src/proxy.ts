@@ -51,6 +51,10 @@ export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set("Content-Security-Policy", cspHeader);
 
+  // Static files and the version probe never read or refresh a session.
+  if (["/sw.js", "/manifest.webmanifest", "/api/version"].includes(request.nextUrl.pathname) ||
+      request.nextUrl.pathname.startsWith("/offline/")) return response;
+
   const supabaseKey =
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ??
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ??

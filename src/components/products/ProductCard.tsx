@@ -1,3 +1,8 @@
+"use client";
+
+import { useEffect } from "react";
+import PendingIndicator from "@/components/layout/PendingIndicator";
+import { remember, rememberPhoto } from "@/components/pwa/catalogue";
 import Image from "next/image";
 import Link from "next/link";
 import type { Product } from "@/types/product";
@@ -12,21 +17,42 @@ function formatPrice(amount: number, currency: string): string {
 export default function ProductCard({
   product,
   hideCategory = false,
+  eager = false,
 }: {
   product: Product;
   hideCategory?: boolean;
+  eager?: boolean;
 }) {
   const imageUrl = safeProductImageUrl(product.images[0]);
   const ratingAverage = product.ratingAverage ?? null;
   const reviewCount = product.reviewCount ?? 0;
+  useEffect(() => {
+    if (product.status !== "active") return;
+    remember(
+      {
+        ...product,
+        price: product.base_price,
+        shopId: product.shop_id,
+        stockQuantity: product.stock_quantity,
+      },
+      imageUrl,
+      product.product_type === "clothing" ? product.size_stock : {},
+      ratingAverage,
+      reviewCount,
+    );
+  }, [product, imageUrl, ratingAverage, reviewCount]);
   const roundedRating = ratingAverage === null ? 0 : Math.round(ratingAverage);
-  const rating = ratingAverage?.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const rating = ratingAverage?.toLocaleString("fr-FR", {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  });
   const reviews = rating === undefined ? "Aucun avis" : `${rating} sur 5, ${reviewCount} avis`;
 
   return (
     <article className="market-product group flex min-w-0 flex-col text-[var(--brand-text)]">
       <div className="relative">
         <Link
+          prefetch={false}
           href={`/produit/${product.id}`}
           aria-label={`Voir ${product.name}, ${formatPrice(product.base_price, product.currency)}${product.stock_quantity <= 0 ? ", épuisé" : ""}, ${reviews}`}
           className="block rounded-[26px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-text)]"
@@ -35,6 +61,8 @@ export default function ProductCard({
             {imageUrl ? (
               <Image
                 src={imageUrl}
+                loading={eager ? "eager" : "lazy"}
+                onLoad={(event) => rememberPhoto(product.id, imageUrl, event.currentTarget)}
                 alt={product.name}
                 fill
                 sizes="(max-width: 640px) 48vw, (max-width: 1024px) 32vw, 225px"
@@ -70,6 +98,7 @@ export default function ProductCard({
               </p>
             </div>
           </div>
+          <PendingIndicator />
         </Link>
 
         <div className="absolute right-0.5 top-0.5 z-10">

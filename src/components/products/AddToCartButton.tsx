@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type CartItem = {
   id: string;
@@ -37,6 +37,9 @@ export default function AddToCartButton({
   addedLabel?: string;
 }) {
   const [added, setAdded] = useState(false);
+
+  const resetTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(resetTimer.current), []);
 
   const [notice, setNotice] = useState("");
   function add() {
@@ -87,7 +90,8 @@ export default function AddToCartButton({
       localStorage.setItem("revant-cart", JSON.stringify(existing));
       window.dispatchEvent(new Event("revant-cart-updated"));
       setAdded(true);
-      window.setTimeout(() => setAdded(false), 1800);
+      window.clearTimeout(resetTimer.current);
+      resetTimer.current = window.setTimeout(() => setAdded(false), 1800);
     } catch {
       setNotice("Impossible de mettre à jour le panier.");
       setAdded(false);

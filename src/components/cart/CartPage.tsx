@@ -4,7 +4,7 @@ import { stockLimit } from "@/lib/cart-stock.mjs";
 import { Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { safeProductImageUrl } from "@/lib/product-image";
 
 type CartItem = {
@@ -81,39 +81,44 @@ function currencyTotals(items: CartItem[]): [string, number][] {
   return [...totals.entries()];
 }
 
+function subscribeToCart(refresh: () => void) {
+  const sync = (event: StorageEvent) => {
+    if (event.key === null || event.key === "revant-cart") refresh();
+  };
+  window.addEventListener("storage", sync);
+  window.addEventListener("revant-cart-updated", refresh);
+  return () => {
+    window.removeEventListener("storage", sync);
+    window.removeEventListener("revant-cart-updated", refresh);
+  };
+}
+
+function cartSnapshot() {
+  try {
+    return localStorage.getItem("revant-cart") ?? "[]";
+  } catch {
+    return "";
+  }
+}
+
 export default function CartPage() {
-  const [restored, setRestored] = useState(false);
+  const snapshot = useSyncExternalStore(subscribeToCart, cartSnapshot, () => null);
+  const { items, readError } = useMemo(() => {
+    try {
+      const value: unknown = JSON.parse(snapshot ?? "[]");
+      return { items: normalizeItems(value), readError: !Array.isArray(value) };
+    } catch {
+      return { items: [], readError: true };
+    }
+  }, [snapshot]);
   const [warning, setWarning] = useState("");
   const [limits, setLimits] = useState<Record<string, number>>({});
-  const [items, setItems] = useState<CartItem[]>([]);
   const [removed, setRemoved] = useState<{ item: CartItem; index: number } | null>(null);
   useEffect(() => {
     if (!removed) return;
     const timer = window.setTimeout(() => setRemoved(null), 6500);
     return () => window.clearTimeout(timer);
   }, [removed]);
-
-  const refresh = useCallback(() => {
-    try {
-      setItems(normalizeItems(JSON.parse(localStorage.getItem("revant-cart") || "[]")));
-    } catch {
-      setItems([]);
-      setWarning("Lecture du panier impossible.");
-    } finally {
-      setRestored(true);
-    }
-  }, []);
-
-  useEffect(() => {
-    const initialRefresh = window.setTimeout(refresh, 0);
-    window.addEventListener("storage", refresh);
-    window.addEventListener("revant-cart-updated", refresh);
-    return () => {
-      window.clearTimeout(initialRefresh);
-      window.removeEventListener("storage", refresh);
-      window.removeEventListener("revant-cart-updated", refresh);
-    };
-  }, [refresh]);
 
   const lines = JSON.stringify(items.map((item) => ({ id: item.id, variantLabel: item.variantLabel })));
   useEffect(() => {
@@ -140,15 +145,29 @@ export default function CartPage() {
       }
       if (!controller.signal.aborted) setLimits(stocks);
     };
-    const refreshStock = () =>
-      void check().catch(() => {
-        if (!controller.signal.aborted) setWarning("Stock à confirmer lors de la commande.");
-      });
+    let pending = false;
+    const refreshStock = () => {
+      if (pending || !navigator.onLine) return;
+      pending = true;
+      void check()
+        .then(() => {
+          if (!controller.signal.aborted)
+            setWarning((prev) => (prev === "Stock à confirmer lors de la commande." ? "" : prev));
+        })
+        .catch(() => {
+          if (!controller.signal.aborted) setWarning("Stock à confirmer lors de la commande.");
+        })
+        .finally(() => {
+          pending = false;
+        });
+    };
     refreshStock();
     window.addEventListener("focus", refreshStock);
+    window.addEventListener("online", refreshStock);
     return () => {
       controller.abort();
       window.removeEventListener("focus", refreshStock);
+      window.removeEventListener("online", refreshStock);
     };
   }, [lines]);
   const limitFor = (item: CartItem) => limits[cartLineKey(item)] ?? item.limit ?? 99;
@@ -210,10 +229,8 @@ export default function CartPage() {
           </div>
         )}
         {warning && <p role="status">{warning}</p>}
-        {!restored ? (
-          <p role="status" className="py-8">
-            Chargement du panier…
-          </p>
+        {snapshot === null ? null : readError ? (
+          <p role="alert">Lecture du panier impossible sur cet appareil.</p>
         ) : items.length === 0 ? (
           <section className="market-empty">
             <ShoppingBag aria-hidden size={32} />
