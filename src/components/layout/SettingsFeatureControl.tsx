@@ -82,7 +82,7 @@ export default function SettingsFeatureControl({ setting }: { setting: SettingKe
       { value: "strong", title: "Prononcé", description: "Transparence et profondeur plus marquées", blur: "15 px" },
     ];
     return <div className="space-y-3">
-      <p className="text-xs leading-relaxed text-brand-muted">Ce réglage agit uniquement sur les surfaces prévues pour l’effet Liquid Glass dans les paramètres. Il ne remplace pas l’identité visuelle de Revant.</p>
+      <p className="text-xs leading-relaxed text-brand-muted">Choisis le niveau de transparence. Les photos, les noms et les prix restent nets.</p>
       {options.map((option) => <OptionButton key={option.value} selected={settings.glass === option.value} title={option.title} description={`${option.description} · ${option.blur}`} onClick={() => update("glass", option.value)} preview={<span className="h-5 w-5 rounded-lg border border-brand-accent/40 bg-brand-accent/10 shadow-sm" />} />)}
       <p className="pt-1 text-[11px] text-brand-muted">Enregistré sur cet appareil.</p>
     </div>;

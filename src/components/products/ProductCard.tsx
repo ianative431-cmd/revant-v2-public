@@ -19,51 +19,60 @@ export default function ProductCard({
   const imageUrl = safeProductImageUrl(product.images[0]);
   const ratingAverage = product.ratingAverage ?? null;
   const reviewCount = product.reviewCount ?? 0;
+  const roundedRating = ratingAverage === null ? 0 : Math.round(ratingAverage);
+  const rating = ratingAverage?.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const reviews = rating === undefined ? "Aucun avis" : `${rating} sur 5, ${reviewCount} avis`;
 
   return (
     <article className="market-product group flex min-w-0 flex-col text-[var(--brand-text)]">
       <div className="relative">
         <Link
           href={`/produit/${product.id}`}
-          aria-label={`Voir le produit : ${product.name}, ${formatPrice(product.base_price, product.currency)}`}
-          className="block rounded-[19px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-text)]"
+          aria-label={`Voir ${product.name}, ${formatPrice(product.base_price, product.currency)}${product.stock_quantity <= 0 ? ", épuisé" : ""}, ${reviews}`}
+          className="block rounded-[26px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-text)]"
         >
-          <div className="relative aspect-[4/5] overflow-hidden rounded-[19px] bg-[var(--brand-surface-soft)]">
+          <div className="relative aspect-square overflow-hidden rounded-[26px] bg-[var(--brand-surface)] ring-1 ring-black/5">
             {imageUrl ? (
               <Image
                 src={imageUrl}
                 alt={product.name}
                 fill
-                sizes="(max-width: 640px) 46vw, (max-width: 1024px) 31vw, 230px"
+                sizes="(max-width: 640px) 48vw, (max-width: 1024px) 32vw, 225px"
                 className={`object-cover transition-transform duration-300 group-hover:scale-[1.04] ${product.stock_quantity <= 0 ? "opacity-60 grayscale-[0.4]" : ""}`}
               />
             ) : (
               <ProductImageFallback />
             )}
+            {!hideCategory && product.categoryName && (
+              <span className="product-category absolute left-2 top-2 z-10 max-w-[calc(100%-3.5rem)] truncate rounded-full px-2 py-1 text-[10px] font-semibold">
+                {product.categoryName}
+              </span>
+            )}
             {product.stock_quantity <= 0 && (
-              <span className="absolute bottom-2 left-2 rounded-full bg-black/80 px-2 py-1 text-[11px] font-semibold text-white">
+              <span className="absolute left-2 top-10 z-10 rounded-full bg-black/85 px-2 py-1 text-[10px] font-semibold text-white">
                 Épuisé
               </span>
             )}
-          </div>
-          <div className="pt-1.5">
-            {!hideCategory && product.categoryName && (
-              <p className="truncate text-xs font-medium text-brand-muted">{product.categoryName}</p>
-            )}
-            <p className="line-clamp-2 break-words text-[15px] font-bold leading-5">{product.name}</p>
-            <p className="mt-0.5 text-[15px] font-bold">
-              {formatPrice(product.base_price, product.currency)}
-            </p>
-            {ratingAverage !== null && (
-              <p className="text-xs text-brand-muted">
-                ★ {ratingAverage.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} / 5 · {reviewCount}{" "}
-                avis
+            <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/95 via-black/60 to-transparent px-2.5 pb-2.5 pt-12 text-white">
+              <div className="mb-1 flex items-center gap-1">
+                <span aria-hidden className="product-stars text-[11px] leading-none tracking-[-0.08em]">
+                  {Array.from({ length: 5 }, (_, index) => (index < roundedRating ? "★" : "☆")).join("")}
+                </span>
+                <span className="text-[10px] font-medium leading-none text-white/90">
+                  {rating === undefined ? "0 avis" : `${rating} · ${reviewCount} avis`}
+                </span>
+              </div>
+              <p className="truncate text-[11px] font-semibold leading-4 text-white drop-shadow-sm">
+                {product.name}
               </p>
-            )}
+              <p className="mt-0.5 text-[12px] font-extrabold leading-tight text-white drop-shadow-sm">
+                {formatPrice(product.base_price, product.currency)}
+              </p>
+            </div>
           </div>
         </Link>
 
-        <div className="absolute right-1 top-1 z-10">
+        <div className="absolute right-0.5 top-0.5 z-10">
           <FavoriteButton productId={product.id} />
         </div>
       </div>

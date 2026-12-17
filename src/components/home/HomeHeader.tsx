@@ -3,6 +3,8 @@ import Link from "next/link";
 import { ChevronDown, ShoppingBag, UserRound } from "lucide-react";
 
 const menuLinks = [
+  { href: "/favoris", label: "Mes favoris" },
+  { href: "/categories", label: "Catégories" },
   { href: "/messages", label: "Messages" },
   { href: "/compte/notifications", label: "Notifications" },
   { href: "/compte/commandes", label: "Mes commandes" },

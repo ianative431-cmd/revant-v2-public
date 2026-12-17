@@ -1,12 +1,24 @@
 # Revant · Contrôle visuel du parcours d’achat
 
-## Périmètre
+## Retour à la navigation et aux cartes produit d’origine
+
+La référence est la version publique qui précédait la refonte. Le reste du parcours d’achat reste en place. Les captures de cette révision figurent dans `Revant-Navigation.pdf`, avec un catalogue et un compte de démonstration.
+
+- Sur le web, la barre propose Accueil, Message, Panier et Paramètres. Le portefeuille s’ajoute après connexion. Le menu de l’accueil conserve les accès aux catégories et aux favoris.
+- Les cartes carrées affichent catégorie, avis, nom et prix sur la photo. À 390 px, les deux colonnes mesurent environ 170 px chacune. La fiche affiche les commandes de quantité sous le prix, y compris lorsque le stock limite l’achat à un seul exemplaire.
+- Le réglage Liquid Glass change le flou de la barre web, des étiquettes de catégorie et des miniatures. Le navigateur peut imposer un fond opaque pour le contraste ou la réduction de transparence.
+
+Sur la compilation de production locale, Chromium a vérifié les formats de 320 à 1 366 px. Les cinq destinations tiennent sur les écrans de 320 à 414 px avec le texte normal et agrandi. Contrôles effectués en mode clair et sombre, avec et sans connexion, sur la sélection de taille, les limites de stock, les favoris, le panier et les filtres. La syntaxe Swift a été contrôlée sous Linux. Le rendu natif de la barre iOS reste à vérifier sur appareil ou simulateur Apple.
+
+## Historique de la refonte initiale (nº 350)
+
+### Périmètre
 
 Comparaison des cinq pièces jointes de la conversation avec les écrans de la marketplace Next.js. Les images de référence restent dans la conversation. Les captures de contrôle sont regroupées dans `Revant-Refonte-captures.zip` et une sélection figure dans `Revant-Refonte.pdf`. Les vêtements, les commandes et les utilisateurs des captures sont fictifs. Les fiches visibles dans l’application proviennent du catalogue habituel.
 
 Tests sur la compilation de production locale, dans Chromium 156 sous Linux avec Playwright 1.66, à un pixel par pixel CSS. Contrôle des fenêtres de 320 × 740, 320 × 720, 390 × 844, 420 × 916 et 1 366 × 900. L’inventaire de référence exclut les cadres de téléphone, les barres système, le texte de conversation et les signatures des maquettes.
 
-## Comparaison avec les références
+### Comparaison avec les références
 
 | Pièce jointe | Éléments observés | Rendu vérifié |
 | --- | --- | --- |
@@ -18,7 +30,7 @@ Tests sur la compilation de production locale, dans Chromium 156 sous Linux avec
 
 Le vert citron unifie les boutons d’achat et de vente. Le violet et l’orange restent disponibles. La photographie de bannière originale remplace le visuel publicitaire et le bouton « Vendre » remplace le pourcentage de remise. Le détail affiche le statut de livraison. Le QR n’accorde aucun droit de lecture et le reçu ne certifie aucun paiement.
 
-## Écarts corrigés
+### Écarts corrigés
 
 | Priorité | Observation initiale | Vérification après correction |
 | --- | --- | --- |
@@ -28,7 +40,7 @@ Le vert citron unifie les boutons d’achat et de vente. Le violet et l’orange
 | P2 | Les noms des couleurs étaient coupés à 320 px. | Les trois options sont empilées dans `theme.png`. Le champ de recherche reste lisible dans `petit-violet.png`. |
 | P2 | Au bas de la page, le menu pouvait masquer les liens légaux. | Une marge tient compte de la navigation et du sous-total. Contrôle de la position du dernier élément après défilement complet. |
 
-## Vérifications fonctionnelles
+### Vérifications fonctionnelles
 
 - Compilation Next.js et TypeScript, ESLint, 26 fichiers de tests Node. Aucun débordement horizontal de page observé sur les captures. Aucune erreur JavaScript pendant le parcours principal.
 - Filtres de prix, refus d’un intervalle inversé, stock et tri. Sur 27 résultats, la deuxième requête conserve les paramètres après les 24 premiers articles.
@@ -36,7 +48,7 @@ Le vert citron unifie les boutons d’achat et de vente. Le violet et l’orange
 - Quantité conservée au rechargement, stock maximal, retrait latéral et annulation, deux boutiques séparées, ouverture du récapitulatif sans envoi de commande.
 - Lecture des QR à l’écran et dans le PNG avec jsQR. Les deux ouvrent la même adresse locale privée. Un visiteur est envoyé à la connexion. Les tests excluent une commande d’un autre acheteur et une commande non livrée. La copie du résumé ne comporte aucun lien.
 
-## Limites
+### Limites
 
 Les résultats concernent le rendu web local avec services simulés. Ils ne valident ni un achat réel ni la livraison de notifications. Les sources Swift passent le contrôle syntaxique. La compilation Xcode, le rendu iOS et le partage natif restent à vérifier sur environnement Apple. Aucun déploiement.
 
