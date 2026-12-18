@@ -10,7 +10,7 @@ export default async function ReconsentementPage() {
   // Si l'utilisateur est déjà à jour (ex. accès direct à l'URL), inutile
   // de lui montrer cet écran.
   if (hasCurrentLegalConsent(user)) {
-    redirect("/compte");
+    redirect(process.env.REVANT_DEPLOYMENT_MODE==="admin-private"?"/admin":"/compte");
   }
 
   return (

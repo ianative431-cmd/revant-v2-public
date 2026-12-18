@@ -1,3 +1,4 @@
+import ManualAdmin from "./ManualAdmin";
 import {createSupabaseAdminClient} from "@/lib/supabase/admin";
 import {getAdminUserDirectory} from "@/server/admin/user-directory";
 import {requireSuperAdmin} from "@/server/auth/roles";
@@ -7,7 +8,7 @@ import {UsersRound,Zap,Clock3,ShieldCheck,Crown,Activity,UserPlus,KeyRound,Lock}
 
 export const dynamic="force-dynamic";
 const TEAM=["super_admin","admin","moderator","finance_admin","support_admin","kyc_admin","catalog_admin","associate"];
-const ASSIGNABLE=["admin","moderator","finance_admin","support_admin","kyc_admin","catalog_admin"];
+const ASSIGNABLE=["moderator","finance_admin","support_admin","kyc_admin","catalog_admin"];
 const LABEL:Record<string,string>={super_admin:"Super Admin",admin:"Administrateur",moderator:"Modérateur",finance_admin:"Finance",support_admin:"Support",kyc_admin:"KYC",catalog_admin:"Catalogue",associate:"Admin Marketing"};
 const DESCRIPTION:Record<string,string>={super_admin:"Contrôle intégral de la plateforme. Rôle protégé, non attribuable depuis cette page.",admin:"Gestion opérationnelle étendue de la marketplace et des comptes.",moderator:"Modération des contenus, boutiques et interactions.",finance_admin:"Consultation et gestion des opérations financières et retraits.",support_admin:"Traitement du support, commandes, litiges et signalements.",kyc_admin:"Vérification des dossiers KYC et suivi des comptes concernés.",catalog_admin:"Gestion du catalogue, des produits, catégories et boutiques.",associate:"Accès opérationnel personnalisable par le Super Admin. Les retraits restent interdits."};
 const initials=(s:string)=>s.split(/[ @._-]+/).filter(Boolean).slice(0,2).map(x=>x[0]?.toUpperCase()).join("")||"R";
@@ -16,10 +17,10 @@ export default async function AdminEquipePage(){
  await requireSuperAdmin();
  const db=createSupabaseAdminClient();
  const overrideDb=db as unknown as {from:(table:string)=>{select:(columns:string)=>{in:(column:string,values:string[])=>PromiseLike<{data:Array<{user_id:string;permission_id:number;granted:boolean;note:string|null;updated_at:string}>|null;error:unknown}>}}};
- const accessDb=db as unknown as {from:(table:string)=>{select:(columns:string)=>PromiseLike<{data:Array<{user_id:string;username:string;active:boolean;created_at:string}>|null;error:unknown}>}};
+ const accessDb=db as unknown as {from:(table:string)=>{select:(columns:string)=>PromiseLike<{data:Array<{user_id:string;username_normalized:string;username:string;active:boolean;created_at:string}>|null;error:unknown}>}};
  const directory=await getAdminUserDirectory(500);
  const members=directory.filter(u=>u.roles.some(r=>TEAM.includes(r)));
- const candidates=directory.filter(u=>!u.roles.some(r=>TEAM.includes(r)));
+ const candidates=directory.filter(u=>!u.email?.endsWith("@admin.revant.invalid")&&!u.roles.some(r=>TEAM.includes(r)));
  const ids=members.map(u=>u.id);
  const [{data:profiles,error:pe},{data:logs,error:le},{data:actions,error:ae},{count:logsToday,error:lte},{count:actionsToday,error:ate},{data:roleRows,error:re},{data:permissionRows,error:pr},{data:overrideData,error:or},{data:accessData,error:accessError}]=await Promise.all([
   ids.length?db.from("profiles").select("id,display_name,first_name,last_name,is_suspended").in("id",ids):Promise.resolve({data:[],error:null}),
@@ -30,7 +31,7 @@ export default async function AdminEquipePage(){
   db.from("role_permissions").select("role,permission_id"),
   db.from("permissions").select("id,key,description").order("key"),
   ids.length?overrideDb.from("admin_user_permission_overrides").select("user_id,permission_id,granted,note,updated_at").in("user_id",ids):Promise.resolve({data:[],error:null}),
-  accessDb.from("admin_access_identities").select("user_id,username,active,created_at")
+  accessDb.from("admin_access_identities").select("user_id,username_normalized,username,active,created_at")
  ]);
  if(pe||le||ae||lte||ate||re||pr)throw new Error("Impossible de charger les activités et permissions de l’équipe.");
  const overrideSchemaReady=!or;
@@ -48,10 +49,11 @@ export default async function AdminEquipePage(){
  const roleCount=members.reduce((n,u)=>n+u.roles.filter(r=>TEAM.includes(r)).length,0);
  const last=events[0]?.at;
  const candidateLabel=(u:typeof directory[number])=>u.email??u.phone??("Compte "+u.id.slice(0,8));
- const accessCandidates=directory.filter(u=>Boolean(u.email)&&!u.roles.includes("super_admin")&&!u.roles.some(r=>TEAM.includes(r)&&r!=="associate")).map(u=>({id:u.id,label:candidateLabel(u),username:accessByUser.get(u.id)?.username??null}));
- const accessIdentities=accessRows.map(row=>({userId:row.user_id,username:row.username,active:row.active,createdAt:row.created_at,label:candidateLabel(directory.find(u=>u.id===row.user_id)??({id:row.user_id,email:null,phone:null} as typeof directory[number]))}));
+ const accessCandidates=directory.filter(u=>!u.email?.endsWith("@admin.revant.invalid")&&Boolean(u.email)&&!u.roles.includes("super_admin")&&!u.roles.some(r=>TEAM.includes(r)&&r!=="associate")).map(u=>({id:u.id,label:candidateLabel(u),username:accessByUser.get(u.id)?.username??null}));
+ const accessIdentities=accessRows.filter(a=>!a.username_normalized.startsWith("adm:")).map(row=>({userId:row.user_id,username:row.username,active:row.active,createdAt:row.created_at,label:candidateLabel(directory.find(u=>u.id===row.user_id)??({id:row.user_id,email:null,phone:null} as typeof directory[number]))}));
  return <div className="space-y-5">
   <header className="sa-page-heading"><div><h1>Équipe & permissions</h1><p>Attribue un rôle à chaque administrateur et contrôle ses accès aux espaces Revant.</p></div></header>
+  {accessSchemaReady?<ManualAdmin accounts={accessRows.filter(a=>a.username_normalized.startsWith("adm:")).map(({user_id,username,active})=>({user_id,username,active}))}/>:<p role="alert">Registre des accès indisponible.</p>}
   <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
    <article className="sa-reference-kpi"><span className="sa-reference-kpi-icon blue"><UsersRound size={26}/></span><div><p className="sa-reference-kpi-label">Membres administratifs</p><p className="sa-reference-kpi-value">{members.length}</p><p className="sa-reference-kpi-note">Comptes avec accès admin</p></div></article>
    <article className="sa-reference-kpi"><span className="sa-reference-kpi-icon green"><Zap size={26}/></span><div><p className="sa-reference-kpi-label">Actions aujourd’hui</p><p className="sa-reference-kpi-value">{(logsToday??0)+(actionsToday??0)}</p><p className="sa-reference-kpi-note">D’après les journaux réels</p></div></article>
@@ -59,7 +61,7 @@ export default async function AdminEquipePage(){
    <article className="sa-reference-kpi"><span className="sa-reference-kpi-icon violet"><Clock3 size={26}/></span><div><p className="sa-reference-kpi-label">Dernière activité</p><p className="sa-reference-kpi-value text-[18px]">{last?fmt(last):"Aucune"}</p><p className="sa-reference-kpi-note">Activité administrative récente</p></div></article>
   </div>
   <section className="sa-reference-card space-y-4">
-   <div className="sa-reference-section-title"><h2 className="flex items-center gap-2"><UserPlus size={18}/>Ajouter un administrateur</h2><span className="text-[11px] text-[#667085]">{candidates.length} compte(s) disponibles</span></div>
+   <div className="sa-reference-section-title"><h2 className="flex items-center gap-2"><UserPlus size={18}/>Attribuer un rôle spécialisé</h2><span className="text-[11px] text-[#667085]">{candidates.length} compte(s) disponibles</span></div>
    <p className="text-xs text-[#667085]">Sélectionne un compte Revant existant puis attribue-lui un rôle. Son rôle acheteur ou vendeur éventuel est conservé.</p>
    {candidates.length===0?<p className="rounded-xl bg-[#F4F5F7] p-4 text-xs text-[#667085]">Aucun autre compte disponible dans l’annuaire actuel.</p>:<form action={setAdminMemberRoleAction} className="grid gap-3 md:grid-cols-[minmax(0,1fr)_240px_auto] md:items-end">
     <label className="grid gap-1.5 text-xs font-semibold text-[#344054]">Compte Revant<select name="userId" required className="sa-filter-input w-full">{candidates.map(u=><option key={u.id} value={u.id}>{candidateLabel(u)}</option>)}</select></label>
@@ -69,13 +71,13 @@ export default async function AdminEquipePage(){
   </section>
   <section className="sa-reference-card space-y-4">
    <div className="sa-reference-section-title"><h2 className="flex items-center gap-2"><KeyRound size={18}/>Accès Admin par clé</h2><span className="text-[11px] text-[#667085]">Contrôle Super Admin</span></div>
-   <p className="text-xs text-[#667085]">Crée l’accès de ton associé depuis un compte Revant existant. Le nom et la clé seront utilisés sur la même page de connexion que le Super Admin.</p>
+   <p className="text-xs text-[#667085]">Accès Admin Marketing pour un compte Revant existant. Utiliser le bouton « Accès Admin Marketing » sur la page Administrateur.</p>
    <AdminAccessKeyManager candidates={accessCandidates} identities={accessIdentities} schemaReady={accessSchemaReady}/>
   </section>
   <section className="sa-reference-card space-y-4">
    <div className="sa-reference-section-title"><h2 className="flex items-center gap-2"><ShieldCheck size={18}/>Membres de l’équipe</h2><span className="text-[11px] text-[#667085]">{members.length} membre(s)</span></div>
    <div className="sa-reference-table-wrap"><table className="sa-reference-table min-w-[850px]"><thead><tr><th>Utilisateur</th><th>Rôle actuel</th><th>Statut</th><th>Dernière activité</th><th>Gestion des accès</th></tr></thead><tbody>
-   {members.map(u=>{const p=pm.get(u.id);const name=p?.display_name||[p?.first_name,p?.last_name].filter(Boolean).join(" ")||u.email?.split("@")[0]||"Membre";const lastEvent=events.find(e=>e.actor===u.id);const r=u.roles.find(x=>TEAM.includes(x))??"admin";return <tr key={u.id}><td><div className="flex items-center gap-3"><span className="grid h-9 w-9 place-items-center rounded-full bg-[#E9E3F5] text-[11px] font-bold text-[#4D3479]">{initials(name)}</span><span><strong className="block text-[12px]">{name}</strong><small className="text-[10px] text-[#667085]">{u.email??u.phone??"Contact non renseigné"}</small></span></div></td><td><span className={"sa-role-pill "+(r==="super_admin"?"sa-role-super":r==="moderator"?"sa-role-moderator":r==="support_admin"?"sa-role-support":"sa-role-admin")}>{r==="super_admin"&&<Crown size={11} />}{LABEL[r]??r}</span></td><td><span className={"sa-status-dot "+(p?.is_suspended?"sa-status-pending":"")}/>{p?.is_suspended?"Suspendu":"Actif"}</td><td>{lastEvent?fmt(lastEvent.at):"Aucune activité"}</td><td>{r==="super_admin"?<span className="inline-flex items-center gap-1 text-[11px] text-[#667085]"><Lock size={13}/>Rôle protégé</span>:r==="associate"?<span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#6941C6]"><KeyRound size={13}/>Admin Marketing · accès géré par clé</span>:<form action={setAdminMemberRoleAction} className="flex items-center gap-2"><input type="hidden" name="userId" value={u.id}/><select name="role" defaultValue={r} aria-label={"Rôle de "+name} className="sa-filter-input min-w-[170px]">{ASSIGNABLE.map(x=><option key={x} value={x}>{LABEL[x]}</option>)}<option value="none">Retirer l’accès admin</option></select><button type="submit" className="sa-outline-button whitespace-nowrap">Enregistrer</button></form>}</td></tr>})}
+   {members.map(u=>{const p=pm.get(u.id);const name=p?.display_name||[p?.first_name,p?.last_name].filter(Boolean).join(" ")||u.email?.split("@")[0]||"Membre";const lastEvent=events.find(e=>e.actor===u.id);const r=u.roles.find(x=>TEAM.includes(x))??"admin";return <tr key={u.id}><td><div className="flex items-center gap-3"><span className="grid h-9 w-9 place-items-center rounded-full bg-[#E9E3F5] text-[11px] font-bold text-[#4D3479]">{initials(name)}</span><span><strong className="block text-[12px]">{name}</strong><small className="text-[10px] text-[#667085]">{u.email?.endsWith("@admin.revant.invalid")?"Accès manuel":u.email??u.phone??"Contact non renseigné"}</small></span></div></td><td><span className={"sa-role-pill "+(r==="super_admin"?"sa-role-super":r==="moderator"?"sa-role-moderator":r==="support_admin"?"sa-role-support":"sa-role-admin")}>{r==="super_admin"&&<Crown size={11} />}{LABEL[r]??r}</span></td><td><span className={"sa-status-dot "+(p?.is_suspended?"sa-status-pending":"")}/>{p?.is_suspended?"Suspendu":"Actif"}</td><td>{lastEvent?fmt(lastEvent.at):"Aucune activité"}</td><td>{r==="super_admin"?<span className="inline-flex items-center gap-1 text-[11px] text-[#667085]"><Lock size={13}/>Rôle protégé</span>:r==="admin"?<a href="#administrateurs" className="underline">Gérer la clé</a>:r==="associate"?<span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#6941C6]"><KeyRound size={13}/>Admin Marketing · accès géré par clé</span>:<form action={setAdminMemberRoleAction} className="flex items-center gap-2"><input type="hidden" name="userId" value={u.id}/><select name="role" defaultValue={r} aria-label={"Rôle de "+name} className="sa-filter-input min-w-[170px]">{ASSIGNABLE.map(x=><option key={x} value={x}>{LABEL[x]}</option>)}<option value="none">Retirer l’accès admin</option></select><button type="submit" className="sa-outline-button whitespace-nowrap">Enregistrer</button></form>}</td></tr>})}
    {members.length===0&&<tr><td colSpan={5} className="py-10 text-center text-[#667085]">Aucun membre administratif enregistré.</td></tr>}</tbody></table></div>
    <p className="text-[11px] text-[#667085]">Le rôle Super Admin est protégé. Un administrateur ne peut ni se promouvoir, ni modifier son propre rôle, ni attribuer un rôle Super Admin.</p>
   </section>

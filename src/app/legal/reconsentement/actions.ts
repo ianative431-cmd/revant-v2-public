@@ -35,5 +35,5 @@ export async function acceptUpdatedLegalDocuments(
     return { error: "Impossible d'enregistrer ton accord pour le moment. Réessaie." };
   }
 
-  redirect("/compte");
+  redirect(process.env.REVANT_DEPLOYMENT_MODE==="admin-private"?"/admin":"/compte");
 }

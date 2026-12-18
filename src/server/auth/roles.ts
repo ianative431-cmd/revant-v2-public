@@ -110,7 +110,7 @@ export async function requireAdmin() {
   const teamMember = await isCurrentAdminTeamMember();
 
   if (!roles.some((role) => ADMIN_ROLES.includes(role)) && !teamMember) redirect("/admin-connexion?reason=not-admin");
-  const keyBound = !roles.includes("super_admin") && !teamMember && (roles.includes("associate") || await hasAdminAccessIdentity(user.id));
+  const keyBound = !roles.includes("super_admin") && (roles.includes("admin") || (!teamMember && roles.includes("associate")) || await hasAdminAccessIdentity(user.id));
   if (keyBound && !(await hasValidAdminAccessSession(user.id))) redirect("/admin-connexion?reason=key-required");
   return user;
 }

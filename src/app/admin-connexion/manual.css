@@ -1,0 +1,68 @@
+.sa-auth-shell .manual-login.revant-super-admin-auth {
+  --paper: #171c23;
+  --bg: #0c1016;
+  --ink: #f6f7f9;
+  --dim: #c3cbd4;
+  --line: #3c4350;
+  --accent: #ceef96;
+  color-scheme: dark;
+  background: var(--bg) !important;
+  & .manual-title {
+    padding: 24px 20px;
+    margin-bottom: 16px;
+    border-radius: 24px;
+    background: #101010 url(/images/hero/revant-studio.webp) center/cover;
+    color: white;
+  }
+  & .manual-title h1 {
+    font-size: clamp(20px, 6vw, 27px);
+    color: white !important;
+  }
+  & .manual-title p {
+    max-width: 60%;
+    color: #e6ecd8 !important;
+    font-size: 12px;
+  }
+  & form.space-y-4 {
+    background: var(--paper) !important;
+    color: var(--ink) !important;
+    border-color: var(--line) !important;
+  }
+  & form label {
+    color: var(--ink) !important;
+    font-weight: 550;
+  }
+  & form input {
+    background: var(--bg) !important;
+    color: var(--ink) !important;
+    border-color: var(--line) !important;
+    font-size: 16px;
+  }
+  & form button:not([type="button"]) {
+    background: var(--accent) !important;
+    color: var(--bg) !important;
+    min-height: 46px;
+  }
+  & form p,
+  & button[type="button"] {
+    color: var(--dim) !important;
+  }
+  & button {
+    touch-action: manipulation;
+  }
+  & button:active {
+    opacity: 0.72;
+  }
+  & input:focus-visible {
+    outline: 2px solid var(--accent) !important;
+  }
+  @media (prefers-color-scheme: light) {
+    color-scheme: light;
+    --bg: #f2f5ee;
+    --paper: #fff;
+    --ink: #151b22;
+    --dim: #505c60;
+    --line: #d0d7cc;
+    --accent: #365911;
+  }
+}

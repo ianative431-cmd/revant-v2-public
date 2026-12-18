@@ -13,7 +13,7 @@ test("Team login remains separate from owner credentials and cannot admit the ow
   assert.match(source, /admin_access_identities/);
   assert.match(source, /safeDigestEqual/);
   assert.match(source, /generateLink\(\{type:\"magiclink\",email\}\)/);
-  assert.match(source, /verifyOtp\(\{email,token_hash:tokenHash,type:\"magiclink\"\}\)/);
+  assert.match(source, /verifyOtp\(\{token_hash:tokenHash,type:\"magiclink\"\}\)/);
   assert.match(source, /admin_access_sessions/);
   assert.match(owner, /signInWithPassword/);
   assert.doesNotMatch(source, /signInWithPassword/);

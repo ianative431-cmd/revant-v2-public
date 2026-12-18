@@ -400,3 +400,58 @@
     }
   }
 }
+
+.revant-admin-shell.revant-super-admin-theme[data-super-admin-mode] .manual-access {
+  display: grid;
+  gap: 14px;
+  padding: clamp(16px, 3vw, 28px);
+  border-radius: 20px;
+  border: 1px solid var(--sa-border);
+  & label {
+    display: grid;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  & input {
+    width: 100%;
+    min-width: 0;
+    border: 1px solid var(--sa-border);
+    border-radius: 12px;
+    padding: 12px;
+  }
+  & select {
+    width: 100%;
+    min-width: 0;
+  }
+  & form,
+  & > * {
+    min-width: 0;
+  }
+}
+.revant-admin-shell[data-team-admin] {
+  & .revant-admin-mobile-nav a {
+    flex-shrink: 0;
+    white-space: nowrap;
+    color: var(--sa-text) !important;
+  }
+  & .revant-admin-sidebar :is(a, button, h2, span) {
+    color: var(--sa-text) !important;
+  }
+  & .revant-admin-sidebar .sa-reference-nav a[aria-current="page"],
+  & .revant-admin-mobile-nav a[aria-current="page"] {
+    color: var(--sa-surface) !important;
+  }
+  & .sa-topbar > a {
+    color: var(--sa-text) !important;
+  }
+  @media (max-width: 767px) {
+    & .sa-topbar > a {
+      display: none;
+    }
+  }
+}
+
+.revant-admin-shell.revant-super-admin-theme[data-super-admin-mode] .sa-page .sa-page-heading p {
+  color: var(--sa-muted) !important;
+}
