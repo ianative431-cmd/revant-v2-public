@@ -31,6 +31,12 @@ export async function requestVerification(previous: Mail): Promise<Mail> {
     if (!(await checkRateLimit("owner-mail:" + owner.uid, 1, 90)))
       return { ...failure, error: "Patiente 90 secondes avant un nouvel envoi." };
     const { error } = await verificationClient().auth.resetPasswordForEmail(owner.email);
+    if (error?.status === 429)
+      return {
+        ...failure,
+        error:
+          "Limite d’envoi atteinte. Utilise le dernier e-mail reçu. Si le lien est expiré, attends une heure avant de réessayer.",
+      };
     if (error) return failure;
     return { sent: true, error: null };
   } catch {
@@ -40,7 +46,7 @@ export async function requestVerification(previous: Mail): Promise<Mail> {
 
 export async function activate(_: State, form: FormData): Promise<State> {
   const failure = {
-    error: "Vérification impossible. Utilise le dernier message reçu ou demande un nouvel envoi.",
+    error: "Activation non confirmée. Si le lien a déjà été validé, demande un autre message.",
   };
   try {
     if (!ownerSurface() || !(await ownerLimit("activation"))) return { error: RATE_LIMIT_ERROR_MESSAGE };
@@ -49,11 +55,22 @@ export async function activate(_: State, form: FormData): Promise<State> {
     const owner = await loadOwner();
     if (!owner || owner.version !== undefined) return failure;
     const input = recoveryInput(form.get("proof"), process.env.NEXT_PUBLIC_SUPABASE_URL, owner.email);
-    if (!input) return failure;
+    if (!input)
+      return {
+        error:
+          "Lien non reconnu. Dans Gmail, maintiens le doigt sur « Reset password » et copie l’adresse du lien sans l’ouvrir. N’utilise pas l’adresse affichée après ouverture.",
+      };
     const client = verificationClient();
     const { data, error } = await client.auth.verifyOtp(input as VerifyOtpParams);
+    if (error?.status === 429) return { error: RATE_LIMIT_ERROR_MESSAGE };
+    if (error)
+      return {
+        error:
+          error.status && error.status >= 500
+            ? "Service de vérification indisponible. Réessaie dans quelques minutes."
+            : "Lien ou code invalide, expiré ou déjà utilisé. Vérifie que tu as copié le dernier message reçu.",
+      };
     if (
-      error ||
       !data.session ||
       data.user?.id !== owner.uid ||
       data.user.email !== owner.email ||
