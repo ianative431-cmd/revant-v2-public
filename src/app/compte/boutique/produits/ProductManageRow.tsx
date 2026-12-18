@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Trash2, Pencil, Package } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -8,7 +9,13 @@ import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import type { Product } from "@/types/product";
 import { safeProductImageUrl } from "@/lib/product-image";
 
-export default function ProductManageRow({ product, shopStatus }: { product: Product; shopStatus: "draft" | "pending" | "active" | "suspended" | "closed" }) {
+export default function ProductManageRow({
+  product,
+  shopStatus,
+}: {
+  product: Product;
+  shopStatus: "draft" | "pending" | "active" | "suspended" | "closed";
+}) {
   const router = useRouter();
   const [status, setStatus] = useState(product.status);
   const [pending, setPending] = useState(false);
@@ -22,7 +29,9 @@ export default function ProductManageRow({ product, shopStatus }: { product: Pro
     const nextStatus = status === "active" ? "archived" : "active";
     if (shopStatus !== "active" || status === "pending" || status === "rejected") {
       setPending(false);
-      setError("Cette annonce ne peut pas être publiée avant la validation de la boutique ou après un refus.");
+      setError(
+        "Cette annonce ne peut pas être publiée avant la validation de la boutique ou après un refus.",
+      );
       return;
     }
 
@@ -37,6 +46,7 @@ export default function ProductManageRow({ product, shopStatus }: { product: Pro
       return;
     }
     setStatus(nextStatus);
+    router.refresh();
   }
 
   async function handleDelete() {
@@ -76,55 +86,91 @@ export default function ProductManageRow({ product, shopStatus }: { product: Pro
 
   const imageUrl = safeProductImageUrl(product.images[0]);
 
+  const empty = product.stock_quantity <= 0;
   return (
-    <div id={"annonce-"+product.id} className="scroll-mt-6 target:ring-2 target:ring-brand-accent flex min-w-0 gap-3 rounded-2xl border border-[var(--brand-border)] bg-[var(--brand-surface)] p-3 shadow-sm sm:p-4">
-      <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-[var(--brand-border)] bg-[var(--brand-bg)] sm:h-24 sm:w-24">
-        {imageUrl ? (
-          <Image src={imageUrl} alt={product.name} fill sizes="64px" className="object-contain" />
-        ) : (
-          <div className="absolute inset-0 flex items-center justify-center px-1 text-center text-[10px] text-[var(--brand-muted)]">
-            Pas de photo
-          </div>
-        )}
+    <article
+      id={"annonce-" + product.id}
+      className="desk-card scroll-mt-6 target:ring-2 target:ring-brand-accent"
+    >
+      <div className="desk-product">
+        <figure>
+          {imageUrl ? (
+            <Image src={imageUrl} alt={product.name} fill sizes="110px" className="object-contain" />
+          ) : (
+            <Package />
+          )}
+        </figure>
+        <div>
+          <span className={"desk-chip " + (status === "active" ? (empty ? "warn" : "live") : "")}>
+            {status === "active" && empty ? "Stock épuisé" : labels[status]}
+          </span>
+          <h2>{product.name}</h2>
+          <strong className="text-sm">
+            {product.base_price.toLocaleString("fr-FR")} {product.currency}
+          </strong>
+          <p className="text-xs text-brand-muted">
+            {product.categoryName && product.categoryName + " · "}Stock : {product.stock_quantity}
+          </p>
+        </div>
       </div>
-
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-extrabold text-[var(--brand-text)]">{product.name}</p>
-        {product.categoryName && <p className="text-xs text-[var(--brand-muted)]">{product.categoryName}</p>}
-        <p className="text-sm font-black text-[var(--brand-accent)]">
-          {product.base_price.toLocaleString("fr-FR")} {product.currency}
+      {status === "pending" && (
+        <p className="desk-note mt-3">
+          {shopStatus === "active"
+            ? "En attente de validation."
+            : "La boutique doit être validée avant la mise en vente."}
         </p>
-
-        {status==="pending" && <p className="mt-2 text-xs text-brand-muted">{shopStatus==="active"?"En attente de publication. Vérifie le statut avant de créer une autre annonce.":"La boutique doit être validée avant la mise en vente."}</p>}
-        <div className="mt-2 flex flex-wrap gap-2">
-          <Link
-            href={"/compte/boutique/produits/" + product.id + "/modifier"}
-            className="rounded-full border border-[var(--brand-border)] px-3 py-1 text-xs font-semibold text-[var(--brand-text)]"
-          >
+      )}
+      {confirmDelete ? (
+        <>
+          <p className="mt-3 text-sm">Supprimer définitivement cette annonce et ses photos ?</p>
+          <div className="desk-actions">
+            <button className="desk-button" disabled={pending} onClick={() => setConfirmDelete(false)}>
+              Annuler
+            </button>
+            <button className="desk-button desk-danger" disabled={pending} onClick={handleDelete}>
+              Confirmer
+            </button>
+          </div>
+        </>
+      ) : (
+        <div className="desk-actions">
+          <Link href={"/compte/boutique/produits/" + product.id + "/modifier"} className="desk-button solid">
+            <Pencil size={14} />
             Modifier
           </Link>
           <button
-            type="button"
-            onClick={toggleStatus}
+            className="desk-button"
             disabled={pending || shopStatus !== "active" || status === "pending" || status === "rejected"}
-            className="min-h-11 rounded-full border border-[var(--brand-border)] bg-[var(--brand-surface)] px-3 py-2 text-xs font-semibold text-[var(--brand-text)] transition hover:border-[var(--brand-accent)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)] disabled:opacity-50"
+            onClick={toggleStatus}
           >
-            {status === "active" ? "Retirer de la vente" : status === "archived" ? "Remettre en vente" : status === "pending" ? "En attente" : status === "rejected" ? "Refusée" : "Publier"}
+            {status === "active"
+              ? "Archiver"
+              : status === "pending" || status === "rejected"
+                ? labels[status]
+                : "Publier"}
           </button>
-
-          {confirmDelete ? (
-            <button type="button" onClick={handleDelete} disabled={pending} className="min-h-11 rounded-full bg-red-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-red-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 disabled:opacity-50">
-              Confirmer
-            </button>
-          ) : (
-            <button type="button" onClick={() => setConfirmDelete(true)} className="min-h-11 rounded-full border border-red-200 bg-[var(--brand-surface)] px-3 py-2 text-xs font-semibold text-red-700 underline-offset-2 transition hover:bg-red-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600">
-              Supprimer
-            </button>
-          )}
+          <button
+            className="desk-icon desk-danger"
+            aria-label={"Supprimer " + product.name}
+            disabled={pending}
+            onClick={() => setConfirmDelete(true)}
+          >
+            <Trash2 size={17} />
+          </button>
         </div>
-
-        {error && <p role="alert" className="mt-2 text-xs text-red-700">{error}</p>}
-      </div>
-    </div>
+      )}
+      {error && (
+        <p role="alert" className="desk-danger text-sm">
+          {error}
+        </p>
+      )}
+    </article>
   );
 }
+export const labels = {
+  active: "En ligne",
+  pending: "En attente",
+  rejected: "Refusée",
+  archived: "Archivée",
+  draft: "Brouillon",
+};

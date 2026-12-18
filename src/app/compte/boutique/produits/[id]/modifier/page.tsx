@@ -1,4 +1,4 @@
-import Link from "next/link";
+import AccountHeader from "@/components/account/AccountHeader";
 import { notFound, redirect } from "next/navigation";
 import { requireUserWithLegalConsent } from "@/server/legal/consent";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -7,11 +7,7 @@ import { getProductById } from "@/server/products/products";
 import { getActiveCategories } from "@/server/catalog/categories";
 import EditProductForm from "./EditProductForm";
 
-export default async function ModifierProduitPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+export default async function ModifierProduitPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const user = await requireUserWithLegalConsent();
   const supabase = await createSupabaseServerClient();
@@ -34,13 +30,12 @@ export default async function ModifierProduitPage({
   if (imageError) throw imageError;
 
   return (
-    <main className="min-h-screen bg-brand-bg px-4 py-10">
-      <div className="mx-auto w-full max-w-3xl rounded-[26px] border border-[var(--brand-border)] bg-[var(--brand-surface)] p-5 shadow-sm sm:p-8">
-        <Link href="/compte/boutique/produits" className="text-sm text-brand-text/65 underline">
-          ← Mes annonces
-        </Link>
-        <h1 className="mb-2 mt-5 text-2xl font-black tracking-tight text-brand-text">Modifier l&apos;annonce</h1>
-        <p className="mb-6 text-sm text-[var(--brand-muted)]">Les changements sont enregistrés sur cette annonce uniquement.</p>
+    <main className="desk narrow">
+      <AccountHeader title="Modifier l’annonce" back="/compte/boutique/produits" />
+      <div className="desk-card">
+        <p className="mb-6 text-sm text-[var(--brand-muted)]">
+          Les changements sont enregistrés sur cette annonce uniquement.
+        </p>
         <EditProductForm
           product={product}
           shopId={shop.id}

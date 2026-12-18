@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import Link from "next/link";
+import AccountHeader from "@/components/account/AccountHeader";
 import { requireUserWithLegalConsent } from "@/server/legal/consent";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getShopByOwnerId } from "@/server/shops/shops";
@@ -18,14 +18,11 @@ export default async function NouveauProduitPage() {
   const categories = await getActiveCategories(supabase);
 
   return (
-    <div className="min-h-screen bg-brand-bg px-4 py-10 flex justify-center">
-      <div className="w-full max-w-2xl rounded-[26px] border border-[var(--brand-border)] bg-[var(--brand-surface)] p-5 shadow-sm sm:p-8">
-        <Link href="/compte/boutique/produits" className="text-sm underline text-brand-text/60">
-          ← Mes annonces
-        </Link>
-        <h1 className="mb-6 mt-4 text-2xl font-black tracking-tight">Nouvelle annonce</h1>
+    <main className="desk narrow">
+      <AccountHeader title="Nouvelle annonce" back="/compte/boutique/produits" />
+      <div className="desk-card">
         <NewProductForm shopId={shop.id} shopStatus={shop.status} categories={categories} />
       </div>
-    </div>
+    </main>
   );
 }

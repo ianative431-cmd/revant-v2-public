@@ -10,143 +10,241 @@ import EditShopForm from "./EditShopForm";
 import CopyShopLink from "./CopyShopLink";
 import ShopReviewPanel from "./ShopReviewPanel";
 
-type Metric = { label: string; value: number; detail: string };
-
+import AccountHeader from "@/components/account/AccountHeader";
+import Scene from "@/components/account/Scene";
+import Image from "next/image";
+import {
+  ArrowUpRight,
+  ChevronRight,
+  Plus,
+  Truck,
+  Palette,
+  BadgeCheck,
+  Globe,
+  Pencil,
+  QrCode,
+  ClipboardList,
+  Clock,
+  PackageCheck,
+  Boxes,
+  Store,
+  PackageX,
+  Hourglass,
+} from "lucide-react";
 export default async function MaBoutiquePage() {
   const user = await requireUserWithLegalConsent();
   const supabase = await createSupabaseServerClient();
   const shop = await getShopByOwnerId(supabase, user.id);
 
-  if (!shop) {
+  if (!shop)
     return (
-      <div className="min-h-screen bg-brand-bg px-4 py-10 flex justify-center">
-        <div className="w-full max-w-md rounded-[26px] border border-[var(--brand-border)] bg-[var(--brand-surface)] p-8 text-center shadow-sm">
-          <h1 className="text-xl font-black">Aucune boutique pour l’instant</h1>
-          <p className="mt-2 text-sm text-[var(--brand-muted)]">Crée ta boutique pour commencer à vendre sur Revant.</p>
-          <Link href="/boutiques/creer" className="mt-6 inline-block rounded-full bg-brand-accent px-6 py-3 text-sm font-bold text-white">Créer ma boutique</Link>
-        </div>
-      </div>
+      <main className="desk narrow">
+        <AccountHeader title="Ma boutique" />
+        <section className="desk-banner">
+          <div>
+            <span className="desk-eyebrow">Espace vendeur</span>
+            <h2>Ta première vitrine</h2>
+            <Link className="desk-button bright" href="/boutiques/creer">
+              Créer ma boutique
+            </Link>
+          </div>
+          <Scene shop />
+        </section>
+      </main>
     );
-  }
-
-  const [
-    productTotalResult,
-    activeProductsResult,
-    pendingProductsResult,
-    outOfStockResult,
-    orders,
-  ] = await Promise.all([
-    supabase.from("products").select("id", { count: "exact", head: true }).eq("shop_id", shop.id),
-    supabase.from("products").select("id", { count: "exact", head: true }).eq("shop_id", shop.id).eq("status", "active"),
-    supabase.from("products").select("id", { count: "exact", head: true }).eq("shop_id", shop.id).eq("status", "pending"),
-    supabase.from("products").select("id", { count: "exact", head: true }).eq("shop_id", shop.id).eq("status", "active").lte("stock_quantity", 0),
-    getOrdersForShop(supabase, shop.id),
-  ]);
+  const [productTotalResult, activeProductsResult, pendingProductsResult, outOfStockResult, orders] =
+    await Promise.all([
+      supabase.from("products").select("id", { count: "exact", head: true }).eq("shop_id", shop.id),
+      supabase
+        .from("products")
+        .select("id", { count: "exact", head: true })
+        .eq("shop_id", shop.id)
+        .eq("status", "active"),
+      supabase
+        .from("products")
+        .select("id", { count: "exact", head: true })
+        .eq("shop_id", shop.id)
+        .eq("status", "pending"),
+      supabase
+        .from("products")
+        .select("id", { count: "exact", head: true })
+        .eq("shop_id", shop.id)
+        .eq("status", "active")
+        .lte("stock_quantity", 0),
+      getOrdersForShop(supabase, shop.id),
+    ]);
 
   const results = [productTotalResult, activeProductsResult, pendingProductsResult, outOfStockResult];
   if (results.some((result) => result.error)) {
     throw new Error("Impossible de calculer les indicateurs réels de la boutique.");
   }
   const pendingOrders = orders.filter((order) => order.status === "pending").length;
-  const inProgressOrders = orders.filter((order) => ["confirmed", "processing", "ready_for_delivery", "shipped"].includes(order.status)).length;
+  const inProgressOrders = orders.filter((order) =>
+    ["confirmed", "processing", "ready_for_delivery", "shipped"].includes(order.status),
+  ).length;
   const deliveredOrders = orders.filter((order) => order.status === "delivered").length;
-
-  const metrics: Metric[] = [
-    { label: "Commandes reçues", value: orders.length, detail: "Commandes visibles pour cette boutique" },
-    { label: "À confirmer", value: pendingOrders, detail: "En attente de ta décision" },
-    { label: "En cours", value: inProgressOrders, detail: "Confirmées ou en livraison" },
-    { label: "Livrées", value: deliveredOrders, detail: "Commandes terminées" },
-    { label: "Annonces actives", value: activeProductsResult.count ?? 0, detail: `Sur ${productTotalResult.count ?? 0} annonces enregistrées` },
-    { label: "À valider", value: pendingProductsResult.count ?? 0, detail: "Annonces en attente de modération" },
-    { label: "Stock épuisé", value: outOfStockResult.count ?? 0, detail: "Annonces actives sans stock" },
-  ];
 
   const publicUrl = env.siteUrl() + "/shop/" + shop.slug;
   const qrCodeDataUrl = shop.status === "active" ? await generateQrCodeDataUrl(publicUrl) : null;
   const hasContact = Boolean(shop.phone?.trim() || shop.whatsapp?.trim());
 
+  const products = "/compte/boutique/produits",
+    sales = "/compte/boutique/commandes";
+  const groups = [
+    [
+      "Commandes",
+      sales,
+      [
+        ["À confirmer", pendingOrders, "?etat=pending", Clock],
+        ["En cours", inProgressOrders, "?etat=progress", Truck],
+        ["Livrées", deliveredOrders, "?etat=delivered", PackageCheck],
+        ["Total des commandes", orders.length, "", ClipboardList],
+      ],
+    ],
+    [
+      "Mes annonces",
+      products,
+      [
+        ["Stock épuisé", outOfStockResult.count, "?filtre=stock", PackageX],
+        ["En attente", pendingProductsResult.count, "?filtre=pending", Hourglass],
+        ["En ligne", activeProductsResult.count, "?filtre=active", Store],
+        ["Total des annonces", productTotalResult.count, "", Boxes],
+      ],
+    ],
+  ] as const;
+  const tools = [
+    ["Personnaliser la vitrine", "personnaliser", Palette],
+    ["Vérification", "verification", BadgeCheck],
+    ["Réseaux sociaux", "reseaux", Globe],
+  ] as const;
   return (
-    <main className="revant-seller-dashboard min-h-screen bg-brand-bg px-4 py-8 text-brand-text sm:py-10">
-      <div className="revant-seller-layout mx-auto max-w-6xl space-y-6">
-        <header className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <p className="text-[9px] font-extrabold uppercase tracking-[0.22em] text-[var(--brand-accent)]">Espace vendeur</p>
-            <h1 className="mt-1 text-2xl font-black tracking-tight sm:text-3xl">Ma boutique</h1>
-            <p className="mt-1 text-sm text-[var(--brand-muted)]">{shop.name}</p>
-          </div>
+    <main className="desk">
+      <AccountHeader title="Ma boutique">
+        <Link className="desk-icon solid" aria-label="Ajouter une annonce" href={products + "/nouveau"}>
+          <Plus />
+        </Link>
+      </AccountHeader>
+      <section className="desk-banner">
+        <div>
+          <span className="desk-eyebrow">
+            {
+              {
+                active: "Boutique publiée",
+                pending: "En validation",
+                suspended: "Suspendue",
+                closed: "Fermée",
+                draft: "Brouillon",
+              }[shop.status]
+            }
+          </span>
+          <h2>{shop.name}</h2>
           {shop.status === "active" && (
-            <Link href={`/shop/${shop.slug}`} className="rounded-full border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-2.5 text-xs font-bold transition hover:border-brand-accent hover:text-brand-accent">
-              Voir ma vitrine publique
+            <Link href={"/shop/" + shop.slug} className="desk-button bright">
+              Voir la vitrine <ArrowUpRight size={16} />
             </Link>
           )}
-        </header>
-
-        <ShopReviewPanel status={shop.status} hasContact={hasContact} />
-
-        <section aria-label="Indicateurs réels de la boutique" className="revant-seller-metrics grid grid-cols-2 gap-3 sm:grid-cols-3">
-          {metrics.map((metric) => (
-            <article key={metric.label} className="revant-seller-metric rounded-[22px] border border-[var(--brand-border)] bg-[var(--brand-surface)] p-4 shadow-sm sm:p-5">
-              <p className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-[var(--brand-muted)]">{metric.label}</p>
-              <p className="mt-2 text-3xl font-black tabular-nums">{metric.value.toLocaleString("fr-FR")}</p>
-              <p className="mt-1 text-[10px] leading-relaxed text-[var(--brand-muted)]">{metric.detail}</p>
-            </article>
-          ))}
-        </section>
-
-        <section className="revant-seller-workspace grid gap-4 lg:grid-cols-[minmax(0,1fr)_280px]">
-          <div className="revant-seller-management rounded-[26px] border border-[var(--brand-border)] bg-[var(--brand-surface)] p-5 shadow-sm sm:p-6">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <h2 className="text-base font-black">Gestion de la boutique</h2>
-                <p className="mt-1 text-xs text-[var(--brand-muted)]">Gère tes annonces, commandes et informations publiques.</p>
-              </div>
-              <span className="rounded-full bg-[var(--brand-bg)] px-3 py-1.5 text-[10px] font-bold text-[var(--brand-muted)]">Revant ID · {shop.id.slice(0, 8)}</span>
-            </div>
-            <EditShopForm initialName={shop.name} initialDescription={shop.description ?? ""} initialSlug={shop.slug} />
-            <div className="mt-5 grid gap-3 sm:grid-cols-2">
-              <Link href="/compte/boutique/produits" className="rounded-2xl bg-brand-accent px-4 py-4 text-sm font-extrabold text-white transition hover:brightness-95">
-                Mes annonces
-                <span className="mt-1 block text-[10px] font-medium text-white/75">Créer, modifier et suivre les stocks</span>
-              </Link>
-              <Link href="/compte/boutique/commandes" className="rounded-2xl border border-[var(--brand-border)] px-4 py-4 text-sm font-extrabold transition hover:border-brand-accent">
-                Commandes
-                <span className="mt-1 block text-[10px] font-medium text-[var(--brand-muted)]">Confirmer et organiser les livraisons</span>
-              </Link>
-              <Link href="/compte/boutique/personnaliser" className="rounded-2xl border border-[var(--brand-border)] px-4 py-4 text-sm font-extrabold transition hover:border-brand-accent">
-                Personnaliser la boutique
-                <span className="mt-1 block text-[10px] font-medium text-[var(--brand-muted)]">Logo, bannière et informations</span>
-              </Link>
-              <Link href="/compte/boutique/verification" className="rounded-2xl border border-[var(--brand-border)] px-4 py-4 text-sm font-extrabold transition hover:border-brand-accent">
-                Certification
-                <span className="mt-1 block text-[10px] font-medium text-[var(--brand-muted)]">Suivre le dossier de vérification</span>
-              </Link>
-              <Link href="/compte/boutique/reseaux" className="rounded-2xl border border-[var(--brand-border)] px-4 py-4 text-sm font-extrabold transition hover:border-brand-accent sm:col-span-2">
-                Calendrier des réseaux sociaux
-                <span className="mt-1 block text-[10px] font-medium text-[var(--brand-muted)]">Préparer et organiser les publications autorisées</span>
+        </div>
+        <Scene shop />
+      </section>
+      {shop.status !== "active" && (
+        <div className="mt-4">
+          <ShopReviewPanel status={shop.status} hasContact={hasContact} />
+        </div>
+      )}
+      <Link className="desk-row" href="/compte/livraisons?vue=boutique">
+        <span className="desk-mark">
+          <Truck size={20} />
+        </span>
+        Gérer les livraisons
+        <ChevronRight size={18} />
+      </Link>
+      <div className="desk-columns">
+        {groups.map(([title, path, metrics]) => (
+          <section key={title}>
+            <div className="desk-heading">
+              <h2>{title}</h2>
+              <Link href={path} aria-label={title}>
+                Tout voir <ChevronRight size={15} />
               </Link>
             </div>
-          </div>
-
-          <aside className="revant-seller-share rounded-[26px] border border-[var(--brand-border)] bg-[var(--brand-surface)] p-5 shadow-sm">
-            <h2 className="text-sm font-black">Partager la boutique</h2>
-            {qrCodeDataUrl ? (
-              <div className="mt-4 flex flex-col items-center">
-                {/* eslint-disable-next-line @next/next/no-img-element -- data URL générée côté serveur */}
-                <img src={qrCodeDataUrl} alt={`QR code de la boutique ${shop.name}`} width={176} height={176} />
-                <CopyShopLink url={publicUrl} />
-              </div>
-            ) : (
-              <p className="mt-3 rounded-xl bg-[var(--brand-bg)] p-3 text-center text-xs leading-relaxed text-[var(--brand-muted)]">
-                Le QR code et le lien public seront disponibles après validation et publication de la boutique.
-              </p>
-            )}
-            <dl className="mt-5 space-y-3 border-t border-[var(--brand-border)] pt-4 text-xs">
-              <div className="flex justify-between gap-3"><dt className="text-[var(--brand-muted)]">Type</dt><dd className="text-right font-semibold">{getShopTypeLabel(shop)}</dd></div>
-              <div className="flex justify-between gap-3"><dt className="text-[var(--brand-muted)]">Statut</dt><dd className="text-right font-semibold">{shop.status === "active" ? "Publiée" : shop.status === "pending" ? "En validation" : shop.status === "suspended" ? "Suspendue" : shop.status === "closed" ? "Fermée" : "Brouillon"}</dd></div>
-            </dl>
-          </aside>
-        </section>
+            <div className="desk-metrics">
+              {metrics.map(([label, count, filter, Icon]) => (
+                <Link key={label} href={path + filter} className="desk-metric">
+                  <span>
+                    <span className="desk-mark">
+                      <Icon size={18} />
+                    </span>
+                    <ArrowUpRight size={15} />
+                  </span>
+                  <strong>{count ?? 0}</strong>
+                  <small>{label}</small>
+                </Link>
+              ))}
+            </div>
+          </section>
+        ))}
       </div>
+      <div className="desk-heading">
+        <h2>Ma vitrine</h2>
+      </div>
+      <section className="desk-card desk-menu">
+        <details>
+          <summary className="desk-row">
+            <span className="desk-mark">
+              <Pencil size={18} />
+            </span>
+            <span>
+              Informations de la boutique
+              <small>
+                {getShopTypeLabel(shop)} · ID {shop.id.slice(0, 8)}
+              </small>
+            </span>
+            <ChevronRight size={17} />
+          </summary>
+          <div>
+            <EditShopForm
+              initialName={shop.name}
+              initialDescription={shop.description ?? ""}
+              initialSlug={shop.slug}
+            />
+          </div>
+        </details>
+        {tools.map(([label, path, Icon]) => (
+          <Link key={path} href={"/compte/boutique/" + path} className="desk-row">
+            <span className="desk-mark">
+              <Icon size={19} />
+            </span>
+            {label}
+            <ChevronRight size={17} />
+          </Link>
+        ))}
+        <details>
+          <summary className="desk-row">
+            <span className="desk-mark">
+              <QrCode size={19} />
+            </span>
+            Partager ma boutique
+            <ChevronRight size={17} />
+          </summary>
+          <div className="text-center">
+            {qrCodeDataUrl ? (
+              <>
+                <Image
+                  unoptimized
+                  src={qrCodeDataUrl}
+                  width={190}
+                  height={190}
+                  alt="QR code de la boutique"
+                  className="mx-auto mb-3 bg-white p-3 rounded-xl"
+                />
+                <CopyShopLink url={publicUrl} />
+              </>
+            ) : (
+              "Le lien et le QR code seront disponibles après publication."
+            )}
+          </div>
+        </details>
+      </section>
     </main>
   );
 }

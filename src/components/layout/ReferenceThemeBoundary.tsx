@@ -15,7 +15,21 @@ export default function ReferenceThemeBoundary({ children }: { children: ReactNo
   const isReferencePage = pathname === "/" || pathname.startsWith("/produit/");
 
   const isMarketDesign =
-    ["/", "/panier", "/favoris", "/commande/panier", "/wallet", "/compte/livraisons"].includes(pathname) ||
+    [
+      "/",
+      "/panier",
+      "/favoris",
+      "/commande/panier",
+      "/wallet",
+      "/compte",
+      "/compte/boutique",
+      "/compte/boutique/commandes",
+      "/compte/commandes",
+      "/compte/recus",
+      "/compte/boutique/produits",
+      "/compte/livraisons",
+    ].includes(pathname) ||
+    pathname.startsWith("/compte/boutique/produits/") ||
     (pathname.startsWith("/compte/commandes/") && pathname.endsWith("/recu"));
 
   if (isExcluded) return <>{children}</>;

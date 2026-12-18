@@ -19,6 +19,11 @@ const ROOT_SECTIONS = new Set([
   "/parametres",
   "/compte",
   "/wallet",
+  "/compte/boutique",
+  "/compte/boutique/commandes",
+  "/compte/commandes",
+  "/compte/recus",
+  "/compte/boutique/produits",
   "/compte/livraisons",
   "/boutiques",
 ]);

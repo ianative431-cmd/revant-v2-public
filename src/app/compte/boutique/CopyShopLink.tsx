@@ -22,11 +22,11 @@ export default function CopyShopLink({ url }: { url: string }) {
 
   return (
     <div className="mt-3 w-full text-center">
-      <p className="text-xs text-black/60 break-all mb-2">{url}</p>
+      <p className="text-xs text-brand-muted break-all mb-2">{url}</p>
       <button
         type="button"
         onClick={handleCopy}
-        className="inline-flex min-h-11 items-center justify-center rounded-full px-4 text-xs font-semibold underline underline-offset-4 text-black/80 transition hover:bg-black/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
+        className="inline-flex min-h-11 items-center justify-center rounded-full px-4 text-xs font-semibold underline underline-offset-4 text-brand-text transition hover:bg-black/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
       >
         {copied ? "Lien copié !" : "Copier le lien"}
       </button>
