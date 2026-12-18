@@ -1,0 +1,402 @@
+.revant-admin-shell.revant-super-admin-theme[data-super-admin-mode] {
+  & .studio-head nav a {
+    flex: none;
+    white-space: nowrap;
+  }
+  & .sa-topbar form.sa-global-search {
+    background: var(--sa-bg) !important;
+    border: 1px solid var(--sa-border) !important;
+    color: var(--secondary) !important;
+  }
+  & .sa-topbar form.sa-global-search input {
+    background: transparent !important;
+    color: var(--ink) !important;
+  }
+  & .sa-topbar form.sa-global-search input::placeholder {
+    color: var(--secondary) !important;
+  }
+  & .studio-panel .studio-cube span:nth-child(even) {
+    color: #0e1618 !important;
+  }
+  & .studio-panel .studio-swatches button svg {
+    color: #111 !important;
+  }
+  & .studio-panel .studio-row .sa-theme-toggle {
+    width: auto !important;
+  }
+  color-scheme: light;
+  --base: #f6f7fa;
+  --paper: #fff;
+  --ink: #141922;
+  --secondary: #525b69;
+  --tone: var(--studio-deep);
+  --sa-bg: color-mix(in srgb, var(--studio-color) 6%, var(--base)) !important;
+  --sa-surface: var(--paper) !important;
+  --sa-sidebar: var(--paper) !important;
+  --sa-sidebar-text: var(--ink) !important;
+  --sa-text: var(--ink) !important;
+  --sa-muted: var(--secondary) !important;
+  --sa-border: color-mix(in srgb, var(--ink) 14%, var(--paper)) !important;
+  --sa-track: var(--sa-border) !important;
+  --sa-accent: var(--tone) !important;
+  --sa-accent-strong: var(--tone) !important;
+  --sa-accent-soft: color-mix(in srgb, var(--studio-color) 16%, var(--paper)) !important;
+  --sa-surface-soft: var(--sa-bg) !important;
+  --sa-surface-strong: var(--sa-accent-soft) !important;
+  --brand-bg: var(--sa-bg) !important;
+  --brand-surface: var(--paper) !important;
+  --brand-surface-raised: var(--paper) !important;
+  --brand-accent: var(--tone) !important;
+  --brand-text: var(--ink) !important;
+  --brand-muted: var(--secondary) !important;
+  --brand-border: var(--sa-border) !important;
+  background: var(--sa-bg) !important;
+  color: var(--ink) !important;
+  &[data-super-admin-mode="dark"] {
+    color-scheme: dark;
+    --base: #080c11;
+    --paper: #171c23;
+    --ink: #f3f5fa;
+    --secondary: #bdc5d2;
+    --tone: var(--studio-light);
+  }
+  & :is(.sa-page, .sa-main-column) {
+    background: var(--sa-bg) !important;
+  }
+  &
+    :is(
+      .sa-topbar,
+      .revant-admin-sidebar,
+      .revant-admin-mobile-nav,
+      .sa-reference-card,
+      .sa-reference-kpi,
+      .revant-admin-stat,
+      .sa-page .bg-white,
+      .studio-panel
+    ) {
+    background: var(--paper) !important;
+    color: var(--ink) !important;
+    border-color: var(--sa-border) !important;
+  }
+  & .sa-page :is([class*="text-black/"], [class*="text-gray-5"], .text-brand-muted) {
+    color: var(--secondary) !important;
+  }
+  & .sa-page :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
+    background: var(--sa-bg) !important;
+    color: var(--ink) !important;
+    border-color: var(--sa-border) !important;
+  }
+  & :is(.sa-reference-nav, .revant-admin-mobile-nav) a[aria-current="page"],
+  & .studio-panel button.studio-action,
+  & .studio-panel fieldset button[aria-pressed="true"],
+  & .sa-avatar,
+  & .sa-page .bg-brand-accent {
+    background: var(--tone) !important;
+    color: var(--paper) !important;
+  }
+  & :is(.sa-reference-nav, .revant-admin-mobile-nav) a[aria-current="page"] svg {
+    color: inherit !important;
+  }
+  & :is(.studio-gear, .sa-theme-toggle, .sa-reference-kpi-icon, .sa-page a.underline) {
+    color: var(--tone) !important;
+  }
+  & :is(button, a, select, input, label) {
+    touch-action: manipulation;
+  }
+  & :is(button, a):active {
+    filter: brightness(0.84);
+    transition: none !important;
+  }
+  & :focus-visible {
+    outline: 3px solid var(--tone) !important;
+    outline-offset: 2px;
+  }
+  & .studio-gear {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    min-width: 44px;
+    font-weight: 600;
+    font-size: 14px;
+  }
+  & .studio-hero {
+    border-radius: 24px;
+    position: relative;
+    isolation: isolate;
+    background: #101010;
+    overflow: hidden;
+    &::before {
+      content: "";
+      position: absolute;
+      right: 0;
+      top: 0;
+      height: 100%;
+      aspect-ratio: 2;
+      z-index: -1;
+      background: url(/images/hero/revant-studio.webp) center/cover;
+      mask-image: linear-gradient(90deg, transparent, #000 26%);
+    }
+    padding: clamp(20px, 4vw, 40px);
+    display: grid;
+    justify-items: start;
+    gap: 12px;
+  }
+  &[data-flat="1"] .studio-hero::before {
+    background-image: none;
+  }
+  & .studio-hero span {
+    color: var(--studio-light) !important;
+    font-weight: 700;
+    font-size: 10px;
+    letter-spacing: 0.16em;
+  }
+  & .studio-hero strong {
+    font-size: clamp(21px, 3.3vw, 42px);
+    line-height: 1.1;
+    letter-spacing: -0.05em;
+    color: #fff !important;
+  }
+  & .studio-hero a {
+    border-radius: 24px;
+    padding: 12px 18px;
+    background: var(--studio-light) !important;
+    color: #121419 !important;
+    font-weight: 650;
+    font-size: 14px;
+  }
+  & .studio-head h1 {
+    font-size: 30px !important;
+    letter-spacing: -0.04em;
+    font-weight: 700;
+  }
+  & .studio-head nav {
+    display: flex;
+    gap: 8px;
+    overflow: auto;
+    padding: 10px 0;
+  }
+  & .studio-head nav a,
+  & .studio-panel :is(button, select) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 14px !important;
+    border: 1px solid var(--sa-border) !important;
+    background: var(--paper) !important;
+    color: var(--ink) !important;
+    min-height: 44px;
+    padding: 8px 12px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  & [id^="panel"] {
+    scroll-margin-top: 100px;
+    border: 1px solid var(--sa-border);
+    border-radius: 22px;
+    padding: clamp(14px, 2.3vw, 26px);
+    min-width: 0;
+  }
+  & [id^="panel"] h2 {
+    font-size: 20px !important;
+    letter-spacing: -0.035em;
+    font-weight: 650;
+  }
+  & .studio-panel small {
+    color: var(--secondary) !important;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  & .studio-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+    align-items: start;
+    margin-top: 20px;
+  }
+  & .studio-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  & .studio-swatches {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+    margin-top: 12px;
+  }
+  & .studio-swatches button {
+    min-width: 0;
+    padding: 0 !important;
+    border: none !important;
+    background: transparent !important;
+  }
+  & .studio-swatches span {
+    display: grid;
+    place-items: center;
+    width: min(84%, 38px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1px #0001;
+  }
+  & .studio-swatches [aria-pressed="true"] span {
+    outline: 2px solid var(--tone);
+    outline-offset: 2px;
+  }
+  & .studio-swatches svg {
+    color: #101010 !important;
+    background: white;
+    border-radius: 50%;
+    padding: 2px;
+  }
+  & .studio-options {
+    display: grid;
+    gap: 12px;
+    min-width: 0;
+    font-size: 14px;
+  }
+  & .studio-options label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-height: 44px;
+    font-weight: 550;
+    cursor: pointer;
+  }
+  & .studio-options input[type="checkbox"] {
+    width: 23px;
+    height: 23px;
+    accent-color: var(--tone);
+  }
+  & .studio-options input[type="file"] {
+    min-width: 0;
+    width: 100%;
+    border-radius: 12px;
+    padding: 10px;
+  }
+  & .studio-options legend {
+    padding-bottom: 12px;
+    font-weight: 600;
+  }
+  & .studio-options button:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+  & .studio-scene {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px;
+    perspective: 550px;
+    height: 186px;
+    border-radius: 18px;
+    background:
+      radial-gradient(ellipse at 50% 82%, #0003, transparent 27%),
+      linear-gradient(140deg, var(--sa-bg), var(--sa-accent-soft));
+  }
+  & .studio-scene strong {
+    margin: auto;
+    font-size: 28px;
+    color: var(--tone) !important;
+  }
+  & .studio-cube {
+    width: 74px;
+    height: 74px;
+    transform-style: preserve-3d;
+    transition: transform 0.36s ease-out;
+  }
+  & .studio-cube span {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: var(--studio-deep);
+    color: white !important;
+    font-size: 42px;
+    font-weight: 800;
+    backface-visibility: hidden;
+  }
+  & .studio-cube span:nth-child(even) {
+    background: var(--studio-color);
+    color: #111 !important;
+  }
+  & .studio-cube span:nth-child(5) {
+    background: var(--studio-light);
+  }
+  & .studio-preview {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    justify-items: start;
+    align-content: center;
+    gap: 10px;
+    aspect-ratio: 1.8;
+    overflow: hidden;
+    background: #181818;
+    border-radius: 20px;
+    padding: 6%;
+    container-type: inline-size;
+  }
+  & .studio-preview img {
+    object-fit: cover;
+    object-position: 72% 31%;
+    z-index: -2;
+  }
+  & .studio-preview:not([data-mode="mode"]):before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(90deg, #000c, #0009 54%, transparent 85%);
+  }
+  & .studio-preview strong {
+    font-size: 8cqw;
+    line-height: 1.1;
+    letter-spacing: -0.04em;
+    color: white !important;
+  }
+  & .studio-preview em {
+    color: #b4fb78 !important;
+    font-style: normal;
+  }
+  & .studio-preview span {
+    padding: 6px 14px;
+    background: #b4fb78;
+    color: #111 !important;
+    border-radius: 24px;
+    font-size: 4cqw;
+  }
+  &[data-compact="1"]
+    :is(.sa-page, .revant-admin-stat, .sa-reference-card, .sa-reference-kpi, [id^="panel"]) {
+    padding: 12px !important;
+  }
+  &[data-compact="1"] .sa-page :is(td, th) {
+    padding-block: 7px !important;
+  }
+  @media (min-width: 1050px) {
+    & .studio-grid {
+      grid-template-columns: minmax(0, 1.25fr) minmax(300px, 1fr);
+      gap: 32px;
+    }
+  }
+  @media (max-width: 500px) {
+    & .studio-hero {
+      &::before {
+        width: 86%;
+        height: 100%;
+        background-size: contain;
+        background-repeat: no-repeat;
+      }
+      background-position: 125% center;
+    }
+    & .studio-panel fieldset button {
+      padding-inline: 8px;
+      font-size: 13px;
+    }
+  }
+}
