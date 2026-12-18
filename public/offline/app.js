@@ -1,3 +1,5 @@
+import { parseRegion, readRegionCookie, regionalPrices, cachedRates, floatingCurrency } from "./region.js";
+import { translator } from "./translations.js";
 import { updateLibrary } from "./library.js";
 
 const content = document.querySelector("#content");
@@ -8,14 +10,26 @@ const cartKey = "revant-cart";
 const favoriteKey = "revant-favorites";
 const products = new Map();
 const covers = new Map();
-const money = (value, currency) => value.toLocaleString("fr-FR") + " " + currency;
+const region = parseRegion(readRegionCookie(document.cookie));
+const t = translator(region.language);
+const rates = cachedRates();
+const { money, original, estimate } = regionalPrices(region, rates);
+document.documentElement.lang = region.language;
+document.title = "Revant · " + t("Hors ligne");
+document.querySelector("nav").setAttribute("aria-label", t("Navigation hors ligne"));
+for (const tab of document.querySelectorAll("nav a")) {
+  const label = t(tab.getAttribute("aria-label"));
+  tab.setAttribute("aria-label", label);
+  tab.querySelector("span").textContent = label;
+}
 const normalize = (text) =>
   text
     .toLocaleLowerCase("fr")
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "");
 const detailsPath = (id) => "/produit/" + encodeURIComponent(id);
-const currencyNote = "Prix et disponibilité à confirmer en ligne.";
+const currencyNote = t("Prix et disponibilité à confirmer en ligne.") +
+  (floatingCurrency(region.currency) ? " " + (rates ? t("Taux du") + " " + rates.date : t("Taux indisponible. Les prix d’origine restent affichés.")) : "");
 let noticeTimer;
 
 function notify(message) {
@@ -38,14 +52,14 @@ function read(key) {
 
 function edit(key, change) {
   const current = read(key);
-  if (!current) return notify("Stockage indisponible. Tes données sont conservées.");
+  if (!current) return notify(t("Stockage indisponible. Tes données sont conservées."));
   const updated = change(current);
   if (!updated) return;
   try {
     localStorage.setItem(key, JSON.stringify(updated));
     return true;
   } catch {
-    notify("Espace insuffisant pour enregistrer cette modification.");
+    notify(t("Espace insuffisant pour enregistrer cette modification."));
   }
 }
 
@@ -94,7 +108,7 @@ function heart(id, saved) {
   );
   function update() {
     node.setAttribute("aria-pressed", String(saved));
-    node.setAttribute("aria-label", saved ? "Retirer des favoris" : "Ajouter aux favoris");
+    node.setAttribute("aria-label", saved ? t("Retirer des favoris") : t("Ajouter aux favoris"));
     node.textContent = saved ? "♥" : "♡";
   }
   update();
@@ -102,15 +116,15 @@ function heart(id, saved) {
 }
 
 function card(item, saved) {
-  const article = element("article", "card");
+  const article = element(t("article"), "card");
   const open = link(detailsPath(item.id), "");
   open.append(photo(item.id));
-  if (item.category) open.append(element("span", "category", item.category));
+  if (item.category) open.append(element("span", "category", t(item.category)));
   const caption = element("div", "caption");
   const stars = Math.max(0, Math.min(5, Math.round(item.rating || 0)));
   const rating = "★".repeat(stars) + "☆".repeat(5 - stars);
   caption.append(
-    element("small", "rating", rating + " · " + (item.count || 0) + " avis"),
+    element("small", "rating", rating + " · " + (item.count || 0) + " " + t("avis")),
     element("b", "", item.name),
     element("strong", "", money(item.price, item.currency)),
   );
@@ -122,7 +136,7 @@ function card(item, saved) {
 function catalogue(onlyFavorites) {
   const search = element("input");
   search.type = "search";
-  search.placeholder = "Rechercher un article";
+  search.placeholder = t("Rechercher un article");
   search.setAttribute("aria-label", search.placeholder);
   search.maxLength = 120;
   search.value = new URLSearchParams(location.search).get("q") || "";
@@ -138,17 +152,17 @@ function catalogue(onlyFavorites) {
     }
     if (!grid.childElementCount) {
       const text = rows.length
-        ? "Aucun résultat dans ces articles."
+        ? t("Aucun résultat dans ces articles.")
         : onlyFavorites
-          ? "Aucun favori disponible hors ligne."
-          : "Ouvre le catalogue avec Internet pour conserver des articles ici.";
+          ? t("Aucun favori disponible hors ligne.")
+          : t("Ouvre le catalogue avec Internet pour conserver des articles ici.");
       grid.append(element("p", "empty", text));
     }
   }
   search.oninput = filter;
   filter();
   content.append(
-    element("h1", "", onlyFavorites ? "Mes favoris" : "Mes articles hors ligne"),
+    element("h1", "", onlyFavorites ? t("Mes favoris") : t("Mes articles hors ligne")),
     search,
     grid,
     element("p", "muted", currencyNote),
@@ -159,8 +173,8 @@ function product(item) {
   content.append(link("/", "← Catalogue", "back"));
   if (!item) {
     content.append(
-      element("h1", "", "Article non enregistré"),
-      element("p", "muted", "Retrouve cette fiche dès le retour d’Internet."),
+      element("h1", "", t("Article non enregistré")),
+      element("p", "muted", t("Retrouve cette fiche dès le retour d’Internet.")),
     );
     return;
   }
@@ -174,7 +188,7 @@ function product(item) {
   const limit = () =>
     Math.min(99, item.stock, sizes.length ? (variant === null ? 0 : item.sizes[variant] || 0) : item.stock);
   const add = button(
-    "Ajouter au panier",
+    t("Ajouter au panier"),
     () => {
       const max = limit();
       if (max < 1) return;
@@ -183,7 +197,7 @@ function product(item) {
           (line) => line?.id === item.id && (line.variantLabel || null) === variant,
         );
         const quantity = index === -1 ? 1 : (Number(lines[index].quantity) || 1) + 1;
-        if (quantity > max) return notify("Quantité maximale enregistrée atteinte.");
+        if (quantity > max) return notify(t("Quantité maximale enregistrée atteinte."));
         const entry = {
           id: item.id,
           name: item.name,
@@ -199,7 +213,7 @@ function product(item) {
         else lines[index] = { ...lines[index], ...entry };
         return lines;
       });
-      if (success) notify("Ajouté au panier sur cet appareil.");
+      if (success) notify(t("Ajouté au panier sur cet appareil."));
     },
     "action",
   );
@@ -215,22 +229,22 @@ function product(item) {
       choice.setAttribute("aria-pressed", "false");
       choices.append(choice);
     }
-    content.append(element("h2", "", "Choisir une taille"), choices);
+    content.append(element("h2", "", t("Choisir une taille")), choices);
   }
   add.disabled = !limit();
-  if (!item.stock) add.textContent = "Épuisé";
+  if (!item.stock) add.textContent = t("Épuisé");
   content.append(element("p", "muted", currencyNote), add);
   if (item.description) content.append(element("p", "description", item.description));
 }
 
 function cart() {
-  content.append(element("h1", "", "Mon panier"));
+  content.append(element("h1", "", t("Mon panier")));
   const lines = read(cartKey);
-  if (!lines) return content.append(element("p", "empty", "Lecture du panier impossible."));
+  if (!lines) return content.append(element("p", "empty", t("Lecture du panier impossible.")));
   if (!lines.length)
     return content.append(
-      element("p", "empty", "Ton panier est vide."),
-      link("/", "Voir les articles", "action"),
+      element("p", "empty", t("Ton panier est vide.")),
+      link("/", t("Voir les articles"), "action"),
     );
   const totals = new Map();
   for (const item of lines) {
@@ -258,7 +272,7 @@ function cart() {
       });
       if (ok) render();
     };
-    const row = element("article", "line");
+    const row = element(t("article"), "line");
     const info = element("div", "info");
     info.append(
       link(detailsPath(item.id), item.name),
@@ -266,32 +280,34 @@ function cart() {
       element("strong", "", money(item.price, item.currency)),
     );
     const controls = element("div", "controls");
-    const minus = button("−", () => adjust(-1), "", "Diminuer la quantité de " + item.name);
-    const plus = button("+", () => adjust(1), "", "Augmenter la quantité de " + item.name);
+    const minus = button("−", () => adjust(-1), "", t("Diminuer la quantité de ") + item.name);
+    const plus = button("+", () => adjust(1), "", t("Augmenter la quantité de ") + item.name);
     minus.disabled = quantity <= 1;
     plus.disabled = quantity >= Math.min(99, item.limit ?? 99);
     controls.append(
       minus,
       element("span", "", quantity),
       plus,
-      button("Retirer", () => adjust(0), "remove", "Retirer " + item.name),
+      button(t("Retirer"), () => adjust(0), "remove", t("Retirer ") + item.name),
     );
     info.append(controls);
     row.append(photo(item.id), info);
     content.append(row);
     totals.set(item.currency, (totals.get(item.currency) || 0) + item.price * quantity);
   }
-  content.append(element("h2", "", "Sous-total hors livraison"));
-  for (const [currency, amount] of totals)
+  content.append(element("h2", "", t("Sous-total hors livraison")));
+  for (const [currency, amount] of totals) {
     content.append(element("strong", "price", money(amount, currency)));
+    if (estimate(amount, currency)) content.append(element("small", "muted", original(amount, currency)));
+  }
   content.append(
     element(
       "p",
       "muted",
-      "Ton panier est enregistré sur cet appareil. Reconnecte-toi pour vérifier les prix, le stock et passer commande.",
+      t("Ton panier est enregistré sur cet appareil. Reconnecte-toi pour vérifier les prix, le stock et passer commande."),
     ),
   );
-  content.append(button("Revenir au panier en ligne", retry, "action"));
+  content.append(button(t("Revenir au panier en ligne"), retry, "action"));
 }
 
 function render() {
@@ -309,9 +325,9 @@ function render() {
 
 function connectivity() {
   state.textContent = navigator.onLine
-    ? "Version locale · Vérifie ta connexion"
-    : "Hors ligne · Articles sur cet appareil";
-  reconnect.textContent = navigator.onLine ? "Revenir en ligne" : "Réessayer";
+    ? t("Version locale · Vérifie ta connexion")
+    : t("Hors ligne · Articles sur cet appareil");
+  reconnect.textContent = navigator.onLine ? t("Revenir en ligne") : t("Réessayer");
 }
 async function retry() {
   if (reconnect.disabled) return;
@@ -321,7 +337,7 @@ async function retry() {
     if (!res.ok || typeof (await res.json()).version !== "string") throw new Error();
     location.replace(location.pathname.startsWith("/offline/") ? "/" : location.href);
   } catch {
-    notify("Connexion indisponible. Ton panier reste sur cet appareil.");
+    notify(t("Connexion indisponible. Ton panier reste sur cet appareil."));
     reconnect.disabled = false;
   }
 }
@@ -368,6 +384,6 @@ try {
     if (item.photo instanceof Blob) covers.set(item.id, URL.createObjectURL(item.photo));
   }
 } catch {
-  notify("Catalogue indisponible. Ton panier reste accessible.");
+  notify(t("Catalogue indisponible. Ton panier reste accessible."));
 }
 render();

@@ -1,4 +1,5 @@
 "use client";
+import { useRegion } from "@/components/region/RegionalProvider";
 
 import { startTransition, useOptimistic, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
@@ -22,6 +23,7 @@ type Props = {
 };
 
 export default function CatalogBrowser(props: Props) {
+  const { t } = useRegion();
   const { categories, products, productsUnavailable, header, hero } = props;
   const router = useRouter();
   const [pending, setPending] = useOptimistic<Pick<
@@ -52,7 +54,7 @@ export default function CatalogBrowser(props: Props) {
   }
   const selectedCategory = categories.find((item) => item.slug === categorySlug);
   const filtering = Boolean(term || categorySlug || filterQuery || browse);
-  const heading = term ? `Résultats pour « ${term} »` : (selectedCategory?.name ?? "Tous les articles");
+  const heading = term ? `${t("Résultats pour")} « ${term} »` : (t(selectedCategory?.name ?? "Tous les articles"));
   const nothingToShow = !productsUnavailable && products.length === 0;
   // The server still resolves the full list. Only display already known matches in the meantime.
   const matches =
@@ -68,8 +70,8 @@ export default function CatalogBrowser(props: Props) {
       />
       {!filtering && hero}
       {categories.length > 0 && (
-        <nav className="market-categories" aria-label="Catégories">
-          {[{ id: "all", name: "Tout", slug: "" }, ...categories].map(({ id, slug, name }) => (
+        <nav className="market-categories" aria-label={t("Catégories")}>
+          {[{ id: "all", name: t("Tout"), slug: "" }, ...categories].map(({ id, slug, name }) => (
             <Link
               key={id}
               href={categoryHref(slug)}
@@ -78,13 +80,13 @@ export default function CatalogBrowser(props: Props) {
               aria-current={slug === categorySlug ? "page" : undefined}
             >
               {slug === categorySlug && <Sparkles size={17} aria-hidden />}
-              {name}
+              {t(name)}
             </Link>
           ))}
         </nav>
       )}
       <div className="market-section-title">
-        <h2 id="resultats-titre">{filtering ? heading : "Nouveautés"}</h2>
+        <h2 id="resultats-titre">{filtering ? heading : t("Nouveautés")}</h2>
         <Link
           prefetch={false}
           href={filtering ? "/" : "/?vue=catalogue"}
@@ -92,9 +94,9 @@ export default function CatalogBrowser(props: Props) {
         >
           {filtering
             ? browse && !term && !categorySlug && !filterQuery
-              ? "Accueil"
-              : "Tout effacer"
-            : "Tout voir"}
+              ? t("Accueil")
+              : t("Tout effacer")
+            : t("Tout voir")}
         </Link>
       </div>
       {pending ? (
@@ -107,7 +109,7 @@ export default function CatalogBrowser(props: Props) {
           ))}
           {!matches.length && (
             <p className="col-span-full py-6 text-center text-sm text-brand-muted" role="status">
-              Recherche des articles…
+              {t("Recherche des articles…")}
             </p>
           )}
         </div>
@@ -116,29 +118,29 @@ export default function CatalogBrowser(props: Props) {
           role="status"
           className="mt-8 rounded-3xl bg-[var(--brand-surface)] px-5 py-10 text-center shadow-sm"
         >
-          <p className="text-sm font-semibold">Catalogue temporairement indisponible</p>
+          <p className="text-sm font-semibold">{t("Catalogue temporairement indisponible")}</p>
           <p className="mx-auto mt-2 max-w-md text-xs leading-relaxed text-[var(--brand-muted)]">
-            Nous n’avons pas pu charger les produits. Réessaie dans quelques instants.
+            {t("Nous n’avons pas pu charger les produits. Réessaie dans quelques instants.")}
           </p>
         </div>
       ) : nothingToShow ? (
         <div className="mt-8 rounded-3xl bg-[var(--brand-surface)] px-5 py-10 text-center shadow-sm">
           <p className="text-sm font-semibold">
             {filtering
-              ? "Aucun produit ne correspond à cette recherche."
-              : "Les premiers produits arrivent bientôt."}
+              ? t("Aucun produit ne correspond à cette recherche.")
+              : t("Les premiers produits arrivent bientôt.")}
           </p>
           <p className="mx-auto mt-2 max-w-md text-xs leading-relaxed text-[var(--brand-muted)]">
             {filtering
-              ? "Essaie un autre terme ou une autre catégorie."
-              : "Les produits réellement publiés par les boutiques apparaîtront ici avec leurs photos et leurs prix."}
+              ? t("Essaie un autre terme ou une autre catégorie.")
+              : t("Les produits réellement publiés par les boutiques apparaîtront ici avec leurs photos et leurs prix.")}
           </p>
           {filtering && (
             <Link
               className="mt-4 inline-block rounded-full bg-brand-accent px-4 py-3 text-sm font-semibold text-white"
               href="/"
             >
-              Voir tous les produits
+              {t("Voir tous les produits")}
             </Link>
           )}
         </div>

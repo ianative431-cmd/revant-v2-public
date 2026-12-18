@@ -1,4 +1,5 @@
 "use client";
+import { useRegion } from "@/components/region/RegionalProvider";
 
 import {
   createContext,
@@ -87,6 +88,7 @@ function Preview({
   cancel: () => void;
   onScroll: (top: number) => void;
 }) {
+  const { t } = useRegion();
   const sizes = product.product_type === "clothing" ? product.size_stock : {};
   return (
     <section
@@ -102,7 +104,7 @@ function Preview({
         <button
           type="button"
           className="absolute left-3 top-[calc(env(safe-area-inset-top,0px)+18px)] z-10 flex h-11 w-11 items-center justify-center rounded-full border border-brand-border bg-brand-surface/90 shadow-md"
-          aria-label="Retour à la page précédente"
+          aria-label={t("Retour à la page précédente")}
           onClick={cancel}
         >
           <ArrowLeft size={19} aria-hidden />

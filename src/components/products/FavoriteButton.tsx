@@ -1,4 +1,5 @@
 "use client";
+import { useRegion } from "@/components/region/RegionalProvider";
 
 import { useCallback, useSyncExternalStore } from "react";
 import { Heart } from "lucide-react";
@@ -59,6 +60,7 @@ export default function FavoriteButton({
   productId: string;
   variant?: "round" | "square";
 }) {
+  const { t } = useRegion();
   const liked = useSyncExternalStore(
     subscribe,
     () => readFavorites().includes(productId),
@@ -88,7 +90,7 @@ export default function FavoriteButton({
       type="button"
       onClick={toggle}
       aria-pressed={liked}
-      aria-label={liked ? "Retirer des favoris" : "Ajouter aux favoris"}
+      aria-label={liked ? t("Retirer des favoris") : t("Ajouter aux favoris")}
       className={`inline-flex shrink-0 items-center justify-center text-[var(--brand-text)] transition active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-text)] ${sizeClass}`}
     >
       <Heart

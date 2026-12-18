@@ -1,3 +1,4 @@
+import { Translated } from "@/components/region/RegionalProvider";
 import Image from "next/image";
 import CatalogBrowser from "@/components/home/CatalogBrowser";
 import { catalogOptions, catalogParams } from "@/lib/catalog-options.mjs";
@@ -81,13 +82,13 @@ export default async function Home({ searchParams }: Props) {
             <section className="market-hero">
               <Image src="/images/hero/revant-mode.webp" alt="" fill unoptimized preload />
               <h1>
-                Donne une
+                <Translated>Donne une</Translated>
                 <br />
-                seconde vie
-                <br />à <em>ton style.</em>
+                <Translated>seconde vie</Translated>
+                <br /><Translated>à </Translated><em><Translated>ton style.</Translated></em>
               </h1>
               <Link href="/vendre" prefetch={false}>
-                Vendre <ArrowUpRight size={18} aria-hidden />
+                <Translated>Vendre</Translated> <ArrowUpRight size={18} aria-hidden />
               </Link>
             </section>
           }

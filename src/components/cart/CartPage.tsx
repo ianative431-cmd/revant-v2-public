@@ -1,4 +1,5 @@
 "use client";
+import { useRegion, Price } from "@/components/region/RegionalProvider";
 
 import { stockLimit } from "@/lib/cart-stock.mjs";
 import { Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
@@ -59,12 +60,12 @@ function groupItems(items: CartItem[]): CartGroup[] {
     const key = item.shopId ? `shop:${item.shopId}` : `unresolved:${item.id}`;
     const existing = groups.get(key);
     if (existing) {
-      if ((!existing.name || existing.name === "Boutique") && item.shopName) existing.name = item.shopName;
+      if (!existing.name && item.shopName) existing.name = item.shopName;
       existing.items.push(item);
     } else {
       groups.set(key, {
         id: key,
-        name: item.shopName || (item.shopId ? "Boutique" : "Boutique à confirmer"),
+        name: item.shopName || "",
         items: [item],
       });
     }
@@ -102,6 +103,7 @@ function cartSnapshot() {
 }
 
 export default function CartPage() {
+  const { t, money } = useRegion();
   const snapshot = useSyncExternalStore(subscribeToCart, cartSnapshot, () => null);
   const { items, readError } = useMemo(() => {
     try {
@@ -175,7 +177,7 @@ export default function CartPage() {
     try {
       localStorage.setItem("revant-cart", JSON.stringify(next));
     } catch {
-      setWarning("Enregistrement du panier impossible.");
+      setWarning(t("Enregistrement du panier impossible."));
       return false;
     }
 
@@ -215,36 +217,36 @@ export default function CartPage() {
     <main className="market-cart">
       <div className="market-cart-body">
         <header>
-          <h1>Mon panier</h1>
+          <h1>{t("Mon panier")}</h1>
           {totalUnits > 0 && (
             <span>
-              {totalUnits} article{totalUnits > 1 ? "s" : ""}
+              {totalUnits} {t(totalUnits > 1 ? "articles" : "article")}
             </span>
           )}
         </header>
         {removed && (
           <div role="status" className="market-undo">
-            <span className="truncate">{removed.item.name} retiré</span>
-            <button onClick={undo}>Annuler</button>
+            <span className="truncate">{removed.item.name} {t("retiré")}</span>
+            <button onClick={undo}>{t("Annuler")}</button>
           </div>
         )}
-        {warning && <p role="status">{warning}</p>}
+        {warning && <p role="status">{t(warning)}</p>}
         {snapshot === null ? null : readError ? (
-          <p role="alert">Lecture du panier impossible sur cet appareil.</p>
+          <p role="alert">{t("Lecture du panier impossible sur cet appareil.")}</p>
         ) : items.length === 0 ? (
           <section className="market-empty">
             <ShoppingBag aria-hidden size={32} />
-            <h2>Ton panier est vide</h2>
-            <p>Choisis un article et touche « Ajouter au panier ».</p>
+            <h2>{t("Ton panier est vide")}</h2>
+            <p>{t("Choisis un article et touche « Ajouter au panier ».")}</p>
             <Link className="market-cta" href="/#produits">
-              Découvrir les articles
+              {t("Découvrir les articles")}
             </Link>
           </section>
         ) : (
           <div className="space-y-6">
             {groups.length > 1 && (
               <p className="text-sm text-brand-muted">
-                Passe une commande par boutique. Les autres articles restent dans le panier.
+                {t("Passe une commande par boutique. Les autres articles restent dans le panier.")}
               </p>
             )}
             {groups.map((group) => {
@@ -265,7 +267,7 @@ export default function CartPage() {
               const dock = groups.length === 1 && canBatchCheckout && !invalidStock;
               return (
                 <section key={group.id} className="market-cart-shop">
-                  <h2>{group.name}</h2>
+                  <h2>{group.name || t(shopScoped ? "Boutique" : "Boutique à confirmer")}</h2>
                   {group.items.map((item) => {
                     const key = cartLineKey(item);
                     const quantity = item.quantity ?? 1;
@@ -275,7 +277,7 @@ export default function CartPage() {
                     return (
                       <div className="cart-swipe" key={key}>
                         <article>
-                          <Link href={productHref} className="cart-photo" aria-label={"Voir " + item.name}>
+                          <Link href={productHref} className="cart-photo" aria-label={t("Voir ") + item.name}>
                             {imageUrl ? (
                               <Image
                                 src={imageUrl}
@@ -295,20 +297,20 @@ export default function CartPage() {
                             </h3>
                             <button
                               className="cart-remove"
-                              aria-label={"Retirer " + item.name}
+                              aria-label={t("Retirer ") + item.name}
                               onClick={() => remove(key)}
                             >
                               <X size={17} />
                             </button>
-                            <p>{item.variantLabel ? "Taille · " + item.variantLabel : "Prix unitaire"}</p>
+                            <p>{item.variantLabel ? t("Taille · ") + item.variantLabel : t("Prix unitaire")}</p>
                             <div className="cart-controls">
                               <strong>
-                                {item.price.toLocaleString("fr-FR")} {item.currency}
+                                {money(item.price, item.currency)}
                               </strong>
                               <div>
                                 <button
                                   type="button"
-                                  aria-label={"Diminuer la quantité de " + item.name}
+                                  aria-label={t("Diminuer la quantité de ") + item.name}
                                   onClick={() => updateQuantity(key, quantity - 1)}
                                   disabled={quantity <= 1 || !limit}
                                 >
@@ -317,7 +319,7 @@ export default function CartPage() {
                                 <span aria-live="polite">{quantity}</span>
                                 <button
                                   type="button"
-                                  aria-label={"Augmenter la quantité de " + item.name}
+                                  aria-label={t("Augmenter la quantité de ") + item.name}
                                   onClick={() => updateQuantity(key, quantity + 1)}
                                   disabled={quantity >= limit}
                                 >
@@ -328,10 +330,10 @@ export default function CartPage() {
                             {quantity >= limit && (
                               <p role="status">
                                 {limit === 0
-                                  ? "Indisponible. Retire cet article."
+                                  ? t("Indisponible. Retire cet article.")
                                   : quantity > limit
-                                    ? "Stock insuffisant. Réduis la quantité à " + limit + "."
-                                    : "Stock maximal atteint"}
+                                    ? t("Stock insuffisant. Réduis la quantité à ") + limit + "."
+                                    : t("Stock maximal atteint")}
                               </p>
                             )}
                             {!canBatchCheckout && quantity <= limit && (
@@ -340,7 +342,7 @@ export default function CartPage() {
                                 href={`/commande/visiteur?productId=${encodeURIComponent(item.id)}&quantity=${quantity}${item.variantLabel ? `&variantLabel=${encodeURIComponent(item.variantLabel)}` : ""}`}
                                 className="inline-flex items-center min-h-11 text-sm font-bold underline"
                               >
-                                Commander cet article
+                                {t("Commander cet article")}
                               </Link>
                             )}
                           </div>
@@ -348,7 +350,7 @@ export default function CartPage() {
                         <button
                           className="cart-delete"
                           tabIndex={-1}
-                          aria-label={"Supprimer " + item.name}
+                          aria-label={t("Supprimer ") + item.name}
                           onClick={() => remove(key)}
                         >
                           <Trash2 size={21} />
@@ -359,15 +361,15 @@ export default function CartPage() {
                   <div className={dock ? "cart-summary docked" : "cart-summary"}>
                     <div>
                       <div aria-live="polite">
-                        <p>Sous-total hors livraison</p>
+                        <p>{t("Sous-total hors livraison")}</p>
                         {totals.map(([currency, amount]) => (
                           <strong key={currency}>
-                            {amount.toLocaleString("fr-FR")} {currency}
+                            <Price amount={amount} currency={currency} />
                           </strong>
                         ))}
                       </div>
                       {invalidStock ? (
-                        <p role="alert">Vérifie les quantités avant de commander.</p>
+                        <p role="alert">{t("Vérifie les quantités avant de commander.")}</p>
                       ) : canBatchCheckout ? (
                         <Link
                           prefetch={false}
@@ -375,20 +377,20 @@ export default function CartPage() {
                           className="market-cta"
                           aria-label={
                             groupUnits === 1
-                              ? "Commander cet article"
-                              : "Commander les " + groupUnits + " articles"
+                              ? t("Commander cet article")
+                              : t("Commander les ") + groupUnits + t(" articles")
                           }
                         >
-                          Commander
+                          {t("Commander")}
                         </Link>
                       ) : (
                         <p>
                           {!shopScoped
-                            ? "Boutique à confirmer."
+                            ? t("Boutique à confirmer.")
                             : group.items.length > 20
-                              ? "20 lignes maximum par commande."
-                              : "Plusieurs devises."}{" "}
-                          Commande chaque article séparément.
+                              ? t("20 lignes maximum par commande.")
+                              : t("Plusieurs devises.")}{" "}
+                          {t("Commande chaque article séparément.")}
                         </p>
                       )}
                     </div>
@@ -399,7 +401,7 @@ export default function CartPage() {
           </div>
         )}
         {items.length > 0 && (
-          <aside>La boutique confirme les frais de livraison avant le paiement. Aucun débit en ligne.</aside>
+          <aside>{t("La boutique confirme les frais de livraison avant le paiement. Aucun débit en ligne.")}</aside>
         )}
       </div>
     </main>

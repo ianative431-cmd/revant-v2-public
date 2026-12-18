@@ -52,7 +52,7 @@ export async function proxy(request: NextRequest) {
   response.headers.set("Content-Security-Policy", cspHeader);
 
   // Static files and the version probe never read or refresh a session.
-  if (["/sw.js", "/manifest.webmanifest", "/api/version"].includes(request.nextUrl.pathname) ||
+  if (["/sw.js", "/manifest.webmanifest", "/api/version", "/api/display-rates"].includes(request.nextUrl.pathname) ||
       request.nextUrl.pathname.startsWith("/offline/")) return response;
 
   const supabaseKey =
