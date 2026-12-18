@@ -47,7 +47,7 @@ function isAdminPrivateAllowedPath(pathname) {
 }
 
 function isSuperAdminPrivateAllowedPath(pathname) {
-  if (SUPER_ADMIN_LOGIN_PREFIXES.some(prefix=>[prefix,prefix+"/activation",prefix+"/activation/google"].includes(pathname))) return true;
+  if (SUPER_ADMIN_LOGIN_PREFIXES.some(prefix=>[prefix,prefix+"/session",prefix+"/activation",prefix+"/activation/google"].includes(pathname))) return true;
   if (matchesPrefix(pathname, SUPER_ADMIN_LOGIN_PREFIXES) || pathname.startsWith("/auth/")) return false;
   // The current dashboard route is shared by role, with authorization enforced server-side.
   if (matchesPrefix(pathname, ["/admin", "/api/admin"])) return true;

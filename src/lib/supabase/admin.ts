@@ -1,3 +1,4 @@
+import { withDeadline } from "./request-deadline";
 import "server-only";
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/types/database";
@@ -22,10 +23,10 @@ import type { Database } from "@/types/database";
  * - La clé SUPABASE_SERVICE_ROLE_KEY reste strictement serveur et ne doit
  *   jamais être préfixée par NEXT_PUBLIC_.
  */
-export function createSupabaseAdminClient() {
+export function createSupabaseAdminClient(signal?: AbortSignal) {
   return createClient<Database>(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.SUPABASE_SERVICE_ROLE_KEY!,
-    { auth: { autoRefreshToken: false, persistSession: false } }
+    { ...withDeadline(signal), auth: { autoRefreshToken: false, persistSession: false } }
   );
 }

@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { matchesOwnerProof, ownerProof } from "./owner-credentials.mjs";
@@ -16,7 +17,8 @@ export async function issueOwnerProof(uid: string, sid: string, version: string)
     maxAge,
   });
 }
-export async function verifiedOwnerSession(uid: string, version: unknown) {
+// Deduplicate layout and page verification within this render only.
+export const verifiedOwnerSession = cache(async (uid: string, version: unknown) => {
   const token = (await cookies()).get(ownerCookie)?.value;
   if (!token || typeof version !== "string") return false;
   const supabase = await createSupabaseServerClient();
@@ -29,4 +31,4 @@ export async function verifiedOwnerSession(uid: string, version: unknown) {
     data.claims.session_id,
     version,
   );
-}
+});

@@ -31,17 +31,16 @@ const ADMIN_ROLES: AppRole[] = [
 export const getCurrentUserRoles = cache(async (): Promise<AppRole[]> => {
   const user = await requireUserWithLegalConsent();
   const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase
-    .from("user_roles")
-    .select("role")
-    .eq("user_id", user.id);
+  const [{ data, error }, teamMember] = await Promise.all([
+    supabase.from("user_roles").select("role").eq("user_id", user.id),
+    isCurrentAdminTeamMember(),
+  ]);
 
   if (error) {
     throw new Error("Impossible de charger les rôles : " + error.message);
   }
 
   const roles = (data ?? []).map((r) => r.role);
-  const teamMember = await isCurrentAdminTeamMember();
   // Virtual app role only: team members are never inserted into public.user_roles.
   if (teamMember === true && !roles.includes("associate")) roles.push("associate");
   return roles;

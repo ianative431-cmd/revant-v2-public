@@ -13,7 +13,7 @@ export function digestSuperAdminAccessKey(key: string, salt: string) { return cr
 export function createDeviceToken() { return randomBytes(32).toString("base64url"); }
 export function digestDeviceToken(token: string) { return createHash("sha256").update(token).digest("hex"); }
 export function safeDigestEqual(a: string, b: string) { return /^[a-f0-9]{64}$/i.test(a) && /^[a-f0-9]{64}$/i.test(b) && timingSafeEqual(Buffer.from(a,"hex"),Buffer.from(b,"hex")); }
-export async function isSuperAdminUser(userId: string) { const db=createSupabaseAdminClient(); const {data,error}=await db.from("user_roles").select("role").eq("user_id",userId); return !error && Boolean(data?.some((r)=>r.role==="super_admin")); }
+export async function isSuperAdminUser(userId: string, signal?: AbortSignal) { const db=createSupabaseAdminClient(signal); const {data,error}=await db.from("user_roles").select("role").eq("user_id",userId); return !error && Boolean(data?.some((r)=>r.role==="super_admin")); }
 export async function hasVerifiedTotp(supabase: ServerSupabase) { const {data,error}=await supabase.auth.mfa.listFactors(); return !error && Boolean(data?.totp.some((f)=>f.status==="verified")); }
 export async function hasAal2(supabase: ServerSupabase) { const {data,error}=await supabase.auth.mfa.getAuthenticatorAssuranceLevel(); return !error && data.currentLevel==="aal2"; }
 function getSessionIdFromAccessToken(accessToken: string): string | null {

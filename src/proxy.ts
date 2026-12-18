@@ -51,6 +51,12 @@ export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set("Content-Security-Policy", cspHeader);
 
+  // The owner login issues its own cookies. Do not delay or overwrite them
+  // by refreshing a previous session in the proxy.
+  if (request.method === "POST" && ["/super-admin-connexion/session", "/revant-maitre/session"].includes(request.nextUrl.pathname)) {
+    return response;
+  }
+
   // Static files and the version probe never read or refresh a session.
   if (["/sw.js", "/manifest.webmanifest", "/api/version", "/api/display-rates"].includes(request.nextUrl.pathname) ||
       request.nextUrl.pathname.startsWith("/offline/")) return response;

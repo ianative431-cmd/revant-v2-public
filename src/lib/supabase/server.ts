@@ -1,3 +1,4 @@
+import { withDeadline } from "./request-deadline";
 /**
  * Client Supabase utilisable UNIQUEMENT côté serveur (Server Components,
  * Route Handlers, Server Actions). Utilise la clé publique + les cookies
@@ -8,7 +9,7 @@ import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import type { Database } from "@/types/database";
 
-export async function createSupabaseServerClient() {
+export async function createSupabaseServerClient(signal?: AbortSignal) {
   const cookieStore = await cookies();
 
   // Utiliser les mêmes variables publiques que le navigateur en priorité :
@@ -27,6 +28,7 @@ export async function createSupabaseServerClient() {
   }
 
   return createServerClient<Database>(supabaseUrl, supabaseKey, {
+    ...withDeadline(signal),
     cookies: {
       getAll() {
         return cookieStore.getAll();
