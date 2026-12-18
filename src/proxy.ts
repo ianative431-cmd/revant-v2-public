@@ -40,7 +40,7 @@ export async function proxy(request: NextRequest) {
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
-    "frame-ancestors 'self'",
+    "frame-ancestors 'none'",
     "upgrade-insecure-requests",
   ].join("; ");
 
@@ -87,8 +87,8 @@ export async function proxy(request: NextRequest) {
 
   try {
     await supabase.auth.getUser();
-  } catch (error) {
-    console.error("[supabase-proxy] Session refresh failed", error);
+  } catch {
+    console.error("[supabase-proxy] Session refresh failed");
   }
 
   return response;
