@@ -55,3 +55,21 @@ test("an owner proof is bound to the account, credential version, session and ex
   assert.equal(matchesOwnerProof(token, ...args, expires), false);
   assert.equal(matchesOwnerProof("", ...args), false);
 });
+
+test("accepts copied Gmail links without relaxing origin or recovery type checks", () => {
+  const origin = "https://example.test";
+  const token = "f".repeat(64);
+  const url = origin + "/auth/v1/verify?token=" + token + "&type=recovery";
+  const wrap = (value) => "https://www.google.com/url?q=" + encodeURIComponent(value) + "&source=gmail";
+  const parse = (value) => recoveryInput(value, origin, "user@example.test");
+  assert.equal(parse(wrap(url)).token_hash, token);
+  assert.equal(parse(url.replace("&", "&amp;")).token_hash, token);
+  for (const bad of [
+    wrap(url.replace("example.test", "example.test.evil.test")),
+    wrap(url.replace("recovery", "signup")),
+    url + "&token=" + token,
+    url + "&type=recovery",
+    wrap(wrap(url)),
+  ])
+    assert.equal(parse(bad), null);
+});
