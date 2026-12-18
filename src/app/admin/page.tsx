@@ -7,6 +7,8 @@ import { buildRecentRevenueSeries } from "@/server/admin/dashboard";
 import { getCurrentUserRole, hasPermission, requirePermission } from "@/server/auth/roles";
 import DashboardOverviewCharts from "./DashboardOverviewCharts";
 
+function AdminWelcome(){return <div className="studio-hero"><span>REVANT &nbsp; / &nbsp; ADMINISTRATION</span><strong>Mon espace</strong><Link href="/admin/apparence">Personnaliser →</Link></div>}
+
 function StatCard({ label, value, sub, href }: { label: string; value: number; sub: string; href: string }) {
   return (
     <Link href={href} className="revant-admin-stat group rounded-2xl border border-brand-border border-l-4 border-l-brand-accent bg-brand-surface p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
@@ -28,7 +30,7 @@ export default async function AdminDashboardPage() {
       db.from("products").select("id", { count: "exact", head: true }),
     ]);
     return (
-      <div className="revant-admin-dashboard space-y-4">
+      <div className="revant-admin-dashboard space-y-4"><AdminWelcome/>
         <header>
           <p className="text-[10px] font-semibold uppercase tracking-[.2em] text-brand-accent">Revant · Équipe</p>
           <h1 className="mt-2 text-2xl font-semibold text-brand-text">Espace associé</h1>
@@ -88,7 +90,7 @@ export default async function AdminDashboardPage() {
 
   return (
     <div className="revant-admin-dashboard space-y-5">
-      {role==="super_admin" && <div className="studio-hero"><span>REVANT &nbsp; / &nbsp; SUPER ADMIN</span><strong>Piloter Revant</strong><Link href="/admin/parametres">Personnaliser →</Link></div>}
+      {role!=="super_admin"?<AdminWelcome/>:<div className="studio-hero"><span>REVANT &nbsp; / &nbsp; SUPER ADMIN</span><strong>Piloter Revant</strong><Link href="/admin/parametres">Personnaliser →</Link></div>}
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-[10px] font-semibold uppercase tracking-[.2em] text-brand-accent">Revant · Activité</p>
@@ -114,6 +116,8 @@ export default async function AdminDashboardPage() {
         <StatCard label="Commandes" value={stats.orders} sub={stats.pendingOrders.toLocaleString("fr-FR") + " en cours"} href="/admin/commandes" />
       </div>
       <DashboardOverviewCharts
+        showFinance={canViewFinance}
+        showKyc={await hasPermission("kyc.manage")}
         revenue={revenue}
         products={productItems}
         orders={orders}

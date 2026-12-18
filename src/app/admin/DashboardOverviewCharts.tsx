@@ -47,12 +47,14 @@ function Panel({
 }
 
 export default function DashboardOverviewCharts({
+  showFinance,showKyc,
   revenue,
   products,
   orders,
   activity,
   tasks,
 }: {
+  showFinance:boolean;showKyc:boolean;
   revenue: RevenuePoint[];
   products: ProductItem[];
   orders: OrderItem[];
@@ -61,22 +63,22 @@ export default function DashboardOverviewCharts({
 }) {
   const taskItems = [
     { label: "Commandes en attente", value: tasks.pendingOrders, href: "/admin/commandes" },
-    { label: "Litiges ouverts", value: tasks.openDisputes, href: "/admin/finance" },
-    { label: "KYC en attente", value: tasks.pendingKyc, href: "/admin/kyc" },
+    { label: "Litiges ouverts", value: tasks.openDisputes, href: "/admin/litiges" },
+    ...(showKyc?[{ label: "KYC en attente", value: tasks.pendingKyc, href: "/admin/kyc" }]:[]),
     { label: "Support ouvert", value: tasks.openSupport, href: "/admin/messages" },
   ];
 
   return (
     <div className="space-y-4">
-      <div className="grid gap-4 xl:grid-cols-[1.55fr_1fr]">
-        <Panel title="Évolution des paiements réglés" href="/admin/finance" linkLabel="Voir les finances">
+      <div className={showFinance?"grid gap-4 xl:grid-cols-[1.55fr_1fr]":"grid gap-4"}>
+        {showFinance&&<Panel title="Évolution des paiements réglés" href="/admin/finance" linkLabel="Voir les finances">
           <p className="revant-admin-muted-text mb-2 text-[11px]">Revenus confirmés en XOF — 30 derniers jours</p>
           {revenue.length === 0 ? (
             <p className="revant-admin-muted-text py-14 text-center text-xs">Aucun paiement réglé en XOF sur cette période.</p>
           ) : (
             <RevenueLineChart data={revenue} />
           )}
-        </Panel>
+        </Panel>}
 
         <Panel title="À traiter" href="/admin/commandes" linkLabel="Ouvrir les opérations">
           <div className="grid grid-cols-2 gap-3">

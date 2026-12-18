@@ -24,6 +24,7 @@ function authErrorPath(reason: string, code?: string) {
 }
 
 export async function GET(request: Request) {
+  if(process.env.REVANT_DEPLOYMENT_MODE==="admin-private")return redirectNoStore("/admin-connexion");
   const requestUrl = new URL(request.url);
   const code = requestUrl.searchParams.get("code");
   const nativeFlow = requestUrl.searchParams.get("native") === "1";

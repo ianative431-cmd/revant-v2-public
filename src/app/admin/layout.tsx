@@ -36,7 +36,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   ]);
   const isSuperAdmin = role === "super_admin";
   const [notificationResult, cookieStore] = await Promise.all([
-    isSuperAdmin
+    isSuperAdmin || role === "admin"
       ? createSupabaseServerClient().then((db) =>
           db
             .from("notifications")
@@ -53,7 +53,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const palette = paletteIndex(cookieStore.get("revant-studio-palette")?.value);
   const flat = cookieStore.get("revant-studio-flat")?.value === "1";
   const compact = cookieStore.get("revant-studio-compact")?.value === "1";
-  const display = user.email?.split("@")[0]?.replace(/[._-]+/g, " ") ?? "Administrateur";
+  const display = user.app_metadata.revant_manual_admin
+    ? String(user.user_metadata.display_name ?? "Administrateur")
+    : (user.email?.split("@")[0]?.replace(/[._-]+/g, " ") ?? "Administrateur");
   const initials =
     display
       .split(" ")
@@ -63,25 +65,26 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       .join("") || "RA";
   return (
     <div
-      className={`revant-admin-shell min-h-screen md:flex ${isSuperAdmin ? "revant-super-admin-theme" : "bg-brand-bg"}`}
-      style={isSuperAdmin ? (palettes[palette].vars as React.CSSProperties) : undefined}
-      data-palette={isSuperAdmin ? palette : undefined}
+      className="revant-admin-shell min-h-screen md:flex revant-super-admin-theme"
+      data-team-admin={!isSuperAdmin ? "true" : undefined}
+      style={palettes[palette].vars as React.CSSProperties}
+      data-palette={palette}
       data-flat={Number(flat)}
       data-compact={Number(compact)}
-      data-super-admin-mode={isSuperAdmin ? mode : undefined}
+      data-super-admin-mode={mode}
     >
       <NotificationRealtimeSync userId={user.id} />
       <AdminPwaRegister />
       <AdminSidebar
-        adminEmail={user.email ?? "—"}
+        adminEmail={display}
         adminRole={role}
         adminPermissions={permissions}
         superAdminMode={mode}
         adminAccessIdentity={adminAccessIdentity}
       />
-      <div className={isSuperAdmin ? "sa-main-column" : "flex-1 min-w-0"}>
-        {isSuperAdmin && (
-          <header className="sa-topbar">
+      <div className="sa-main-column">
+        <header className="sa-topbar">
+          {isSuperAdmin ? (
             <form action="/admin/utilisateur-vendeur" method="get" className="sa-global-search">
               <Search size={17} />
               <input
@@ -90,36 +93,46 @@ export default async function AdminLayout({ children }: { children: React.ReactN
                 aria-label="Rechercher un utilisateur ou une boutique"
               />
             </form>
-            <div className="flex items-center gap-4">
-              <AdminOfflineStatus />
-              <Link href="/admin/parametres" aria-label="Personnalisation" className="studio-gear">
-                <Settings2 size={20} />
-              </Link>
-              <SuperAdminThemeToggle compact initialAppearance={mode} />
-              <Link
-                href="/compte/notifications"
-                aria-label="Notifications"
-                className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl text-[#202939] hover:bg-[#F3EEE8]"
-              >
-                <Bell size={20} />
-                {(unreadCount ?? 0) > 0 && (
-                  <span className="absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#E96B22] px-1 text-[9px] font-bold text-white">
-                    {(unreadCount ?? 0) > 99 ? "99+" : unreadCount}
-                  </span>
-                )}
-              </Link>
-              <div className="sa-topbar-profile">
-                <span className="sa-avatar">{initials}</span>
-                <span className="hidden sm:block">
-                  <strong className="block capitalize">{display}</strong>
-                  <small className="text-[10px] text-[#667085]">Super Admin</small>
+          ) : (
+            <Link href="/admin" className="font-semibold">
+              Revant · Administration
+            </Link>
+          )}
+          <div className="flex items-center gap-4">
+            <AdminOfflineStatus />
+            <Link
+              href={isSuperAdmin ? "/admin/parametres" : "/admin/apparence"}
+              aria-label="Personnalisation"
+              className="studio-gear"
+            >
+              <Settings2 size={20} />
+            </Link>
+            <SuperAdminThemeToggle compact initialAppearance={mode} />
+            <Link
+              href="/compte/notifications"
+              aria-label="Notifications"
+              className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl text-[#202939] hover:bg-[#F3EEE8]"
+            >
+              <Bell size={20} />
+              {(unreadCount ?? 0) > 0 && (
+                <span className="absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#E96B22] px-1 text-[9px] font-bold text-white">
+                  {(unreadCount ?? 0) > 99 ? "99+" : unreadCount}
                 </span>
-                <ChevronDown size={14} />
-              </div>
+              )}
+            </Link>
+            <div className="sa-topbar-profile">
+              <span className="sa-avatar">{initials}</span>
+              <span className="hidden sm:block">
+                <strong className="block capitalize">{display}</strong>
+                <small className="text-[10px] text-[#667085]">
+                  {isSuperAdmin ? "Super Admin" : "Administration"}
+                </small>
+              </span>
+              <ChevronDown size={14} />
             </div>
-          </header>
-        )}
-        <main className={isSuperAdmin ? "sa-page" : "flex-1 px-4 py-6 md:px-8"}>{children}</main>
+          </div>
+        </header>
+        <main className="sa-page">{children}</main>
       </div>
     </div>
   );
