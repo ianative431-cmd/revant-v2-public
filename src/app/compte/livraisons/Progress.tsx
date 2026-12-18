@@ -1,3 +1,11 @@
+import { Package, Bike, Box, Truck, Check } from "lucide-react";
+const steps = [
+  ["Prépa.", Package],
+  ["Livreur", Bike],
+  ["Retrait", Box],
+  ["Trajet", Truck],
+  ["Remise", Check],
+] as const;
 import { deliveryProgress } from "@/lib/delivery-progress.mjs";
 
 export default function Progress({
@@ -17,15 +25,20 @@ export default function Progress({
         {label}
       </p>
       {step > 0 && (
-        <div aria-hidden className="flex gap-1.5">
-          {[1, 2, 3, 4, 5].map((index) => (
-            <span
-              key={index}
-              className="h-1.5 flex-1 rounded-full"
-              style={{ background: index <= step ? "var(--brand-accent-text)" : "var(--brand-border)" }}
-            />
+        <ol aria-label="Étapes de livraison" className="desk-flow">
+          {steps.map(([name, Icon], index) => (
+            <li
+              key={name}
+              data-complete={index + 1 < step}
+              aria-current={index + 1 === step ? "step" : undefined}
+            >
+              <span>
+                <Icon size={16} />
+              </span>
+              {name}
+            </li>
           ))}
-        </div>
+        </ol>
       )}
     </div>
   );

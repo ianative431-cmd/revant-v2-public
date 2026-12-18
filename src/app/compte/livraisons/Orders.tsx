@@ -1,3 +1,4 @@
+import Scene from "@/components/account/Scene";
 import Link from "next/link";
 import { PackageOpen, CircleAlert } from "lucide-react";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -12,10 +13,8 @@ const filters = [
   ["incidents", "Incidents"],
   ["terminees", "Historique"],
 ];
-const panel = "space-y-4 rounded-3xl border border-brand-border bg-brand-surface p-5 shadow-sm";
-const action =
-  "inline-flex min-h-11 items-center justify-center rounded-full border border-brand-border px-4 text-sm font-semibold";
-
+const panel = "desk-card space-y-4 mt-4";
+const action = "desk-button";
 export default async function Orders({
   seller,
   userId,
@@ -41,21 +40,35 @@ export default async function Orders({
   const group = filters.find(([key]) => key === filter)?.[0] ?? "actives";
   const matches = (key: string) => orders.filter((o) => deliveryProgress(o.status, o.delivery).group === key);
   const visible = matches(group);
+  const count = matches("actives").length;
   return (
     <>
+      <section className="desk-banner">
+        <div>
+          <span className="desk-eyebrow">{shop ? shop.name : "Mes achats"}</span>
+          <h2>
+            {count === 0
+              ? "Aucun colis en cours"
+              : count + " livraison" + (count > 1 ? "s" : "") + " en cours"}
+          </h2>
+          <Link
+            className="desk-button bright"
+            href={seller ? "/compte/boutique/commandes" : "/compte/commandes"}
+          >
+            Commandes →
+          </Link>
+        </div>
+        <Scene />
+      </section>
       <div>
-        <h2 className="text-xl font-bold">{shop ? shop.name : "Mes achats"}</h2>
-        <nav aria-label="Filtrer les livraisons" className="mt-3 flex flex-wrap gap-2">
+        <nav aria-label="Filtrer les livraisons" className="desk-tabs">
+          {" "}
           {filters.map(([key, label]) => (
             <Link
               prefetch={false}
               key={key}
               href={"/compte/livraisons?vue=" + (seller ? "boutique" : "achats") + "&etat=" + key}
               aria-current={group === key ? "page" : undefined}
-              className={
-                "inline-flex min-h-11 items-center gap-1 rounded-full border border-brand-border px-3 text-xs font-bold " +
-                (group === key ? "bg-brand-text text-brand-bg" : "bg-brand-surface")
-              }
             >
               {label} · {matches(key).length}
             </Link>
@@ -63,7 +76,7 @@ export default async function Orders({
         </nav>
       </div>
       {!visible.length && (
-        <section className={panel + " text-center"}>
+        <section className={panel + " desk-empty"}>
           <PackageOpen className="mx-auto text-brand-accent" size={32} aria-hidden />
           <h3 className="font-semibold">
             {group === "actives"

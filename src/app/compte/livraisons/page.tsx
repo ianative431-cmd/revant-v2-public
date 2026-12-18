@@ -1,3 +1,6 @@
+import Scene from "@/components/account/Scene";
+import AccountHeader from "@/components/account/AccountHeader";
+import { Bike, Store, ShoppingBag, MapPin, Package } from "lucide-react";
 import BottomNav from "@/components/layout/BottomNav";
 import Orders from "./Orders";
 import Refresh from "./Refresh";
@@ -41,10 +44,10 @@ type DriverDashboardRpc = {
 };
 
 const tabs = [
-  ["achats", "Mes achats"],
-  ["boutique", "Boutique"],
-  ["livreur", "Livreur"],
-];
+  ["achats", "Mes achats", ShoppingBag],
+  ["boutique", "Boutique", Store],
+  ["livreur", "Livreur", Bike],
+] as const;
 export default async function DeliveriesPage({
   searchParams,
 }: {
@@ -54,32 +57,20 @@ export default async function DeliveriesPage({
   const user = await requireUserWithLegalConsent();
   const mode = vue === "achats" || vue === "boutique" ? vue : "livreur";
   return (
-    <div className="min-h-screen bg-brand-bg pb-32 text-brand-text">
-      <main className="mx-auto w-full max-w-2xl space-y-5 px-4 pb-6 pt-[calc(env(safe-area-inset-top,0px)+16px)]">
-        <header className="flex items-center justify-between gap-2">
-          <div>
-            <Link href="/compte" className="inline-flex min-h-11 items-center text-sm text-brand-muted">
-              ← Mon compte
-            </Link>
-            <h1 className="text-3xl font-bold tracking-tight">Livraisons</h1>
-          </div>
+    <div className="min-h-screen bg-brand-bg text-brand-text">
+      <main className="desk narrow">
+        <AccountHeader title="Livraisons">
           <Refresh />
-        </header>
-        <nav
-          aria-label="Espaces de livraison"
-          className="grid grid-cols-3 rounded-full border border-brand-border bg-brand-surface p-1"
-        >
-          {tabs.map(([id, label]) => (
+        </AccountHeader>
+        <nav aria-label="Espaces de livraison" className="desk-tabs desk-roles">
+          {tabs.map(([id, label, Icon]) => (
             <Link
               key={id}
               prefetch={false}
               href={"/compte/livraisons?vue=" + id}
               aria-current={mode === id ? "page" : undefined}
-              className={
-                "flex min-h-11 items-center justify-center rounded-full text-center text-xs font-semibold sm:text-sm " +
-                (mode === id ? "bg-brand-accent text-white" : "text-brand-muted")
-              }
             >
+              <Icon size={16} />
               {label}
             </Link>
           ))}
@@ -116,16 +107,19 @@ async function DriverDeliveries({ userId }: { userId: string }) {
   if (driverError) return <Problem />;
   if (!driver || driver.status !== "active")
     return (
-      <section className="space-y-4 rounded-3xl border border-brand-border bg-brand-surface p-5">
-        <h2 className="text-xl font-bold">Espace livreur</h2>
+      <section className="space-y-4">
+        <div className="desk-banner">
+          <div>
+            <span className="desk-eyebrow">Espace livreur</span>
+            <h2>Livrer avec Revant</h2>
+          </div>
+          <Scene />
+        </div>
         <p className="text-sm leading-relaxed text-brand-muted">
           Seuls les livreurs validés par Revant peuvent accepter des missions. Contacte l’assistance pour
           demander l’activation de ton profil.
         </p>
-        <Link
-          className="inline-flex min-h-11 items-center rounded-full bg-brand-accent px-4 text-sm font-semibold text-white"
-          href="/compte/support/nouveau?demande=livreur"
-        >
+        <Link className="desk-button solid" href="/compte/support/nouveau?demande=livreur">
           Demander l’activation
         </Link>
       </section>
@@ -141,11 +135,13 @@ async function DriverDeliveries({ userId }: { userId: string }) {
 
   return (
     <div className="space-y-5 [overflow-wrap:anywhere]">
-      <div>
-        <h2 className="text-xl font-bold">Mes missions</h2>
-        <p className="mt-1 text-sm text-brand-muted">
-          Bonjour {driver.full_name}. Les destinations sont visibles après attribution.
-        </p>
+      <div className="desk-banner">
+        <div>
+          <span className="desk-eyebrow">{driver.full_name}</span>
+          <h2>Mes missions</h2>
+          <p className="text-xs">Les destinations sont visibles après attribution.</p>
+        </div>
+        <Scene />
       </div>
       <section className="revant-driver-section rounded-2xl border border-[var(--brand-border)] bg-[var(--brand-surface)] p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -177,13 +173,19 @@ async function DriverDeliveries({ userId }: { userId: string }) {
                 </div>
                 {delivery.pickup_address && (
                   <p className="mt-3 text-sm">
-                    <span className="font-semibold">Retrait : </span>
+                    <span className="font-semibold">
+                      <Package className="inline mr-2" size={16} />
+                      Retrait :{" "}
+                    </span>
                     {delivery.pickup_address}
                   </p>
                 )}
                 {delivery.delivery_address && (
                   <p className="mt-2 text-sm">
-                    <span className="font-semibold">Destination : </span>
+                    <span className="font-semibold">
+                      <MapPin className="inline mr-2" size={16} />
+                      Destination :{" "}
+                    </span>
                     {delivery.delivery_address}
                   </p>
                 )}
