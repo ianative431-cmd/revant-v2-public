@@ -47,6 +47,64 @@
     --brand-accent-text: #a0f87c;
   }
 }
+:root[data-theme-mode][data-site-palette="brown"] {
+  --market-highlight: #d99f77;
+  --brand-accent: #74432d;
+  --palette-paper: #faf5f1;
+}
+:root[data-theme-mode][data-site-palette="gray"] {
+  --market-highlight: #c2cbd4;
+  --brand-accent: #495562;
+  --palette-paper: #f4f6f8;
+}
+:root[data-theme-mode][data-site-palette="sand"] {
+  --market-highlight: #f5d275;
+  --brand-accent: #865b08;
+  --palette-paper: #fffaeb;
+}
+:root[data-theme-mode][data-site-palette="mint"] {
+  --market-highlight: #9be8bc;
+  --brand-accent: #176544;
+  --palette-paper: #effaf3;
+}
+:root[data-theme-mode][data-site-palette="beige"] {
+  --market-highlight: #e7d7bd;
+  --brand-accent: #705e49;
+  --palette-paper: #faf7ef;
+}
+:root[data-theme-mode]:is([data-site-palette="brown"], [data-site-palette="gray"], [data-site-palette="sand"], [data-site-palette="mint"], [data-site-palette="beige"]) {
+  --brand-bg: var(--palette-paper);
+  --brand-surface-soft: color-mix(in srgb, var(--brand-accent) 7%, white);
+  --brand-accent-hover: color-mix(in srgb, var(--brand-accent) 82%, black);
+  --brand-accent-text: var(--brand-accent);
+  --brand-text: #171916;
+  --brand-muted: #565853;
+  --brand-border: color-mix(in srgb, var(--brand-accent) 18%, white);
+}
+:root[data-theme-mode="dark"]:is([data-site-palette="brown"], [data-site-palette="gray"], [data-site-palette="sand"], [data-site-palette="mint"], [data-site-palette="beige"]) {
+  --brand-bg: color-mix(in srgb, var(--brand-accent) 12%, #0c0d0c);
+  --brand-surface: color-mix(in srgb, var(--brand-accent) 15%, #161716);
+  --brand-surface-raised: color-mix(in srgb, var(--brand-accent) 16%, #202120);
+  --brand-surface-soft: color-mix(in srgb, var(--brand-accent) 19%, #232423);
+  --brand-accent-text: var(--market-highlight);
+  --brand-text: #faf9f7;
+  --brand-muted: #c4c4c0;
+  --brand-border: color-mix(in srgb, var(--market-highlight) 18%, var(--brand-surface));
+  --brand-nav: var(--brand-surface);
+}
+@media (prefers-color-scheme: dark) {
+:root[data-theme-mode="system"]:is([data-site-palette="brown"], [data-site-palette="gray"], [data-site-palette="sand"], [data-site-palette="mint"], [data-site-palette="beige"]) {
+  --brand-bg: color-mix(in srgb, var(--brand-accent) 12%, #0c0d0c);
+  --brand-surface: color-mix(in srgb, var(--brand-accent) 15%, #161716);
+  --brand-surface-raised: color-mix(in srgb, var(--brand-accent) 16%, #202120);
+  --brand-surface-soft: color-mix(in srgb, var(--brand-accent) 19%, #232423);
+  --brand-accent-text: var(--market-highlight);
+  --brand-text: #faf9f7;
+  --brand-muted: #c4c4c0;
+  --brand-border: color-mix(in srgb, var(--market-highlight) 18%, var(--brand-surface));
+  --brand-nav: var(--brand-surface);
+}
+}
 .revant-reference-theme,
 .revant-bottom-nav {
   font-family: "DM Sans", system-ui, sans-serif;

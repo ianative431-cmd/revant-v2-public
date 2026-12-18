@@ -47,3 +47,18 @@ test("dark palette foreground remains readable on vivid orange actions", () => {
   const colors = palette(':root[data-site-palette="slate-lilac"]');
   assert.ok(contrastRatio(colors["brand-accent-contrast"], colors["brand-accent"]) >= 4.5);
 });
+
+const market = readFileSync(new URL("../src/app/market-design.css", import.meta.url), "utf8");
+const offline = readFileSync(new URL("../public/offline/style.css", import.meta.url), "utf8");
+for (const id of ["brown", "gray", "sand", "mint", "beige"]) {
+  test(id + " uses accessible accents and the same offline swatch", () => {
+    const block = market.split(':root[data-theme-mode][data-site-palette="' + id + '"] {')[1].split("}")[0];
+    const color = name => block.match(new RegExp("--" + name + ": (#[a-f0-9]{6})"))[1];
+    const accent = color("brand-accent");
+    const highlight = color("market-highlight");
+    assert.ok(contrastRatio(accent, color("palette-paper")) >= 4.5);
+    assert.ok(contrastRatio(accent, "#ffffff") >= 4.5);
+    assert.ok(contrastRatio(highlight, "#171916") >= 4.5);
+    assert.ok(offline.includes('[data-palette="' + id + '"] { --accent: ' + highlight));
+  });
+}

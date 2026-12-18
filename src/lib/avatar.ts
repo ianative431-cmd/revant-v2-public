@@ -1,7 +1,15 @@
 export const AVATAR_BUCKET = "avatars";
-export const AVATAR_MAX_BYTES = 5 * 1024 * 1024; // 5 Mo avant compression
+export const AVATAR_MAX_BYTES = 20 * 1024 * 1024; // 20 Mo avant compression
 export const AVATAR_OUTPUT_SIZE = 512; // px, carré, après recadrage/compression
-export const AVATAR_ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
+export const AVATAR_ALLOWED_TYPES = [
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/jpg",
+  "image/heic",
+  "image/heif",
+  "image/avif",
+];
 
 /**
  * Construit un chemin de stockage propre et prévisible, isolé par
