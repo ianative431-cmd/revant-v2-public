@@ -1,19 +1,16 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { createSupabaseBrowserClient } from "@/lib/supabase/client";
-import {
-  AVATAR_BUCKET,
-  AVATAR_MAX_BYTES,
-  AVATAR_OUTPUT_SIZE,
-  AVATAR_ALLOWED_TYPES,
-  buildAvatarPath,
-  extractAvatarPathFromPublicUrl,
-  initialsFromUser,
-} from "@/lib/avatar";
+import { useRef, useState, useEffect } from "react";
+import { saveAvatar } from "./avatar-actions";
+import { Camera } from "lucide-react";
+import { AVATAR_MAX_BYTES, AVATAR_OUTPUT_SIZE, AVATAR_ALLOWED_TYPES, initialsFromUser } from "@/lib/avatar";
 
 type Status =
   | "idle"
+  | "preparing"
+  | "error-profile"
+  | "error-storage"
+  | "error-session"
   | "cropping"
   | "uploading"
   | "success"
@@ -25,19 +22,20 @@ type Status =
 
 const ERROR_MESSAGES: Record<string, string> = {
   "error-type": "Ce fichier n'est pas une image valide (JPEG, PNG ou WebP attendus).",
-  "error-size": "L'image dépasse la taille maximale autorisée (5 Mo).",
+  "error-size": "L'image dépasse la taille maximale autorisée (20 Mo).",
   "error-network": "Le téléversement a échoué. Vérifie ta connexion et réessaie.",
   "error-offline": "Tu es hors ligne. Reconnecte-toi pour changer ta photo.",
-  "error-generic": "Une erreur est survenue. Réessaie dans un instant.",
+  "error-generic": "Impossible de lire la photo sur cet appareil. Essaie une image JPEG, PNG ou WebP.",
+  "error-profile": "Le profil n’a pas pu être enregistré. Réessaie.",
+  "error-session": "Session expirée. Reconnecte-toi pour changer ta photo.",
+  "error-storage": "Impossible d’enregistrer la photo dans le stockage. Réessaie.",
 };
 
 export default function AvatarUploader({
-  userId,
   initialAvatarUrl,
   email,
   phone,
 }: {
-  userId: string;
   initialAvatarUrl: string | null;
   email?: string | null;
   phone?: string | null;
@@ -51,12 +49,23 @@ export default function AvatarUploader({
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
-
+  useEffect(
+    () => () => {
+      if (pendingPreviewUrl) URL.revokeObjectURL(pendingPreviewUrl);
+    },
+    [pendingPreviewUrl],
+  );
   function handleFileSelected(file: File | undefined) {
     setMenuOpen(false);
     if (!file) return; // annulation ou permission refusée : pas de fausse erreur
 
-    if (!AVATAR_ALLOWED_TYPES.includes(file.type)) {
+    if (
+      !AVATAR_ALLOWED_TYPES.includes(file.type.toLowerCase()) &&
+      !(
+        (!file.type || file.type === "application/octet-stream") &&
+        /\.(jpe?g|webp|png|heic|heif|avif)$/i.test(file.name)
+      )
+    ) {
       setStatus("error-type");
       return;
     }
@@ -65,6 +74,7 @@ export default function AvatarUploader({
       return;
     }
 
+    setStatus("preparing");
     cropToSquare(file)
       .then((blob) => {
         setPendingBlob(blob);
@@ -75,106 +85,72 @@ export default function AvatarUploader({
   }
 
   function cancelCrop() {
-    if (pendingPreviewUrl) URL.revokeObjectURL(pendingPreviewUrl);
     setPendingBlob(null);
     setPendingPreviewUrl(null);
     setStatus("idle");
   }
 
-  async function confirmCrop() {
-    if (!pendingBlob) return;
-    if (typeof navigator !== "undefined" && !navigator.onLine) {
+  async function persist(remove = false) {
+    setConfirmDelete(false);
+    if (!navigator.onLine) {
       setStatus("error-offline");
       return;
     }
-
+    const form = new FormData();
+    if (remove) form.set("intent", "delete");
+    else if (pendingBlob) form.set("photo", pendingBlob, "avatar.jpg");
+    else return;
     setStatus("uploading");
-    const supabase = createSupabaseBrowserClient();
-    const path = buildAvatarPath(userId);
-    const previousUrl = avatarUrl;
-
     try {
-      const { error: uploadError } = await supabase.storage
-        .from(AVATAR_BUCKET)
-        .upload(path, pendingBlob, { contentType: "image/jpeg", upsert: false });
-
-      if (uploadError) {
-        setStatus("error-network");
+      const result = await saveAvatar(form);
+      if (result.error) {
+        setStatus(result.error);
         return;
       }
-
-      const { data: publicUrlData } = supabase.storage.from(AVATAR_BUCKET).getPublicUrl(path);
-      const newUrl = publicUrlData.publicUrl;
-
-      const { error: updateError } = await supabase.auth.updateUser({
-        data: { avatar_url: newUrl },
-      });
-      if (updateError) {
-        // Le fichier est bien uploadé mais la référence n'a pas pu être
-        // enregistrée : on nettoie le fichier orphelin plutôt que de le
-        // laisser traîner dans le stockage.
-        await supabase.storage.from(AVATAR_BUCKET).remove([path]);
-        setStatus("error-network");
-        return;
-      }
-
-      // Mise à jour immédiate de l'interface, sans recharger la page.
-      setAvatarUrl(newUrl);
-      if (pendingPreviewUrl) URL.revokeObjectURL(pendingPreviewUrl);
-      setPendingBlob(null);
-      setPendingPreviewUrl(null);
-      setStatus("success");
-
-      // Ancienne photo devenue inutile : suppression best-effort, une fois
-      // la nouvelle confirmée en base (jamais avant, pour ne jamais rester
-      // sans photo si une étape précédente avait échoué).
-      const oldPath = previousUrl ? extractAvatarPathFromPublicUrl(previousUrl) : null;
-      if (oldPath) {
-        supabase.storage.from(AVATAR_BUCKET).remove([oldPath]).catch(() => {});
-      }
+      setAvatarUrl(result.url);
+      cancelCrop();
+      setStatus(remove ? "idle" : "success");
     } catch {
       setStatus("error-network");
     }
   }
-
-  async function deleteAvatar() {
-    setConfirmDelete(false);
-    if (!avatarUrl) return;
-    setStatus("uploading");
-    const supabase = createSupabaseBrowserClient();
-
-    try {
-      const { error } = await supabase.auth.updateUser({ data: { avatar_url: null } });
-      if (error) {
-        setStatus("error-network");
-        return;
-      }
-      const oldPath = extractAvatarPathFromPublicUrl(avatarUrl);
-      if (oldPath) {
-        supabase.storage.from(AVATAR_BUCKET).remove([oldPath]).catch(() => {});
-      }
-      setAvatarUrl(null);
-      setStatus("idle");
-    } catch {
-      setStatus("error-network");
-    }
-  }
-
-  const isBusy = status === "uploading";
-
+  const isBusy = status === "uploading" || status === "preparing";
   return (
     <div className="flex flex-col items-center gap-3 mb-6">
-      <input ref={galleryInput} type="file" accept="image/*" className="sr-only" tabIndex={-1} aria-label="Choisir une photo" onChange={(e) => { handleFileSelected(e.currentTarget.files?.[0]); e.currentTarget.value = ""; }} />
-      <input ref={cameraInput} type="file" accept="image/*" capture="user" className="sr-only" tabIndex={-1} aria-label="Prendre une photo" onChange={(e) => { handleFileSelected(e.currentTarget.files?.[0]); e.currentTarget.value = ""; }} />
+      <input
+        ref={galleryInput}
+        type="file"
+        accept="image/*"
+        className="sr-only"
+        tabIndex={-1}
+        aria-label="Choisir une photo"
+        onChange={(e) => {
+          handleFileSelected(e.currentTarget.files?.[0]);
+          e.currentTarget.value = "";
+        }}
+      />
+      <input
+        ref={cameraInput}
+        type="file"
+        accept="image/*"
+        capture="user"
+        className="sr-only"
+        tabIndex={-1}
+        aria-label="Prendre une photo"
+        onChange={(e) => {
+          handleFileSelected(e.currentTarget.files?.[0]);
+          e.currentTarget.value = "";
+        }}
+      />
       <div className="relative">
         <button
           type="button"
           onClick={() => setMenuOpen((v) => !v)}
-          disabled={isBusy}
+          disabled={isBusy || !!pendingBlob}
           className="w-24 h-24 rounded-full overflow-hidden bg-brand-text/10 flex items-center justify-center text-xl font-semibold text-brand-text/70 border border-brand-text/15 disabled:opacity-60"
           aria-label="Modifier la photo de profil"
         >
-          {status === "cropping" && pendingPreviewUrl ? (
+          {pendingPreviewUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={pendingPreviewUrl} alt="" className="w-full h-full object-cover" />
           ) : avatarUrl ? (
@@ -189,13 +165,25 @@ export default function AvatarUploader({
             </span>
           )}
         </button>
-
-        {menuOpen && status !== "cropping" && (
+        {!isBusy && !pendingBlob && (
+          <span className="pointer-events-none absolute right-0 bottom-0 rounded-full bg-brand-accent text-white p-2">
+            <Camera size={16} />
+          </span>
+        )}
+        {menuOpen && !pendingBlob && (
           <div className="absolute z-10 top-full mt-2 left-1/2 -translate-x-1/2 bg-[var(--brand-surface)] border border-[var(--brand-border)] text-brand-text rounded-xl shadow-md text-sm overflow-hidden w-48">
-            <button type="button" className="block w-full px-4 py-3 text-left border-b border-[var(--brand-border)] touch-manipulation" onClick={() => galleryInput.current?.click()}>
+            <button
+              type="button"
+              className="block w-full px-4 py-3 text-left border-b border-[var(--brand-border)] touch-manipulation"
+              onClick={() => galleryInput.current?.click()}
+            >
               Choisir dans la galerie
             </button>
-            <button type="button" className="block w-full px-4 py-3 text-left touch-manipulation" onClick={() => cameraInput.current?.click()}>
+            <button
+              type="button"
+              className="block w-full px-4 py-3 text-left touch-manipulation"
+              onClick={() => cameraInput.current?.click()}
+            >
               Prendre une photo
             </button>
             {avatarUrl && (
@@ -214,30 +202,33 @@ export default function AvatarUploader({
         )}
       </div>
 
-      {status === "cropping" && (
-        <div className="flex gap-2">
+      {pendingBlob && !isBusy && (
+        <div className="flex flex-wrap justify-center gap-2">
           <button
             type="button"
             onClick={cancelCrop}
-            className="px-4 py-2 rounded-full border border-brand-text/15 text-sm font-medium"
+            className="min-h-11 px-4 py-2 rounded-full border border-brand-text/15 text-sm font-medium"
           >
             Annuler
           </button>
           <button
             type="button"
-            onClick={confirmCrop}
-            className="px-4 py-2 rounded-full bg-brand-accent text-white text-sm font-medium"
+            onClick={() => persist()}
+            className="min-h-11 px-4 py-2 rounded-full bg-brand-accent text-white text-sm font-medium"
           >
-            Confirmer la photo
+            {status.startsWith("error-") ? "Réessayer" : "Confirmer la photo"}
           </button>
         </div>
       )}
 
-      {status === "success" && (
-        <p className="text-xs text-green-700">Photo de profil mise à jour.</p>
+      {isBusy && (
+        <p role="status" className="text-sm">
+          {status === "preparing" ? "Préparation…" : "Enregistrement…"}
+        </p>
       )}
+      {status === "success" && <p className="text-xs text-green-700">Photo de profil mise à jour.</p>}
       {status.startsWith("error-") && (
-        <p className="text-xs text-red-600 text-center max-w-[220px]">
+        <p role="alert" className="text-xs text-red-600 text-center max-w-[220px]">
           {ERROR_MESSAGES[status]}
         </p>
       )}
@@ -246,7 +237,7 @@ export default function AvatarUploader({
         <div className="fixed inset-0 bg-black/55 flex items-center justify-center z-20 px-6">
           <div className="bg-[var(--brand-surface)] text-brand-text border border-[var(--brand-border)] rounded-2xl p-5 w-full max-w-xs text-center shadow-xl">
             <p className="text-sm mb-4">Supprimer définitivement ta photo de profil ?</p>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap justify-center gap-2">
               <button
                 type="button"
                 onClick={() => setConfirmDelete(false)}
@@ -256,7 +247,7 @@ export default function AvatarUploader({
               </button>
               <button
                 type="button"
-                onClick={deleteAvatar}
+                onClick={() => persist(true)}
                 className="flex-1 py-2 rounded-full bg-red-600 text-white text-sm font-medium"
               >
                 Supprimer
@@ -294,7 +285,7 @@ function cropToSquare(file: File): Promise<Blob> {
       canvas.toBlob(
         (blob) => (blob ? resolve(blob) : reject(new Error("compression échouée"))),
         "image/jpeg",
-        0.85
+        0.85,
       );
     };
     img.onerror = () => {

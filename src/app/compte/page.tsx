@@ -64,7 +64,6 @@ export default async function ComptePage() {
           >
             <div className="flex flex-col items-center gap-3 px-5 pb-5 pt-6 text-center sm:px-7 sm:pt-7">
               <AvatarUploader
-                userId={user.id}
                 initialAvatarUrl={(user.user_metadata?.avatar_url as string | undefined) ?? null}
                 email={user.email}
                 phone={user.phone}
@@ -74,7 +73,7 @@ export default async function ComptePage() {
                   Photo de profil
                 </h2>
                 <p className="text-xs leading-5 text-[var(--brand-muted)]">
-                  Ajoutez une photo pour personnaliser votre compte.
+                  Jusqu’à 20 Mo. Recadrage et compression automatiques.
                 </p>
               </div>
             </div>

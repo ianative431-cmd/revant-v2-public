@@ -49,6 +49,11 @@ struct RevantRootView: View {
 
     private var accent: Color {
         switch sitePalette {
+        case "brown": return Color(red: 0.455, green: 0.263, blue: 0.176)
+        case "gray": return Color(red: 0.286, green: 0.333, blue: 0.384)
+        case "sand": return Color(red: 0.525, green: 0.357, blue: 0.031)
+        case "mint": return Color(red: 0.090, green: 0.396, blue: 0.267)
+        case "beige": return Color(red: 0.439, green: 0.369, blue: 0.286)
         case "terracotta": return Color(red: 0.71, green: 0.255, blue: 0.051)
         case "slate-lilac": return Color(red: 0.412, green: 0.251, blue: 0.776)
         default: return Color(uiColor: .systemGreen)

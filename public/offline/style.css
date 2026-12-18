@@ -409,3 +409,8 @@ nav a:not([aria-current]) span,
   border-radius: 18px;
   font-size: 0.9rem;
 }
+:root[data-palette="brown"] { --accent: #d99f77; }
+:root[data-palette="gray"] { --accent: #c2cbd4; }
+:root[data-palette="sand"] { --accent: #f5d275; }
+:root[data-palette="mint"] { --accent: #9be8bc; }
+:root[data-palette="beige"] { --accent: #e7d7bd; }
