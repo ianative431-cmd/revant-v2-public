@@ -250,7 +250,7 @@ export default function SettingsPanel() {
     ...FEATURE_SEARCH_ENTRIES,
   ].map(item => ({
     ...item, label:t(item.label), group:t(item.group), description:t(item.description),
-    keywords:item.href === "/parametres/langue-region" ? "devise monnaie currency langue language pays country euro EUR franc CFA FCFA XOF français english anglais haoussa hausa dollar USD NGN naira harshe kuɗi ƙasa" : "",
+    keywords:item.href === "/parametres/langue-region" ? "ville commune région Niger city region gari yanki devise monnaie currency langue language pays country euro EUR franc CFA FCFA XOF français english anglais haoussa hausa dollar USD NGN naira harshe kuɗi ƙasa" : "",
   }));
 
   return (

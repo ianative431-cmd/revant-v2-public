@@ -1,5 +1,17 @@
 // Only translate interface labels. Listing and user content stay in their original language.
 const labels = new Map([
+  ["Région du Niger", ["Region in Niger", "Yankin Nijar"]],
+  ["Choisir une région", ["Choose a region", "Zaɓi yanki"]],
+  ["Ville ou commune", ["City or municipality", "Gari ko ƙaramar hukuma"]],
+  ["Choisir une ville", ["Choose a city", "Zaɓi gari"]],
+  ["Autre localité", ["Other locality", "Wani gari"]],
+  ["Ville de livraison", ["Delivery city", "Garin isarwa"]],
+  ["Saisir la ville manuellement", ["Enter city manually", "Rubuta sunan gari"]],
+  ["Ta ville sera proposée à la commande. Tu pourras la modifier.", ["Your city will be suggested at checkout. You can change it.", "Za a nuna garinka lokacin oda. Kana iya sauya shi."]],
+  ["Choix enregistré sur cet appareil.", ["Selection saved on this device.", "An adana zaɓin a wannan na’ura."]],
+  ["Stockage indisponible. Ce choix est temporaire.", ["Storage unavailable. This choice is temporary.", "Ba a iya adanawa. Wannan zaɓi na ɗan lokaci ne."]],
+  ["Données géographiques", ["Geographic data", "Bayanan ƙasa"]],
+
   ["Retour", ["Back", "Koma"]],
   ["Retour à la page précédente", ["Go back", "Koma shafin baya"]],
   ["REVANT · PARAMÈTRES", ["REVANT · SETTINGS", "REVANT · SAITUNA"]],

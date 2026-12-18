@@ -1,3 +1,4 @@
+import NigerLocation from "@/components/region/NigerLocation";
 import { Price } from "@/components/region/RegionalProvider";
 import { getTranslator } from "@/server/region";
 import Link from "next/link";
@@ -52,7 +53,7 @@ export default async function GuestCheckoutPage({ searchParams }: Props) {
             <input type="hidden" name="idempotencyKey" value={idempotencyKey} />
             <div><label htmlFor="guest-name" className="mb-1 block text-xs font-semibold">{t("Nom complet")}</label><input id="guest-name" name="name" required minLength={2} maxLength={100} autoComplete="name" className="w-full rounded-xl border border-brand-border bg-brand-bg px-4 py-3 text-sm text-brand-text outline-none placeholder:text-brand-muted focus:border-brand-accent" placeholder={t("Ton nom complet")} /></div>
             <div><label htmlFor="guest-phone" className="mb-1 block text-xs font-semibold">{t("Téléphone")}</label><input id="guest-phone" name="phone" required minLength={8} maxLength={24} autoComplete="tel" inputMode="tel" className="w-full rounded-xl border border-brand-border bg-brand-bg px-4 py-3 text-sm text-brand-text outline-none placeholder:text-brand-muted focus:border-brand-accent" placeholder={prefix} /></div>
-            <div><label htmlFor="guest-city" className="mb-1 block text-xs font-semibold">{t("Ville")}</label><input id="guest-city" name="city" required minLength={2} maxLength={100} autoComplete="address-level2" className="w-full rounded-xl border border-brand-border bg-brand-bg px-4 py-3 text-sm text-brand-text outline-none placeholder:text-brand-muted focus:border-brand-accent" placeholder={t("Ville")} /></div>
+            <NigerLocation checkoutId="guest-city" />
             <div><label htmlFor="guest-address" className="mb-1 block text-xs font-semibold">{t("Adresse ou point de repère")}</label><textarea id="guest-address" name="address" required minLength={5} maxLength={300} autoComplete="street-address" rows={3} className="w-full resize-y rounded-xl border border-brand-border bg-brand-bg px-4 py-3 text-sm text-brand-text outline-none placeholder:text-brand-muted focus:border-brand-accent" placeholder={t("Quartier, rue, repère proche...")} /></div>
             <div aria-hidden="true" className="absolute -left-[10000px] top-auto h-px w-px overflow-hidden"><label htmlFor="guest-website">{t("Ne pas remplir")}</label><input id="guest-website" name="website" tabIndex={-1} autoComplete="off" /></div>
             <button type="submit" disabled={stockUnavailable} className="mt-2 w-full rounded-full bg-brand-accent px-6 py-4 text-sm font-bold text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50">{t("Envoyer la demande de commande")}</button>
