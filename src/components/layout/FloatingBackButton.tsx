@@ -1,4 +1,5 @@
 "use client";
+import { useRegion } from "@/components/region/RegionalProvider";
 
 import { useEffect, useRef } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -60,6 +61,7 @@ function getFallbackPath(pathname: string): string {
 }
 
 export default function FloatingBackButton() {
+  const { t } = useRegion();
   const pathname = usePathname();
   const search = useSearchParams().toString();
   const current = pathname + (search ? "?" + search : "");
@@ -113,8 +115,8 @@ export default function FloatingBackButton() {
     <button
       type="button"
       onClick={handleBack}
-      aria-label="Retour à la page précédente"
-      title="Retour"
+      aria-label={t("Retour à la page précédente")}
+      title={t("Retour")}
       className="absolute left-3 top-[calc(env(safe-area-inset-top,0px)+76px)] z-[45] flex h-11 w-11 items-center justify-center rounded-full border border-brand-border/80 text-brand-text shadow-[0_4px_18px_rgba(0,0,0,.12)] backdrop-blur-xl transition hover:-translate-x-0.5 hover:border-brand-accent/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent"
       style={{
         ...(pathname.startsWith("/produit/") ? { top: "calc(env(safe-area-inset-top, 0px) + 18px)" } : {}),

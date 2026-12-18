@@ -1,4 +1,5 @@
 "use client";
+import { useRegion } from "@/components/region/RegionalProvider";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
@@ -14,6 +15,7 @@ function subscribe(callback: () => void) {
 }
 
 export function OfflineAccess() {
+  const { t } = useRegion();
   const pathname = usePathname();
   const offline = useSyncExternalStore(
     subscribe,
@@ -89,10 +91,10 @@ export function OfflineAccess() {
   if (!offline) return null;
   return (
     <aside role="status" className="network-note">
-      <span>{restricted ? "Cette action nécessite Internet." : "Connexion coupée"}</span>
+      <span>{restricted ? t("Cette action nécessite Internet.") : t("Connexion coupée")}</span>
       {ready && (
         <button type="button" onClick={() => location.assign(pathname === "/panier" ? "/panier" : "/")}>
-          {pathname === "/panier" ? "Panier hors ligne" : "Catalogue hors ligne"}
+          {pathname === "/panier" ? t("Panier hors ligne") : t("Catalogue hors ligne")}
         </button>
       )}
     </aside>
@@ -100,13 +102,14 @@ export function OfflineAccess() {
 }
 
 export function ClearCatalogue() {
+  const { t } = useRegion();
   const [message, setMessage] = useState("");
   async function clear() {
     try {
       await clearLibrary();
-      setMessage("Articles hors ligne effacés. Ton panier et tes favoris sont conservés.");
+      setMessage(t("Articles hors ligne effacés. Ton panier et tes favoris sont conservés."));
     } catch {
-      setMessage("Stockage indisponible sur cet appareil.");
+      setMessage(t("Stockage indisponible sur cet appareil."));
     }
   }
   return (
@@ -116,11 +119,11 @@ export function ClearCatalogue() {
         onClick={clear}
         className="min-h-11 text-sm font-semibold underline underline-offset-4"
       >
-        Effacer le catalogue hors ligne
+        {t("Effacer le catalogue hors ligne")}
       </button>
       <p className="text-xs leading-relaxed text-brand-muted" role="status">
         {message ||
-          "Jusqu’à 60 articles publics consultables pendant 7 jours sur cet appareil. Prix et stock à confirmer en ligne."}
+          t("Jusqu’à 60 articles publics consultables pendant 7 jours sur cet appareil. Prix et stock à confirmer en ligne.")}
       </p>
     </div>
   );

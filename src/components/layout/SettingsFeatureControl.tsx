@@ -1,4 +1,5 @@
 "use client";
+import { useRegion } from "@/components/region/RegionalProvider";
 
 import { useEffect, useMemo, useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
@@ -62,6 +63,7 @@ function OptionButton({ selected, title, description, onClick, preview }: {
 }
 
 export default function SettingsFeatureControl({ setting }: { setting: SettingKey }) {
+  const { t } = useRegion();
   const raw = useSyncExternalStore(subscribe, getSnapshot, () => "");
   const settings = useMemo(() => readSettings(raw), [raw]);
   useEffect(() => { applySettings(settings); }, [settings]);
@@ -77,28 +79,28 @@ export default function SettingsFeatureControl({ setting }: { setting: SettingKe
 
   if (setting === "glass") {
     const options: { value: GlassMode; title: string; description: string; blur: string }[] = [
-      { value: "subtle", title: "Discret", description: "Transparence légère, effet presque imperceptible", blur: "6 px" },
-      { value: "balanced", title: "Équilibré", description: "Flou plus visible, tout en gardant le contenu lisible", blur: "10 px" },
-      { value: "strong", title: "Prononcé", description: "Transparence et profondeur plus marquées", blur: "15 px" },
+      { value: "subtle", title: t("Discret"), description: t("Transparence légère, effet presque imperceptible"), blur: "6 px" },
+      { value: "balanced", title: t("Équilibré"), description: t("Flou plus visible, tout en gardant le contenu lisible"), blur: "10 px" },
+      { value: "strong", title: t("Prononcé"), description: t("Transparence et profondeur plus marquées"), blur: "15 px" },
     ];
     return <div className="space-y-3">
-      <p className="text-xs leading-relaxed text-brand-muted">Choisis le niveau de transparence. Les photos, les noms et les prix restent nets.</p>
+      <p className="text-xs leading-relaxed text-brand-muted">{t("Choisis le niveau de transparence. Les photos, les noms et les prix restent nets.")}</p>
       {options.map((option) => <OptionButton key={option.value} selected={settings.glass === option.value} title={option.title} description={`${option.description} · ${option.blur}`} onClick={() => update("glass", option.value)} preview={<span className="h-5 w-5 rounded-lg border border-brand-accent/40 bg-brand-accent/10 shadow-sm" />} />)}
-      <p className="pt-1 text-[11px] text-brand-muted">Enregistré sur cet appareil.</p>
+      <p className="pt-1 text-[11px] text-brand-muted">{t("Enregistré sur cet appareil.")}</p>
     </div>;
   }
 
   if (setting === "motion") return <div className="space-y-3">
-    <p className="text-xs leading-relaxed text-brand-muted">Choisis la vitesse des animations de l’interface. La préférence de réduction des animations de ton système reste prioritaire.</p>
-    <OptionButton selected={settings.motion === "ultra"} title="Fluides et rapides" description="Transitions courtes et retours visuels dynamiques" onClick={() => update("motion", "ultra")} preview={<Zap size={19} />} />
-    <OptionButton selected={settings.motion === "reduced"} title="Animations réduites" description="Limite les mouvements et les transitions" onClick={() => update("motion", "reduced")} preview={<Moon size={19} />} />
-    <p className="pt-1 text-[11px] text-brand-muted">Enregistré sur cet appareil.</p>
+    <p className="text-xs leading-relaxed text-brand-muted">{t("Choisis la vitesse des animations de l’interface. La préférence de réduction des animations de ton système reste prioritaire.")}</p>
+    <OptionButton selected={settings.motion === "ultra"} title={t("Fluides et rapides")} description={t("Transitions courtes et retours visuels dynamiques")} onClick={() => update("motion", "ultra")} preview={<Zap size={19} />} />
+    <OptionButton selected={settings.motion === "reduced"} title={t("Animations réduites")} description={t("Limite les mouvements et les transitions")} onClick={() => update("motion", "reduced")} preview={<Moon size={19} />} />
+    <p className="pt-1 text-[11px] text-brand-muted">{t("Enregistré sur cet appareil.")}</p>
   </div>;
 
   return <div className="space-y-3">
-    <p className="text-xs leading-relaxed text-brand-muted">Ajuste la taille générale du texte pour améliorer le confort de lecture. Ce réglage peut modifier légèrement la disposition de certaines pages.</p>
-    <OptionButton selected={settings.text === "normal"} title="Standard" description="Taille actuelle de Revant" onClick={() => update("text", "normal")} preview={<span className="text-sm font-bold">Aa</span>} />
-    <OptionButton selected={settings.text === "large"} title="Texte agrandi" description="Augmente légèrement la taille générale du texte" onClick={() => update("text", "large")} preview={<span className="text-lg font-bold">Aa</span>} />
-    <p className="pt-1 text-[11px] text-brand-muted">Enregistré sur cet appareil.</p>
+    <p className="text-xs leading-relaxed text-brand-muted">{t("Ajuste la taille générale du texte pour améliorer le confort de lecture. Ce réglage peut modifier légèrement la disposition de certaines pages.")}</p>
+    <OptionButton selected={settings.text === "normal"} title={t("Standard")} description={t("Taille actuelle de Revant")} onClick={() => update("text", "normal")} preview={<span className="text-sm font-bold">Aa</span>} />
+    <OptionButton selected={settings.text === "large"} title={t("Texte agrandi")} description={t("Augmente légèrement la taille générale du texte")} onClick={() => update("text", "large")} preview={<span className="text-lg font-bold">Aa</span>} />
+    <p className="pt-1 text-[11px] text-brand-muted">{t("Enregistré sur cet appareil.")}</p>
   </div>;
 }

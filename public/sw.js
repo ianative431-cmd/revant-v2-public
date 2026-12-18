@@ -1,7 +1,7 @@
 // Cache a static, account-free reader. Never persist navigation responses or Next.js data.
-const SHELL = "revant-store-v1";
+const SHELL = "revant-store-v2";
 const ENTRY = "/offline/index.html";
-const FILES = [ENTRY, "/offline/style.css", "/offline/app.js", "/offline/library.js", "/fonts/dm-sans-latin.woff2"];
+const FILES = [ENTRY, "/offline/style.css", "/offline/app.js", "/offline/library.js", "/offline/region.js", "/offline/translations.js", "/fonts/dm-sans-latin.woff2"];
 
 async function prepare() {
   const store = await caches.open(SHELL);

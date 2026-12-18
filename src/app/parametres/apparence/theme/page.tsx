@@ -1,3 +1,4 @@
+import { Translated } from "@/components/region/RegionalProvider";
 import SettingsFeaturePage from "@/components/layout/SettingsFeaturePage";
 import ThemePicker from "@/components/layout/ThemePicker";
 import PaletteSwitcher from "@/components/layout/PaletteSwitcher";
@@ -14,7 +15,7 @@ export default async function ThemeSettingsPage() {
     >
       <ThemePicker current={mode} />
       <div className="mt-6 border-t border-brand-border pt-5">
-        <h2 className="mb-3 font-bold">Couleur d’accent</h2>
+        <h2 className="mb-3 font-bold"><Translated>Couleur d’accent</Translated></h2>
         <PaletteSwitcher current={palette} />
       </div>
     </SettingsFeaturePage>

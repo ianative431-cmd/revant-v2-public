@@ -1,3 +1,6 @@
+import RegionalProvider from "@/components/region/RegionalProvider";
+import { cookies } from "next/headers";
+import { REGION_COOKIE, parseRegion } from "../../public/offline/region.js";
 import { AndroidPushBridge } from "@/components/native/AndroidNotifications";
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
@@ -50,10 +53,12 @@ export async function generateViewport(): Promise<Viewport> {
 }
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const [mode, palette] = await Promise.all([getDisplayMode(), getSitePalette()]);
+  const [mode, palette, jar] = await Promise.all([getDisplayMode(), getSitePalette(), cookies()]);
+  const region = parseRegion(jar.get(REGION_COOKIE)?.value);
   return (
-    <html lang="fr" className="h-full antialiased" data-theme-mode={mode} data-site-palette={palette}>
+    <html lang={region.language} className="h-full antialiased" data-theme-mode={mode} data-site-palette={palette}>
       <body className="min-h-full flex flex-col bg-brand-bg text-brand-text">
+        <RegionalProvider initial={region}>
         <DisplayPreferencesBootstrap />
         <TouchFeedback />
         <GlobalDismissibleDetails />
@@ -69,6 +74,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         </ReferenceThemeBoundary>
         <CookieConsentBanner />
         {process.env.REVANT_NEXUS_ANALYTICS === "enabled" && resolveDeploymentMode(process.env.REVANT_DEPLOYMENT_MODE,process.env.NODE_ENV) === "marketplace" && <NexusEvents />}
+        </RegionalProvider>
       </body>
     </html>
   );

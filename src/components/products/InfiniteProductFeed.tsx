@@ -1,4 +1,5 @@
 "use client";
+import { useRegion } from "@/components/region/RegionalProvider";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import ProductCard from "@/components/products/ProductCard";
@@ -23,6 +24,7 @@ export default function InfiniteProductFeed({
   inStockOnly?: boolean;
   hideCategory?: boolean;
 }) {
+  const { t } = useRegion();
   const [products, setProducts] = useState(initialProducts);
   const [hasMore, setHasMore] = useState(initialProducts.length === 24);
   const [loading, setLoading] = useState(false);
@@ -90,9 +92,9 @@ export default function InfiniteProductFeed({
         ))}
       </div>
       <div ref={sentinel} aria-live="polite" className="flex min-h-16 items-center justify-center py-5">
-        {loading && <p className="text-xs text-brand-muted">Chargement des produits suivants…</p>}
+        {loading && <p className="text-xs text-brand-muted">{t("Chargement des produits suivants…")}</p>}
         {!hasMore && products.length > 0 && (
-          <p className="text-xs text-brand-muted">Tu as vu tous les produits disponibles pour le moment.</p>
+          <p className="text-xs text-brand-muted">{t("Tu as vu tous les produits disponibles pour le moment.")}</p>
         )}
         {error && (
           <button
@@ -100,7 +102,7 @@ export default function InfiniteProductFeed({
             onClick={() => void loadMore()}
             className="rounded-full border border-brand-border bg-brand-surface px-4 py-2 text-xs font-semibold"
           >
-            Réessayer le chargement
+            {t("Réessayer le chargement")}
           </button>
         )}
       </div>

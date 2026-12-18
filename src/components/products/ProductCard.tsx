@@ -1,4 +1,5 @@
 "use client";
+import { useRegion } from "@/components/region/RegionalProvider";
 
 import { useOpenProduct } from "./ProductTransition";
 import { useEffect, useRef } from "react";
@@ -11,10 +12,6 @@ import FavoriteButton from "@/components/products/FavoriteButton";
 import ProductImageFallback from "@/components/products/ProductImageFallback";
 import { safeProductImageUrl } from "@/lib/product-image";
 
-function formatPrice(amount: number, currency: string): string {
-  return `${amount.toLocaleString("fr-FR")} ${currency}`;
-}
-
 export default function ProductCard({
   product,
   hideCategory = false,
@@ -24,6 +21,7 @@ export default function ProductCard({
   hideCategory?: boolean;
   eager?: boolean;
 }) {
+  const { t, money, locale } = useRegion();
   const open = useOpenProduct();
   const photo = useRef<HTMLImageElement>(null);
   const imageUrl = safeProductImageUrl(product.images[0]);
@@ -45,11 +43,11 @@ export default function ProductCard({
     );
   }, [product, imageUrl, ratingAverage, reviewCount]);
   const roundedRating = ratingAverage === null ? 0 : Math.round(ratingAverage);
-  const rating = ratingAverage?.toLocaleString("fr-FR", {
+  const rating = ratingAverage?.toLocaleString(locale, {
     minimumFractionDigits: 1,
     maximumFractionDigits: 1,
   });
-  const reviews = rating === undefined ? "Aucun avis" : `${rating} sur 5, ${reviewCount} avis`;
+  const reviews = rating === undefined ? t("Aucun avis") : `${rating} ${t("sur 5")}, ${reviewCount} ${t("avis")}`;
 
   return (
     <article className="market-product group flex min-w-0 flex-col text-[var(--brand-text)]">
@@ -62,7 +60,7 @@ export default function ProductCard({
             open({ product, thumbnail: photo.current?.currentSrc ?? "" });
           }}
           href={`/produit/${product.id}`}
-          aria-label={`Voir ${product.name}, ${formatPrice(product.base_price, product.currency)}${product.stock_quantity <= 0 ? ", épuisé" : ""}, ${reviews}`}
+          aria-label={`${t("Voir")} ${product.name}, ${money(product.base_price, product.currency)}${product.stock_quantity <= 0 ? ", " + t("Épuisé") : ""}, ${reviews}`}
           className="block rounded-[26px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-text)]"
         >
           <div className="relative aspect-square overflow-hidden rounded-[26px] bg-[var(--brand-surface)] ring-1 ring-black/5">
@@ -82,12 +80,12 @@ export default function ProductCard({
             )}
             {!hideCategory && product.categoryName && (
               <span className="product-category absolute left-2 top-2 z-10 max-w-[calc(100%-3.5rem)] truncate rounded-full px-2 py-1 text-[10px] font-semibold">
-                {product.categoryName}
+                {t(product.categoryName)}
               </span>
             )}
             {product.stock_quantity <= 0 && (
               <span className="absolute left-2 top-10 z-10 rounded-full bg-black/85 px-2 py-1 text-[10px] font-semibold text-white">
-                Épuisé
+                {t("Épuisé")}
               </span>
             )}
             <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/95 via-black/60 to-transparent px-2.5 pb-2.5 pt-12 text-white">
@@ -96,14 +94,14 @@ export default function ProductCard({
                   {Array.from({ length: 5 }, (_, index) => (index < roundedRating ? "★" : "☆")).join("")}
                 </span>
                 <span className="text-[10px] font-medium leading-none text-white/90">
-                  {rating === undefined ? "0 avis" : `${rating} · ${reviewCount} avis`}
+                  {rating === undefined ? "0 " + t("avis") : `${rating} · ${reviewCount} ${t("avis")}`}
                 </span>
               </div>
               <p className="truncate text-[11px] font-semibold leading-4 text-white drop-shadow-sm">
                 {product.name}
               </p>
               <p className="mt-0.5 text-[12px] font-extrabold leading-tight text-white drop-shadow-sm">
-                {formatPrice(product.base_price, product.currency)}
+                {money(product.base_price, product.currency)}
               </p>
             </div>
           </div>

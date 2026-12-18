@@ -1,4 +1,5 @@
 "use client";
+import { useRegion, Price } from "@/components/region/RegionalProvider";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -44,6 +45,7 @@ export default function ProductDetailReference({
   isOwner: boolean;
   preview?: boolean;
 }) {
+  const { t } = useRegion();
   const safeImages = images
     .map((image) => safeProductImageUrl(image))
     .filter((image): image is string => image !== null);
@@ -87,14 +89,14 @@ export default function ProductDetailReference({
     requiresSize && selectedSize ? `&variantLabel=${encodeURIComponent(selectedSize)}` : "";
   const checkoutHref = `/commande/visiteur?productId=${encodeURIComponent(product.id)}&quantity=${safeQuantity}${variantQuery}`;
   const showPurchase = !isOwner && !outOfStock;
-  const subtitle = [product.categoryName, product.perfumeVolumeMl ? `${product.perfumeVolumeMl} ml` : null]
+  const subtitle = [product.categoryName ? t(product.categoryName) : null, product.perfumeVolumeMl ? `${product.perfumeVolumeMl} ml` : null]
     .filter(Boolean)
     .join(" · ");
 
   return (
     <div>
       {/* Photo + miniatures */}
-      <section aria-label="Photos du produit" className="relative">
+      <section aria-label={t("Photos du produit")} className="relative">
         <div className="relative aspect-square w-full overflow-hidden bg-[var(--brand-surface-soft)]">
           {selectedIndex === 0 && choice.thumbnail && activeImage && (
             <Image unoptimized alt="" aria-hidden src={choice.thumbnail} fill className="object-cover" />
@@ -121,7 +123,7 @@ export default function ProductDetailReference({
 
         {safeImages.length > 1 && (
           <div
-            aria-label="Autres photos du produit"
+            aria-label={t("Autres photos du produit")}
             className="product-thumbnails absolute inset-x-4 bottom-10 z-10 flex gap-2 overflow-x-auto rounded-2xl bg-white/30 p-1.5 [scrollbar-width:none]"
           >
             {safeImages.map((image, index) => (
@@ -129,7 +131,7 @@ export default function ProductDetailReference({
                 key={`${image}-${index}`}
                 type="button"
                 onClick={() => select({ index })}
-                aria-label={`Afficher la photo ${index + 1}`}
+                aria-label={`${t("Afficher la photo")} ${index + 1}`}
                 aria-pressed={selectedIndex === index}
                 className={`relative h-14 w-16 shrink-0 overflow-hidden rounded-xl border-2 transition ${selectedIndex === index ? "border-white" : "border-transparent opacity-80 hover:opacity-100"}`}
               >
@@ -149,13 +151,13 @@ export default function ProductDetailReference({
           </div>
           <div className="shrink-0 text-right">
             <p className="text-[17px] font-extrabold leading-snug">
-              {product.price.toLocaleString("fr-FR")} {product.currency}
+              <Price amount={product.price} currency={product.currency} />
             </p>
             {showPurchase && (
               <div className="mt-1.5 flex items-center justify-end gap-2 text-[var(--brand-muted)]">
                 <button
                   type="button"
-                  aria-label="Diminuer la quantité"
+                  aria-label={t("Diminuer la quantité")}
                   disabled={safeQuantity <= 1}
                   onClick={() => select({ quantity: Math.max(1, safeQuantity - 1) })}
                   className="relative grid h-7 w-7 place-items-center rounded-full border border-[var(--brand-border)] text-sm after:absolute after:-inset-2 disabled:opacity-40"
@@ -170,7 +172,7 @@ export default function ProductDetailReference({
                 </span>
                 <button
                   type="button"
-                  aria-label="Augmenter la quantité"
+                  aria-label={t("Augmenter la quantité")}
                   disabled={!canOrder || safeQuantity >= maxQuantity}
                   onClick={() => select({ quantity: Math.min(maxQuantity, safeQuantity + 1) })}
                   className="relative grid h-7 w-7 place-items-center rounded-full border border-[var(--brand-border)] text-sm after:absolute after:-inset-2 disabled:opacity-40"
@@ -184,7 +186,7 @@ export default function ProductDetailReference({
 
         {requiresSize && (
           <fieldset className="mt-4">
-            <legend className="text-sm font-semibold">Choisir une taille</legend>
+            <legend className="text-sm font-semibold">{t("Choisir une taille")}</legend>
             <div className="mt-3 flex flex-wrap gap-2">
               {sizes.map(([size, available]) => {
                 const inStock = Number.isSafeInteger(available) && available > 0;
@@ -207,15 +209,15 @@ export default function ProductDetailReference({
             </div>
             <p className="mt-2 text-xs text-[var(--brand-muted)]">
               {selectedSize
-                ? `${availableStock} ${availableStock === 1 ? "exemplaire disponible" : "exemplaires disponibles"} en taille ${selectedSize}`
-                : "Sélectionne une taille disponible avant de commander."}
+                ? `${availableStock} ${availableStock === 1 ? t("exemplaire disponible") : t("exemplaires disponibles")} ${t("en taille")} ${selectedSize}`
+                : t("Sélectionne une taille disponible avant de commander.")}
             </p>
           </fieldset>
         )}
 
         {product.description && (
           <div className="mt-4">
-            <h2 className="text-sm font-semibold">Description</h2>
+            <h2 className="text-sm font-semibold">{t("Description")}</h2>
             <p className="mt-2 whitespace-pre-line text-[13px] leading-6 text-[var(--brand-muted)]">
               {product.description}
             </p>
@@ -224,7 +226,7 @@ export default function ProductDetailReference({
 
         {showPurchase && (
           <p className="mt-4 text-sm text-brand-muted">
-            Livraison en supplément éventuel. La boutique confirme les frais avant règlement.
+            {t("Livraison en supplément éventuel. La boutique confirme les frais avant règlement.")}
           </p>
         )}
         <div className="mt-4">
@@ -234,17 +236,17 @@ export default function ProductDetailReference({
                 className="flex h-14 flex-1 items-center justify-center rounded-2xl bg-[var(--brand-surface-soft)] text-sm font-semibold"
                 role="status"
               >
-                Vérification du stock…
+                {t("Vérification du stock…")}
               </p>
               <FavoriteButton productId={product.id} variant="square" />
             </div>
           ) : isOwner ? (
             <p className="rounded-2xl bg-[var(--brand-surface-soft)] p-4 text-sm leading-relaxed">
-              C’est ton annonce. Tu ne peux pas acheter ton propre produit.
+              {t("C’est ton annonce. Tu ne peux pas acheter ton propre produit.")}
             </p>
           ) : outOfStock ? (
             <p className="rounded-2xl bg-[var(--brand-surface-soft)] p-4 text-sm leading-relaxed">
-              Ce produit est actuellement épuisé. Consulte la boutique pour découvrir les autres articles.
+              {t("Ce produit est actuellement épuisé. Consulte la boutique pour découvrir les autres articles.")}
             </p>
           ) : (
             <>
@@ -253,8 +255,8 @@ export default function ProductDetailReference({
                   <AddToCartButton
                     tone="solid"
                     size="block"
-                    label="Ajouter au panier"
-                    addedLabel="Ajouté au panier ✓"
+                    label={t("Ajouter au panier")}
+                    addedLabel={t("Ajouté au panier ✓")}
                     disabled={!canOrder}
                     item={{
                       id: product.id,
@@ -278,11 +280,11 @@ export default function ProductDetailReference({
                   href={checkoutHref}
                   className="mt-4 block text-center text-sm font-semibold underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-text)]"
                 >
-                  Commander sans créer de compte
+                  {t("Commander sans créer de compte")}
                 </Link>
               ) : (
                 <p role="status" className="mt-4 text-center text-xs font-semibold text-[var(--brand-muted)]">
-                  Choisis une taille disponible pour continuer.
+                  {t("Choisis une taille disponible pour continuer.")}
                 </p>
               )}
             </>

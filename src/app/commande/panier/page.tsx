@@ -1,3 +1,5 @@
+import { Price } from "@/components/region/RegionalProvider";
+import { getTranslator } from "@/server/region";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { randomUUID } from "node:crypto";
@@ -50,6 +52,7 @@ function parseItems(raw: string | undefined): CheckoutLine[] {
 }
 
 export default async function GuestCartCheckoutPage({ searchParams }: Props) {
+  const { t, prefix } = await getTranslator();
   const { items: rawItems, erreur } = await searchParams;
   const items = parseItems(rawItems);
   if (items.length === 0) notFound();
@@ -95,14 +98,14 @@ export default async function GuestCartCheckoutPage({ searchParams }: Props) {
     <main className="market-checkout">
       <div>
         <header>
-          <Link href="/panier" aria-label="Retour au panier">
+          <Link href="/panier" aria-label={t("Retour au panier")}>
             <ArrowLeft size={22} />
           </Link>
-          <h1>Ma commande</h1>
+          <h1>{t("Ma commande")}</h1>
         </header>
         <div className="market-checkout-panel">
           <h2>
-            Récapitulatif · {units} article{units > 1 ? "s" : ""}
+            {t("Récapitulatif")} · {units} {t(units > 1 ? "articles" : "article")}
           </h2>
           <div className="mt-2">
             {resolved.map(({ product, quantity, variantLabel }) => (
@@ -112,69 +115,68 @@ export default async function GuestCartCheckoutPage({ searchParams }: Props) {
               >
                 <div className="min-w-0">
                   <p className="text-sm font-bold">{product!.name}</p>
-                  {variantLabel && <p className="mt-1 text-xs text-brand-muted">Taille · {variantLabel}</p>}
-                  <p className="mt-1 text-xs text-brand-muted">Quantité · {quantity}</p>
+                  {variantLabel && <p className="mt-1 text-xs text-brand-muted">{t("Taille")} · {variantLabel}</p>}
+                  <p className="mt-1 text-xs text-brand-muted">{t("Quantité")} · {quantity}</p>
                 </div>
                 <p className="shrink-0 text-sm font-black">
-                  {(product!.base_price * quantity).toLocaleString("fr-FR")} {product!.currency}
+                  <Price checkout amount={product!.base_price * quantity} currency={product!.currency} />
                 </p>
               </div>
             ))}
             <div className="flex items-center justify-between gap-3 pt-2">
-              <span className="text-sm font-bold">Sous-total</span>
+              <span className="text-sm font-bold">{t("Sous-total")}</span>
               <span className="text-lg font-black">
-                {subtotal.toLocaleString("fr-FR")} {currency}
+                <Price checkout amount={subtotal} currency={currency} />
               </span>
             </div>
             <div className="mt-2 flex justify-between gap-3 text-sm text-brand-muted">
-              <span>Livraison</span>
-              <span>À confirmer</span>
+              <span>{t("Livraison")}</span>
+              <span>{t("À confirmer")}</span>
             </div>
           </div>
           {unavailable && (
             <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">
               {!validScope
-                ? "Choisis une seule boutique et une seule devise."
+                ? t("Choisis une seule boutique et une seule devise.")
                 : invalidProducts.length
                   ? invalidProducts
                       .map(
                         ({ product, variantLabel }) =>
                           product!.name +
                           (variantLabel ? " (" + variantLabel + ")" : "") +
-                          " : quantité ou taille indisponible.",
+                          t(" : quantité ou taille indisponible."),
                       )
                       .join(" ")
-                  : "La quantité cumulée dépasse le stock."}{" "}
+                  : t("La quantité cumulée dépasse le stock.")}{" "}
               <Link href="/panier" className="underline">
-                Corriger le panier
+                {t("Corriger le panier")}
               </Link>
             </p>
           )}
           {erreur && (
             <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">
               {erreur === "stock"
-                ? "Le stock vient de changer. Vérifie les quantités dans ton panier."
+                ? t("Le stock vient de changer. Vérifie les quantités dans ton panier.")
                 : erreur === "variant"
-                  ? "Une taille n’est plus disponible. Modifie ta sélection."
+                  ? t("Une taille n’est plus disponible. Modifie ta sélection.")
                   : erreur === "validation"
-                    ? "La sélection ne peut pas être commandée en une seule demande."
-                    : "La commande n’a pas pu être créée. Vérifie les informations et réessaie."}
+                    ? t("La sélection ne peut pas être commandée en une seule demande.")
+                    : t("La commande n’a pas pu être créée. Vérifie les informations et réessaie.")}
             </p>
           )}
           <p role="note" className="mt-4 rounded-xl bg-brand-bg p-3 text-sm text-brand-muted">
-            La boutique doit confirmer les frais de livraison et le total avant tout paiement. Aucune somme ne
-            sera prélevée ici.
+            {t("La boutique doit confirmer les frais de livraison et le total avant tout paiement. Aucune somme ne sera prélevée ici.")}
           </p>
         </div>
         <div className="market-checkout-panel">
-          <h2>Coordonnées de livraison</h2>
-          <p className="mt-1 text-sm text-brand-muted">Tu peux commander sans créer de compte.</p>
+          <h2>{t("Coordonnées de livraison")}</h2>
+          <p className="mt-1 text-sm text-brand-muted">{t("Tu peux commander sans créer de compte.")}</p>
           <form action={createGuestOrderBatch} className="mt-5 grid gap-4">
             <input type="hidden" name="items" value={JSON.stringify(items)} />
             <input type="hidden" name="idempotencyKey" value={idempotencyKey} />
             <div>
               <label htmlFor="guest-cart-name" className="mb-1 block text-xs font-semibold">
-                Nom complet
+                {t("Nom complet")}
               </label>
               <input
                 id="guest-cart-name"
@@ -184,12 +186,12 @@ export default async function GuestCartCheckoutPage({ searchParams }: Props) {
                 maxLength={100}
                 autoComplete="name"
                 className="w-full rounded-xl border border-brand-border bg-brand-bg px-4 py-3 text-base text-brand-text outline-none placeholder:text-brand-muted focus:border-brand-accent"
-                placeholder="Ton nom complet"
+                placeholder={t("Ton nom complet")}
               />
             </div>
             <div>
               <label htmlFor="guest-cart-phone" className="mb-1 block text-xs font-semibold">
-                Téléphone
+                {t("Téléphone")}
               </label>
               <input
                 id="guest-cart-phone"
@@ -200,12 +202,12 @@ export default async function GuestCartCheckoutPage({ searchParams }: Props) {
                 autoComplete="tel"
                 inputMode="tel"
                 className="w-full rounded-xl border border-brand-border bg-brand-bg px-4 py-3 text-base text-brand-text outline-none placeholder:text-brand-muted focus:border-brand-accent"
-                placeholder="+227 ..."
+                placeholder={prefix}
               />
             </div>
             <div>
               <label htmlFor="guest-cart-city" className="mb-1 block text-xs font-semibold">
-                Ville
+                {t("Ville")}
               </label>
               <input
                 id="guest-cart-city"
@@ -215,12 +217,12 @@ export default async function GuestCartCheckoutPage({ searchParams }: Props) {
                 maxLength={100}
                 autoComplete="address-level2"
                 className="w-full rounded-xl border border-brand-border bg-brand-bg px-4 py-3 text-base text-brand-text outline-none placeholder:text-brand-muted focus:border-brand-accent"
-                placeholder="Niamey, Maradi..."
+                placeholder={t("Ville")}
               />
             </div>
             <div>
               <label htmlFor="guest-cart-address" className="mb-1 block text-xs font-semibold">
-                Adresse ou point de repère
+                {t("Adresse ou point de repère")}
               </label>
               <textarea
                 id="guest-cart-address"
@@ -231,11 +233,11 @@ export default async function GuestCartCheckoutPage({ searchParams }: Props) {
                 autoComplete="street-address"
                 rows={3}
                 className="w-full resize-y rounded-xl border border-brand-border bg-brand-bg px-4 py-3 text-base text-brand-text outline-none placeholder:text-brand-muted focus:border-brand-accent"
-                placeholder="Quartier, rue, repère proche..."
+                placeholder={t("Quartier, rue, repère proche...")}
               />
             </div>
             <div aria-hidden="true" className="absolute -left-[10000px] top-auto h-px w-px overflow-hidden">
-              <label htmlFor="guest-cart-website">Ne pas remplir</label>
+              <label htmlFor="guest-cart-website">{t("Ne pas remplir")}</label>
               <input id="guest-cart-website" name="website" tabIndex={-1} autoComplete="off" />
             </div>
             <button
@@ -243,10 +245,10 @@ export default async function GuestCartCheckoutPage({ searchParams }: Props) {
               disabled={unavailable}
               className="market-cta mt-2 w-full py-3 text-sm hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              Envoyer ma demande
+              {t("Envoyer ma demande")}
             </button>
             <p className="text-center text-xs text-brand-muted">
-              Les prix et les stocks sont vérifiés avant l’envoi de ta demande.
+              {t("Les prix et les stocks sont vérifiés avant l’envoi de ta demande.")}
             </p>
           </form>
         </div>

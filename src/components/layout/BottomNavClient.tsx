@@ -1,4 +1,5 @@
 "use client";
+import { useRegion } from "@/components/region/RegionalProvider";
 
 import Link from "next/link";
 import { useTabs } from "./LocalTabs";
@@ -46,28 +47,29 @@ function Item({
 }
 
 export default function BottomNavClient({ showWallet }: { showWallet: boolean }) {
+  const { t } = useRegion();
   const pathname = usePathname();
   const tabs = useTabs();
   const selected = tabs?.selected ?? pathname;
   const navigate = tabs?.navigate;
   return (
     <nav
-      aria-label="Navigation principale"
+      aria-label={t("Navigation principale")}
       aria-busy={selected !== pathname || undefined}
       className="revant-bottom-nav fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom,0px)+10px)] z-50 mx-auto flex min-h-[64px] w-[calc(100%-32px)] max-w-[560px] items-center justify-between gap-0.5 rounded-full border border-brand-border bg-brand-surface px-2 py-2 shadow-[0_12px_32px_rgba(0,0,0,0.28)]"
     >
-      <Item onSelect={navigate} href="/" label="Accueil" active={selected === "/"} icon={Home} />
+      <Item onSelect={navigate} href="/" label={t("Accueil")} active={selected === "/"} icon={Home} />
       <Item
         onSelect={navigate}
         href="/messages"
-        label="Message"
+        label={t("Message")}
         active={selected === "/messages" || selected.startsWith("/messages/")}
         icon={MessageCircle}
       />
       <Item
         onSelect={navigate}
         href="/panier"
-        label="Panier"
+        label={t("Panier")}
         active={selected === "/panier"}
         icon={ShoppingCart}
       />
@@ -75,7 +77,7 @@ export default function BottomNavClient({ showWallet }: { showWallet: boolean })
         <Item
           onSelect={navigate}
           href="/wallet"
-          label="Wallet"
+          label={t("Wallet")}
           active={selected === "/wallet" || selected.startsWith("/wallet/")}
           icon={Wallet}
         />
@@ -83,7 +85,7 @@ export default function BottomNavClient({ showWallet }: { showWallet: boolean })
       <Item
         onSelect={navigate}
         href="/parametres"
-        label="Paramètres"
+        label={t("Paramètres")}
         active={selected === "/parametres" || selected.startsWith("/parametres/")}
         icon={Settings}
       />

@@ -1,4 +1,5 @@
 "use client";
+import { useRegion } from "@/components/region/RegionalProvider";
 
 import { useEffect, useRef, useState } from "react";
 
@@ -36,6 +37,7 @@ export default function AddToCartButton({
   label?: string;
   addedLabel?: string;
 }) {
+  const { t } = useRegion();
   const [added, setAdded] = useState(false);
 
   const resetTimer = useRef<number | undefined>(undefined);
@@ -67,7 +69,7 @@ export default function AddToCartButton({
       const previous = index >= 0 ? Math.max(1, Number(existing[index].quantity) || 1) : 0;
       if (previous + (item.quantity ?? 1) > limit) {
         setAdded(false);
-        setNotice("Stock limité à " + limit + ". Déjà dans ton panier : " + previous + ".");
+        setNotice(t("Stock limité à ") + limit + t(". Déjà dans ton panier : ") + previous + ".");
         return;
       }
       if (index >= 0) {
@@ -93,7 +95,7 @@ export default function AddToCartButton({
       window.clearTimeout(resetTimer.current);
       resetTimer.current = window.setTimeout(() => setAdded(false), 1800);
     } catch {
-      setNotice("Impossible de mettre à jour le panier.");
+      setNotice(t("Impossible de mettre à jour le panier."));
       setAdded(false);
     }
   }
@@ -124,8 +126,8 @@ export default function AddToCartButton({
         type="button"
         disabled={disabled}
         onClick={add}
-        aria-label={added ? "Produit ajouté au panier" : "Ajouter au panier"}
-        title={added ? "Ajouté au panier" : "Ajouter au panier"}
+        aria-label={added ? t("Produit ajouté au panier") : t("Ajouter au panier")}
+        title={added ? t("Ajouté au panier") : t("Ajouter au panier")}
         aria-live="polite"
         className={`${baseClass} ${sizeClass} ${addedClass}`}
       >
@@ -151,9 +153,9 @@ export default function AddToCartButton({
             </svg>
           )
         ) : added ? (
-          (addedLabel ?? "AJOUTÉ AU PANIER ✓")
+          (addedLabel ?? t("AJOUTÉ AU PANIER ✓"))
         ) : (
-          (label ?? "AJOUTER AU PANIER")
+          (label ?? t("AJOUTER AU PANIER"))
         )}
       </button>
       {notice && (

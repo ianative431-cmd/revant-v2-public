@@ -1,3 +1,6 @@
+"use client";
+import { useRegion } from "@/components/region/RegionalProvider";
+
 import { LocalTabLink } from "@/components/layout/LocalTabs";
 import Image from "next/image";
 import Link from "next/link";
@@ -25,10 +28,11 @@ export default function HomeHeader({
   signedIn: boolean;
   avatar?: string;
 }) {
+  const { t } = useRegion();
   return (
-    <header className="market-header" aria-label="En-tête de l’accueil">
+    <header className="market-header" aria-label={t("En-tête de l’accueil")}>
       <details className="relative min-w-0">
-        <summary aria-label="Ouvrir le menu principal">
+        <summary aria-label={t("Ouvrir le menu principal")}>
           <span className="market-avatar">
             {avatar ? (
               <Image src={avatar} width={34} height={34} alt="" unoptimized />
@@ -36,11 +40,11 @@ export default function HomeHeader({
               displayName?.charAt(0).toUpperCase() || <UserRound size={19} aria-hidden />
             )}
           </span>
-          <span className="truncate">{signedIn ? displayName || "Mon profil" : "Revant"}</span>
+          <span className="truncate">{signedIn ? displayName || t("Mon profil") : "Revant"}</span>
           <ChevronDown aria-hidden size={18} />
         </summary>
-        <nav aria-label="Menu principal">
-          <Link href={signedIn ? "/compte" : "/connexion"}>{signedIn ? "Mon profil" : "Se connecter"}</Link>
+        <nav aria-label={t("Menu principal")}>
+          <Link href={signedIn ? "/compte" : "/connexion"}>{signedIn ? t("Mon profil") : t("Se connecter")}</Link>
           {menuLinks
             .filter((item) => signedIn || item.href !== "/wallet")
             .map((item) => (
@@ -49,12 +53,12 @@ export default function HomeHeader({
                 href={item.href}
                 prefetch={item.href === "/favoris" || item.href === "/parametres"}
               >
-                {item.label}
+                {t(item.label)}
               </LocalTabLink>
             ))}
         </nav>
       </details>
-      <LocalTabLink href="/panier" prefetch aria-label="Ouvrir le panier">
+      <LocalTabLink href="/panier" prefetch aria-label={t("Ouvrir le panier")}>
         <ShoppingBag size={23} aria-hidden />
       </LocalTabLink>
     </header>

@@ -127,6 +127,8 @@ test("installation saves only static files without credentials, keeps admin cach
       "/offline/style.css",
       "/offline/app.js",
       "/offline/library.js",
+      "/offline/region.js",
+      "/offline/translations.js",
       "/fonts/dm-sans-latin.woff2",
     ],
   );

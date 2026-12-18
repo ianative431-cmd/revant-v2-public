@@ -1,4 +1,5 @@
 "use client";
+import { useRegion } from "@/components/region/RegionalProvider";
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -8,6 +9,7 @@ import ProductCard from "@/components/products/ProductCard";
 import type { Product } from "@/types/product";
 
 export default function FavoriteProducts() {
+  const { t } = useRegion();
   const ids = useFavoriteIds();
   const [lookup, setLookup] = useState<Record<string, Product | null>>({});
   const [error, setError] = useState(false);
@@ -38,15 +40,15 @@ export default function FavoriteProducts() {
     return () => controller.abort();
   }, [pending, error]);
 
-  if (!ids) return <p role="status">Chargement des favoris…</p>;
+  if (!ids) return <p role="status">{t("Chargement des favoris…")}</p>;
   if (!ids.length)
     return (
       <section className="market-empty">
         <Bookmark aria-hidden size={32} />
-        <h2>Aucun favori pour le moment</h2>
-        <p>Touche le cœur d’un article pour le retrouver ici.</p>
+        <h2>{t("Aucun favori pour le moment")}</h2>
+        <p>{t("Touche le cœur d’un article pour le retrouver ici.")}</p>
         <Link className="market-cta" href="/">
-          Découvrir les articles
+          {t("Découvrir les articles")}
         </Link>
       </section>
     );
@@ -63,7 +65,7 @@ export default function FavoriteProducts() {
               <ProductCard key={id} product={product} />
             ) : (
               <article className="flex items-center justify-between gap-2 text-sm" key={id}>
-                Article indisponible
+                {t("Article indisponible")}
                 <FavoriteButton productId={id} variant="square" />
               </article>
             );
@@ -72,10 +74,10 @@ export default function FavoriteProducts() {
       {pending &&
         (error ? (
           <button className="market-cta" onClick={() => setError(false)}>
-            Réessayer
+            {t("Réessayer")}
           </button>
         ) : (
-          <p role="status">Chargement des articles…</p>
+          <p role="status">{t("Chargement des articles…")}</p>
         ))}
     </>
   );

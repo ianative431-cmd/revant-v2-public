@@ -1,5 +1,7 @@
 "use client";
+import { useRegion } from "@/components/region/RegionalProvider";
 
+import { REGIONS } from "../../../public/offline/region.js";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
@@ -108,7 +110,7 @@ const GROUPS: { title: string; id: string; items: SettingsItem[] }[] = [
     items: [
       {
         href: "/parametres/langue-region",
-        label: "Préférences régionales",
+        label: "Langue et devise",
         description: "Langue, pays et devise actuellement utilisés",
         Icon: Globe2,
       },
@@ -186,7 +188,7 @@ const FEATURE_SEARCH_ENTRIES = [
   {
     href: "/parametres/apparence/identite-visuelle",
     label: "Identité visuelle",
-    description: "Violet ou orange",
+    description: "Vert, violet ou orange",
     group: "Apparence",
   },
   {
@@ -239,21 +241,26 @@ function SettingsLink({ href, label, description, Icon }: SettingsItem) {
 }
 
 export default function SettingsPanel() {
+  const { t, country, language, currency } = useRegion();
+  const region = [language === "fr" ? "Français" : language === "ha" ? "Hausa" : "English", t(REGIONS.get(country)![0]), currency].join(" · ");
   const searchEntries = [
     ...GROUPS.flatMap((group) =>
       group.items.map(({ href, label, description }) => ({ href, label, description, group: group.title })),
     ),
     ...FEATURE_SEARCH_ENTRIES,
-  ];
+  ].map(item => ({
+    ...item, label:t(item.label), group:t(item.group), description:t(item.description),
+    keywords:item.href === "/parametres/langue-region" ? "devise monnaie currency langue language pays country euro EUR franc CFA FCFA XOF français english anglais haoussa hausa dollar USD NGN naira harshe kuɗi ƙasa" : "",
+  }));
 
   return (
     <div className="revant-settings-page min-h-screen bg-brand-bg pb-32 text-brand-text">
       <main className="mx-auto w-full max-w-3xl px-4 pb-8 pt-20 sm:px-6">
         <header className="mb-6">
           <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-brand-accent">REVANT</p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight">Paramètres</h1>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight">{t("Paramètres")}</h1>
           <p className="mt-2 max-w-xl text-sm leading-relaxed text-brand-muted">
-            Ton compte, tes alertes et ton affichage.
+            {t("Ton compte, tes alertes et ton affichage.")}
           </p>
         </header>
         <div className="mb-5 grid grid-cols-2 gap-3">
@@ -270,23 +277,23 @@ export default function SettingsPanel() {
               className="flex flex-col gap-3 rounded-2xl border border-brand-border bg-brand-surface p-4 text-sm font-bold"
             >
               <Icon size={23} className="text-brand-accent" />
-              {label}
+              {t(label)}
             </Link>
           ))}
         </div>
         <SettingsSearch entries={searchEntries} />
         <div className="grid items-start gap-5 md:grid-cols-2">
           {GROUPS.map((group) => (
-            <SettingsGroup key={group.id} title={group.title} id={group.id}>
+            <SettingsGroup key={group.id} title={t(group.title)} id={group.id}>
               {group.items.map((item) => (
-                <SettingsLink key={item.label} {...item} />
+                <SettingsLink key={item.label} {...item} label={t(item.label)} description={group.id === "langue-region" ? region : t(item.description)} />
               ))}
               {group.id === "confidentialite" && (
                 <div className="px-4 py-3 text-sm text-brand-text">
                   <ClearCatalogue />
                   <ManageCookiesButton />
                   <p className="mt-1 text-xs text-brand-muted">
-                    Modifier ou retirer tes choix de mesure d’audience, de personnalisation et de publicité.
+                    {t("Modifier ou retirer tes choix de mesure d’audience, de personnalisation et de publicité.")}
                   </p>
                 </div>
               )}

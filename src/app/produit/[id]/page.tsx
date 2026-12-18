@@ -1,3 +1,4 @@
+import { Translated } from "@/components/region/RegionalProvider";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { rankContextualProducts } from "@/lib/nexus-commerce.mjs";
@@ -79,7 +80,7 @@ export default async function ProductPage({ params }: Props) {
             <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl bg-[var(--brand-surface)] px-4 py-3 shadow-sm">
               <div className="min-w-0">
                 <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--brand-muted)]">
-                  Vendu par
+                  <Translated>Vendu par</Translated>
                 </p>
                 <p className="mt-0.5 truncate text-sm font-extrabold">{shop.name}</p>
               </div>
@@ -88,7 +89,7 @@ export default async function ProductPage({ params }: Props) {
                 href={`/shop/${shop.slug}`}
                 className="shrink-0 rounded-full border border-[var(--brand-border)] px-4 py-2 text-xs font-bold transition hover:border-[var(--brand-text)]"
               >
-                Voir la boutique
+                <Translated>Voir la boutique</Translated>
               </Link>
             </div>
           )}
@@ -100,7 +101,7 @@ export default async function ProductPage({ params }: Props) {
                 type="submit"
                 className="w-full rounded-full border border-[var(--brand-text)] px-5 py-3.5 text-sm font-bold transition hover:bg-black/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-text)]"
               >
-                Poser une question au vendeur
+                <Translated>Poser une question au vendeur</Translated>
               </button>
             </form>
           )}
@@ -108,7 +109,7 @@ export default async function ProductPage({ params }: Props) {
           {reportTargets.length > 0 && <ReportContentButton targets={reportTargets} />}
 
           <p className="mt-4 text-center text-[11px] leading-relaxed text-[var(--brand-muted)]">
-            Aucun compte n’est nécessaire pour passer commande.
+            <Translated>Aucun compte n’est nécessaire pour passer commande.</Translated>
           </p>
 
           <Suspense fallback={null}>
@@ -153,7 +154,7 @@ async function Recommendations({
       {relatedProducts.length > 0 && (
         <section aria-labelledby="related-products-title" className="mt-9">
           <h2 id="related-products-title" className="mb-3 text-lg font-bold tracking-tight">
-            Vous aimerez aussi
+            <Translated>Vous aimerez aussi</Translated>
           </h2>
           <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 lg:grid-cols-4">
             {rankContextualProducts(relatedProducts).map((item) => (
@@ -166,7 +167,7 @@ async function Recommendations({
       {discoveryProducts.length > 0 && (
         <section aria-labelledby="discover-products-title" className="mt-9">
           <h2 id="discover-products-title" className="mb-3 text-lg font-bold tracking-tight">
-            À découvrir sur Revant
+            <Translated>À découvrir sur Revant</Translated>
           </h2>
           <InfiniteProductFeed
             initialProducts={rankContextualProducts(discoveryProducts)}
