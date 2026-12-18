@@ -3,15 +3,20 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 
-test("Admin and Super Admin share the name-and-key login without replacing the partner password", () => {
+test("Team login remains separate from owner credentials and cannot admit the owner", () => {
   const source = read("../src/app/admin-connexion/actions.ts");
-  assert.match(source, /super_admin_identities/);
+  assert.doesNotMatch(source, /super_admin_identities/);
+  assert.match(source, /isSuperAdminUser\(memberIdentity.user_id\)/);
+  const owner = read("../src/app/super-admin-connexion/actions.ts");
+  assert.match(owner, /readOwnerCredentials/);
+  assert.match(owner, /issueOwnerProof/);
   assert.match(source, /admin_access_identities/);
   assert.match(source, /safeDigestEqual/);
   assert.match(source, /generateLink\(\{type:\"magiclink\",email\}\)/);
   assert.match(source, /verifyOtp\(\{email,token_hash:tokenHash,type:\"magiclink\"\}\)/);
   assert.match(source, /admin_access_sessions/);
-  assert.match(source, /signInWithPassword/); // Existing Super Admin path remains unchanged.
+  assert.match(owner, /signInWithPassword/);
+  assert.doesNotMatch(source, /signInWithPassword/);
 });
 
 test("key-bound Admin sessions are checked against the active identity and Supabase session id", () => {

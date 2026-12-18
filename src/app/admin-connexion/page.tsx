@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
-import { signInSuperAdmin, type AdminLoginState } from "./actions";
+import { signInTeamAdmin, type AdminLoginState } from "./actions";
 
 const initial: AdminLoginState = { error: null };
 
 export default function AdminConnexionPage() {
-  const [state, action, pending] = useActionState(signInSuperAdmin, initial);
+  const [state, action, pending] = useActionState(signInTeamAdmin, initial);
 
   return (
     <main className="revant-super-admin-auth flex min-h-screen items-center justify-center px-5 py-10">

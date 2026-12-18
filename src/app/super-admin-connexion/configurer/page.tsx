@@ -1,4 +1,4 @@
 import { redirect } from "next/navigation";
-export default function ConfigureSuperAdminPage(): never {
-  redirect("/super-admin-connexion/initialiser");
+export default function RetiredEntry(): never {
+  redirect("/revant-maitre");
 }
