@@ -28,6 +28,15 @@ export async function GET(request: Request) {
   const code = requestUrl.searchParams.get("code");
   const nativeFlow = requestUrl.searchParams.get("native") === "1";
   const requestedNext = requestUrl.searchParams.get("next") ?? "/compte";
+  // Only forward the short-lived PKCE code to the fixed private origin.
+  // The verifier never leaves the private host.
+  if(!nativeFlow && requestedNext==="/revant-maitre/activation/google"){
+    const target=new URL("https://revant-super-admin-private.onrender.com/revant-maitre/activation/google");
+    if(code && /^[a-zA-Z0-9_-]{20,256}$/.test(code))target.searchParams.set("code",code);
+    const response=redirectNoStore(target.toString());
+    response.headers.set("Referrer-Policy","no-referrer");
+    return response;
+  }
   const next = ALLOWED_DESTINATIONS.has(requestedNext) ? requestedNext : "/compte";
   const supabase = await createSupabaseServerClient();
 

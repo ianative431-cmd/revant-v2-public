@@ -48,7 +48,14 @@ export async function loadOwner() {
   )
     return null;
   if (user.banned_until && Date.parse(user.banned_until) > Date.now()) return null;
-  return { uid, email: user.email, version: user.app_metadata.revant_owner as unknown };
+  const linked = user.identities?.filter((item) => item.provider === "google") ?? [];
+  const googleId = linked.length === 1 ? (linked[0].identity_data?.sub ?? linked[0].id) : null;
+  return {
+    uid,
+    email: user.email,
+    googleId: typeof googleId === "string" ? googleId : null,
+    version: user.app_metadata.revant_owner as unknown,
+  };
 }
 
 export function credentialVersion(salt: string, password: string) {
