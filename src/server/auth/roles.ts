@@ -1,4 +1,5 @@
 import "server-only";
+import {verifiedOwnerSession} from "./owner-session";
 import { cache } from "react";
 import { notFound, redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -105,6 +106,7 @@ export async function requireAdmin() {
   const roles = await getCurrentUserRoles();
   if (mode === "super-admin-private" && !roles.includes("super_admin")) notFound();
   if (mode === "admin-private" && roles.includes("super_admin")) notFound();
+  if (roles.includes("super_admin") && !await verifiedOwnerSession(user.id,user.app_metadata.revant_owner)) redirect("/revant-maitre");
   const teamMember = await isCurrentAdminTeamMember();
 
   if (!roles.some((role) => ADMIN_ROLES.includes(role)) && !teamMember) redirect("/admin-connexion?reason=not-admin");

@@ -47,7 +47,8 @@ function isAdminPrivateAllowedPath(pathname) {
 }
 
 function isSuperAdminPrivateAllowedPath(pathname) {
-  if (matchesPrefix(pathname, SUPER_ADMIN_LOGIN_PREFIXES)) return true;
+  if (SUPER_ADMIN_LOGIN_PREFIXES.includes(pathname) || pathname === "/revant-maitre/activation" || pathname === "/super-admin-connexion/activation") return true;
+  if (matchesPrefix(pathname, SUPER_ADMIN_LOGIN_PREFIXES) || pathname.startsWith("/auth/")) return false;
   // The current dashboard route is shared by role, with authorization enforced server-side.
   if (matchesPrefix(pathname, ["/admin", "/api/admin"])) return true;
   return matchesPrefix(pathname, SHARED_PRIVATE_PREFIXES) || isStaticResource(pathname);

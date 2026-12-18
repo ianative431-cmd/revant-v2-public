@@ -1,4 +1,4 @@
 import { redirect } from "next/navigation";
-export default function LegacySuperAdminSecurityRoute(): never {
-  redirect("/super-admin-connexion");
+export default function RetiredEntry(): never {
+  redirect("/revant-maitre");
 }

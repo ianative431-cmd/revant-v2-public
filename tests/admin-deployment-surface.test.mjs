@@ -44,10 +44,10 @@ test("Admin deployment blocks Super Admin entry points and the marketplace", () 
 });
 
 test("Super Admin deployment blocks Admin login, invitations and marketplace", () => {
-  for (const path of ["/admin", "/admin/securite", "/api/admin/receipts/123", "/super-admin-connexion", "/revant-maitre", "/revant-maitre/configurer", "/auth/callback", "/legal", "/_next/static/app.js"]) {
+  for (const path of ["/admin", "/admin/securite", "/api/admin/receipts/123", "/super-admin-connexion", "/revant-maitre", "/legal", "/_next/static/app.js"]) {
     assert.equal(shouldBlockDeploymentPath("super-admin-private", path), false, path);
   }
-  for (const path of ["/admin-connexion", "/revant-gestion", "/admin-invitation", "/", "/produits", "/boutiques", "/compte", "/panier"]) {
+  for (const path of ["/revant-maitre/configurer","/super-admin-connexion/initialiser","/revant-maitre/reinitialiser-cle","/auth/callback","/admin-connexion", "/revant-gestion", "/admin-invitation", "/", "/produits", "/boutiques", "/compte", "/panier"]) {
     assert.equal(shouldBlockDeploymentPath("super-admin-private", path), true, path);
   }
 });

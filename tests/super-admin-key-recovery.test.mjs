@@ -11,11 +11,6 @@ const actions = readFileSync(
   new URL("../src/app/admin-connexion/reinitialiser-cle/actions.ts", import.meta.url),
   "utf8",
 );
-const form = readFileSync(
-  new URL("../src/app/admin-connexion/reinitialiser-cle/SecureKeyRecoveryForm.tsx", import.meta.url),
-  "utf8",
-);
-
 test("a configured recovery digest accepts surrounding whitespace and hexadecimal case", () => {
   const digest = "abcdef0123456789".repeat(4);
   assert.equal(parseRecoveryDigest(` ${digest.toUpperCase()}\r\n`), digest);
@@ -42,19 +37,6 @@ test("recovery finalization updates the identity and writes both audit records",
   assert.match(migration, /super_admin_access_key_rotated/i);
 });
 
-test("server action requires the configured token, Super Admin role and exact 64-character key", () => {
-  assert.match(actions, /REVANT_SUPER_ADMIN_KEY_RECOVERY_TOKEN_SHA256/);
-  assert.match(actions, /checkRateLimit\("super-admin-key-recovery:/);
-  assert.match(actions, /isSuperAdminUser\(/);
-  assert.match(actions, /validHexKey\(accessKey\)/);
-  assert.match(actions, /updateUserById\(userId, \{[\s\S]*password: accessKey/);
-  assert.match(actions, /finalize_super_admin_key_recovery/);
-});
-
-test("browser form generates a 256-bit hexadecimal key and requires matching confirmation", () => {
-  assert.match(form, /new Uint8Array\(32\)/);
-  assert.match(form, /window\.crypto\.getRandomValues/);
-  assert.match(form, /accessKey !== confirmation/);
-  assert.match(form, /maxLength=\{64\}/);
-  assert.match(form, /name="recoveryToken"/);
+test("retired recovery action can no longer overwrite the account",()=>{
+ assert.doesNotMatch(actions,/updateUserById|rotate_super_admin|createSupabase/);
 });
