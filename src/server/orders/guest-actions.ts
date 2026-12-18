@@ -1,5 +1,6 @@
 "use server";
 
+import { deliveryCity } from "@/lib/niger.mjs";
 import { createHash } from "node:crypto";
 import {
   createGuestCartTrackingToken,
@@ -96,7 +97,7 @@ export async function createGuestOrder(formData: FormData): Promise<never> {
   const idempotencyKey = String(formData.get("idempotencyKey") ?? "").trim();
   const name = String(formData.get("name") ?? "").trim();
   const phone = String(formData.get("phone") ?? "").trim();
-  const city = String(formData.get("city") ?? "").trim();
+  const city = deliveryCity(formData);
   const address = String(formData.get("address") ?? "").trim();
   const website = String(formData.get("website") ?? "").trim();
 
@@ -158,7 +159,7 @@ export async function createGuestOrderBatch(formData: FormData): Promise<never> 
   const idempotencyKey = String(formData.get("idempotencyKey") ?? "").trim();
   const name = String(formData.get("name") ?? "").trim();
   const phone = String(formData.get("phone") ?? "").trim();
-  const city = String(formData.get("city") ?? "").trim();
+  const city = deliveryCity(formData);
   const address = String(formData.get("address") ?? "").trim();
   const website = String(formData.get("website") ?? "").trim();
 

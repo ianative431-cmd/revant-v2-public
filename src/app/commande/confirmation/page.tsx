@@ -1,3 +1,4 @@
+import Refresh from "@/app/compte/livraisons/Refresh";
 import Link from "next/link";
 import { createHash } from "node:crypto";
 import { cookies } from "next/headers";
@@ -108,6 +109,7 @@ export default async function GuestOrderConfirmation({ searchParams }: Props) {
           </div>
           <p className="mt-4 border-t border-brand-border pt-3 text-lg font-black">{Number(data.total_amount).toLocaleString("fr-FR")} {data.currency}</p>
           <p className="mt-2 text-xs text-brand-muted">Statut : {STATUS_LABEL[data.status] ?? data.status}</p>
+          <div className="mt-3 flex items-center justify-between gap-2"><span className="text-sm font-semibold">Suivi de livraison</span><Refresh/></div>
           {data.delivery_status && <p className="mt-2 text-xs text-brand-muted">Livraison : {DELIVERY_STATUS_LABEL[data.delivery_status] ?? data.delivery_status}</p>}
         </div>
         {deliveryCode && <div className="mt-4 rounded-xl border border-[var(--brand-accent)]/20 bg-[var(--brand-accent)]/5 p-4 text-left"><p className="text-xs font-bold uppercase tracking-wide text-[var(--brand-accent)]">Code de remise</p><p className="mt-2 text-2xl font-black tracking-[0.3em]">{deliveryCode}</p><p className="mt-2 text-xs leading-relaxed text-brand-muted">Ne communique ce code au livreur qu’au moment où il te remet physiquement la commande.</p></div>}

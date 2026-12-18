@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+import NigerLocation, { clearLocation } from "./NigerLocation";
 import { Check, ChevronDown, RotateCcw } from "lucide-react";
 import {
   COUNTRIES,
@@ -55,6 +57,7 @@ function Choice({
 }
 
 export default function RegionalSettings() {
+  const [reset, setReset] = useState(0);
   const { t, country, currency, locale, money, original, saved, update, rates, loading } = useRegion();
 
   return (
@@ -84,6 +87,7 @@ export default function RegionalSettings() {
           {t("Format des nombres et indicatif téléphonique. Ton adresse reste inchangée.")}
         </span>
       </label>
+      {country === "NE" && <NigerLocation key={reset} />}
       <Choice
         name="currency"
         title={t("Devise d’affichage")}
@@ -123,7 +127,11 @@ export default function RegionalSettings() {
         <button
           type="button"
           className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold"
-          onClick={() => update(parseRegion())}
+          onClick={() => {
+            clearLocation();
+            setReset((n) => n + 1);
+            update(parseRegion());
+          }}
         >
           <RotateCcw size={15} aria-hidden />
           {t("Réinitialiser")}

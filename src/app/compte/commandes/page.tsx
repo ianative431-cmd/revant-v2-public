@@ -41,6 +41,7 @@ export default async function MesCommandesPage() {
       <div className="revant-buyer-orders-layout w-full max-w-5xl">
         <Link href="/compte" className="text-sm underline text-brand-text/60">← Mon compte</Link>
         <h1 className="mt-4 mb-6 text-xl font-bold">Mes commandes</h1>
+        <Link className="mb-4 inline-flex min-h-11 items-center rounded-full border border-brand-border px-4 text-sm font-semibold" href="/compte/livraisons?vue=achats">Suivre mes livraisons →</Link>
         {orders.length === 0 ? (
           <p className="rounded-2xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-12 text-center text-sm text-[var(--brand-muted)]">Aucune commande pour l’instant.</p>
         ) : (

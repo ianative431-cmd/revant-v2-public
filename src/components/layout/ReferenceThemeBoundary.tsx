@@ -8,8 +8,6 @@ import { usePathname } from "next/navigation";
 export default function ReferenceThemeBoundary({ children }: { children: ReactNode }) {
   const pathname = usePathname() ?? "/";
   const isExcluded =
-    pathname === "/wallet" ||
-    pathname.startsWith("/wallet/") ||
     pathname === "/admin" ||
     pathname.startsWith("/admin/") ||
     pathname === "/admin-connexion" ||
@@ -17,7 +15,7 @@ export default function ReferenceThemeBoundary({ children }: { children: ReactNo
   const isReferencePage = pathname === "/" || pathname.startsWith("/produit/");
 
   const isMarketDesign =
-    ["/", "/panier", "/favoris", "/commande/panier"].includes(pathname) ||
+    ["/", "/panier", "/favoris", "/commande/panier", "/wallet", "/compte/livraisons"].includes(pathname) ||
     (pathname.startsWith("/compte/commandes/") && pathname.endsWith("/recu"));
 
   if (isExcluded) return <>{children}</>;

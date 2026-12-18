@@ -216,141 +216,59 @@
   box-shadow: 0 0 0 3px rgba(144, 104, 232, .18) !important;
 }
 
-/* Wallet: desktop dashboard composition inspired by the supplied tablet reference. */
+/* Wallet follows the same palette and display mode as the marketplace. */
 .revant-wallet-page {
-  background:
-    radial-gradient(ellipse at 78% 4%, rgba(112, 82, 184, .13), transparent 34%),
-    #050508 !important;
-  color: #F4F3FA !important;
+  color: var(--brand-text);
+  background: radial-gradient(ellipse at 80% 0%, var(--brand-accent-soft), transparent 42%), var(--brand-bg);
+  font-family: "DM Sans", system-ui, sans-serif;
 }
 .revant-wallet-page .revant-wallet-v2 {
-  width: min(100% - 32px, 1440px) !important;
-  max-width: 1440px !important;
-  padding-top: 28px !important;
+  max-width: 1060px;
+  padding-top: calc(26px + env(safe-area-inset-top, 0px));
 }
-.revant-wallet-page .revant-wallet-v2 > header {
-  padding: 12px 4px 18px;
-}
-.revant-wallet-page .revant-wallet-v2 > header h1 {
-  font-size: clamp(22px, 2vw, 30px) !important;
-  font-weight: 800 !important;
+.revant-wallet-v2 > header h1 {
+  font-size: clamp(22px, 2vw, 30px);
+  font-weight: 800;
   letter-spacing: -.04em;
 }
-.revant-wallet-page .revant-wallet-v2 > header a {
-  background: #101018 !important;
-  border: 1px solid #292638;
-  color: #F4F3FA !important;
+.revant-wallet-v2 > header a, .revant-wallet-v2 > nav,
+.revant-wallet-v2 .wallet-panel, .revant-wallet-v2 .wallet-actions {
+  background: var(--brand-surface);
+  border: 1px solid var(--brand-border);
+  box-shadow: var(--brand-shadow);
 }
-.revant-wallet-page .revant-wallet-v2 > nav {
-  max-width: 420px;
-  background: #101018 !important;
-  border-color: #292638 !important;
+.revant-wallet-v2 > header a, .revant-wallet-v2 .wallet-actions a,
+.revant-wallet-v2 .wallet-panel > p:first-child { color: var(--brand-accent-text); }
+.revant-wallet-v2 > nav { max-width: 420px; }
+.revant-wallet-v2 > nav a[aria-current="page"] {
+  background: var(--brand-accent);
+  color: var(--brand-accent-contrast);
 }
-.revant-wallet-page .revant-wallet-v2 > nav a[aria-current="page"] {
-  background: linear-gradient(110deg, #7770D2, #9068E8) !important;
-  color: #FFFFFF !important;
-  box-shadow: 0 8px 24px rgba(144, 104, 232, .24);
+.revant-wallet-v2 > section { display: grid; gap: 16px; align-items: start; }
+.revant-wallet-v2 > section > * { min-width: 0; margin: 0; }
+.revant-wallet-v2 .wallet-panel {
+  background: linear-gradient(135deg, var(--brand-surface) 35%, var(--brand-accent-soft)),var(--brand-surface);
+  border-color: color-mix(in srgb, var(--brand-accent) 30%, var(--brand-border));
 }
-.revant-wallet-page .revant-wallet-v2 > section {
-  display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(280px, .9fr) minmax(260px, .82fr);
-  align-items: start;
-  gap: 18px;
+.revant-wallet-v2 .bg-brand-surface-soft {
+  background: var(--brand-accent-soft);
+  color: var(--brand-accent-text);
 }
-.revant-wallet-page .revant-wallet-v2 > section > * { min-width: 0; margin-top: 0 !important; }
-.revant-wallet-page .revant-wallet-v2 > section > div,
-.revant-wallet-page .revant-wallet-v2 > section > nav {
-  border: 1px solid #292638;
-  border-radius: 22px !important;
-  background: linear-gradient(145deg, #12121C, #0D0D14) !important;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, .22);
+.revant-wallet-v2 .wallet-card {
+  background: radial-gradient(ellipse at 90% 120%, color-mix(in srgb, var(--brand-accent) 75%, black), transparent 60%),
+    linear-gradient(135deg, var(--brand-accent), color-mix(in srgb, var(--brand-accent) 25%, #101015));
+  color: white;
 }
-.revant-wallet-page .revant-wallet-v2 > section > div:first-child {
-  min-height: 205px;
-  justify-content: center;
-  background:
-    radial-gradient(ellipse at 82% 100%, rgba(144, 104, 232, .24), transparent 54%),
-    linear-gradient(145deg, #151322, #101018 70%) !important;
-  border-color: #39304F;
-  text-align: left !important;
+.revant-wallet-v2 .wallet-actions > * { text-align: center; overflow-wrap: anywhere; }
+.revant-wallet-v2 .wallet-actions a span:last-child { color: inherit; font-weight: 700; }
+@media (min-width: 800px) {
+  .revant-wallet-v2 > section {grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);}
+  .revant-wallet-v2 .wallet-panel {grid-row: span 2; align-self: stretch; display:grid; align-content:center; justify-items:center;}
+  .revant-wallet-v2 .wallet-actions {grid-column:1;grid-row:3;}
+  .revant-wallet-v2 > section > :nth-child(3) {grid-column:2;grid-row:1;}
+  .revant-wallet-v2 > section > :nth-child(4) {grid-column:2;grid-row:2 / span 2;}
+  .revant-wallet-v2 > section > :nth-child(n+5) {grid-column:1 / -1;}
 }
-.revant-wallet-page .revant-wallet-v2 > section > div:first-child h2 { color: #F4F3FA !important; }
-.revant-wallet-page .revant-wallet-v2 > section > div:first-child p { color: #AAA4BD !important; }
-.revant-wallet-page .revant-wallet-v2 .bg-brand-surface {
-  background-color: #101018 !important;
-}
-.revant-wallet-page .revant-wallet-v2 .bg-brand-surface-soft {
-  background-color: #20202D !important;
-  color: #C7B9EF !important;
-}
-.revant-wallet-page .revant-wallet-v2 .text-brand-accent { color: #B9A5F0 !important; }
-.revant-wallet-page .revant-wallet-v2 .border-brand-border { border-color: #292638 !important; }
-.revant-wallet-page .revant-wallet-v2 .revant-wallet-card,
-.revant-wallet-page .revant-wallet-v2 .bg-gradient-to-br {
-  background: linear-gradient(132deg, #7770D2 0%, #403466 42%, #151322 100%) !important;
-  border: 1px solid rgba(185, 165, 240, .42);
-  box-shadow: 0 18px 38px rgba(0, 0, 0, .34), 0 0 34px rgba(144, 104, 232, .14);
-}
-.revant-wallet-page .revant-wallet-v2 .bg-brand-accent {
-  background: linear-gradient(110deg, #7770D2, #9068E8) !important;
-  color: #FFFFFF !important;
-}
-.revant-wallet-page .revant-wallet-v2 .text-brand-muted { color: #A5A0B6 !important; }
-.revant-wallet-page .revant-wallet-v2 .text-brand-text { color: #F4F3FA !important; }
-.revant-wallet-page .revant-wallet-v2 .revant-wallet-actions,
-.revant-wallet-page .revant-wallet-v2 [class*="grid-cols-4"] {
-  background: #101018 !important;
-  border: 1px solid #292638;
-  border-radius: 22px !important;
-}
-.revant-wallet-page .revant-wallet-v2 a:hover { color: #D9CCFA; }
-.revant-wallet-page .revant-wallet-v2 .bg-brand-surface-soft.text-brand-text {
-  color: #B9A5F0 !important;
-  background: rgba(144, 104, 232, .15) !important;
-}
-.revant-wallet-page .revant-wallet-v2 > section > :last-child {
-  border-color: #39304F !important;
-}
-@media (min-width: 1100px) {
-  .revant-wallet-page .revant-wallet-v2 > section > div:first-child { grid-column: 1 / 3; }
-  .revant-wallet-page .revant-wallet-v2 > section > :nth-child(2) { grid-column: 3; }
-  .revant-wallet-page .revant-wallet-v2 > section > :nth-child(3) { grid-column: 1 / 3; }
-  .revant-wallet-page .revant-wallet-v2 > section > :nth-child(4) { grid-column: 1 / 3; }
-  .revant-wallet-page .revant-wallet-v2 > section > :nth-child(5) { grid-column: 3; }
-  .revant-wallet-page .revant-wallet-v2 > section > :nth-child(n+6) { grid-column: 3; }
-}
-@media (max-width: 1099px) {
-  .revant-wallet-page .revant-wallet-v2 > section { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .revant-wallet-page .revant-wallet-v2 > section > * { grid-column: auto !important; }
-  .revant-wallet-page .revant-wallet-v2 > section > :first-child { grid-column: 1 / -1 !important; }
-}
-@media (max-width: 680px) {
-  .revant-wallet-page .revant-wallet-v2 { width: 100% !important; padding: 18px 16px 120px !important; }
-  .revant-wallet-page .revant-wallet-v2 > section { grid-template-columns: minmax(0, 1fr); gap: 13px; }
-  .revant-wallet-page .revant-wallet-v2 > section > * { grid-column: 1 !important; }
-  .revant-wallet-page .revant-wallet-v2 > section > div:first-child { min-height: 190px; padding: 22px !important; }
-}
-
-@media (min-width: 1100px) {
-  .revant-wallet-page section[aria-labelledby="buyer-wallet-title"] > :nth-child(4),
-  .revant-wallet-page section[aria-labelledby="buyer-wallet-title"] > :nth-child(5) {
-    grid-column: 3 !important;
-  }
-  .revant-wallet-page section[aria-labelledby="seller-wallet-title"] > :nth-child(4),
-  .revant-wallet-page section[aria-labelledby="seller-wallet-title"] > :nth-child(5) {
-    grid-column: 1 / 3 !important;
-  }
-}
-
-@media (min-width: 1100px) {
-  .revant-wallet-page section[aria-labelledby="buyer-wallet-title"] > :first-child { grid-column: 1 / 3 !important; grid-row: 1; }
-  .revant-wallet-page section[aria-labelledby="buyer-wallet-title"] > :nth-child(2) { grid-column: 3 !important; grid-row: 2; }
-  .revant-wallet-page section[aria-labelledby="buyer-wallet-title"] > :nth-child(3) { grid-column: 1 / 3 !important; grid-row: 2; }
-  .revant-wallet-page section[aria-labelledby="buyer-wallet-title"] > :nth-child(4) { grid-column: 3 !important; grid-row: 1; }
-  .revant-wallet-page section[aria-labelledby="buyer-wallet-title"] > :nth-child(5) { grid-column: 3 !important; grid-row: 3; }
-}
-
-
 
 /* Dark mode for marketplace home and seller-facing storefront surfaces. */
 

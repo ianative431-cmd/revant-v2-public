@@ -1,3 +1,4 @@
+import NigerLocation from "@/components/region/NigerLocation";
 import { Price } from "@/components/region/RegionalProvider";
 import { getTranslator } from "@/server/region";
 import Link from "next/link";
@@ -205,21 +206,7 @@ export default async function GuestCartCheckoutPage({ searchParams }: Props) {
                 placeholder={prefix}
               />
             </div>
-            <div>
-              <label htmlFor="guest-cart-city" className="mb-1 block text-xs font-semibold">
-                {t("Ville")}
-              </label>
-              <input
-                id="guest-cart-city"
-                name="city"
-                required
-                minLength={2}
-                maxLength={100}
-                autoComplete="address-level2"
-                className="w-full rounded-xl border border-brand-border bg-brand-bg px-4 py-3 text-base text-brand-text outline-none placeholder:text-brand-muted focus:border-brand-accent"
-                placeholder={t("Ville")}
-              />
-            </div>
+            <NigerLocation checkoutId="guest-cart-city" />
             <div>
               <label htmlFor="guest-cart-address" className="mb-1 block text-xs font-semibold">
                 {t("Adresse ou point de repère")}
