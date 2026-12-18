@@ -12,6 +12,7 @@ const menuLinks = [
   { href: "/messages", label: "Messages" },
   { href: "/compte/notifications", label: "Notifications" },
   { href: "/compte/commandes", label: "Mes commandes" },
+  { href: "/compte/livraisons?vue=achats", label: "Livraison" },
   { href: "/wallet", label: "Portefeuille" },
   { href: "/recherche-photo", label: "Recherche par photo" },
   { href: "/vendre", label: "Vendre sur Revant" },

@@ -28,7 +28,7 @@ function Action({ label, icon: Icon, href, soon }: { label: string; icon: IconTy
 }
 
 function ActionRow({ children }: { children: React.ReactNode }) {
-  return <div className="grid grid-cols-4 gap-1 rounded-[28px] bg-brand-surface px-2 py-5">{children}</div>;
+  return <div className="wallet-actions grid grid-cols-4 gap-1 rounded-[28px] bg-brand-surface px-2 py-5">{children}</div>;
 }
 
 function SectionTitle({ id, children, href, hrefLabel }: { id?: string; children: React.ReactNode; href?: string; hrefLabel?: string }) {
@@ -62,7 +62,7 @@ function Notice({ title, children }: { title?: string; children: React.ReactNode
 function BuyerWallet() {
   return (
     <section aria-labelledby="buyer-wallet-title" className="space-y-5">
-      <div className="rounded-[28px] bg-brand-surface p-6 text-center">
+      <div className="wallet-panel rounded-[28px] bg-brand-surface p-6 text-center">
         <p className="text-[10px] font-extrabold uppercase tracking-[.2em] text-brand-muted">REVANT · PAIEMENTS</p>
         <h2 id="buyer-wallet-title" className="mt-3 text-[28px] font-black leading-tight tracking-tight">Tes moyens de paiement</h2>
         <p className="mx-auto mt-2 max-w-xs text-sm leading-relaxed text-brand-muted">Retrouve ici les cartes et moyens de paiement que tu auras enregistrés pour tes prochains achats.</p>
@@ -77,18 +77,18 @@ function BuyerWallet() {
 
       <SectionTitle>Mes cartes</SectionTitle>
       <div className="rounded-[28px] bg-brand-surface p-5">
-        <div className="mx-auto flex min-h-[170px] max-w-sm flex-col justify-between rounded-[22px] bg-gradient-to-br from-[#26262b] via-[#121215] to-[#050506] p-5 text-white shadow-[0_14px_35px_rgba(0,0,0,.28)] ring-1 ring-white/10">
+        <div className="mx-auto flex min-h-[170px] max-w-sm flex-col justify-between rounded-[22px] wallet-card p-5 text-white shadow-[0_14px_35px_rgba(0,0,0,.28)] ring-1 ring-white/10">
           <div className="flex items-center justify-between"><span className="text-[10px] font-extrabold tracking-[.2em]">REVANT WALLET</span><LockKeyhole size={17} aria-hidden /></div>
-          <div><p className="text-sm font-semibold">Tes cartes apparaîtront ici</p><p className="mt-1 text-[10px] text-white/70">Visa · Mastercard · autres réseaux compatibles</p></div>
+          <div><p className="text-sm font-semibold">Tes cartes apparaîtront ici</p><p className="mt-1 text-[10px] text-white/90">Visa · Mastercard · autres réseaux compatibles</p></div>
           <div className="flex items-center justify-between text-[10px] font-bold"><span>MOYENS DE PAIEMENT SÉCURISÉS</span><span className="tracking-wider">••••</span></div>
         </div>
         <div className="mx-auto mt-5 max-w-sm text-center">
           <h3 className="text-sm font-bold">Aucune carte enregistrée</h3>
-          <p className="mt-1 text-xs leading-relaxed text-brand-muted">L’enregistrement sécurisé par jeton sera activé avec le prestataire de paiement. Ne saisis aucune donnée bancaire ici pour le moment.</p>
+          <p className="mt-1 text-xs leading-relaxed text-brand-muted">L’ajout de cartes est indisponible pour le moment. Tes reçus restent accessibles.</p>
         </div>
       </div>
 
-      <Notice title="Protection de tes données">Revant ne doit jamais enregistrer le cryptogramme CVV ni conserver directement le numéro complet de ta carte. Le prestataire devra fournir un jeton sécurisé et les seules informations d’affichage nécessaires.</Notice>
+      <Notice title="Protection de tes données">Ne communique jamais ton numéro de carte ou ton cryptogramme à une boutique ou à un livreur.</Notice>
     </section>
   );
 }
@@ -101,12 +101,12 @@ function SellerWallet({ shopName }: { shopName: string }) {
   ];
   return (
     <section aria-labelledby="seller-wallet-title" className="space-y-5">
-      <div className="rounded-[28px] bg-brand-surface p-6 text-center">
+      <div className="wallet-panel rounded-[28px] bg-brand-surface p-6 text-center">
         <p className="text-[10px] font-extrabold uppercase tracking-[.2em] text-brand-muted">REVANT · ESPACE VENDEUR</p>
         <h2 id="seller-wallet-title" className="mt-3 text-sm text-brand-muted">Solde total · Wallet vendeur</h2>
         <p className="mt-2 text-[44px] font-black leading-none tracking-tight">—<span className="ml-1.5 text-xl font-bold text-brand-muted">FCFA</span></p>
         <p className="mt-4 text-xs font-medium text-brand-muted">{shopName}</p>
-        <p className="mx-auto mt-3 inline-flex max-w-full items-center gap-2 rounded-full bg-brand-surface-soft px-3 py-1.5 text-[11px] text-brand-muted"><span className="h-2 w-2 shrink-0 rounded-full bg-amber-400" />Affichage en attente de l’activation du ledger financier</p>
+        <p className="mx-auto mt-3 inline-flex max-w-full items-center gap-2 rounded-full bg-brand-surface-soft px-3 py-1.5 text-[11px] text-brand-muted"><span className="h-2 w-2 shrink-0 rounded-full bg-amber-400" />Solde indisponible pour le moment</p>
       </div>
 
       <ActionRow>
@@ -121,7 +121,7 @@ function SellerWallet({ shopName }: { shopName: string }) {
 
       <SectionTitle href="/compte/recus" hrefLabel="Voir tout">Transactions</SectionTitle>
       <Notice>Les statistiques seront affichées après activation du journal financier. Aucun montant estimatif ne sera présenté comme un revenu réel.</Notice>
-      <Notice>Les montants et les retraits seront activés uniquement après mise en place du journal financier immuable, des confirmations de paiement et des contrôles de libération des fonds.</Notice>
+      <Notice>Les retraits ne sont pas encore disponibles. Tu peux consulter tes reçus dès maintenant.</Notice>
     </section>
   );
 }
@@ -140,7 +140,7 @@ export default async function WalletPage({ searchParams }: Props) {
         <header className="flex items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
             <Link href="/compte" aria-label="Retour à mon compte" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-surface transition hover:bg-brand-surface-soft"><ChevronLeft size={20} aria-hidden /></Link>
-            <div className="min-w-0"><h1 className="text-base font-semibold leading-tight">Wallet</h1><p className="truncate text-xs text-brand-muted">{view === "vendeur" ? "Suis les revenus de ta boutique et les mouvements de ton solde." : "Gère tes cartes et tes moyens de paiement en un seul endroit."}</p></div>
+            <div className="min-w-0"><h1 className="text-base font-semibold leading-tight">Portefeuille</h1><p className="truncate text-xs text-brand-muted">{view === "vendeur" ? "Revenus et transactions" : "Cartes et reçus"}</p></div>
           </div>
           <Link href="/compte/notifications" aria-label="Notifications" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-surface transition hover:bg-brand-surface-soft"><Bell size={19} aria-hidden /></Link>
         </header>

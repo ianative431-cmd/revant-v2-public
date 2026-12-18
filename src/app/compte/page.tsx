@@ -25,8 +25,8 @@ const quickLinks = [
     mark: "?",
   },
   {
-    href: "/compte/livraisons",
-    title: "Espace livreur",
+    href: "/compte/livraisons?vue=achats",
+    title: "Livraisons",
     description: "Accéder au suivi des livraisons",
     mark: "L",
   },

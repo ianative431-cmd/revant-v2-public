@@ -101,6 +101,7 @@ export async function claimDelivery(
     }),
   ]);
   revalidatePath("/compte/livraisons");
+  revalidatePath("/compte/commandes");
   revalidatePath("/compte/boutique/commandes");
   revalidatePath("/compte/notifications");
   return { error: null, success: true };
