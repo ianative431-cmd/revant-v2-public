@@ -50,36 +50,3 @@ export function matchesOwnerProof(token, secret, uid, sid, version, now = Date.n
     Buffer.from(ownerProof(secret, uid, sid, version, Number(expiry))),
   );
 }
-
-// Read only the original Supabase recovery token, never follow a submitted URL.
-export function recoveryInput(raw, origin, email) {
-  if (typeof raw !== "string" || raw.length > 8192) return null;
-  const text = raw
-    .trim()
-    .replace(/[\u200b\u200e\u200f\ufeff]/gu, "")
-    .replace(/&amp;/gi, "&");
-  if (/^\d{6,10}$/.test(text)) return { type: "recovery", email, token: text };
-  try {
-    let link = new URL(text);
-    // Gmail may wrap the original URL. Decode it locally without fetching either URL.
-    if (link.origin === "https://www.google.com" && link.pathname === "/url") {
-      link = new URL(link.searchParams.get("q") || link.searchParams.get("url") || "");
-    }
-    if (
-      link.origin !== new URL(origin).origin ||
-      link.protocol !== "https:" ||
-      link.username ||
-      link.password ||
-      link.pathname !== "/auth/v1/verify" ||
-      link.searchParams.getAll("token").length !== 1 ||
-      link.searchParams.getAll("type").length !== 1 ||
-      link.searchParams.get("type") !== "recovery"
-    )
-      return null;
-    const hash = link.searchParams.get("token");
-    if (!hash || !/^[a-zA-Z0-9_-]{32,256}$/.test(hash)) return null;
-    return { type: "recovery", token_hash: hash };
-  } catch {
-    return null;
-  }
-}
