@@ -29,13 +29,11 @@ export const metadata: Metadata = {
 };
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const user = await requireAdmin();
-  const [role, permissions, adminAccessIdentity] = await Promise.all([
-    getCurrentUserRole(),
-    getCurrentUserPermissions(),
-    hasAdminAccessIdentity(user.id),
-  ]);
+  const role = await getCurrentUserRole();
   const isSuperAdmin = role === "super_admin";
-  const [notificationResult, cookieStore] = await Promise.all([
+  const [permissions, adminAccessIdentity, notificationResult, cookieStore] = await Promise.all([
+    getCurrentUserPermissions(),
+    isSuperAdmin ? false : hasAdminAccessIdentity(user.id),
     isSuperAdmin || role === "admin"
       ? createSupabaseServerClient().then((db) =>
           db

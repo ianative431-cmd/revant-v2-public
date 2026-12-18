@@ -9,7 +9,7 @@ export type ReconsentState = { error: string | null };
 
 export async function acceptUpdatedLegalDocuments(
   _prevState: ReconsentState,
-  formData: FormData
+  formData: FormData,
 ): Promise<ReconsentState> {
   // Vérification serveur systématique : on ne fait jamais confiance à
   // l'état d'une case à cocher côté client.
@@ -35,5 +35,9 @@ export async function acceptUpdatedLegalDocuments(
     return { error: "Impossible d'enregistrer ton accord pour le moment. Réessaie." };
   }
 
-  redirect(process.env.REVANT_DEPLOYMENT_MODE==="admin-private"?"/admin":"/compte");
+  redirect(
+    ["admin-private", "super-admin-private"].includes(process.env.REVANT_DEPLOYMENT_MODE ?? "")
+      ? "/admin"
+      : "/compte",
+  );
 }

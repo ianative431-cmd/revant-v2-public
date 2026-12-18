@@ -10,7 +10,7 @@ import { shouldBlockDeploymentPath } from "../src/server/deployment-surface.mjs"
 test("Google enrollment is private and email recovery remains closed", () => {
   for (const mode of ["marketplace", "admin-private", "super-admin-private"]) {
     for (const prefix of ["/revant-maitre", "/super-admin-connexion"]) {
-      for (const path of ["/activation", "/activation/google"])
+      for (const path of ["/session", "/activation", "/activation/google"])
         assert.equal(shouldBlockDeploymentPath(mode, prefix + path), mode !== "super-admin-private");
       assert.equal(shouldBlockDeploymentPath(mode, prefix + "/reinitialiser-cle"), true);
     }

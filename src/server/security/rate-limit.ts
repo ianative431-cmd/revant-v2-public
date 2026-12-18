@@ -21,9 +21,10 @@ import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 export async function checkRateLimit(
   key: string,
   maxAttempts: number,
-  windowSeconds: number
+  windowSeconds: number,
+  signal?: AbortSignal
 ): Promise<boolean> {
-  const supabase = createSupabaseAdminClient();
+  const supabase = createSupabaseAdminClient(signal);
   // Hash every key so e-mail addresses, phone numbers and IP addresses
   // are never stored in plaintext in the rate-limit table.
   const hashedKey = createHash("sha256").update(key).digest("hex");

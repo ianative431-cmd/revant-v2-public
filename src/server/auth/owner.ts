@@ -11,17 +11,17 @@ export function ownerSurface() {
   );
 }
 
-export async function ownerLimit(action: string) {
+export async function ownerLimit(action: string, signal?: AbortSignal) {
   const ip = await getClientIdentifier();
-  const checks = [checkRateLimit("owner:" + action, 20, 900)];
-  if (ip !== "unknown") checks.push(checkRateLimit("owner:" + action + ":" + ip, 5, 900));
+  const checks = [checkRateLimit("owner:" + action, 20, 900, signal)];
+  if (ip !== "unknown") checks.push(checkRateLimit("owner:" + action + ":" + ip, 5, 900, signal));
   return (await Promise.all(checks)).every(Boolean);
 }
 
 // Never choose a target account from a request parameter or a user's editable metadata.
-export async function loadOwner() {
+export async function loadOwner(signal?: AbortSignal) {
   if (!ownerSurface()) return null;
-  const db = createSupabaseAdminClient();
+  const db = createSupabaseAdminClient(signal);
   const { data: roles, error } = await db
     .from("user_roles")
     .select("user_id")
