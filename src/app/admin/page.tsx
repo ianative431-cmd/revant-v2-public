@@ -88,9 +88,10 @@ export default async function AdminDashboardPage() {
 
   return (
     <div className="revant-admin-dashboard space-y-5">
+      {role==="super_admin" && <div className="studio-hero"><span>REVANT &nbsp; / &nbsp; SUPER ADMIN</span><strong>Piloter Revant</strong><Link href="/admin/parametres">Personnaliser →</Link></div>}
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-[10px] font-semibold uppercase tracking-[.2em] text-brand-accent">Revant · Overview</p>
+          <p className="text-[10px] font-semibold uppercase tracking-[.2em] text-brand-accent">Revant · Activité</p>
           <h1 className="mt-2 text-2xl font-semibold text-brand-text">Vue d’ensemble</h1>
           <p className="mt-1 text-sm text-brand-muted">Données réelles de la marketplace, actualisées à chaque chargement.</p>
         </div>

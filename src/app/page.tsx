@@ -1,3 +1,4 @@
+import {homeBanner,bannerKey} from "@/lib/home-banner";
 import { Translated } from "@/components/region/RegionalProvider";
 import Image from "next/image";
 import CatalogBrowser from "@/components/home/CatalogBrowser";
@@ -32,17 +33,20 @@ export default async function Home({ searchParams }: Props) {
 
   let products: Product[] = [];
 
+  let banner=homeBanner(null);
   let productsUnavailable = false;
 
   try {
     const supabase = await createSupabaseServerClient();
 
-    const [catalog, initial] = await Promise.all([
+    const [catalog, initial, selection] = await Promise.all([
       getActiveCategories(supabase)
         .then((rows) => ({ rows, failed: false }))
         .catch(() => ({ rows: [], failed: true })),
       categorySlug ? null : getActiveProducts(supabase, productQuery),
+      Promise.resolve(supabase.from("system_settings").select("value").eq("key",bannerKey).eq("is_public",true).maybeSingle()).catch(()=>null),
     ]);
+    banner=homeBanner(selection?.data?.value);
     categories = catalog.rows;
     const filter = resolveCatalogCategoryFilter(categorySlug, categories, catalog.failed);
     if (catalog.failed && categorySlug && !filter) throw new Error("Catégories indisponibles");
@@ -80,7 +84,8 @@ export default async function Home({ searchParams }: Props) {
           header={<HomeHeader avatar={avatar} displayName={displayName} signedIn={Boolean(user)} />}
           hero={
             <section className="market-hero">
-              <Image src="/images/hero/revant-mode.webp" alt="" fill unoptimized preload />
+              <Image src={banner.src} alt="" fill unoptimized preload />
+              {banner.id!=="mode" && <span aria-hidden style={{position:"absolute",inset:0,zIndex:-1,background:"linear-gradient(90deg,#000c,#0009 54%,transparent 85%)"}}/>}
               <h1>
                 <Translated>Donne une</Translated>
                 <br />
