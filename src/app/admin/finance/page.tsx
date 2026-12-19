@@ -1,7 +1,8 @@
 import { getAdminFinanceSnapshot, getCommissionPercent } from "@/server/admin/finance";
 import { getAllShopsForAdmin } from "@/server/admin/shops-admin";
 import FinanceDashboard from "./FinanceDashboard";
-import { hasPermission, requirePermission } from "@/server/auth/roles";
+import { hasAdminAccessIdentity } from "@/server/auth/admin-access";
+import { getCurrentUserRoles, hasPermission, requirePermission } from "@/server/auth/roles";
 
 /**
  * Page serveur : ne fait que charger les vraies données (aucune donnée
@@ -11,24 +12,28 @@ import { hasPermission, requirePermission } from "@/server/auth/roles";
  * classiques, rendues par FinanceDashboard.
  */
 export default async function AdminFinancePage() {
-  await requirePermission("finance.view");
-  const [canManageSettings, canManagePayouts] = await Promise.all([
+  const user = await requirePermission("finance.view");
+  const [canManageSettings, canManagePayouts, roles, bound] = await Promise.all([
     hasPermission("settings.manage"),
     hasPermission("payouts.manage"),
+    getCurrentUserRoles(),
+    hasAdminAccessIdentity(user.id),
   ]);
   const [snapshot, commissionPercent, shops] = await Promise.all([
     getAdminFinanceSnapshot(),
-    getCommissionPercent(),
+    canManageSettings ? getCommissionPercent().catch(() => null) : null,
     getAllShopsForAdmin(),
   ]);
 
+  const canReadPayouts = roles.includes("super_admin") || (!roles.includes("associate") && !bound);
   return (
     <FinanceDashboard
       summary={snapshot.summary}
       rule={snapshot.rule}
       providers={snapshot.providers}
       payments={snapshot.payments}
-      payouts={snapshot.payouts}
+      payouts={canReadPayouts ? snapshot.payouts : []}
+      canReadPayouts={canReadPayouts}
       commissionPercent={commissionPercent}
       canManageSettings={canManageSettings}
       canManagePayouts={canManagePayouts}

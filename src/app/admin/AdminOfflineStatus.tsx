@@ -97,13 +97,13 @@ export default function AdminOfflineStatus() {
   }
 
   return <details className="sa-offline-status">
-    <summary aria-label="État hors ligne Super Admin">
+    <summary aria-label="État de la connexion">
       {online ? <Wifi size={14}/> : <WifiOff size={14}/>}<span>{online ? "En ligne" : "Hors ligne"}</span>
       <span className={unlocked ? "sa-offline-lock-open" : "sa-offline-lock-closed"}>{unlocked ? <LockOpen size={13}/> : <Lock size={13}/>}</span>
       {pendingCount > 0 && <b>{pendingCount}</b>}
     </summary>
     <div className="sa-offline-popover">
-      <strong>Mode local Super Admin</strong>
+      <strong>Mode local</strong>
       <p>Les archives de notifications sont chiffrées sur cet appareil. Les demandes de suspension restent locales jusqu’à leur confirmation par le serveur.</p>
       {!unlocked ? <div className="sa-offline-unlock">
         <label htmlFor="sa-offline-passphrase">{hasVault ? "Phrase secrète locale" : "Créer une phrase secrète locale"}</label>

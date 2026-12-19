@@ -1,0 +1,758 @@
+/* Both workspaces draw from the current studio palette. */
+html:has(dialog.rv-browser[open]) {
+  overflow: hidden;
+}
+.revant-admin-shell.revant-super-admin-theme[data-super-admin-mode] {
+  --pad: clamp(18px, 2.4vw, 44px);
+  --rule: color-mix(in srgb, var(--ink) 10%, var(--paper));
+  --soft: color-mix(in srgb, var(--studio-color) 9%, var(--paper));
+  --tint: color-mix(in srgb, var(--studio-color) 18%, var(--paper));
+  --rv-border: 1px solid var(--rule);
+  --rv-shadow: 0 3px 7px #151d2804, 0 12px 30px #151d2806;
+  --base: #f6f7f8;
+  --ink: #16201f;
+  --secondary: #57625e;
+  --sa-bg: color-mix(in srgb, var(--studio-color) 3%, var(--base)) !important;
+  --sa-border: var(--rule) !important;
+  --sa-shadow: var(--rv-shadow);
+  &[data-super-admin-mode="dark"] {
+    --base: #0b0f13;
+    --paper: #151a1e;
+    --secondary: #afbdc0;
+    --ink: #f5f8f6;
+    --rule: color-mix(in srgb, var(--ink) 13%, var(--paper));
+    --rv-shadow: 0 9px 23px #0001;
+  }
+  &,
+  & .rv-frame {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100%;
+    padding: 0 !important;
+    gap: 0 !important;
+  }
+  min-height: 100dvh;
+  font-family: "DM Sans", system-ui, sans-serif;
+  & .rv-frame {
+    flex: 1;
+    min-height: 100dvh;
+  }
+  & .rv-skip {
+    position: fixed;
+    left: 10px;
+    top: -100px;
+    padding: 12px 16px;
+    background: var(--paper);
+    z-index: 150;
+  }
+  & .rv-skip:focus {
+    top: 12px;
+  }
+  & .rv-frame > .sa-page {
+    margin: auto !important;
+    width: 100% !important;
+    max-width: 1640px;
+    min-width: 0;
+    padding: var(--pad) var(--pad) 55px !important;
+    min-height: 0;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    overflow-wrap: anywhere;
+  }
+  & .rv-frame > .sa-page:focus {
+    outline: 0 !important;
+  }
+  & .rv-frame > .sa-page > *,
+  & .sa-page .grid > * {
+    min-width: 0;
+  }
+  & .rv-rail {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    width: clamp(234px, 18vw, 275px);
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    padding: 22px 16px 10px;
+    gap: 20px;
+    border-right: var(--rv-border);
+    background: var(--paper);
+  }
+  & :is(.rv-rail, .rv-browser, .rv-dock, .rv-bar) :is(a, button, summary) {
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  &
+    :is(
+      .rv-wordmark,
+      .rv-switch,
+      .rv-sections a,
+      .rv-exit,
+      .rv-account,
+      .rv-browser header,
+      .rv-browser label,
+      .rv-bar,
+      .rv-tools,
+      .rv-name,
+      .rv-bar form
+    ) {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  & .rv-wordmark {
+    padding-left: 8px;
+    line-height: 1;
+    letter-spacing: -1px;
+    font-size: 23px;
+  }
+  & .rv-wordmark > span {
+    width: 40px;
+    height: 40px;
+    border-radius: 13px;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(145deg, var(--studio-deep), #10191d);
+    color: var(--studio-light) !important;
+    font-weight: 850;
+    letter-spacing: -2px;
+    padding-right: 3px;
+    font-style: italic;
+    box-shadow:
+      inset 0 1px 1px #fff4,
+      0 5px 12px #14292517;
+  }
+  & .rv-wordmark small {
+    display: block;
+    font-size: 10px;
+    color: var(--tone) !important;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    margin-top: 5px;
+  }
+  & .rv-switch {
+    justify-content: space-between;
+    width: 100%;
+    border-radius: 12px;
+    padding: 0 11px;
+    min-height: 44px;
+    font-size: 12px;
+    font-weight: 560;
+    color: var(--secondary) !important;
+    border: var(--rv-border);
+    background: var(--sa-bg);
+  }
+  & .rv-switch kbd {
+    margin-left: auto;
+    background: var(--paper);
+    border: var(--rv-border);
+    padding: 2px 5px;
+    font: inherit;
+    border-radius: 5px;
+    font-size: 10px;
+  }
+  & .rv-sections {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    overscroll-behavior: contain;
+    padding: 4px;
+    margin: -4px;
+  }
+  & .rv-sections section + section {
+    margin-top: 22px;
+  }
+  & .rv-sections h2 {
+    color: var(--secondary) !important;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-weight: 670;
+    padding: 0 11px 7px;
+  }
+  & :is(.rv-sections a, .rv-exit) {
+    width: 100%;
+    font-size: 13px;
+    font-weight: 550;
+    line-height: 1.25;
+    min-height: 44px;
+    border-radius: 12px;
+    padding: 8px 12px;
+    gap: 12px;
+    color: var(--ink) !important;
+    transition:
+      background-color 0.14s,
+      transform 0.12s;
+  }
+  & .rv-sections a + a {
+    margin-top: 2px;
+  }
+  & .rv-sections a svg {
+    color: var(--secondary) !important;
+    flex: none;
+  }
+  & :is(.rv-sections a, .rv-switch, .rv-tools > a, .rv-exit, .rv-tools > button):hover {
+    background: var(--soft) !important;
+  }
+  & .rv-sections a[aria-current="page"] {
+    color: var(--tone) !important;
+    background: var(--tint) !important;
+    font-weight: 710;
+  }
+  & .rv-sections a[aria-current="page"] svg {
+    color: inherit !important;
+    stroke-width: 2.2;
+  }
+  & .rv-rail .rv-sections a[aria-current="page"]:after {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    margin-left: auto;
+    background: var(--tone);
+  }
+  & :is(.rv-rail, .rv-browser) form:has(.rv-exit) {
+    border-top: var(--rv-border);
+    padding-top: 8px;
+  }
+  & .rv-exit {
+    color: var(--secondary) !important;
+  }
+  & .rv-dock {
+    display: none;
+  }
+  & .rv-browser {
+    position: fixed;
+    margin: clamp(16px, 9dvh, 115px) auto auto;
+    padding: 0;
+    overflow: hidden;
+    background: var(--paper);
+    border: var(--rv-border);
+    border-radius: 24px;
+    width: min(490px, calc(100vw - 24px));
+    color: var(--ink);
+    box-shadow: 0 20px 80px #03071238;
+  }
+  & .rv-browser::backdrop {
+    background: #0c111a85;
+    backdrop-filter: blur(5px);
+  }
+  & .rv-browser > div {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 18px;
+    max-height: 80dvh;
+  }
+  & .rv-browser header {
+    justify-content: space-between;
+  }
+  & .rv-browser header h2 {
+    font-size: 21px;
+    letter-spacing: -0.05em;
+    font-weight: 700;
+  }
+  & .rv-browser header button {
+    border-radius: 50%;
+    height: 40px;
+    width: 40px;
+    display: grid;
+    place-items: center;
+    background: var(--sa-bg);
+  }
+  & .rv-browser label {
+    background: var(--sa-bg);
+    border: var(--rv-border);
+    padding: 0 14px;
+    border-radius: 14px;
+  }
+  & .rv-browser :is(label, header, form) {
+    flex: none;
+  }
+  & .rv-browser label:focus-within {
+    border-color: var(--tone);
+  }
+  & .rv-browser input {
+    flex: 1;
+    min-width: 0;
+    min-height: 48px;
+    background: transparent !important;
+    outline: none !important;
+    box-shadow:none!important;
+    color: var(--ink) !important;
+    font-size: 16px;
+  }
+  & .rv-browser nav a svg:last-of-type {
+    margin-left: auto;
+  }
+  & .rv-browser nav p {
+    font-size: 14px;
+    padding: 20px;
+  }
+  & .rv-bar {
+    position: sticky;
+    top: 0;
+    z-index: 32;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px var(--pad);
+    background: color-mix(in srgb, var(--sa-bg) 89%, transparent);
+    backdrop-filter: blur(20px);
+    border-bottom: var(--rv-border);
+    min-height: 75px;
+  }
+  & .rv-name {
+    font-weight: 780;
+    letter-spacing: -0.04em;
+    font-size: 19px;
+  }
+  & .rv-name span {
+    font-size: 14px;
+    font-weight: 550;
+    letter-spacing: -0.02em;
+    color: var(--secondary) !important;
+  }
+  & .rv-tools {
+    gap: 5px;
+    margin-left: auto;
+  }
+  & .rv-tools > :is(a, button),
+  & .rv-tools .sa-offline-status summary {
+    min-height: 44px !important;
+    min-width: 44px;
+    border: 0 !important;
+    justify-content: center;
+    background: transparent !important;
+    color: var(--ink) !important;
+    border-radius: 14px !important;
+  }
+  & .rv-tools .sa-offline-status summary span {
+    color: var(--secondary) !important;
+  }
+  & .rv-tools .sa-offline-popover {
+    z-index: 60;
+    background: var(--paper) !important;
+    color: var(--ink) !important;
+  }
+  & .rv-tools .rv-account {
+    margin-left: 6px;
+    max-width: 190px;
+    padding: 3px;
+    justify-content: flex-start;
+    line-height: 1.2;
+  }
+  & .rv-account strong {
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    font-size: 13px;
+  }
+  & .rv-account small {
+    color: var(--secondary) !important;
+  }
+  & .rv-account span {
+    min-width: 0;
+  }
+  & .rv-account .sa-avatar {
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    width: 38px;
+    height: 38px;
+    flex: none;
+    font-size: 13px;
+    font-weight: 710;
+  }
+  & .rv-bar form.sa-global-search {
+    border: var(--rv-border) !important;
+    background: var(--paper) !important;
+    border-radius: 14px;
+    padding: 0 14px;
+    height: 44px;
+    min-width: 0;
+    width: min(46%, 420px);
+  }
+  & .rv-bar form.sa-global-search input {
+    width: 100%;
+    min-width: 0;
+    font-size: 13px;
+    background: transparent !important;
+    color: var(--ink) !important;
+    outline: none !important;
+  }
+  & .rv-bar form.sa-global-search:focus-within {
+    border-color: var(--tone) !important;
+  }
+  & .rv-bar form.sa-global-search input::placeholder {
+    color: var(--secondary) !important;
+  }
+  & .rv-feedback,
+  & .rv-empty {
+    text-align: center;
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+    font-size: 14px;
+    padding: clamp(20px, 4vw, 48px);
+    color: var(--secondary) !important;
+  }
+  & .sa-page .rv-feedback :is(button, p) {
+    color: var(--ink) !important;
+  }
+  & .rv-retry,
+  & .rv-empty {
+    border: var(--rv-border);
+    background: var(--paper);
+    border-radius: 20px;
+  }
+  & .rv-feedback button {
+    background: var(--soft) !important;
+    border-radius: 12px;
+  }
+  & .rv-skeleton {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+  & .rv-skeleton i {
+    min-height: 125px;
+    background: var(--tint);
+    border-radius: 18px;
+  }
+  & .rv-skeleton i:first-child {
+    grid-column: 1/-1;
+    background: var(--paper);
+  }
+  & .rv-records {
+    min-width: 0;
+    overflow: auto;
+    scrollbar-width: thin;
+    border: var(--rv-border);
+    background: var(--paper);
+    box-shadow: var(--rv-shadow);
+    border-radius: 18px;
+  }
+  & .rv-records td {
+    max-width: 300px;
+    overflow-wrap: anywhere;
+  }
+  & .rv-records td span:first-child {
+    display: none;
+  }
+  & .sa-page :is(table, thead, th, td) {
+    font-variant-numeric: tabular-nums;
+  }
+  & .sa-page table thead th {
+    color: var(--secondary) !important;
+    background: var(--soft) !important;
+    font-size: 11px;
+    letter-spacing: 0.035em;
+  }
+  & .sa-page table tbody tr:hover {
+    background: var(--soft) !important;
+  }
+  & .sa-page table tbody td {
+    border-color: var(--rule) !important;
+    color: var(--ink) !important;
+  }
+  & .sa-page table td a {
+    color: var(--tone) !important;
+  }
+  & .sa-page :is(h1, h2) {
+    text-wrap: balance;
+  }
+  & .sa-page :where(header, .sa-page-heading) > h1,
+  & .sa-page > div > h1,
+  & .sa-page header > div > h1 {
+    font-size: clamp(26px, 2.5vw, 36px);
+    font-weight: 710;
+    letter-spacing: -0.048em;
+    line-height: 1.16;
+  }
+  & .sa-page header.sa-page-heading {
+    display: block;
+    margin-bottom: 22px;
+  }
+  & .sa-page header.sa-page-heading:before {
+    display: none;
+  }
+  & .sa-page :is(header:not(.rv-banner), .sa-page-heading) h1 + p {
+    max-width: 76ch;
+    line-height: 1.6;
+    font-size: 14px;
+    color: var(--secondary) !important;
+    margin-top: 7px;
+  }
+  &
+    .sa-page
+    :is(
+      input:not([type]),
+      input:is([type="text"], [type="search"], [type="date"], [type="email"], [type="password"]),
+      select,
+      textarea
+    ) {
+    font-weight: 480;
+    border: 1px solid var(--rule) !important;
+    border-radius: 12px;
+    min-height: 42px;
+  }
+  & .sa-page input:focus-visible,
+  & .sa-page textarea:focus-visible {
+    outline-color: var(--tone) !important;
+  }
+  & .sa-page :is(button, a)[class*="rounded"] {
+    min-height: 40px;
+  }
+  & .sa-page :is([id], input, button, select, a) {
+    scroll-margin-block: 100px;
+  }
+  & .sa-page :is(button:enabled, select, summary) {
+    cursor: pointer;
+  }
+  & .sa-page :is(button, a):active:not(:disabled),
+  & .rv-sections a:active {
+    transform: scale(0.985);
+  }
+  @media (max-width: 1100px) {
+    & .rv-account > span + span {
+      display: none;
+    }
+    & .rv-tools .sa-offline-status summary span {
+      display: none;
+    }
+  }
+  @media (max-width: 920px) {
+    --pad: clamp(14px, 3.4vw, 26px);
+    & .rv-rail {
+      display: none;
+    }
+    & .rv-frame > .sa-page {
+      padding-bottom: calc(112px + env(safe-area-inset-bottom)) !important;
+    }
+    & .rv-dock {
+      position: fixed;
+      z-index: 40;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: calc(10px + env(safe-area-inset-bottom));
+      display: flex;
+      width: min(calc(100vw - 24px), 480px);
+      gap: 3px;
+      padding: 6px;
+      background: color-mix(in srgb, var(--paper) 95%, transparent);
+      backdrop-filter: blur(20px);
+      border: var(--rv-border);
+      border-radius: 24px;
+      box-shadow: 0 6px 28px #020a1421;
+    }
+    & .rv-dock :is(a, button) {
+      flex: 1;
+      display: grid;
+      justify-items: center;
+      align-content: center;
+      gap: 3px;
+      min-height: 53px;
+      line-height: 1.2;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--secondary) !important;
+      border-radius: 18px;
+    }
+    & .rv-dock :is([aria-current="page"], [data-selected="true"]) {
+      background: var(--tone) !important;
+      color: var(--paper) !important;
+    }
+    & .rv-dock svg {
+      color: inherit !important;
+    }
+    & .rv-bar {
+      min-height: 62px;
+      padding-block: 7px;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    & .rv-tools {
+      gap: 0;
+    }
+    & .rv-tools .sa-offline-popover {
+      position: fixed;
+      right: 10px;
+      top: 64px;
+      max-width: calc(100vw - 20px);
+    }
+    & .sa-page :is(input:not([type="checkbox"], [type="radio"]), textarea, select) {
+      font-size: 16px !important;
+      min-width: 0;
+      max-width: 100%;
+    }
+    & .rv-bar form.sa-global-search input {
+      font-size: 16px;
+    }
+  }
+  @media (max-width: 620px) {
+    & .rv-bar form.sa-global-search {
+      width: 100%;
+      order: 2;
+    }
+    & .rv-bar:has(form.sa-global-search) {
+      position: relative;
+    }
+    & .rv-bar:has(form.sa-global-search)::before {
+      content: "Revant";
+      font-size: 19px;
+      letter-spacing: -0.04em;
+      font-weight: 780;
+    }
+    & .rv-bar .rv-name span,
+    & .rv-tools .rv-account {
+      display: none;
+    }
+    & .rv-browser {
+      margin-top: 12px;
+    }
+    & .rv-browser > div {
+      max-height: calc(100dvh - 30px);
+    }
+    & .rv-records {
+      border: none;
+      background: none;
+      box-shadow: none;
+    }
+    & .sa-page .rv-records table {
+      min-width: 0 !important;
+      display: block !important;
+      width: 100% !important;
+    }
+    & .rv-records thead {
+      position: absolute;
+      clip-path: inset(50%);
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+    }
+    & .rv-records tbody {
+      display: grid;
+      gap: 12px;
+    }
+    & .rv-records tbody tr {
+      display: grid;
+      border: var(--rv-border);
+      border-radius: 18px;
+      padding: 10px 16px;
+      background: var(--paper);
+    }
+    & .rv-records td {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      max-width: 100%;
+      padding: 8px 0;
+      text-align: right;
+    }
+    & .rv-records td span:first-child {
+      display: block;
+      color: var(--secondary) !important;
+      text-align: left;
+    }
+    & .rv-records td span:last-child {
+      font-weight: 600;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    & .rv-browser[open],
+    & .sa-page > :first-child {
+      animation: rv-arrive 0.18s ease-out;
+    }
+    & .rv-skeleton {
+      animation: rv-soften 0.9s ease-in-out infinite alternate;
+    }
+  }
+}
+@keyframes rv-arrive {
+  from {
+    opacity: 0.7;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes rv-soften {
+  to {
+    opacity: 0.5;
+  }
+}
+.revant-admin-shell.revant-super-admin-theme[data-super-admin-mode] .sa-page .rv-finance {
+  & nav {
+    display: flex;
+    gap: 8px;
+    margin-block: 18px;
+    overflow: auto;
+    scrollbar-width: thin;
+  }
+  & nav a {
+    flex: none;
+    display: flex;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 14px;
+    border: var(--rv-border);
+    background: var(--paper) !important;
+    padding: 0 14px;
+    min-height: 44px;
+  }
+  & nav a[aria-current],
+  & button[aria-pressed="true"] {
+    background: var(--tone) !important;
+    color: var(--paper) !important;
+  }
+  & .rv-card {
+    padding: 18px;
+  }
+  & .rv-card p.text-2xl {
+    font-size: clamp(19px, 2vw, 30px);
+    line-height: 1.2;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+  }
+  & .rv-card p.text-sm {
+    font-size: 16px;
+    font-weight: 660;
+  }
+  & .rv-card .text-brand-muted {
+    color: var(--secondary) !important;
+  }
+  & button[aria-pressed] {
+    min-height: 38px;
+  }
+  & .rv-banner {
+    min-height: 142px;
+  }
+  & .rv-banner h1 {
+    color: white !important;
+  }
+  & .rv-banner small {
+    color: var(--studio-light) !important;
+  }
+}
+.revant-admin-shell.revant-super-admin-theme[data-super-admin-mode] .sa-page {
+  color: var(--ink) !important;
+  & .rv-finance nav {flex-wrap:wrap}
+  & .rv-finance nav a:not([aria-current]) {color:var(--ink)!important}
+  & .rv-finance .recharts-line-curve {stroke:var(--tone)!important}
+  & .rv-finance :is(input,select){color:var(--ink)!important}
+  & .rv-finance .recharts-cartesian-axis-tick-value{fill:var(--secondary)!important}
+  & .rv-finance :is(.text-brand-text,.text-brand-muted) svg{color:inherit!important}
+  @media(max-width:620px){
+    & .rv-finance nav{gap:5px}
+    & .rv-finance nav a{font-size:12px;flex:1;padding:0 8px;justify-content:center;white-space:nowrap}
+    & .rv-finance .rv-card{padding:14px}
+  }
+}

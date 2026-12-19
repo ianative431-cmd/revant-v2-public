@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Image from "next/image";
+import Wave from "../WorkspaceWave";
 import Link from "next/link";
 import {
   LineChart,
@@ -109,12 +109,12 @@ function StatCard({
   pct?: number | null;
 }) {
   return (
-    <div className="bg-[#203426] rounded-2xl p-4 border border-white/5">
-      <p className="text-xs text-white/50 mb-2">{label}</p>
-      <p className="text-2xl font-bold text-white">{value}</p>
+    <div className="rv-card rounded-2xl p-4 border border-brand-border">
+      <p className="text-xs text-brand-muted mb-2">{label}</p>
+      <p className="text-2xl font-bold text-brand-text">{value}</p>
       <div className="flex items-center gap-1.5 mt-1.5">
         {pct !== undefined && <ChangeBadge pct={pct} />}
-        {sub && <p className="text-[11px] text-white/35">{sub}</p>}
+        {sub && <p className="text-[11px] text-brand-muted">{sub}</p>}
       </div>
     </div>
   );
@@ -132,9 +132,9 @@ function Panel({
   className?: string;
 }) {
   return (
-    <div className={`bg-[#203426] rounded-2xl p-4 border border-white/5 ${className}`}>
+    <div className={`rv-card rounded-2xl p-4 border border-brand-border ${className}`}>
       <div className="flex items-center justify-between mb-3">
-        <p className="text-sm font-medium text-white">{title}</p>
+        <p className="text-sm font-medium text-brand-text">{title}</p>
         {action}
       </div>
       {children}
@@ -151,6 +151,7 @@ export default function FinanceDashboard({
   commissionPercent,
   canManageSettings,
   canManagePayouts,
+  canReadPayouts,
   shops,
 }: {
   summary: FinanceSummary;
@@ -158,9 +159,10 @@ export default function FinanceDashboard({
   providers: PaymentProvider[];
   payments: Payment[];
   payouts: Payout[];
-  commissionPercent: number;
+  commissionPercent: number | null;
   canManageSettings: boolean;
   canManagePayouts: boolean;
+  canReadPayouts: boolean;
   shops: ShopLite[];
 }) {
   const [range, setRange] = useState<TimeRange>("30d");
@@ -175,10 +177,12 @@ export default function FinanceDashboard({
     const today = startOfDay(now);
     const yesterday = new Date(today.getTime() - 86400000);
 
-    const paidInRange = payments.filter(
+    // The headline chart is denominated in XOF. The ledger keeps all currencies.
+    const xof = payments.filter((payment) => payment.currency === "XOF");
+    const paidInRange = xof.filter(
       (p) => p.status === "paid" && p.paidAt && new Date(p.paidAt) >= rangeStart
     );
-    const paidPrevRange = payments.filter(
+    const paidPrevRange = xof.filter(
       (p) =>
         p.status === "paid" &&
         p.paidAt &&
@@ -190,10 +194,10 @@ export default function FinanceDashboard({
     const revenuePrevRange = paidPrevRange.reduce((s, p) => s + p.amount, 0);
     const revenuePct = revenuePrevRange > 0 ? ((revenueInRange - revenuePrevRange) / revenuePrevRange) * 100 : null;
 
-    const todayRevenue = payments
+    const todayRevenue = xof
       .filter((p) => p.status === "paid" && p.paidAt && startOfDay(new Date(p.paidAt)).getTime() === today.getTime())
       .reduce((s, p) => s + p.amount, 0);
-    const yesterdayRevenue = payments
+    const yesterdayRevenue = xof
       .filter((p) => p.status === "paid" && p.paidAt && startOfDay(new Date(p.paidAt)).getTime() === yesterday.getTime())
       .reduce((s, p) => s + p.amount, 0);
     const todayPct = yesterdayRevenue > 0 ? ((todayRevenue - yesterdayRevenue) / yesterdayRevenue) * 100 : null;
@@ -287,23 +291,34 @@ export default function FinanceDashboard({
   const needsAttentionCount = summary.pendingPayouts + summary.openDisputes;
 
   return (
-    <div className="-mx-4 -mt-6 md:-mx-8 md:-mt-8 bg-[#171013] min-h-screen px-4 py-6 md:px-8 md:py-8">
-      <div className="relative mb-5 min-h-[132px] overflow-hidden rounded-2xl border border-white/10"><Image src="/images/super-admin-finance-cover.jpg" alt="Photo de couverture issue de la maquette financière Revant" fill priority sizes="100vw" className="object-cover"/><div className="absolute inset-0 bg-gradient-to-r from-[#171013]/95 via-[#171013]/75 to-[#171013]/20"/><div className="relative z-10 flex min-h-[132px] flex-col justify-end p-5"><p className="text-[10px] font-semibold uppercase tracking-[.22em] text-[#c3d0a7]">Revant · Centre financier</p><h1 className="mt-1 text-2xl font-semibold text-white">Finance</h1><p className="mt-1 text-xs text-white/65">Revenus, paiements, retraits et règles financières réelles.</p></div></div>
-      <nav aria-label="Navigation financière" className="mb-5 flex flex-wrap gap-2 border-b border-white/10 pb-3"><Link href="/admin/finance" className="rounded-lg bg-[#687650] px-3 py-2 text-xs font-semibold text-white">Vue générale</Link><Link href="/admin/paiements" className="rounded-lg border border-white/10 px-3 py-2 text-xs text-white/65 hover:bg-white/5">Transactions</Link><Link href="/admin/retraits" className="rounded-lg border border-white/10 px-3 py-2 text-xs text-white/65 hover:bg-white/5">Retraits</Link><a href="#configuration-financiere" className="rounded-lg border border-white/10 px-3 py-2 text-xs text-white/65 hover:bg-white/5">Configuration financière</a></nav>
-      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between mb-6"><div><h2 className="text-sm font-semibold text-white">Suivi des flux</h2><p className="text-xs text-white/40 mt-0.5">Chiffres réels, à l&apos;instant — aucune donnée simulée.</p></div>
+    <div className="rv-finance">
+      <header className="rv-banner">
+        <Wave />
+        <div>
+          <small>REVANT　 /　 TRÉSORERIE</small>
+          <h1>Finance</h1>
+        </div>
+      </header>
+      <nav aria-label="Navigation financière">
+        <Link aria-current="page" href="/admin/finance">Vue générale</Link>
+        <Link href="/admin/paiements">Transactions</Link>
+        {canReadPayouts && <Link href="/admin/retraits">Retraits</Link>}
+        <a href="#configuration-financiere">Configuration</a>
+      </nav>
+      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between mb-6"><div><h2 className="text-sm font-semibold text-brand-text">Suivi des flux</h2><p className="text-xs text-brand-muted mt-0.5">Paiements en XOF comparés à la période précédente.</p></div>
         <div className="flex items-center gap-2 flex-wrap">
           <div className="relative">
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30" />
+            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-muted" />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Rechercher un paiement..."
-              className="bg-[#203426] border border-white/10 rounded-full pl-8 pr-3 py-2 text-xs text-white placeholder:text-white/30 w-48 focus:outline-none focus:border-white/30"
+              placeholder="Paiement…" aria-label="Rechercher un paiement"
+              className="bg-brand-surface border border-brand-border rounded-full pl-8 pr-3 py-2 text-xs text-brand-text placeholder:text-brand-muted w-48 focus:outline-none focus:border-white/30"
             />
           </div>
           <button
             onClick={exportCsv}
-            className="flex items-center gap-1.5 text-xs font-medium text-white/80 border border-white/15 rounded-full px-3 py-2 hover:bg-white/5"
+            className="flex items-center gap-1.5 text-xs font-medium text-brand-muted border border-brand-border rounded-full px-3 py-2 hover:bg-white/5"
           >
             <Download size={13} /> Exporter
           </button>
@@ -311,13 +326,14 @@ export default function FinanceDashboard({
       </div>
 
       {/* Sélecteur de période */}
-      <div className="flex items-center gap-1 mb-4 bg-[#203426] border border-white/5 rounded-full p-1 w-fit">
+      <div className="flex items-center gap-1 mb-4 bg-brand-surface border border-brand-border rounded-full p-1 w-fit">
         {(["30d", "3m", "1y"] as TimeRange[]).map((r) => (
           <button
             key={r}
+            aria-pressed={range === r}
             onClick={() => setRange(r)}
             className={`text-xs font-medium rounded-full px-3 py-1.5 ${
-              range === r ? "bg-white text-[#171013]" : "text-white/50 hover:text-white"
+              range === r ? "bg-brand-accent text-white" : "text-brand-muted hover:text-brand-text"
             }`}
           >
             {r === "30d" ? "30 jours" : r === "3m" ? "3 mois" : "1 an"}
@@ -328,7 +344,7 @@ export default function FinanceDashboard({
       {/* 4 cartes statistiques réelles */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
         <StatCard
-          label="Revenu du jour"
+          label="Paiements du jour"
           value={money(computed.todayRevenue)}
           pct={computed.todayPct}
           sub="vs hier"
@@ -353,14 +369,14 @@ export default function FinanceDashboard({
 
       {/* Graphique revenu + répartition fournisseurs */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 mb-4">
-        <Panel title="Flux de revenu" className="lg:col-span-2">
-          <p className="text-2xl font-bold text-white mb-1">
+        <Panel title="Paiements réglés en XOF" className="lg:col-span-2">
+          <p className="text-2xl font-bold text-brand-text mb-1">
             {money(computed.revenueInRange)}
             <ChangeBadge pct={computed.revenuePct} />
           </p>
-          <p className="text-[11px] text-white/35 mb-3">{RANGE_LABEL[range]}</p>
+          <p className="text-[11px] text-brand-muted mb-3">{RANGE_LABEL[range]}</p>
           {computed.series.length === 0 ? (
-            <p className="text-xs text-white/30 py-16 text-center">Aucun paiement réglé sur cette période.</p>
+            <p className="text-xs text-brand-muted py-16 text-center">Aucun paiement réglé sur cette période.</p>
           ) : (
             <div className="h-48">
               <ResponsiveContainer width="100%" height="100%">
@@ -368,7 +384,7 @@ export default function FinanceDashboard({
                   <XAxis
                     dataKey="label"
                     stroke="transparent"
-                    tick={{ fill: "rgba(255,255,255,0.3)", fontSize: 11 }}
+                    tick={{ fill: "var(--secondary)", fontSize: 11 }}
                     tickLine={false}
                     axisLine={false}
                     minTickGap={20}
@@ -388,10 +404,10 @@ export default function FinanceDashboard({
                   <Line
                     type="monotone"
                     dataKey="value"
-                    stroke="#8B5CF6"
+                    stroke="var(--tone)"
                     strokeWidth={2.5}
                     dot={false}
-                    activeDot={{ r: 4, fill: "#8B5CF6" }}
+                    activeDot={{ r: 4, fill: "var(--tone)" }}
                   />
                 </LineChart>
               </ResponsiveContainer>
@@ -401,7 +417,7 @@ export default function FinanceDashboard({
 
         <Panel title="Paiements par fournisseur">
           {computed.providerBreakdown.length === 0 ? (
-            <p className="text-xs text-white/30 py-16 text-center">Aucune donnée sur cette période.</p>
+            <p className="text-xs text-brand-muted py-16 text-center">Aucune donnée sur cette période.</p>
           ) : (
             <>
               <div className="h-32 relative">
@@ -424,21 +440,21 @@ export default function FinanceDashboard({
                   </PieChart>
                 </ResponsiveContainer>
                 <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                  <p className="text-sm font-bold text-white">{money(totalProviderVolume)}</p>
-                  <p className="text-[10px] text-white/35">Total</p>
+                  <p className="text-sm font-bold text-brand-text">{money(totalProviderVolume)}</p>
+                  <p className="text-[10px] text-brand-muted">Total</p>
                 </div>
               </div>
               <div className="flex flex-col gap-1.5 mt-3">
                 {computed.providerBreakdown.map((p, i) => (
                   <div key={p.name} className="flex items-center justify-between text-xs">
-                    <span className="flex items-center gap-1.5 text-white/70">
+                    <span className="flex items-center gap-1.5 text-brand-muted">
                       <span
                         className="w-2 h-2 rounded-full shrink-0"
                         style={{ backgroundColor: DONUT_COLORS[i % DONUT_COLORS.length] }}
                       />
                       {p.name}
                     </span>
-                    <span className="text-white/40">{p.count}</span>
+                    <span className="text-brand-muted">{p.count}</span>
                   </div>
                 ))}
               </div>
@@ -453,9 +469,10 @@ export default function FinanceDashboard({
         className="mb-4"
         action={
           <select
+            aria-label="Statut du paiement"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="bg-[#171013] border border-white/10 rounded-full text-[11px] text-white/70 px-2.5 py-1 focus:outline-none"
+            className="bg-brand-bg border border-brand-border rounded-full text-[11px] text-brand-muted px-2.5 py-1 focus:outline-none"
           >
             <option value="all">Tous statuts</option>
             {Object.entries(PAYMENT_STATUS_LABEL).map(([k, v]) => (
@@ -467,12 +484,12 @@ export default function FinanceDashboard({
         }
       >
         {filteredPayments.length === 0 ? (
-          <p className="text-xs text-white/30 py-10 text-center">Aucun paiement ne correspond.</p>
+          <p className="text-xs text-brand-muted py-10 text-center">Aucun paiement ne correspond.</p>
         ) : (
           <div className="overflow-x-auto -mx-1">
             <table className="w-full text-xs">
               <thead>
-                <tr className="text-white/35 text-left">
+                <tr className="text-brand-muted text-left">
                   <th className="font-medium px-1 py-2">Commande</th>
                   <th className="font-medium px-1 py-2">Fournisseur</th>
                   <th className="font-medium px-1 py-2">Montant</th>
@@ -482,16 +499,16 @@ export default function FinanceDashboard({
               </thead>
               <tbody>
                 {filteredPayments.map((p) => (
-                  <tr key={p.id} className="border-t border-white/5">
-                    <td className="px-1 py-2.5 text-white/80 truncate max-w-32">{p.orderId}</td>
-                    <td className="px-1 py-2.5 text-white/60">{p.provider}</td>
-                    <td className="px-1 py-2.5 text-white font-medium">{money(p.amount, p.currency)}</td>
+                  <tr key={p.id} className="border-t border-brand-border">
+                    <td className="px-1 py-2.5 text-brand-muted truncate max-w-32">{p.orderId}</td>
+                    <td className="px-1 py-2.5 text-brand-muted">{p.provider}</td>
+                    <td className="px-1 py-2.5 text-brand-text font-medium">{money(p.amount, p.currency)}</td>
                     <td className="px-1 py-2.5">
-                      <span className="rounded-full px-2 py-0.5 bg-white/5 text-white/60 text-[10px]">
+                      <span className="rounded-full px-2 py-0.5 bg-white/5 text-brand-muted text-[10px]">
                         {PAYMENT_STATUS_LABEL[p.status] ?? p.status}
                       </span>
                     </td>
-                    <td className="px-1 py-2.5 text-white/40">
+                    <td className="px-1 py-2.5 text-brand-muted">
                       {new Date(p.createdAt).toLocaleDateString("fr-FR")}
                     </td>
                   </tr>
@@ -507,11 +524,11 @@ export default function FinanceDashboard({
         <Panel title="" className="mb-4 flex items-center gap-3 !p-4" action={undefined}>
           <AlertTriangle size={18} className="text-amber-400 shrink-0" />
           <div className="flex-1 -mt-3">
-            <p className="text-sm text-white font-medium">
+            <p className="text-sm text-brand-text font-medium">
               {summary.pendingPayouts} retrait{summary.pendingPayouts > 1 ? "s" : ""} et {summary.openDisputes} litige
               {summary.openDisputes > 1 ? "s" : ""} en attente
             </p>
-            <p className="text-[11px] text-white/35">Voir les sections ci-dessous pour traiter.</p>
+            <p className="text-[11px] text-brand-muted">Consulte les dossiers en attente avec un responsable habilité.</p>
           </div>
         </Panel>
       )}
@@ -519,32 +536,34 @@ export default function FinanceDashboard({
       {/* Configuration réelle : commission, règle de retrait et fournisseurs actifs */}
       <div id="configuration-financiere" className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4 scroll-mt-6">
         <Panel title="Commission Revant">
-          {canManageSettings ? (
+          {canManageSettings && commissionPercent === null ? (
+            <p className="text-sm text-brand-muted">Taux indisponible. Recharge la page avant de le modifier.</p>
+          ) : canManageSettings && commissionPercent !== null ? (
             <CommissionForm initialValue={commissionPercent} />
           ) : (
-            <p className="text-xs text-white/40">Consultation uniquement. La modification est réservée aux rôles autorisés.</p>
+            <p className="text-xs text-brand-muted">Consultation uniquement. La modification est réservée aux rôles autorisés.</p>
           )}
         </Panel>
 
         {rule && (
           <Panel title="Règle de retrait (XOF)">
             <dl className="grid grid-cols-2 gap-y-2 text-xs">
-              <dt className="text-white/40">Minimum</dt>
-              <dd className="text-right text-white/80">{money(rule.minAmount)}</dd>
-              <dt className="text-white/40">Maximum</dt>
-              <dd className="text-right text-white/80">{rule.maxAmount ? money(rule.maxAmount) : "—"}</dd>
-              <dt className="text-white/40">Plafond quotidien</dt>
-              <dd className="text-right text-white/80">{rule.dailyLimit ? money(rule.dailyLimit) : "—"}</dd>
-              <dt className="text-white/40">Frais</dt>
-              <dd className="text-right text-white/80">
+              <dt className="text-brand-muted">Minimum</dt>
+              <dd className="text-right text-brand-muted">{money(rule.minAmount)}</dd>
+              <dt className="text-brand-muted">Maximum</dt>
+              <dd className="text-right text-brand-muted">{rule.maxAmount ? money(rule.maxAmount) : "—"}</dd>
+              <dt className="text-brand-muted">Plafond quotidien</dt>
+              <dd className="text-right text-brand-muted">{rule.dailyLimit ? money(rule.dailyLimit) : "—"}</dd>
+              <dt className="text-brand-muted">Frais</dt>
+              <dd className="text-right text-brand-muted">
                 {money(rule.feeAmount)} + {rule.feePercent}%
               </dd>
-              <dt className="text-white/40">KYC requis</dt>
-              <dd className="text-right text-white/80">{rule.kycRequired ? "Oui" : "Non"}</dd>
-              <dt className="text-white/40">Validation manuelle</dt>
-              <dd className="text-right text-white/80">{rule.manualApprovalRequired ? "Oui" : "Non"}</dd>
-              <dt className="text-white/40">Règle active</dt>
-              <dd className="text-right text-white/80">{rule.enabled ? "Oui" : "Non"}</dd>
+              <dt className="text-brand-muted">KYC requis</dt>
+              <dd className="text-right text-brand-muted">{rule.kycRequired ? "Oui" : "Non"}</dd>
+              <dt className="text-brand-muted">Validation manuelle</dt>
+              <dd className="text-right text-brand-muted">{rule.manualApprovalRequired ? "Oui" : "Non"}</dd>
+              <dt className="text-brand-muted">Règle active</dt>
+              <dd className="text-right text-brand-muted">{rule.enabled ? "Oui" : "Non"}</dd>
             </dl>
           </Panel>
         )}
@@ -552,13 +571,13 @@ export default function FinanceDashboard({
 
       <Panel title="Fournisseurs de paiement" className="mb-4">
         {providers.length === 0 ? (
-          <p className="text-xs text-white/30">Aucun fournisseur configuré.</p>
+          <p className="text-xs text-brand-muted">Aucun fournisseur configuré.</p>
         ) : (
           <div className="flex flex-col gap-2">
             {providers.map((p) => (
               <div key={p.code} className="flex items-center justify-between text-xs">
-                <span className="text-white/70">{p.name}</span>
-                <span className={p.enabled ? "text-emerald-400 font-medium" : "text-white/30"}>
+                <span className="text-brand-muted">{p.name}</span>
+                <span className={p.enabled ? "text-emerald-400 font-medium" : "text-brand-muted"}>
                   {p.enabled ? "Actif" : "Inactif"}
                 </span>
               </div>
@@ -567,19 +586,19 @@ export default function FinanceDashboard({
         )}
       </Panel>
 
-      <Panel title="Retraits vendeurs">
+      {canReadPayouts && <Panel title="Retraits vendeurs">
         {payouts.length === 0 ? (
-          <p className="text-xs text-white/30 py-6 text-center">Aucun retrait pour l&apos;instant.</p>
+          <p className="text-xs text-brand-muted py-6 text-center">Aucun retrait pour l&apos;instant.</p>
         ) : (
           <div className="flex flex-col gap-2">
             {payouts.map((p) => (
               <div
                 key={p.id}
-                className="bg-[#171013] border border-white/5 rounded-xl p-3 flex items-center justify-between gap-3"
+                className="bg-brand-bg border border-brand-border rounded-xl p-3 flex items-center justify-between gap-3"
               >
                 <div className="min-w-0">
-                  <p className="text-xs font-medium text-white">{money(p.amount, p.currency)}</p>
-                  <p className="text-[11px] text-white/35 mt-0.5">
+                  <p className="text-xs font-medium text-brand-text">{money(p.amount, p.currency)}</p>
+                  <p className="text-[11px] text-brand-muted mt-0.5">
                     {new Date(p.requestedAt).toLocaleDateString("fr-FR")}
                     {p.failureReason ? ` · ${p.failureReason}` : ""}
                   </p>
@@ -589,7 +608,7 @@ export default function FinanceDashboard({
                 ) : (p.status === "approved" || p.status === "processing") && canManagePayouts ? (
                   <PayoutFinalizeActions payoutId={p.id} />
                 ) : (
-                  <span className="text-[11px] shrink-0 rounded-full px-2 py-1 bg-white/5 text-white/50">
+                  <span className="text-[11px] shrink-0 rounded-full px-2 py-1 bg-white/5 text-brand-muted">
                     {PAYOUT_STATUS_LABEL[p.status] ?? p.status}
                   </span>
                 )}
@@ -597,7 +616,7 @@ export default function FinanceDashboard({
             ))}
           </div>
         )}
-      </Panel>
+      </Panel>}
     </div>
   );
 }

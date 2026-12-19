@@ -10,13 +10,25 @@ export default function Loading() {
   }, []);
 
   return (
-    <div className="py-10 text-center text-sm">
-      <div className="fixed inset-x-0 top-0 z-[99] h-1 animate-pulse bg-brand-accent motion-reduce:animate-none" />
+    <div className="rv-feedback">
+      {!slow && (
+        <div className="rv-skeleton" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+          <i />
+        </div>
+      )}
       <p role="status">
-        {slow ? "Les données tardent à arriver. Tu peux attendre ou recharger la page." : "Chargement des données…"}
+        {slow
+          ? "Les données tardent à arriver. Tu peux attendre ou recharger la page."
+          : "Chargement des données…"}
       </p>
       {slow && (
-        <button className="mt-3 min-h-11 px-4 font-semibold underline" onClick={() => window.location.reload()}>
+        <button
+          className="mt-3 min-h-11 px-4 font-semibold underline"
+          onClick={() => window.location.reload()}
+        >
           Recharger la page
         </button>
       )}
