@@ -27,7 +27,7 @@ export const PROFILES = [
   {
     id: "communication",
     name: "Communication",
-    summary: "Promotions, produits et suivi des conversations",
+    summary: "Promotions, parrainages, produits et conversations",
     keys: ["marketing.manage", "messages.view", "products.view"],
   },
   {
@@ -58,17 +58,34 @@ export function profileKeys(ids: string[]) {
   if (!ids.length || ids.some((id) => !PROFILES.some((p) => p.id === id))) return [];
   return [...new Set(["team.manage", ...PROFILES.filter((p) => ids.includes(p.id)).flatMap((p) => p.keys)])];
 }
-export function visiblePage(item: AdminNavItem, role: string, keys: string[], bound: boolean) {
+export function canViewReferrals(role: string, keys: string[], profiles: string[]) {
+  return (
+    role === "super_admin" ||
+    (role === "admin" &&
+      profiles.includes("communication") &&
+      keys.includes("marketing.manage") &&
+      keys.includes("messages.view"))
+  );
+}
+export function visiblePage(
+  item: AdminNavItem,
+  role: string,
+  keys: string[],
+  bound: boolean,
+  profiles: string[] = [],
+) {
+  if (item.href === "/admin/parrainages") return canViewReferrals(role, keys, profiles);
   if (item.superAdminOnly && role !== "super_admin") return false;
   if (bound && item.href === "/admin/retraits") return false;
   if (item.href === "/admin/mon-equipe" && role !== "admin") return false;
-  if (item.href === "/admin/messages") return keys.includes("messages.view") || keys.includes("support.manage");
+  if (item.href === "/admin/messages")
+    return keys.includes("messages.view") || keys.includes("support.manage");
   if (item.href === "/admin/analytics")
     return ["users.view", "shops.view", "products.view", "support.manage", "finance.view"].some((k) =>
       keys.includes(k),
     );
   return (item.requiredPermissions ?? []).every((k) => keys.includes(k));
 }
-export function workspacePages(keys: string[], role = "admin", bound = true) {
-  return ADMIN_NAV.filter((i) => i.ready && visiblePage(i, role, keys, bound));
+export function workspacePages(keys: string[], role = "admin", bound = true, profiles: string[] = []) {
+  return ADMIN_NAV.filter((i) => i.ready && visiblePage(i, role, keys, bound, profiles));
 }

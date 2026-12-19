@@ -1,3 +1,4 @@
+import { workspaceRoles } from "@/server/admin/workspace-roles";
 import {
   ArrowUpRight,
   ChevronRight,
@@ -56,36 +57,25 @@ export default async function Workspace({
     getCurrentUserRole(),
     hasAdminAccessIdentity(user.id),
   ]);
-  const available = workspacePages(keys, role, bound);
+
   const metrics = METRICS.filter((m) => keys.includes(m.key)).map((m) => m.id);
   if (!metrics.length && !home) redirect("/admin");
   const rpc = db.rpc.bind(db) as unknown as (
     name: string,
     args: Record<string, unknown>,
   ) => Promise<{ data: Result | null; error: unknown }>;
-  const access = db as unknown as {
-    from: (table: string) => {
-      select: (fields: string) => {
-        eq: (
-          field: string,
-          value: string,
-        ) => { maybeSingle: () => Promise<{ data: { workspace_roles: string[] | null } | null }> };
-      };
-    };
-  };
   const [activity, identity] = await Promise.all([
     metrics.length
       ? measureQuery(
           rpc("workspace_activity", { p_from: from.toISOString(), p_to: to.toISOString(), p_keys: keys }),
         )
       : null,
-    bound
-      ? access.from("admin_access_identities").select("workspace_roles").eq("user_id", user.id).maybeSingle()
-      : null,
+    bound ? workspaceRoles(user.id) : null,
   ]);
   const timing = activity?.duration ?? 0;
   const result = activity?.result.data;
-  const roles = identity?.data?.workspace_roles ?? (role === "admin" ? ["operations"] : []);
+  const roles = identity ?? (role === "admin" ? ["operations"] : []);
+  const available = workspacePages(keys, role, bound, roles);
   const names = PROFILES.filter((p) => roles.includes(p.id)).map((p) => p.name);
   const title = String(user.user_metadata?.first_name || user.user_metadata?.display_name || "").trim();
   const startDay = from.toISOString().slice(0, 10),

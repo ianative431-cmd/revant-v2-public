@@ -25,6 +25,119 @@ type Account = {
   exceptions?: { key: string; granted: boolean }[];
 };
 type Team = { id: string; allowed: string[]; supervised: boolean };
+const loginUrl = "https://revant-admin-private.onrender.com/admin-connexion";
+function AdminLink() {
+  const [state, set] = useState("");
+  return (
+    <div className="rv-row">
+      <a href={loginUrl} className="studio-gear">
+        Page de connexion <ArrowUpRight size={16} />
+      </a>
+      <button
+        type="button"
+        className="rv-quiet"
+        onClick={async () => {
+          try {
+            await navigator.clipboard.writeText(loginUrl);
+            set("Lien copié");
+          } catch {
+            set("Copie manuelle");
+          }
+        }}
+      >
+        Copier le lien Admin
+      </button>
+      <span role="status">{state}</span>
+      {state === "Copie manuelle" && (
+        <input readOnly aria-label="Lien Admin" onFocus={(e) => e.target.select()} value={loginUrl} />
+      )}
+    </div>
+  );
+}
+const storageKey = "revant-role-models-v1";
+type Model = { name: string; roles: string[] };
+function RoleModels({ roles, apply }: { roles: string[]; apply: (roles: string[]) => void }) {
+  const [models, setModels] = useState<Model[]>([]);
+  const [name, setName] = useState("");
+  const [notice, notify] = useState("");
+  function persist(next: Model[]) {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(next));
+      setModels(next);
+      setName("");
+      notify("Modèles enregistrés sur cet appareil.");
+    } catch {
+      notify("Stockage indisponible sur cet appareil.");
+    }
+  }
+  return (
+    <details
+      className="rounded-xl border border-brand-border p-3"
+      onToggle={(e) => {
+        if (!e.currentTarget.open) return;
+        try {
+          const entries = JSON.parse(localStorage.getItem(storageKey) ?? "[]");
+          if (Array.isArray(entries))
+            setModels(
+              entries.filter(
+                (m) => typeof m?.name === "string" && Array.isArray(m.roles) && profileKeys(m.roles).length,
+              ),
+            );
+        } catch {
+          notify("Impossible de charger les modèles.");
+        }
+      }}
+    >
+      <summary className="font-semibold">Créer ou appliquer un modèle de rôle</summary>
+      <p className="my-3 text-sm">
+        Coche les rôles ci-dessus, puis nomme cette combinaison. Les modèles restent sur cet appareil. Vérifie
+        les pages avant de valider les droits du compte.
+      </p>
+      <div className="grid gap-2">
+        {models.map((m) => (
+          <div key={m.name} className="rv-row">
+            <button
+              type="button"
+              className="rv-quiet"
+              onClick={() => {
+                apply(m.roles);
+                notify("Modèle appliqué à la sélection.");
+              }}
+            >
+              {m.name}
+            </button>
+            <button
+              type="button"
+              aria-label={"Supprimer le modèle " + m.name}
+              onClick={() => persist(models.filter((x) => x !== m))}
+            >
+              Supprimer
+            </button>
+          </div>
+        ))}
+        <label>
+          Nom du modèle
+          <input value={name} maxLength={48} onChange={(e) => setName(e.target.value)} />
+        </label>
+        <button
+          type="button"
+          className="rv-quiet"
+          disabled={!roles.length || !name.trim()}
+          onClick={() => {
+            if (models.some((m) => m.name.toLowerCase() === name.trim().toLowerCase())) {
+              notify("Ce nom existe déjà.");
+              return;
+            }
+            persist([...models, { name: name.trim(), roles }]);
+          }}
+        >
+          Enregistrer le modèle
+        </button>
+        <span role="status">{notice}</span>
+      </div>
+    </details>
+  );
+}
 const icons = [Layers3, Wallet, Megaphone, Headphones, Boxes];
 export default function ManualAdmin({ accounts, team }: { accounts: Account[]; team?: Team }) {
   const [target, setTarget] = useState("");
@@ -36,9 +149,7 @@ export default function ManualAdmin({ accounts, team }: { accounts: Account[]; t
           <UsersRound size={21} />
           {team ? "Membres de l’équipe" : "Administrateurs"}
         </h2>
-        <a href="https://revant-admin-private.onrender.com/admin-connexion" className="studio-gear">
-          Page de connexion <ArrowUpRight size={16} />
-        </a>
+        <AdminLink />
       </div>
       <div className="rv-picker">
         <select
@@ -80,7 +191,7 @@ function Editor({ selected, team }: { selected?: Account; team?: Team }) {
       if (e.granted && !keys.includes(e.key)) keys.push(e.key);
       if (!e.granted && keys.includes(e.key)) keys.splice(keys.indexOf(e.key), 1);
     }
-  const pages = workspacePages(keys, team ? "associate" : "admin");
+  const pages = workspacePages(keys, team ? "associate" : "admin", true, roles);
   const toggle = (id: string) => {
     setChanged(true);
     setRoles((prev) => (prev.includes(id) ? prev.filter((k) => k !== id) : [...prev, id]));
@@ -178,6 +289,15 @@ function Editor({ selected, team }: { selected?: Account; team?: Team }) {
                 );
               })}
         </fieldset>
+        {!team && (
+          <RoleModels
+            roles={roles}
+            apply={(ids) => {
+              setRoles(ids);
+              setChanged(true);
+            }}
+          />
+        )}
         <div className="rv-unlocked" aria-live="polite">
           <strong>
             {roles.length

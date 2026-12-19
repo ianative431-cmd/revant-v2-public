@@ -54,6 +54,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
     label: "Communication",
     items: [
       { label: "Notifications", href: "/compte/notifications", ready: true },
+      { label: "Parrainages", href: "/admin/parrainages", ready: true, requiredPermissions: ["marketing.manage", "messages.view"] },
       { label: "Messages", href: "/admin/messages", ready: true, requiredPermissions: ["support.manage"] },
       { label: "WhatsApp Business", href: "/admin/whatsapp", ready: true, superAdminOnly: true, requiredPermissions: ["whatsapp.manage"] },
     ],
@@ -62,7 +63,6 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
     label: "Croissance & sécurité",
     items: [
       { label: "Promotions", href: "/admin/promotions", ready: true, requiredPermissions: ["marketing.manage"] },
-      { label: "Parrainages", href: "/admin/parrainages", ready: true, requiredPermissions: ["support.manage"] },
       { label: "Sécurité & appareils", href: "/admin/securite", ready: true, requiredPermissions: ["audit.view"] },
       { label: "Demandes de suppression", href: "/admin/demandes-suppression", ready: true, superAdminOnly: true },
     ],

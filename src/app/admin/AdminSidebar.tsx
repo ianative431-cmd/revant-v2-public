@@ -147,6 +147,7 @@ type Props = {
   adminRole: string;
   adminPermissions: string[];
   adminAccessIdentity: boolean;
+  profiles: string[];
 };
 const fold = (text: string) =>
   text
@@ -163,7 +164,7 @@ const shortNames: Record<string, string> = {
   "/compte/notifications": "Alertes",
 };
 
-export default function AdminSidebar({ adminRole, adminPermissions, adminAccessIdentity }: Props) {
+export default function AdminSidebar({ adminRole, adminPermissions, adminAccessIdentity, profiles }: Props) {
   const pathname = usePathname();
   const owner = adminRole === "super_admin";
   const groups = owner
@@ -172,7 +173,10 @@ export default function AdminSidebar({ adminRole, adminPermissions, adminAccessI
         ...ADMIN_NAV_GROUPS.map((group) => ({
           label: group.label,
           items: group.items
-            .filter((item) => item.ready && canSee(item, adminRole, adminPermissions, adminAccessIdentity))
+            .filter(
+              (item) =>
+                item.ready && canSee(item, adminRole, adminPermissions, adminAccessIdentity, profiles),
+            )
             .map((item) => ({ ...item, icon: ICONS[item.href] ?? PanelsTopLeft })),
         })).filter((group) => group.items.length),
         { label: "Préférences", items: [{ label: "Apparence", href: "/admin/apparence", icon: Settings2 }] },
@@ -351,7 +355,7 @@ export default function AdminSidebar({ adminRole, adminPermissions, adminAccessI
 // Keep the breadcrumb in the same route catalogue as the sidebar.
 export function OwnerTrail() {
   const path = usePathname();
-  if (path === "/admin") return null;
+  if (path === "/admin" || path.startsWith("/admin/contact/")) return null;
   const item = SUPER_ADMIN_GROUPS.flatMap((g) => g.items)
     .sort((a, b) => b.href.length - a.href.length)
     .find((page) => path === page.href || (page.href !== "/admin" && path.startsWith(page.href + "/")));
