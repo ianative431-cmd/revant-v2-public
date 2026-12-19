@@ -290,7 +290,7 @@ export default function AdminSidebar({ adminRole, adminPermissions, adminAccessI
       <nav className="rv-dock" aria-label="Accès mobile">
         {dock.map(({ href, icon: Icon, label }) => (
           <Link key={href} href={href} aria-current={current?.href === href ? "page" : undefined}>
-            {href === "/admin" ? <Home size={20} /> : <Icon size={20} />}
+            {!owner && href === "/admin" ? <Home size={20} /> : <Icon size={20} />}
             <span>{shortNames[href] ?? label}</span>
           </Link>
         ))}

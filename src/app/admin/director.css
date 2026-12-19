@@ -6,19 +6,19 @@
     background:
       radial-gradient(
         ellipse 150% 40% at 5% -10%,
-        color-mix(in srgb, var(--studio-deep) 70%, #10191a),
+        color-mix(in srgb, var(--studio-deep) 70%, #101014),
         transparent
       ),
-      #111d1d;
+      color-mix(in srgb, var(--studio-deep) 14%, #111115);
     border-right-color: #ffffff0d;
     --rule: #ffffff19;
     --soft: #ffffff0f;
-    --secondary: #a4b6b3;
-    --ink: #e5eeec;
+    --secondary: #b8b8c2;
+    --ink: #efeff3;
     --tone: var(--studio-light);
     color: var(--ink);
     color-scheme: dark;
-    scrollbar-color: #66807a transparent;
+    scrollbar-color: var(--studio-deep) transparent;
   }
   & .rv-rail .rv-wordmark {
     color: white !important;
@@ -35,9 +35,39 @@
   & .rv-rail .rv-switch kbd {
     background: #ffffff0c;
   }
-  & .rv-rail .rv-sections a[aria-current="page"] {
-    background: var(--studio-light) !important;
-    color: #14211d !important;
+  & .rv-rail .rv-sections a[aria-current="page"],
+  & .rv-dock :is([aria-current="page"], [data-selected="true"]) {
+    position: relative;
+    background: linear-gradient(105deg, color-mix(in srgb, var(--studio-color) 42%, #121217), #ffffff09 92%) !important;
+    color: white !important;
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--studio-color) 42%, #ffffff15),
+      0 0 14px color-mix(in srgb, var(--studio-color) 16%, transparent);
+  }
+  & .rv-rail .rv-sections a[aria-current="page"]::after,
+  & .rv-dock :is([aria-current="page"], [data-selected="true"])::after {
+    content: "";
+    position: absolute;
+    width: 3px;
+    height: 18px;
+    left: -3px;
+    top: calc(50% - 9px);
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--studio-color) 70%, white);
+    box-shadow: 0 0 9px var(--studio-color);
+  }
+  & .rv-dock {
+    background: color-mix(in srgb, var(--studio-color) 6%, var(--paper));
+    border-color: color-mix(in srgb, var(--studio-color) 20%, var(--paper));
+  }
+  & .rv-dock :is([aria-current="page"], [data-selected="true"]) {
+    background: linear-gradient(135deg, var(--studio-deep), color-mix(in srgb, var(--studio-color) 40%, #101016)) !important;
+  }
+  & .rv-dock :is([aria-current="page"], [data-selected="true"])::after {
+    width: 22px;
+    height: 3px;
+    top: 0;
+    left: calc(50% - 11px);
   }
   & .rv-frame .rv-bar form.sa-global-search {
     min-width: 0 !important;
