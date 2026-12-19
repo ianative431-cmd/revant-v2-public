@@ -854,8 +854,8 @@ html:has(dialog.rv-browser[open]) {
   }
 }
 
-/* Shared navigation, including the page picker. */
-.revant-admin-shell.revant-super-admin-theme[data-super-admin-mode] {
+/* Team navigation, including the page picker. */
+.revant-admin-shell.revant-super-admin-theme[data-super-admin-mode]:not([data-owner]) {
   & .rv-rail .rv-switch {
     border-radius: 30px;
     min-height: 44px;
