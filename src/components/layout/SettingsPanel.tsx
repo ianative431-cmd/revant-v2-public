@@ -145,9 +145,9 @@ const GROUPS: { title: string; id: string; items: SettingsItem[] }[] = [
     id: "aide-assistance",
     items: [
       {
-        href: "mailto:ianative431@gmail.com",
+        href: "/compte/contact",
         label: "Contacter Revant",
-        description: "Écrire par e-mail, même sans compte",
+        description: "Envoyer un message à l’équipe ou écrire par e-mail",
         Icon: CircleHelp,
       },
       {

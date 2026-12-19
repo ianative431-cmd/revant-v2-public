@@ -57,3 +57,13 @@ test("daily aggregation includes missing days and preserves totals across year a
   assert.equal(change(4, 0), "Nouveau");
   assert.match(change(5, 10), /-50/);
 });
+test("referrals require Super Admin or a Communication administrator with current permissions", () => {
+  const allowed = (role, roles, keys = profileKeys(roles)) =>
+    workspacePages(keys, role, true, roles).some((p) => p.href === "/admin/parrainages");
+  assert.ok(allowed("super_admin", []));
+  assert.ok(allowed("admin", ["finance", "communication"]));
+  for (const p of PROFILES) assert.equal(allowed("admin", [p.id]), p.id === "communication");
+  assert.ok(!allowed("associate", ["communication"]));
+  assert.ok(!allowed("admin", ["support"], profileKeys(["communication"])));
+  assert.ok(!allowed("admin", ["communication"], ["marketing.manage"]));
+});

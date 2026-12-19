@@ -1,3 +1,4 @@
+import { workspaceRoles } from "@/server/admin/workspace-roles";
 import { paletteIndex, palettes } from "./palettes";
 import { Settings2 } from "lucide-react";
 import type { Metadata } from "next";
@@ -34,7 +35,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const user = await requireAdmin();
   const role = await getCurrentUserRole();
   const isSuperAdmin = role === "super_admin";
-  const [permissions, adminAccessIdentity, notificationResult, cookieStore] = await Promise.all([
+  const [permissions, adminAccessIdentity, notificationResult, cookieStore, profiles] = await Promise.all([
     getCurrentUserPermissions(),
     isSuperAdmin ? false : hasAdminAccessIdentity(user.id),
     isSuperAdmin || role === "admin"
@@ -47,6 +48,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         )
       : Promise.resolve({ count: 0 }),
     cookies(),
+    role === "admin" ? workspaceRoles(user.id) : [],
   ]);
   const unreadCount = notificationResult.count;
   const saved = cookieStore.get("revant-super-admin-appearance")?.value;
@@ -82,6 +84,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         Aller au contenu
       </a>
       <AdminSidebar
+        profiles={profiles}
         adminRole={role}
         adminPermissions={permissions}
         adminAccessIdentity={adminAccessIdentity}
