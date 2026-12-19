@@ -1,3 +1,5 @@
+import OfficialBadge from "@/components/OfficialBadge";
+import {officialTier} from "@/server/official";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import SiteHeader from "@/components/layout/SiteHeader";
@@ -75,6 +77,7 @@ export default async function ShopPublicPage({ params }: Props) {
   if (result.kind === "redirect") permanentRedirect(`/shop/${result.toSlug}`);
 
   const { shop } = result;
+  const tier = (await officialTier("shop_id",shop.id)) ?? (shop.is_pro ? "pro" : "simple");
   const isDefaultType = !shop.is_restaurant && !shop.is_pro && !shop.is_premium;
   const typeLabel = isDefaultType || shop.is_premium ? null : getShopTypeLabel(shop);
   const [products, certificationResult] = await Promise.all([
@@ -168,8 +171,8 @@ export default async function ShopPublicPage({ params }: Props) {
             <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
               <div className="min-w-0">
                 <div className="mb-2 flex flex-wrap items-center gap-2">
-                  <h1 id="shop-title" className="text-2xl font-black tracking-tight sm:text-3xl">{shop.name}</h1>
-                  {typeLabel && (
+                  <h1 id="shop-title" className="text-2xl font-black tracking-tight sm:text-3xl">{shop.name}<OfficialBadge tier={tier}/></h1>
+                  {typeLabel && (!shop.is_pro || !tier || shop.is_restaurant) && (
                     <span className="rounded-full bg-[var(--brand-bg)] px-3 py-1 text-[10px] font-bold text-[var(--brand-muted)]">{typeLabel}</span>
                   )}
                   {isCertified && <span className="inline-flex items-center gap-1.5 rounded-full bg-violet-600 px-3 py-1 text-[11px] font-bold text-white">✓ Boutique vérifiée</span>}

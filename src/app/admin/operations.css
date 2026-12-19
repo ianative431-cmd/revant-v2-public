@@ -1,0 +1,87 @@
+.op-center {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  color: var(--ink);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.op-center header {
+  background: linear-gradient(117deg, #101d21, var(--studio-deep));
+  color: white;
+  border-radius: 22px;
+  padding: 24px;
+  display: grid;
+  gap: 8px;
+}
+.op-center header h1 {
+  font-size: clamp(25px, 4vw, 36px);
+  font-weight: 750;
+  letter-spacing: -0.04em;
+  color: white !important;
+}
+.op-center header small {
+  letter-spacing: 0.15em;
+  color: var(--studio-light);
+}
+.op-center :is(article, details) {
+  background: var(--paper);
+  border: var(--rv-border);
+  padding: 16px;
+  border-radius: 18px;
+}
+.op-center :is(article, form, nav, summary) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.op-center :is(article, summary) {
+  justify-content: space-between;
+}
+.op-center :is(select, input, button, nav a) {
+  padding: 10px 14px;
+  border: var(--rv-border);
+  background: var(--paper);
+  color: var(--ink) !important;
+  border-radius: 24px;
+  min-height: 44px;
+  max-width: 100%;
+  cursor: pointer;
+}
+.op-center input {
+  flex: 1 1 200px;
+  min-width: 0;
+  cursor: text;
+}
+.op-center :is(button, nav [aria-current]) {
+  background: var(--studio-light) !important;
+  color: #111b18 !important;
+  font-weight: 700;
+}
+.op-center :is(article, details) p {
+  font-size: 13px;
+  color: var(--secondary);
+  margin: 6px 0;
+}
+.op-center summary {
+  cursor: pointer;
+  min-height: 44px;
+}
+.op-center details[open] summary {
+  border-bottom: var(--rv-border);
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+}
+.op-center summary:after {
+  content: "+";
+  color: var(--tone);
+  font-size: 20px;
+}
+.op-center details[open] summary:after {
+  content: "−";
+}
+.op-center nav button[aria-pressed="false"] {
+  background: var(--paper) !important;
+  color: var(--ink) !important;
+}
