@@ -841,3 +841,15 @@ html:has(dialog.rv-browser[open]) {
     color: #116347 !important;
   }
 }
+.revant-admin-shell.revant-super-admin-theme[data-super-admin-mode] .sa-page {
+  & :is([class~="bg-[#F4F5F7]"], [class~="bg-[#FAFAFB]"], [class~="bg-[#f3eee9]"]) {
+    background: var(--soft) !important;
+    border-color: var(--rule) !important;
+  }
+  & :is([class~="text-[#344054]"], [class~="text-[#1D2939]"]) {
+    color: var(--ink) !important;
+  }
+  & [class~="bg-[#f3eee9]"] {
+    color: var(--tone) !important;
+  }
+}
