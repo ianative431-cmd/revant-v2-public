@@ -48,14 +48,14 @@ export default async function Deliveries({ searchParams }: { searchParams: Promi
       <header>
         <small>OPÉRATIONS · 100 DERNIÈRES MISSIONS</small>
         <h1>Livraisons</h1>
-        <p>
+        <div>
           {active.error
             ? "Liste des livreurs indisponible"
             : active.data.length === 1
               ? "1 livreur actif"
               : active.data.length + " livreurs actifs"}{" "}
           · {rows.filter((d) => d.ready).length} à attribuer
-        </p>
+        </div>
         <Refresh />
       </header>
       {result && (

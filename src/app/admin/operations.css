@@ -85,6 +85,3 @@
   background: var(--paper) !important;
   color: var(--ink) !important;
 }
-.revant-admin-shell.revant-super-admin-theme[data-super-admin-mode] .sa-page .op-center > header > p {
-  color: #f5faf6 !important;
-}

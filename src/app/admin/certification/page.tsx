@@ -89,9 +89,9 @@ export default async function Certification({
       <header>
         <small>REVANT · CONFIANCE</small>
         <h1>Certification</h1>
-        <p>
+        <div>
           Simple · <OfficialBadge tier="certified" /> Certifié · <OfficialBadge tier="pro" /> Pro
-        </p>
+        </div>
         <p>Le badge concerne uniquement la fiche choisie. Les droits et abonnements restent inchangés.</p>
       </header>
       <nav>
