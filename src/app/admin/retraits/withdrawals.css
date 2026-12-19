@@ -1,0 +1,358 @@
+.revant-admin-shell.revant-super-admin-theme[data-super-admin-mode] .sa-page .wd {
+  --c0: var(--studio-color);
+  --c1: #0ea97f;
+  --c2: var(--studio-deep);
+  --c3: #b8bbc5;
+  --gap: clamp(12px, 1.2vw, 22px);
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gap);
+  color: var(--ink);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  & h2 {
+    font-size: 17px;
+    font-weight: 680;
+    letter-spacing: -0.035em;
+  }
+  & p,
+  & small,
+  & dt {
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--secondary) !important;
+  }
+  & .wd-row,
+  & button,
+  & summary,
+  & summary span,
+  & .wd-stats span,
+  & .wd-event {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  & .wd-row {
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+  & button {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--tone) !important;
+    min-height: 42px;
+  }
+  & select,
+  & input {
+    padding: 8px 12px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  & .wd-stats,
+  & .wd-body,
+  & .wd-plots,
+  & .wd-center,
+  & .wd-side {
+    display: grid;
+    gap: var(--gap);
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+  }
+  & .wd-stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  & .wd-body {
+    grid-template-columns: minmax(0, 1fr) clamp(285px, 29%, 360px);
+  }
+  & .wd-plots {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  }
+  & .wd-stats button,
+  & .wd-box,
+  & .wd-bank {
+    background: var(--paper) !important;
+    box-shadow: var(--rv-shadow);
+    border: var(--rv-border);
+    border-radius: 19px;
+    padding: clamp(15px, 1.45cqw, 26px);
+    min-width: 0;
+    color: var(--ink) !important;
+  }
+  & .wd-stats button {
+    display: grid;
+    justify-items: start;
+    text-align: left;
+    gap: 6px;
+    transition: border-color 0.15s;
+  }
+  & .wd-stats button[aria-pressed="true"] {
+    background: linear-gradient(120deg, var(--paper), var(--tint)) !important;
+    border-color: var(--tone);
+  }
+  & .wd-stats svg {
+    color: var(--tone) !important;
+  }
+  & .wd-stats strong {
+    font-size: clamp(21px, 2.2cqw, 34px);
+    letter-spacing: -0.045em;
+    line-height: 1.2;
+  }
+  & .wd-stats small {
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+  & .wd-breakdown {
+    display: grid;
+    grid-template-columns: 1fr 1.25fr;
+    gap: 16px;
+    align-items: center;
+    margin-top: 10px;
+  }
+  & .wd-ring {
+    border-radius: 50%;
+    aspect-ratio: 1;
+    padding: 12%;
+    max-width: 185px;
+    width: 100%;
+    justify-self: center;
+  }
+  & .wd-ring > div {
+    background: var(--paper);
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    display: grid;
+    place-content: center;
+    text-align: center;
+  }
+  & .wd-ring b {
+    font-size: clamp(20px, 2vw, 34px);
+    line-height: 1.15;
+  }
+  & .wd-ring small {
+    font-size: 10px;
+  }
+  & .wd-breakdown button {
+    width: 100%;
+    padding: 4px;
+    font-size: 12px;
+    text-align: left;
+    color: var(--ink) !important;
+    border-radius: 9px;
+  }
+  & .wd-breakdown button b {
+    margin-left: auto;
+  }
+  & .wd-breakdown button[aria-pressed="true"],
+  & button:hover,
+  & summary:hover {
+    background: var(--soft) !important;
+  }
+  & i {
+    height: 9px;
+    width: 9px;
+    border-radius: 50%;
+    flex: none;
+  }
+  & .wd-graph {
+    width: 100%;
+    height: 125px;
+    margin: 12px 0;
+    color: #0b9867 !important;
+    background:
+      linear-gradient(var(--rule) 1px, transparent 1px) 0 0/100% 25%,
+      linear-gradient(90deg, var(--rule) 1px, transparent 1px) 0 0/12.5% 100%;
+  }
+  & .wd-bank {
+    padding-top: 8px;
+  }
+  & .wd-visa {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    margin: 8px auto 13px;
+    padding: 7%;
+    border-radius: 18px;
+    aspect-ratio: 1.62;
+    max-width: 390px;
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background:
+      radial-gradient(ellipse at 85% 0%, #64eb9270, transparent 60%),
+      linear-gradient(125deg, #081d1a, #0a6148 75%, #133927);
+    box-shadow:
+      inset 0 1px 1px #ffffff75,
+      0 6px 14px #05211726;
+    color: white !important;
+  }
+  & .wd-visa:before {
+    content: "";
+    position: absolute;
+    inset: -30% -65% -40% 20%;
+    background: repeating-radial-gradient(ellipse at center, transparent 0 5px, #d5ffb342 5.6px 6px);
+    transform: rotate(-43deg);
+    z-index: -1;
+    mask-image: linear-gradient(60deg, transparent 21%, black);
+  }
+  & .wd-visa > div {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    line-height: 1;
+  }
+  & .wd-visa b {
+    font-size: 8cqw;
+    letter-spacing: -0.055em;
+  }
+  & .wd-visa i {
+    margin-left: auto;
+    font-size: 11cqw;
+    font-weight: 900;
+    letter-spacing: -0.06em;
+    height: auto;
+    width: auto;
+  }
+  & .wd-visa strong {
+    white-space: nowrap;
+    font-size: 7.2cqw;
+    letter-spacing: 0.03em;
+    text-shadow: 0 1px 3px #001e14;
+  }
+  & .wd-visa small {
+    color: #f0ffcf !important;
+    font-weight: 600;
+    font-size: 5.3cqw;
+  }
+  & .wd-chip {
+    width: 16%;
+    aspect-ratio: 1.35;
+    border-radius: 5px;
+    background:
+      linear-gradient(
+        90deg,
+        transparent 30%,
+        #74662b80 31% 33%,
+        transparent 34% 67%,
+        #74662b80 68% 70%,
+        transparent 71%
+      ),
+      linear-gradient(transparent 45%, #74662b80 46% 49%, transparent 50%),
+      linear-gradient(135deg, #ecbf62, #fff5ce, #d9b466);
+  }
+  & .wd-bank form,
+  & .wd-bank label {
+    display: grid;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-size: 13px;
+  }
+  & .wd-bank input {
+    width: 100%;
+  }
+  & .sa-primary-button {
+    width: 100%;
+    margin-top: 12px;
+    background: var(--tone) !important;
+    color: var(--paper) !important;
+  }
+  & .wd-event {
+    padding: 14px 0;
+    border-bottom: var(--rv-border);
+    font-size: 13px;
+    gap: 12px;
+  }
+  & .wd-event b {
+    font-weight: 600;
+  }
+  & details {
+    border-top: var(--rv-border);
+  }
+  & details:first-of-type {
+    margin-top: 12px;
+  }
+  & summary {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto auto;
+    padding: 14px 0;
+    cursor: pointer;
+    font-size: 13px;
+    list-style: none;
+  }
+  & summary::-webkit-details-marker {
+    display: none;
+  }
+  & details[open] svg {
+    transform: rotate(180deg);
+  }
+  & dl {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 15px;
+    margin-bottom: 10px;
+    border-radius: 14px;
+    background: var(--soft);
+  }
+  @container (max-width:960px) {
+    & .wd-body {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    & .wd-side {
+      order: -1;
+      grid-template-columns: 1fr 1fr;
+    }
+    & .wd-visa {
+      max-width: 310px;
+      padding: 6%;
+    }
+  }
+  @container (max-width:660px) {
+    & .wd-stats {
+      grid-template-columns: 1fr 1fr;
+    }
+    & .wd-side,
+    & .wd-plots {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    & .wd-side {
+      display: contents;
+    }
+    & .wd-bank {
+      order: -1;
+    }
+    & .wd-stats span {
+      font-size: 12px;
+    }
+    & .wd-stats button {
+      padding: 13px;
+    }
+    & summary {
+      grid-template-columns: 1fr auto auto;
+    }
+    & summary div {
+      grid-row: span 2;
+    }
+    & summary span {
+      grid-column: 2;
+      grid-row: 2;
+      font-size: 11px;
+    }
+    & summary svg {
+      grid-column: 3;
+      grid-row: 1/3;
+    }
+    & .wd-row select {
+      font-size: 14px !important;
+    }
+  }
+}
+.revant-admin-shell.revant-super-admin-theme[data-super-admin-mode="dark"] .sa-page .wd {
+  --c2: var(--studio-light);
+  --c3: #829199;
+  & .wd-graph {
+    color: #55dfaa !important;
+  }
+}
