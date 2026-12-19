@@ -241,6 +241,7 @@ export default function AdminSidebar({ adminRole, adminPermissions, adminAccessI
         {group.items.map(({ label, href, icon: Icon }) => (
           <Link
             key={href}
+            title={owner && !inDialog ? label : undefined}
             href={href}
             aria-current={current?.href === href ? "page" : undefined}
             onNavigate={() => {
