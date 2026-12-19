@@ -14,6 +14,12 @@ export type Database = {
   }
   public: {
     Tables: {
+      official_badges: {
+        Row: {shop_id:string|null;profile_id:string|null;tier:string;updated_by:string;updated_at:string}
+        Insert: {shop_id?:string|null;profile_id?:string|null;tier:string;updated_by:string;updated_at?:string}
+        Update: {tier?:string;updated_by?:string;updated_at?:string}
+        Relationships: []
+      }
       android_push_tokens: {
         Row: { token: string; user_id: string; updated_at: string }
         Insert: { token: string; user_id: string; updated_at?: string }
@@ -3078,6 +3084,7 @@ export type Database = {
       }
     }
     Functions: {
+      dispatch_delivery: {Args:{mission:string;courier:string};Returns:boolean}
       admin_analytics_snapshot: {
         Args: { p_from: string; p_to: string }
         Returns: Json

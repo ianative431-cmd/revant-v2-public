@@ -17,7 +17,7 @@ type DeliveryRow = {
 };
 type DriverRow = { id: string; full_name: string; vehicle_type: string | null };
 type CompanyRow = { id: string; name: string };
-type OrderRow = { id: string; order_number: string };
+type OrderRow = { id: string; order_number: string; status:string };
 
 type QueryResult = { data: unknown[] | null; error: { message: string } | null };
 type QueryBuilder = {
@@ -47,7 +47,7 @@ export async function getAdminDeliveryOperations() {
   const [driversResult, companiesResult, ordersResult] = await Promise.all([
     driverIds.length ? admin.from("drivers").select("id,full_name,vehicle_type").in("id", driverIds) : Promise.resolve({ data: [], error: null }),
     companyIds.length ? admin.from("delivery_companies").select("id,name").in("id", companyIds) : Promise.resolve({ data: [], error: null }),
-    orderIds.length ? admin.from("orders").select("id,order_number").in("id", orderIds) : Promise.resolve({ data: [], error: null }),
+    orderIds.length ? admin.from("orders").select("id,order_number,status").in("id", orderIds) : Promise.resolve({ data: [], error: null }),
   ]);
   if (driversResult.error || companiesResult.error || ordersResult.error) throw new Error("Impossible de charger les informations de livraison associées.");
   return {

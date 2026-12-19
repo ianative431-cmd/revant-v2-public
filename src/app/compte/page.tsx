@@ -1,3 +1,5 @@
+import OfficialBadge from "@/components/OfficialBadge";
+import {officialTier} from "@/server/official";
 import AccountHeader from "@/components/account/AccountHeader";
 import { Settings, Store, Truck, Package, LifeBuoy, Tags, ReceiptText } from "lucide-react";
 import BottomNav from "@/components/layout/BottomNav";
@@ -30,6 +32,7 @@ const accountLinks = [
 
 export default async function ComptePage() {
   const user = await requireUserWithLegalConsent();
+  const tier = await officialTier("profile_id",user.id);
   const createdAt = new Date(user.created_at);
   const createdAtLabel = Number.isNaN(createdAt.getTime())
     ? "Date indisponible"
@@ -63,6 +66,7 @@ export default async function ComptePage() {
             className="overflow-hidden rounded-[26px] border border-[var(--brand-border)] bg-[var(--brand-surface)] shadow-sm"
           >
             <div className="flex flex-col items-center gap-3 px-5 pb-5 pt-6 text-center sm:px-7 sm:pt-7">
+              {tier && tier !== "simple" && <strong>Compte {tier==="pro"?"Pro":"certifié"}<OfficialBadge tier={tier}/></strong>}
               <AvatarUploader
                 initialAvatarUrl={(user.user_metadata?.avatar_url as string | undefined) ?? null}
                 email={user.email}

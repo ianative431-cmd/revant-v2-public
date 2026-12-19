@@ -1,18 +1,71 @@
 import { getAdminDeliveryOperations } from "@/server/admin/delivery-operations";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { requirePermission } from "@/server/auth/roles";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import "../operations.css";
+import Refresh from "@/app/compte/livraisons/Refresh";
+import Fleet from "./Fleet";
 
-const STATUS_LABEL: Record<string, string> = { unassigned: "Non attribuée", assigned: "Attribuée", picked_up: "Récupérée", in_transit: "En transit", delivered: "Livrée", failed: "Échec", cancelled: "Annulée" };
-
-export default async function AdminDeliveriesPage() {
+async function dispatch(form: FormData) {
+  "use server";
+  await requirePermission("support.manage");
+  const { data, error } = await createSupabaseAdminClient().rpc("dispatch_delivery", {
+    mission: String(form.get("mission")),
+    courier: String(form.get("courier")),
+  });
+  revalidatePath("/admin/livraisons");
+  revalidatePath("/compte/livraisons");
+  redirect("/admin/livraisons?result=" + (!error && data ? "ok" : "error"));
+}
+export default async function Deliveries({ searchParams }: { searchParams: Promise<{ result?: string }> }) {
+  const { result } = await searchParams;
   const { deliveries, drivers, companies, orders } = await getAdminDeliveryOperations();
-  const driverById = new Map(drivers.map((driver) => [driver.id, driver]));
-  const companyById = new Map(companies.map((company) => [company.id, company]));
-  const orderById = new Map(orders.map((order) => [order.id, order]));
-  return <div className="revant-admin-deliveries revant-admin-dashboard space-y-5">
-    <header><h1 className="text-xl font-bold">Livraisons</h1><p className="mt-1 text-sm text-black/55">Suivi réel des livraisons, chauffeurs et transporteurs. Les adresses et codes de remise ne sont pas affichés dans cette vue générale.</p></header>
-    <div className="revant-admin-panel rounded-2xl bg-white p-4"><p className="text-xs text-black/50">Livraisons enregistrées</p><p className="mt-1 text-2xl font-bold">{deliveries.length}</p></div>
-    <section className="revant-admin-panel rounded-2xl bg-white p-4"><h2 className="font-semibold">Dernières livraisons</h2>
-      {deliveries.length === 0 ? <p className="mt-3 text-sm text-black/50">Aucune livraison enregistrée pour le moment.</p> : <div className="mt-3 overflow-x-auto"><table className="w-full min-w-[760px] text-left text-sm"><thead className="text-xs text-black/50"><tr><th className="py-2 pr-3">Commande</th><th className="py-2 pr-3">Statut</th><th className="py-2 pr-3">Chauffeur</th><th className="py-2 pr-3">Transporteur</th><th className="py-2 pr-3">Demandée le</th><th className="py-2 pr-3">Attribuée le</th><th className="py-2">Livrée le</th></tr></thead><tbody>{deliveries.map((delivery) => { const driver = delivery.driver_id ? driverById.get(delivery.driver_id) : null; const company = delivery.company_id ? companyById.get(delivery.company_id) : null; const order = orderById.get(delivery.order_id); return <tr key={delivery.id} className="border-t border-black/5"><td className="py-3 pr-3 font-mono text-xs">{order?.order_number ?? delivery.order_id.slice(0, 8)}</td><td className="py-3 pr-3">{STATUS_LABEL[delivery.status] ?? delivery.status}</td><td className="py-3 pr-3">{driver ? `${driver.full_name}${driver.vehicle_type ? ` · ${driver.vehicle_type}` : ""}` : "Non attribué"}</td><td className="py-3 pr-3">{company?.name ?? "—"}</td><td className="py-3 pr-3">{delivery.requested_at ? new Date(delivery.requested_at).toLocaleDateString("fr-FR") : "—"}</td><td className="py-3 pr-3">{delivery.assigned_at ? new Date(delivery.assigned_at).toLocaleDateString("fr-FR") : "—"}</td><td className="py-3">{delivery.delivered_at ? new Date(delivery.delivered_at).toLocaleDateString("fr-FR") : "—"}</td></tr>; })}</tbody></table></div>}
-    </section>
-    <p className="text-xs text-black/45">Cette vue administrative est en lecture seule. Les demandes sont initiées par les vendeurs et les changements d’étape sont réservés aux livreurs affectés, via des contrôles serveur et un code de remise acheteur.</p>
-  </div>;
+  const active = await createSupabaseAdminClient()
+    .from("drivers")
+    .select("id,full_name,vehicle_type,company_id")
+    .eq("status", "active")
+    .not("user_id", "is", null)
+    .order("full_name");
+  const rows = deliveries.map((d) => {
+    const order = orders.find((o) => o.id === d.order_id),
+      driver = drivers.find((t) => t.id === d.driver_id);
+    return {
+      id: d.id,
+      number: order?.order_number || d.order_id.slice(0, 8),
+      status: d.status,
+      company: companies.find((c) => c.id === d.company_id)?.name,
+      companyId: d.company_id,
+      driver: driver?.full_name,
+      vehicle: driver?.vehicle_type,
+      driverId: d.driver_id,
+      ready: !!d.requested_at && !d.driver_id && d.status === "unassigned" && order?.status === "confirmed",
+      dates: [d.requested_at, d.assigned_at, d.picked_up_at, d.delivered_at],
+    };
+  });
+  return (
+    <main className="op-center">
+      <header>
+        <small>OPÉRATIONS · 100 DERNIÈRES MISSIONS</small>
+        <h1>Livraisons</h1>
+        <p>
+          {active.error
+            ? "Liste des livreurs indisponible"
+            : active.data.length === 1
+              ? "1 livreur actif"
+              : active.data.length + " livreurs actifs"}{" "}
+          · {rows.filter((d) => d.ready).length} à attribuer
+        </p>
+        <Refresh />
+      </header>
+      {result && (
+        <p role="status">
+          {result === "ok"
+            ? "Mission attribuée et notifications enregistrées."
+            : "Attribution refusée. Vérifie la disponibilité de la mission et du livreur."}
+        </p>
+      )}
+      <Fleet rows={rows} active={active.data ?? []} dispatch={dispatch} />
+    </main>
+  );
 }

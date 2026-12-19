@@ -5,6 +5,7 @@ import Link from "./CoreNavLink";
 import { usePathname } from "next/navigation";
 import {
   Orbit,
+  BadgeCheck,
   LayoutDashboard,
   ChartNoAxesCombined,
   Users,
@@ -71,6 +72,7 @@ const SUPER_ADMIN_GROUPS: Array<{ label: string; priority?: boolean; items: Supe
     label: "Marketplace & contrôle",
     items: [
       { label: "Boutiques", href: "/admin/boutiques", icon: Store },
+      { label: "Certification", href: "/admin/certification", icon: BadgeCheck },
       { label: "Produits", href: "/admin/produits", icon: Package },
       { label: "Catégories", href: "/admin/categories", icon: FolderTree },
       { label: "Livraisons", href: "/admin/livraisons", icon: Truck },
