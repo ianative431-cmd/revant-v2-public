@@ -1,11 +1,11 @@
 "use client";
 
-import dynamic from "next/dynamic";
+import ActivityPanel from "./ActivityPanel";
 import { useMemo, useState } from "react";
 import {
-  Activity, ArrowDownRight, ArrowUpRight, BarChart3, BookOpen, Boxes, Building2, CalendarDays, Download,
-  Clock3, Globe2, Package, Search, ShieldAlert, ShoppingCart, Store, Users, Wallet, X,
-  type LucideIcon,
+  Activity, BarChart3, BookOpen, Boxes, Building2, CalendarDays, Download,
+  Clock3, Globe2, Package, Search, ShieldAlert, Store, Wallet, X,
+
 } from "lucide-react";
 
 type CountStatus = { status: string; count: number };
@@ -41,14 +41,9 @@ export type AnalyticsSnapshot = {
   activity: ActivityMetric[];
 };
 
-const AnalyticsCharts = dynamic(() => import("./AnalyticsCharts"), {
-  ssr: false,
-  loading: () => <div className="sa-panel flex h-72 items-center justify-center text-sm text-[var(--sa-muted)]">Chargement du graphique…</div>,
-});
-
 const formatCount = (value: number) => Number(value ?? 0).toLocaleString("fr-FR");
 const formatMoney = (value: number, currency: string) => `${Number(value ?? 0).toLocaleString("fr-FR", { maximumFractionDigits: 0 })} ${currency}`;
-const dateLabel = (value: string) => new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "short", year: "numeric" }).format(new Date(value));
+const dateLabel = (value: string) => new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(value));
 function countryName(code: string) {
   try { return new Intl.DisplayNames(["fr"], { type: "region" }).of(code) ?? code; }
   catch { return code; }
@@ -77,32 +72,6 @@ function Panel({ title, description, children, accent = "blue", className = "" }
   );
 }
 
-function MetricCard({ title, value, total, change, caption, icon: Icon, tone = "blue" }: {
-  title: string; value: number; total: number; change: number; caption: string; icon: LucideIcon;
-  tone?: "blue" | "violet" | "teal" | "amber";
-}) {
-  const positive = change > 0;
-  return (
-    <article className={`sa-kpi sa-kpi-${tone}`}>
-      <div className="flex items-center justify-between gap-3">
-        <span className="text-xs font-semibold text-[var(--sa-muted)]">{title}</span>
-        <span className="sa-kpi-icon"><Icon size={18} /></span>
-      </div>
-      <p className="mt-4 text-3xl font-extrabold tracking-tight tabular-nums text-[var(--sa-text)]">{formatCount(value)}</p>
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-        <span className="text-[11px] text-[var(--sa-muted)]">{caption}</span>
-        <span className={`sa-change ${change === 0 ? "sa-change-neutral" : positive ? "sa-change-up" : "sa-change-down"}`}>
-          {change === 0 ? null : positive ? <ArrowUpRight size={13} /> : <ArrowDownRight size={13} />}
-          {formatCount(Math.abs(change))}
-        </span>
-      </div>
-      <div className="mt-3 flex items-center justify-between border-t border-[var(--sa-border)] pt-2 text-[10px] text-[var(--sa-muted)]">
-        <span>Total enregistré</span><strong className="text-[var(--sa-text)]">{formatCount(total)}</strong>
-      </div>
-    </article>
-  );
-}
-
 function StatusList({ title, items }: { title: string; items: CountStatus[] }) {
   const total = items.reduce((sum, item) => sum + item.count, 0);
   return (
@@ -127,9 +96,10 @@ function StatusList({ title, items }: { title: string; items: CountStatus[] }) {
   );
 }
 
-export default function AnalyticsDashboard({ snapshot, range, fromDate, toDate }: {
-  snapshot: AnalyticsSnapshot; range: string; fromDate: string; toDate: string;
+export default function AnalyticsDashboard({ snapshot, range, fromDate, toDate,duration }: {
+  snapshot: AnalyticsSnapshot; duration:number; range: string; fromDate: string; toDate: string;
 }) {
+  const [period,setPeriod]=useState(range);
   const [search, setSearch] = useState("");
   const [activeTab, setActiveTab] = useState("overview");
   const query = search.trim().toLocaleLowerCase("fr");
@@ -142,6 +112,8 @@ export default function AnalyticsDashboard({ snapshot, range, fromDate, toDate }
   }), [snapshot, query]);
 
   const { kpis } = snapshot;
+  const panel = (compact=false)=><ActivityPanel data={snapshot.trend} duration={duration} compact={compact}
+   metrics={["orders","payments","products","shops","users"]} previous={{orders:kpis.ordersPrevious,payments:kpis.paidPaymentsPrevious,users:kpis.usersPrevious,shops:kpis.shopsPrevious,products:kpis.productsPrevious}}/>;
   const tabs = [
     { id: "overview", label: "Vue générale", icon: BarChart3 },
     { id: "growth", label: "Croissance", icon: Activity },
@@ -187,32 +159,12 @@ export default function AnalyticsDashboard({ snapshot, range, fromDate, toDate }
 
   return (
     <div className="sa-analytics space-y-5">
-      <header className="sa-hero">
-        <div className="relative z-10 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <div className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-[.2em] text-cyan-200">
-              <span className="h-2 w-2 rounded-full bg-cyan-300 shadow-[0_0_14px_#67e8f9]" />
-              REVANT · INTELLIGENCE CENTRALE
-            </div>
-            <h1 className="text-3xl font-black tracking-tight text-white md:text-4xl">Analytique globale</h1>
-            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-blue-100/80">
-              Une lecture consolidée de la marketplace : croissance, catalogue, paiements, opérations et présence géographique.
-            </p>
-          </div>
-          <div className="rounded-xl border border-white/20 bg-slate-950/35 px-4 py-3 text-right backdrop-blur">
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-blue-100/65">Données actualisées</p>
-            <p className="mt-1 text-sm font-bold text-white">{new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeStyle: "short" }).format(new Date(snapshot.generatedAt))}</p>
-            <p className="mt-1 text-[10px] text-blue-100/65">{periodLabel}</p>
-          </div>
-        </div>
-        <div className="sa-hero-glow" aria-hidden="true" />
-      </header>
-
+      <header className="rv-title"><div><small>SUPER ADMIN　 /　 REVANT</small><h1>Analyses</h1><p>{periodLabel}</p></div><span className="rv-note">Actualisé le {new Intl.DateTimeFormat("fr-FR",{dateStyle:"medium",timeStyle:"short",timeZone:"UTC"}).format(new Date(snapshot.generatedAt))} UTC</span></header>
       <section className="sa-filterbar">
         <form action="/admin/analytics" method="get" className="flex flex-wrap items-end gap-3">
           <label className="grid gap-1 text-[11px] font-semibold text-[var(--sa-muted)]">
             Période
-            <select name="range" defaultValue={range} className="sa-input min-w-36">
+            <select name="range" value={period} onChange={e=>setPeriod(e.target.value)} className="sa-input min-w-36">
               <option value="7d">7 derniers jours</option><option value="30d">30 derniers jours</option>
               <option value="90d">90 derniers jours</option><option value="365d">12 derniers mois</option>
               <option value="custom">Personnalisée</option>
@@ -220,11 +172,11 @@ export default function AnalyticsDashboard({ snapshot, range, fromDate, toDate }
           </label>
           <label className="grid gap-1 text-[11px] font-semibold text-[var(--sa-muted)]">
             Du
-            <input type="date" name="from" defaultValue={fromDate} className="sa-input" />
+            <input type="date" onChange={()=>setPeriod("custom")} name="from" defaultValue={fromDate} className="sa-input" />
           </label>
           <label className="grid gap-1 text-[11px] font-semibold text-[var(--sa-muted)]">
             Au
-            <input type="date" name="to" defaultValue={toDate} className="sa-input" />
+            <input type="date" onChange={()=>setPeriod("custom")} name="to" defaultValue={toDate} className="sa-input" />
           </label>
           <button type="submit" className="sa-primary-button"><CalendarDays size={15} /> Appliquer</button>
           <button type="button" onClick={exportCsv} className="sa-secondary-button"><Download size={15} /> Exporter CSV</button>
@@ -246,17 +198,10 @@ export default function AnalyticsDashboard({ snapshot, range, fromDate, toDate }
 
       {activeTab === "overview" && (
         <>
-          <section className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-            <MetricCard title="Utilisateurs" value={kpis.usersPeriod} total={kpis.usersTotal} change={kpis.usersPeriod - kpis.usersPrevious} caption="Nouveaux sur la période" icon={Users} tone="blue" />
-            <MetricCard title="Boutiques créées" value={kpis.shopsPeriod} total={kpis.shopsTotal} change={kpis.shopsPeriod - kpis.shopsPrevious} caption={`${formatCount(kpis.activeShops)} actives au total`} icon={Store} tone="violet" />
-            <MetricCard title="Produits ajoutés" value={kpis.productsPeriod} total={kpis.productsTotal} change={kpis.productsPeriod - kpis.productsPrevious} caption={`${formatCount(kpis.activeProducts)} actifs au total`} icon={Package} tone="teal" />
-            <MetricCard title="Commandes créées" value={kpis.ordersPeriod} total={kpis.ordersTotal} change={kpis.ordersPeriod - kpis.ordersPrevious} caption="Commandes sur la période" icon={ShoppingCart} tone="amber" />
-          </section>
-          <section className="grid gap-4 xl:grid-cols-[1.65fr_1fr]">
-            <Panel title="Flux d’activité" description="Nouveaux comptes, boutiques, produits, commandes et paiements réglés, jour par jour.">
-              {snapshot.trend.some((day) => day.users + day.shops + day.products + day.orders + day.payments > 0)
-                ? <AnalyticsCharts data={snapshot.trend} />
-                : <div className="sa-empty-state"><Activity size={25} /><strong>Aucune activité sur cette période</strong><span>Choisissez une période plus large ou attendez les premières opérations réelles.</span></div>}
+          {panel()}
+          <section className="grid gap-4 xl:grid-cols-2">
+            <Panel title="Comptes et catalogue" description="Total enregistré depuis le lancement de Revant">
+             {[["Utilisateurs",kpis.usersTotal,kpis.suspendedUsers+" suspendus"],["Boutiques",kpis.shopsTotal,kpis.activeShops+" actives"],["Produits",kpis.productsTotal,kpis.activeProducts+" actifs"],["Commandes",kpis.ordersTotal,""]].map(([label,total,desc])=><div className="rv-timing" key={label}><b>{label}</b><span>{desc}</span><strong>{formatCount(Number(total))}</strong></div>)}
             </Panel>
             <Panel title="Encaissements confirmés" description="Paiements dont le statut est « réglé », ventilés par devise pour éviter tout mélange monétaire." accent="teal">
               <div className="mb-4 flex items-center gap-3 rounded-xl bg-[var(--sa-surface-strong)] p-3">
@@ -285,28 +230,7 @@ export default function AnalyticsDashboard({ snapshot, range, fromDate, toDate }
         </>
       )}
 
-      {activeTab === "growth" && (
-        <section className="grid gap-4 xl:grid-cols-[1.6fr_1fr]">
-          <Panel title="Courbe de croissance" description="Évolution quotidienne des créations et transactions confirmées.">
-            {snapshot.trend.some((day) => day.users + day.shops + day.products + day.orders + day.payments > 0)
-              ? <AnalyticsCharts data={snapshot.trend} />
-              : <div className="sa-empty-state"><Activity size={25} /><strong>Pas encore de série exploitable</strong><span>Les événements apparaîtront dès que la plateforme enregistrera de l’activité.</span></div>}
-          </Panel>
-          <Panel title="Comparaison avec la période précédente" description="Écart en volume entre la période sélectionnée et la période précédente.">
-            {[
-              ["Utilisateurs", kpis.usersPeriod, kpis.usersPrevious],
-              ["Boutiques", kpis.shopsPeriod, kpis.shopsPrevious],
-              ["Produits", kpis.productsPeriod, kpis.productsPrevious],
-              ["Commandes", kpis.ordersPeriod, kpis.ordersPrevious],
-              ["Paiements réglés", kpis.paidPaymentsPeriod, kpis.paidPaymentsPrevious],
-            ].map(([label, current, previous]) => {
-              const delta = Number(current) - Number(previous);
-              return <div key={String(label)} className="flex items-center justify-between gap-3 border-b border-[var(--sa-border)] py-3 last:border-0"><div><p className="text-xs font-semibold text-[var(--sa-text)]">{label}</p><p className="text-[10px] text-[var(--sa-muted)]">Période précédente : {formatCount(Number(previous))}</p></div><span className={`sa-change ${delta >= 0 ? "sa-change-up" : "sa-change-down"}`}>{delta >= 0 ? "+" : "−"}{formatCount(Math.abs(delta))}</span></div>;
-            })}
-          </Panel>
-        </section>
-      )}
-
+      {activeTab === "growth" && panel(true)}
       {activeTab === "catalog" && (
         <section className="grid gap-4 xl:grid-cols-2">
           <Panel title="Performance par catégorie" description="Nombre de produits référencés et produits actifs.">
@@ -377,7 +301,7 @@ export default function AnalyticsDashboard({ snapshot, range, fromDate, toDate }
         <section className="grid gap-4 xl:grid-cols-2">
           <Panel title="Activité par pays" description="Profils et boutiques créés dans la période sélectionnée.">
             {filtered.countries.length === 0 ? <div className="sa-empty-state"><Globe2 size={24} /><strong>Aucune donnée géographique correspondante</strong></div> : <div className="space-y-3">{filtered.countries.map((item) => {
-              const name = new Intl.DisplayNames(["fr"], { type: "region" }).of(item.code) ?? item.code;
+              const name = countryName(item.code);
               const max = Math.max(1, ...filtered.countries.map((entry) => entry.total));
               return <div key={item.code}><div className="mb-1 flex justify-between gap-3 text-xs"><span className="font-semibold text-[var(--sa-text)]">{name} <small className="ml-1 text-[var(--sa-muted)]">{item.code}</small></span><strong className="tabular-nums text-[var(--sa-text)]">{formatCount(item.total)}</strong></div><div className="h-2 overflow-hidden rounded-full bg-[var(--sa-track)]"><div className="h-full rounded-full bg-[var(--sa-accent)]" style={{ width: `${item.total / max * 100}%` }} /></div><p className="mt-1 text-[10px] text-[var(--sa-muted)]">{formatCount(item.profiles)} profils · {formatCount(item.shops)} boutiques</p></div>;
             })}</div>}

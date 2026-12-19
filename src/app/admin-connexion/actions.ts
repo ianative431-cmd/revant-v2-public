@@ -31,21 +31,25 @@ export async function signInTeamAdmin(_prev:AdminLoginState,formData:FormData):P
   if((await Promise.all(checks)).some(x=>!x))return {error:RATE_LIMIT_ERROR_MESSAGE};
 
   const db=createSupabaseAdminClient();
-  type AccessRow={id:string;user_id:string;access_key_salt:string;access_key_digest:string};
+  type AccessRow={id:string;user_id:string;workspace_roles?:string[];access_key_salt:string;access_key_digest:string};
   type AccessQuery={eq:(column:string,value:unknown)=>AccessQuery;limit:(count:number)=>PromiseLike<{data:AccessRow[]|null;error:{message:string}|null}>};
   type AccessDb={from:(table:string)=>{select:(columns:string)=>AccessQuery;insert:(values:Record<string,unknown>)=>PromiseLike<{error:{message:string}|null}>}};
   const accessDb=db as unknown as AccessDb;
-  const {data:memberIdentities,error:memberIdentityError}=await accessDb.from("admin_access_identities").select("id,user_id,access_key_salt,access_key_digest").eq("username_normalized",normalizedUsername).eq("active",true).limit(2);
+  const {data:memberIdentities,error:memberIdentityError}=await accessDb.from("admin_access_identities").select("id,user_id,workspace_roles,access_key_salt,access_key_digest").eq("username_normalized",normalizedUsername).eq("active",true).limit(2);
   if(memberIdentityError||!memberIdentities?.length)return {error:genericLoginError};
   const memberIdentity=memberIdentities[0];
   const digest=manual?await adminDigest(key,memberIdentity.access_key_salt):digestSuperAdminAccessKey(key,memberIdentity.access_key_salt)
   if(!safeDigestEqual(digest,memberIdentity.access_key_digest))return {error:genericLoginError};
-  const {data:associateRole,error:roleError}=await db.from("user_roles").select("user_id").eq("user_id",memberIdentity.user_id).eq("role",manual?"admin":"associate").maybeSingle();
-  if(roleError||!associateRole||await isSuperAdminUser(memberIdentity.user_id))return {error:genericLoginError};
+  const isMember=Boolean(manual&&memberIdentity.workspace_roles?.includes("member"));
+  if(!isMember){
+    const {data:associateRole,error:roleError}=await db.from("user_roles").select("user_id").eq("user_id",memberIdentity.user_id).eq("role",manual?"admin":"associate").maybeSingle();
+    if(roleError||!associateRole)return {error:genericLoginError};
+  }
+  if(await isSuperAdminUser(memberIdentity.user_id))return {error:genericLoginError};
   const {data:profile,error:profileError}=await db.from("profiles").select("is_suspended").eq("id",memberIdentity.user_id).maybeSingle();
   if(profileError||!profile||profile.is_suspended)return {error:genericLoginError};
   const {data:authResult,error:authError}=await db.auth.admin.getUserById(memberIdentity.user_id),email=authResult.user?.email;
-  if(authError||!email||(manual&&(!authResult.user?.app_metadata.revant_manual_admin||!email.endsWith("@admin.revant.invalid")))||!authResult.user?.email_confirmed_at)return {error:genericLoginError};
+  if(authError||!email||(manual&&(!authResult.user?.app_metadata[isMember?"revant_manual_member":"revant_manual_admin"]||!email.endsWith("@admin.revant.invalid")))||!authResult.user?.email_confirmed_at)return {error:genericLoginError};
 
   // Generate a Supabase magic-link token server-side and verify it immediately. No email is sent and no password is changed.
   const {data:generated,error:generateError}=await db.auth.admin.generateLink({type:"magiclink",email});
@@ -55,7 +59,7 @@ export async function signInTeamAdmin(_prev:AdminLoginState,formData:FormData):P
   const session=verified.session;if(verifyError||!session||session.user.id!==memberIdentity.user_id){await supabase.auth.signOut();return {error:genericLoginError};}
   const sessionId=getSessionIdFromAccessToken(session.access_token);if(!sessionId){await supabase.auth.signOut();return {error:genericLoginError};}
   const bind=db.rpc.bind(db) as unknown as (name:string,params:Record<string,string>)=>Promise<{error:unknown}>
-  const {error:sessionInsertError}=manual?await bind("bind_manual_administrator",{p_target:memberIdentity.user_id,p_session:sessionId,p_salt:memberIdentity.access_key_salt}):await accessDb.from("admin_access_sessions").insert({identity_id:memberIdentity.id,user_id:memberIdentity.user_id,session_id:sessionId,expires_at:new Date(Date.now()+7*24*60*60*1000).toISOString()});
+  const {error:sessionInsertError}=manual?await bind(isMember?"bind_workspace_member":"bind_manual_administrator",{p_target:memberIdentity.user_id,p_session:sessionId,p_salt:memberIdentity.access_key_salt}):await accessDb.from("admin_access_sessions").insert({identity_id:memberIdentity.id,user_id:memberIdentity.user_id,session_id:sessionId,expires_at:new Date(Date.now()+7*24*60*60*1000).toISOString()});
   if(sessionInsertError){await supabase.auth.signOut();return {error:genericLoginError};}
   redirect("/admin");
 }

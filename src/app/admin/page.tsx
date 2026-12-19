@@ -1,3 +1,4 @@
+import Workspace from "./analytics/Workspace";
 import Link from "next/link";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { getAdminOverviewStats } from "@/server/admin/stats";
@@ -6,8 +7,6 @@ import { getAllProductsForAdmin } from "@/server/admin/products-admin";
 import { buildRecentRevenueSeries } from "@/server/admin/dashboard";
 import { getCurrentUserRole, hasPermission, requirePermission } from "@/server/auth/roles";
 import DashboardOverviewCharts from "./DashboardOverviewCharts";
-
-function AdminWelcome(){return <div className="studio-hero"><span>REVANT &nbsp; / &nbsp; ADMINISTRATION</span><strong>Mon espace</strong><Link href="/admin/apparence">Personnaliser →</Link></div>}
 
 function StatCard({ label, value, sub, href }: { label: string; value: number; sub: string; href: string }) {
   return (
@@ -21,27 +20,12 @@ function StatCard({ label, value, sub, href }: { label: string; value: number; s
 
 export default async function AdminDashboardPage() {
   const role = await getCurrentUserRole();
-  if (role === "associate") {
-    await requirePermission("shops.view");
-    await requirePermission("products.view");
-    const db = createSupabaseAdminClient();
-    const [{ count: shops }, { count: products }] = await Promise.all([
-      db.from("shops").select("id", { count: "exact", head: true }),
-      db.from("products").select("id", { count: "exact", head: true }),
-    ]);
-    return (
-      <div className="revant-admin-dashboard space-y-4"><AdminWelcome/>
-        <header>
-          <p className="text-[10px] font-semibold uppercase tracking-[.2em] text-brand-accent">Revant · Équipe</p>
-          <h1 className="mt-2 text-2xl font-semibold text-brand-text">Espace associé</h1>
-          <p className="mt-1 text-sm text-brand-muted">Consultation limitée aux boutiques et au catalogue.</p>
-        </header>
-        <div className="grid grid-cols-2 gap-3">
-          <StatCard label="Boutiques" value={shops ?? 0} sub="Toutes les boutiques" href="/admin/boutiques" />
-          <StatCard label="Produits" value={products ?? 0} sub="Catalogue Revant" href="/admin/produits" />
-        </div>
-      </div>
-    );
+  if (role !== "super_admin") {
+    const to = new Date();
+    const from = new Date(to);
+    from.setUTCDate(to.getUTCDate()-6);
+    from.setUTCHours(0,0,0,0);
+    return <Workspace home from={from} to={to} range="7d" />;
   }
 
   await requirePermission("users.view");
@@ -90,7 +74,7 @@ export default async function AdminDashboardPage() {
 
   return (
     <div className="revant-admin-dashboard space-y-5">
-      {role!=="super_admin"?<AdminWelcome/>:<div className="studio-hero"><span>REVANT &nbsp; / &nbsp; SUPER ADMIN</span><strong>Piloter Revant</strong><Link href="/admin/parametres">Personnaliser →</Link></div>}
+      <div className="studio-hero"><span>REVANT &nbsp; / &nbsp; SUPER ADMIN</span><strong>Piloter Revant</strong><Link href="/admin/parametres">Personnaliser →</Link></div>
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-[10px] font-semibold uppercase tracking-[.2em] text-brand-accent">Revant · Activité</p>

@@ -11,7 +11,20 @@
     padding: 24px 20px;
     margin-bottom: 16px;
     border-radius: 24px;
-    background: #101010 url(/images/hero/revant-studio.webp) center/cover;
+    --studio-light: #d2f09c;
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    background: radial-gradient(ellipse at 95% 130%, #476517, transparent 65%),linear-gradient(105deg,#10141e,#18212a 62%,#354918);
+    & svg {
+      position: absolute;
+      width: 60%;
+      height: 100%;
+      right: 0;
+      top: 0;
+      z-index: -1;
+      mask-image:linear-gradient(90deg,transparent,#000 75%);
+    }
     color: white;
   }
   & .manual-title h1 {

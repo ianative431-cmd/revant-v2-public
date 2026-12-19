@@ -39,10 +39,14 @@ test("traffic and conversion are not fabricated without tracked events", () => {
   assert.match(dashboard, /Aucun taux de conversion n’est donc pas affiché|Aucun taux de conversion n’est donc affiché/);
 });
 
-test("non-Super-Admin roles keep their existing analytics screen", () => {
+test("non-Super-Admin roles use a separate permission-scoped aggregate", () => {
   assert.match(page, /role !== "super_admin"/);
-  assert.match(page, /LegacyAnalyticsDashboard/);
-  assert.match(page, /createSupabaseAdminClient/);
+  const workspace = readFileSync(new URL("../src/app/admin/analytics/Workspace.tsx", import.meta.url), "utf8");
+  assert.ok(page.indexOf('return <Workspace') < page.indexOf('rpc("admin_analytics_snapshot"'));
+  assert.match(workspace, /await requireAdmin\(\)/);
+  assert.match(workspace, /workspace_activity/);
+  assert.match(workspace, /p_keys: keys/);
+  assert.doesNotMatch(workspace, /admin_analytics_snapshot|from\("profiles"\)/);
 });
 
 test("Super Admin supports a separately persisted light and dark appearance", () => {

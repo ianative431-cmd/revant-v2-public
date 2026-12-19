@@ -20,6 +20,7 @@ import "../super-admin-pay-reference.css";
 import "../revant-violet-wallet.css";
 import "./core-motion.css";
 import "./studio.css";
+import "./workspace.css";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Revant — Super Admin",
@@ -51,7 +52,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const palette = paletteIndex(cookieStore.get("revant-studio-palette")?.value);
   const flat = cookieStore.get("revant-studio-flat")?.value === "1";
   const compact = cookieStore.get("revant-studio-compact")?.value === "1";
-  const display = user.app_metadata.revant_manual_admin
+  const display = user.app_metadata.revant_manual_admin || user.app_metadata.revant_manual_member
     ? String(user.user_metadata.display_name ?? "Administrateur")
     : (user.email?.split("@")[0]?.replace(/[._-]+/g, " ") ?? "Administrateur");
   const initials =

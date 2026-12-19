@@ -1,33 +1,53 @@
 "use server";
 import { randomBytes, randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
-import { requireSuperAdmin } from "@/server/auth/roles";
+import { requireSuperAdmin, requireAdminTeamOwner, getCurrentUserPermissions } from "@/server/auth/roles";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { adminDigest, manualIdentity, validAdminKey } from "@/server/auth/manual-admin.mjs";
 import { checkRateLimit } from "@/server/security/rate-limit";
+import { DELEGABLE, profileKeys } from "@/content/admin/workspace";
 
-export async function manageManualAdmin(_: string, form: FormData): Promise<string> {
-  const owner = await requireSuperAdmin();
+const uuid = /^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i;
+async function save(actor: string, form: FormData, owner?: string) {
   const operation = String(form.get("operation"));
+  const member = owner !== undefined;
+  const roles = [...new Set(form.getAll("workspaceRoles").map(String))];
+  const keys = member ? [...new Set(form.getAll("permissions").map(String))] : profileKeys(roles);
   const identity = manualIdentity(form);
   const key = form.get("accessKey");
   let id = String(form.get("target"));
-  if (!["create", "rotate", "revoke"].includes(operation)) return "Opération inconnue.";
+  if (
+    !(
+      member ? ["create", "update", "rotate", "suspend", "remove"] : ["create", "rotate", "revoke", "roles"]
+    ).includes(operation)
+  )
+    return "Opération inconnue.";
   if (operation === "create" && !identity)
     return "Vérifie le nom, le prénom et la clé. Les deux noms doivent totaliser 57 caractères maximum.";
-  if (operation !== "create" && (!/^[a-f0-9-]{36}$/i.test(id) || id === owner.id)) return "Compte invalide.";
-  if (operation !== "revoke" && !validAdminKey(key)) return "Choisis une clé de 24 à 128 caractères.";
-  if (!(await checkRateLimit("manual-admin:" + owner.id, 30, 600)))
+  if (operation !== "create" && (!uuid.test(id) || id === actor)) return "Compte invalide.";
+  if (["create", "rotate"].includes(operation) && !validAdminKey(key))
+    return "Choisis une clé de 24 à 128 caractères.";
+  if (["create", "update", "roles"].includes(operation) && !keys.length)
+    return "Sélectionne au moins un rôle ou une permission.";
+  if (member) {
+    if (!uuid.test(owner) || keys.some((k) => !DELEGABLE.some(([id]) => k === id)))
+      return "Sélection non autorisée.";
+    if (actor === owner) {
+      const granted = await getCurrentUserPermissions();
+      if (keys.some((k) => !granted.includes(k))) return "Ces droits dépassent ton accès.";
+    }
+  }
+  if (!(await checkRateLimit("manual-admin:" + actor, 30, 600)))
     return "Trop de demandes. Réessaie dans quelques minutes.";
   const db = createSupabaseAdminClient();
   const salt = randomBytes(24).toString("hex");
-  const digest = operation === "revoke" ? null : await adminDigest(key, salt);
+  const digest = operation === "create" || operation === "rotate" ? await adminDigest(key, salt) : null;
   if (operation === "create" && identity) {
     const { data, error } = await db.auth.admin.createUser({
       email: randomUUID() + "@admin.revant.invalid",
       email_confirm: true,
       password: randomBytes(40).toString("base64url") + "!aA1",
-      app_metadata: { revant_manual_admin: true },
+      app_metadata: member ? { revant_manual_member: true } : { revant_manual_admin: true },
       user_metadata: {
         first_name: identity.first,
         last_name: identity.last,
@@ -40,27 +60,51 @@ export async function manageManualAdmin(_: string, form: FormData): Promise<stri
   const rpc = db.rpc.bind(db) as unknown as (
     name: string,
     args: Record<string, unknown>,
-  ) => Promise<{ error: { code: string } | null }>;
-  const { error } = await rpc("manage_manual_administrator", {
-    p_actor: owner.id,
+  ) => Promise<{ error: { code: string; message: string } | null }>;
+  const { error } = await rpc(member ? "manage_workspace_member" : "configure_admin_workspace", {
+    p_actor: actor,
     p_target: id,
     p_operation: operation,
     p_label: identity?.label ?? null,
     p_login: identity?.login ?? null,
     p_salt: salt,
     p_digest: digest,
+    p_keys: keys,
+    ...(member ? { p_owner: owner } : { p_roles: roles }),
   });
   if (error) {
-    // Only clean up our fresh Auth record after an explicit transaction rejection.
     if (operation === "create" && /^[0-9A-Z]{5}$/.test(error.code)) await db.auth.admin.deleteUser(id);
     return error.code === "23505"
       ? "Ce nom et ce prénom sont déjà utilisés."
-      : "Modification non confirmée. Actualise la liste avant de réessayer.";
+      : error.message === "invalid_scope"
+        ? "Sélectionne des droits autorisés par le responsable."
+        : "Modification non confirmée. Actualise la liste avant de réessayer.";
   }
   revalidatePath("/admin/equipe");
-  return operation === "revoke"
-    ? "Accès révoqué."
-    : operation === "rotate"
-      ? "Nouvelle clé enregistrée. Les anciennes sessions sont fermées."
-      : "Administrateur enregistré.";
+  revalidatePath("/admin/mon-equipe");
+  return operation === "rotate"
+    ? "Nouvelle clé enregistrée. Les anciennes sessions sont fermées."
+    : operation === "revoke"
+      ? "Accès révoqué."
+      : operation === "suspend"
+        ? "Accès suspendu."
+        : operation === "remove"
+          ? "Membre retiré."
+          : operation === "roles"
+            ? "Rôles mis à jour. Reconnexion nécessaire."
+            : member
+              ? "Membre enregistré."
+              : "Administrateur enregistré.";
+}
+export async function manageManualAdmin(_: string, form: FormData) {
+  const user = await requireSuperAdmin();
+  return save(user.id, form);
+}
+export async function manageOwnMember(_: string, form: FormData) {
+  const user = await requireAdminTeamOwner();
+  return save(user.id, form, user.id);
+}
+export async function manageSupervisedMember(_: string, form: FormData) {
+  const user = await requireSuperAdmin();
+  return save(user.id, form, String(form.get("owner")));
 }
