@@ -8,10 +8,10 @@ import { hasAdminAccessIdentity } from "@/server/auth/admin-access";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import NotificationRealtimeSync from "@/components/notifications/NotificationRealtimeSync";
 import AdminPwaRegister from "@/components/pwa/AdminPwaRegister";
-import AdminSidebar from "./AdminSidebar";
+import AdminSidebar, { OwnerTrail } from "./AdminSidebar";
 import SuperAdminThemeToggle from "./SuperAdminThemeToggle";
 import AdminOfflineStatus from "./AdminOfflineStatus";
-import { Search, Bell, ChevronDown } from "lucide-react";
+import { Search, Bell } from "lucide-react";
 import "../super-admin-reference.css";
 import "../super-admin-contrast-overrides.css";
 import "../super-admin-design-system.css";
@@ -21,6 +21,8 @@ import "../revant-violet-wallet.css";
 import "./core-motion.css";
 import "./studio.css";
 import "./workspace.css";
+import "./desk.css";
+import "./director.css";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Revant — Super Admin",
@@ -52,9 +54,10 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const palette = paletteIndex(cookieStore.get("revant-studio-palette")?.value);
   const flat = cookieStore.get("revant-studio-flat")?.value === "1";
   const compact = cookieStore.get("revant-studio-compact")?.value === "1";
-  const display = user.app_metadata.revant_manual_admin || user.app_metadata.revant_manual_member
-    ? String(user.user_metadata.display_name ?? "Administrateur")
-    : (user.email?.split("@")[0]?.replace(/[._-]+/g, " ") ?? "Administrateur");
+  const display =
+    user.app_metadata.revant_manual_admin || user.app_metadata.revant_manual_member
+      ? String(user.user_metadata.display_name ?? "Administrateur")
+      : (user.email?.split("@")[0]?.replace(/[._-]+/g, " ") ?? "Administrateur");
   const initials =
     display
       .split(" ")
@@ -65,6 +68,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   return (
     <div
       className="revant-admin-shell min-h-screen md:flex revant-super-admin-theme"
+      data-owner={isSuperAdmin ? "true" : undefined}
       data-team-admin={!isSuperAdmin ? "true" : undefined}
       style={palettes[palette].vars as React.CSSProperties}
       data-palette={palette}
@@ -74,30 +78,31 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     >
       <NotificationRealtimeSync userId={user.id} />
       <AdminPwaRegister />
+      <a className="rv-skip" href="#contenu">
+        Aller au contenu
+      </a>
       <AdminSidebar
-        adminEmail={display}
         adminRole={role}
         adminPermissions={permissions}
-        superAdminMode={mode}
         adminAccessIdentity={adminAccessIdentity}
       />
-      <div className="sa-main-column">
-        <header className="sa-topbar">
+      <div className="rv-frame">
+        <header className="rv-bar">
           {isSuperAdmin ? (
             <form action="/admin/utilisateur-vendeur" method="get" className="sa-global-search">
               <Search size={17} />
               <input
                 name="q"
-                placeholder="Rechercher un utilisateur, une boutique…"
+                placeholder="Rechercher dans l’annuaire…"
                 aria-label="Rechercher un utilisateur ou une boutique"
               />
             </form>
           ) : (
-            <Link href="/admin" className="font-semibold">
-              Revant · Administration
+            <Link href="/admin" className="rv-name">
+              Revant<span> / Administration</span>
             </Link>
           )}
-          <div className="flex items-center gap-4">
+          <div className="rv-tools">
             <AdminOfflineStatus />
             <Link
               href={isSuperAdmin ? "/admin/parametres" : "/admin/apparence"}
@@ -119,7 +124,11 @@ export default async function AdminLayout({ children }: { children: React.ReactN
                 </span>
               )}
             </Link>
-            <div className="sa-topbar-profile">
+            <Link
+              href={isSuperAdmin ? "/admin/parametres" : "/admin/apparence"}
+              className="rv-account"
+              aria-label={"Réglages de " + display}
+            >
               <span className="sa-avatar">{initials}</span>
               <span className="hidden sm:block">
                 <strong className="block capitalize">{display}</strong>
@@ -127,11 +136,13 @@ export default async function AdminLayout({ children }: { children: React.ReactN
                   {isSuperAdmin ? "Super Admin" : "Administration"}
                 </small>
               </span>
-              <ChevronDown size={14} />
-            </div>
+            </Link>
           </div>
         </header>
-        <main className="sa-page">{children}</main>
+        <main className="sa-page" id="contenu" tabIndex={-1}>
+          {isSuperAdmin && <OwnerTrail />}
+          {children}
+        </main>
       </div>
     </div>
   );

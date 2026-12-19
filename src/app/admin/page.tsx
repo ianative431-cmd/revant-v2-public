@@ -1,5 +1,18 @@
 import Workspace from "./analytics/Workspace";
-import Link from "next/link";
+import Link from "./CoreNavLink";
+import Signature from "./Signature";
+import {
+  Users,
+  Store,
+  Package,
+  ShoppingBag,
+  ArrowUpRight,
+  ChartSpline,
+  Palette,
+  Megaphone,
+  MessagesSquare,
+  type LucideIcon,
+} from "lucide-react";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { getAdminOverviewStats } from "@/server/admin/stats";
 import { getAdminFinanceSnapshot } from "@/server/admin/finance";
@@ -8,12 +21,30 @@ import { buildRecentRevenueSeries } from "@/server/admin/dashboard";
 import { getCurrentUserRole, hasPermission, requirePermission } from "@/server/auth/roles";
 import DashboardOverviewCharts from "./DashboardOverviewCharts";
 
-function StatCard({ label, value, sub, href }: { label: string; value: number; sub: string; href: string }) {
+function StatCard({
+  icon: Icon,
+  label,
+  value,
+  sub,
+  href,
+}: {
+  icon: LucideIcon;
+  label: string;
+  value: number;
+  sub: string;
+  href: string;
+}) {
   return (
-    <Link href={href} className="revant-admin-stat group rounded-2xl border border-brand-border border-l-4 border-l-brand-accent bg-brand-surface p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
-      <p className="mb-1 text-xs font-medium text-brand-muted">{label}</p>
-      <p className="text-2xl font-bold tracking-tight text-brand-text">{value.toLocaleString("fr-FR")}</p>
-      <p className="mt-1 text-[11px] text-brand-muted">{sub}</p>
+    <Link href={href} className="rv-total">
+      <div>
+        <span>
+          <Icon size={19} />
+        </span>
+        <ArrowUpRight size={17} />
+      </div>
+      <p>{label}</p>
+      <strong>{value.toLocaleString("fr-FR")}</strong>
+      <small>{sub}</small>
     </Link>
   );
 }
@@ -23,17 +54,18 @@ export default async function AdminDashboardPage() {
   if (role !== "super_admin") {
     const to = new Date();
     const from = new Date(to);
-    from.setUTCDate(to.getUTCDate()-6);
-    from.setUTCHours(0,0,0,0);
+    from.setUTCDate(to.getUTCDate() - 6);
+    from.setUTCHours(0, 0, 0, 0);
     return <Workspace home from={from} to={to} range="7d" />;
   }
 
   await requirePermission("users.view");
-  const [canManageReports, canViewFinance, canViewProducts, canViewAudit] = await Promise.all([
+  const [canManageReports, canViewFinance, canViewProducts, canViewAudit, canViewKyc] = await Promise.all([
     hasPermission("support.manage"),
     hasPermission("finance.view"),
     hasPermission("products.view"),
     hasPermission("audit.view"),
+    hasPermission("kyc.manage"),
   ]);
 
   const admin = createSupabaseAdminClient();
@@ -42,7 +74,11 @@ export default async function AdminDashboardPage() {
     canViewFinance ? getAdminFinanceSnapshot() : Promise.resolve(null),
     canViewProducts ? getAllProductsForAdmin(5) : Promise.resolve([]),
     canViewAudit
-      ? admin.from("audit_logs").select("id,action,description,entity_type,created_at").order("created_at", { ascending: false }).limit(5)
+      ? admin
+          .from("audit_logs")
+          .select("id,action,description,entity_type,created_at")
+          .order("created_at", { ascending: false })
+          .limit(5)
       : Promise.resolve({ data: null, error: null }),
   ]);
 
@@ -73,35 +109,69 @@ export default async function AdminDashboardPage() {
   }));
 
   return (
-    <div className="revant-admin-dashboard space-y-5">
-      <div className="studio-hero"><span>REVANT &nbsp; / &nbsp; SUPER ADMIN</span><strong>Piloter Revant</strong><Link href="/admin/parametres">Personnaliser →</Link></div>
-      <header className="flex flex-wrap items-end justify-between gap-3">
+    <div className="revant-admin-dashboard rv-overview">
+      <header className="rv-cover">
+        <Signature />
         <div>
-          <p className="text-[10px] font-semibold uppercase tracking-[.2em] text-brand-accent">Revant · Activité</p>
-          <h1 className="mt-2 text-2xl font-semibold text-brand-text">Vue d’ensemble</h1>
-          <p className="mt-1 text-sm text-brand-muted">Données réelles de la marketplace, actualisées à chaque chargement.</p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {role === "super_admin" && <Link href="/admin/nexus" className="rounded-xl border border-brand-border px-4 py-2 text-xs font-semibold text-brand-text hover:bg-brand-bg">NEXUS · Marketing Studio</Link>}
-          {canManageReports && (
-            <Link href="/admin/avis" className="rounded-xl border border-brand-border px-4 py-2 text-xs font-semibold text-brand-text hover:bg-brand-bg">
-              Avis et signalements
+          <small>REVANT　 /　 SUPER ADMIN</small>
+          <h1>Vue d’ensemble</h1>
+          <time dateTime={new Date().toISOString()}>
+            {new Intl.DateTimeFormat("fr-FR", {
+              weekday: "long",
+              day: "numeric",
+              month: "long",
+              year: "numeric",
+              timeZone: "Africa/Niamey",
+            }).format(new Date())}
+          </time>
+          <nav aria-label="Pilotage">
+            <Link href="/admin/analytics">
+              <ChartSpline size={17} />
+              Analyses
             </Link>
-          )}
-          <Link href="/admin/analytics" className="rounded-xl border border-brand-border px-4 py-2 text-xs font-semibold text-brand-text hover:bg-brand-bg">
-            Ouvrir l’analytique globale
-          </Link>
+            <Link href="/admin/parametres">
+              <Palette size={17} />
+              Personnaliser
+            </Link>
+          </nav>
         </div>
       </header>
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        <StatCard label="Utilisateurs" value={stats.users} sub={stats.suspendedUsers.toLocaleString("fr-FR") + " suspendu(s)"} href="/admin/utilisateurs" />
-        <StatCard label="Boutiques" value={stats.shops} sub={stats.activeShops.toLocaleString("fr-FR") + " active(s)"} href="/admin/boutiques" />
-        <StatCard label="Produits" value={stats.products} sub={stats.pendingProducts.toLocaleString("fr-FR") + " en attente"} href="/admin/produits" />
-        <StatCard label="Commandes" value={stats.orders} sub={stats.pendingOrders.toLocaleString("fr-FR") + " en cours"} href="/admin/commandes" />
-      </div>
+      <section aria-label="Chiffres clés" className="rv-totals">
+        <StatCard
+          icon={Users}
+          label="Utilisateurs"
+          value={stats.users}
+          sub={
+            stats.suspendedUsers.toLocaleString("fr-FR") +
+            (stats.suspendedUsers > 1 ? " suspendus" : " suspendu")
+          }
+          href="/admin/utilisateurs"
+        />
+        <StatCard
+          icon={Store}
+          label="Boutiques"
+          value={stats.shops}
+          sub={stats.activeShops.toLocaleString("fr-FR") + (stats.activeShops > 1 ? " actives" : " active")}
+          href="/admin/boutiques"
+        />
+        <StatCard
+          icon={Package}
+          label="Produits"
+          value={stats.products}
+          sub={stats.pendingProducts.toLocaleString("fr-FR") + " en attente"}
+          href="/admin/produits"
+        />
+        <StatCard
+          icon={ShoppingBag}
+          label="Commandes"
+          value={stats.orders}
+          sub={stats.pendingOrders.toLocaleString("fr-FR") + " en cours"}
+          href="/admin/commandes"
+        />
+      </section>
       <DashboardOverviewCharts
         showFinance={canViewFinance}
-        showKyc={await hasPermission("kyc.manage")}
+        showKyc={canViewKyc}
         revenue={revenue}
         products={productItems}
         orders={orders}
@@ -113,6 +183,20 @@ export default async function AdminDashboardPage() {
           openSupport: stats.openSupport,
         }}
       />
+      <nav className="rv-studio-links" aria-label="Communication">
+        <Link href="/admin/nexus">
+          <Megaphone size={20} />
+          Nexus · Studio marketing
+          <ArrowUpRight size={16} />
+        </Link>
+        {canManageReports && (
+          <Link href="/admin/avis">
+            <MessagesSquare size={20} />
+            Avis et signalements
+            <ArrowUpRight size={16} />
+          </Link>
+        )}
+      </nav>
     </div>
   );
 }

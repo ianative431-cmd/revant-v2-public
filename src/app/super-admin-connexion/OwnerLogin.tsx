@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type FormEvent } from "react";
+import OwnerFrame from "./OwnerFrame";
 import OwnerFields from "./OwnerFields";
 
 function errorMessage(result?: string) {
@@ -66,44 +67,40 @@ export default function OwnerLogin({ initialResult }: { initialResult?: string }
   }
 
   return (
-    <main className="revant-super-admin-auth flex min-h-screen items-center justify-center px-5 py-10">
-      <section className="w-full max-w-md">
-        <p className="text-center text-xs font-semibold uppercase tracking-[.22em]">Revant</p>
-        <h1 className="mb-7 mt-3 text-center text-2xl font-semibold">Connexion Super Admin</h1>
-        <form
-          action="/super-admin-connexion/session"
-          method="post"
-          onSubmit={submit}
-          className="space-y-4 rounded-3xl border p-6"
-        >
-          <fieldset className="min-w-0 space-y-4" disabled={phase !== "ready"}>
-            <OwnerFields />
-          </fieldset>
-          {error && (
-            <p role="alert" className="text-sm">
-              {error}
-            </p>
-          )}
-          <button
-            type="submit"
-            disabled={phase !== "ready"}
-            aria-live="polite"
-            className="w-full rounded-xl px-5 py-3 text-sm font-semibold disabled:opacity-60"
-          >
-            {phase === "checking"
-              ? "Vérification…"
-              : phase === "opening"
-                ? "Connexion validée. Ouverture…"
-                : "Se connecter"}
-          </button>
-        </form>
-        {phase !== "checking" && (
-          // eslint-disable-next-line @next/next/no-html-link-for-pages -- A session retry must reload the document with fresh cookies.
-          <a href="/admin" className="mt-4 block py-3 text-center text-sm underline underline-offset-4">
-            {phase === "opening" ? "Ouvrir le tableau de bord" : "Reprendre une session déjà ouverte"}
-          </a>
+    <OwnerFrame title="Connexion">
+      <form
+        action="/super-admin-connexion/session"
+        method="post"
+        onSubmit={submit}
+        className="space-y-4 rounded-3xl border p-6"
+      >
+        <fieldset className="min-w-0 space-y-4" disabled={phase !== "ready"}>
+          <OwnerFields />
+        </fieldset>
+        {error && (
+          <p role="alert" className="text-sm">
+            {error}
+          </p>
         )}
-      </section>
-    </main>
+        <button
+          type="submit"
+          disabled={phase !== "ready"}
+          aria-live="polite"
+          className="w-full rounded-xl px-5 py-3 text-sm font-semibold disabled:opacity-60"
+        >
+          {phase === "checking"
+            ? "Vérification…"
+            : phase === "opening"
+              ? "Connexion validée. Ouverture…"
+              : "Se connecter"}
+        </button>
+      </form>
+      {phase !== "checking" && (
+        // eslint-disable-next-line @next/next/no-html-link-for-pages -- A session retry must reload the document with fresh cookies.
+        <a href="/admin" className="mt-4 block py-3 text-center text-sm underline underline-offset-4">
+          {phase === "opening" ? "Ouvrir le tableau de bord" : "Reprendre une session déjà ouverte"}
+        </a>
+      )}
+    </OwnerFrame>
   );
 }
