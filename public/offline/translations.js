@@ -425,6 +425,7 @@ const labels = new Map([
   ["Photos du produit", ["Product photos", "Hotunan kaya"]],
   ["Autres photos du produit", ["More product photos", "Ƙarin hotunan kaya"]],
   ["Afficher la photo", ["Show photo", "Nuna hoto"]],
+  ["Agrandir la photo", ["Enlarge photo", "Ƙara girman hoto"]],
   ["Diminuer la quantité", ["Decrease quantity", "Rage yawa"]],
   ["Augmenter la quantité", ["Increase quantity", "Ƙara yawa"]],
   ["Choisir une taille", ["Choose a size", "Zaɓi girma"]],

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Camera, Images, Check, PackageOpen } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import {
@@ -34,14 +35,36 @@ type Status =
 const ERROR_MESSAGES: Record<string, string> = {
   "error-type": "Cette image n'est pas valide (JPEG, PNG ou WebP attendus).",
   "error-size": "Une image dépasse la taille maximale autorisée (25 Mo).",
-  "error-storage-size": "Une photo reste trop lourde après optimisation (10 Mo maximum). Choisis une image plus légère.",
+  "error-storage-size":
+    "Une photo reste trop lourde après optimisation (10 Mo maximum). Choisis une image plus légère.",
   "error-network": "L'envoi a échoué. Vérifie ta connexion et réessaie.",
   "error-generic": "Une erreur est survenue. Réessaie dans un instant.",
   "error-validation": "Vérifie le titre, le prix et ajoute au moins une photo.",
-  "error-sizes": "Indique une taille par ligne sans doublon, par exemple M : 2. La quantité doit être un entier positif ou nul.",
+  "error-sizes":
+    "Indique une taille par ligne sans doublon, par exemple M : 2. La quantité doit être un entier positif ou nul.",
   "error-count": "Tu peux ajouter jusqu’à 5 photos par produit.",
-  "error-publish": "Annonce enregistrée. Sa publication reste à confirmer. Consulte son statut avant d’en créer une autre.",
+  "error-publish":
+    "Annonce enregistrée. Sa publication reste à confirmer. Consulte son statut avant d’en créer une autre.",
 };
+
+function parseSizes(input: string) {
+  const sizeLines = input
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+  const sizeStock: Record<string, number> = {};
+  for (const line of sizeLines) {
+    const match = line.match(/^([^:]{1,20}):\s*(\d+)$/);
+    if (match) sizeStock[match[1].trim().toUpperCase()] = Number(match[2]);
+  }
+  if (
+    sizeLines.length !== Object.keys(sizeStock).length ||
+    sizeLines.length === 0 ||
+    Object.keys(sizeStock).some((k) => !k || !Number.isSafeInteger(sizeStock[k]))
+  )
+    return null;
+  return sizeStock;
+}
 
 export default function NewProductForm({
   shopId,
@@ -53,15 +76,44 @@ export default function NewProductForm({
   categories: Category[];
 }) {
   const router = useRouter();
+  const submitLabel = shopStatus === "active" ? "Publier le produit" : "Enregistrer le produit";
   const [files, setFiles] = useState<File[]>([]);
   const [productType, setProductType] = useState<"clothing" | "perfume" | "other">("other");
   const [previewUrls, setPreviewUrls] = useState<string[]>([]);
   const previewUrlsRef = useRef<string[]>([]);
-  const [progress,setProgress]=useState("");
-  const [savedId,setSavedId]=useState<string | null>(null);
-  const [retryAllowed,setRetryAllowed]=useState(false);
+  const [progress, setProgress] = useState("");
+  const [savedId, setSavedId] = useState<string | null>(null);
+  const [retryAllowed, setRetryAllowed] = useState(false);
   const [status, setStatus] = useState<Status>("idle");
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
+  const [title, setTitle] = useState("");
+  const [amount, setAmount] = useState("");
+  const [condition, setCondition] = useState("");
+  const [category, setCategory] = useState("");
+  const [stock, setStock] = useState("1");
+  const [sizes, setSizes] = useState("");
+  const variants = parseSizes(sizes);
+  const count =
+    productType === "clothing"
+      ? variants && Object.values(variants).reduce((sum, n) => sum + n, 0)
+      : stock !== ""
+        ? Number(stock)
+        : null;
+  const stockLabel = count === null ? "Stock à préciser" : count + " en stock";
+  const price = Number(amount);
+  const fields = [
+    files.length > 0,
+    title.trim().length >= 2,
+    !!category,
+    !!condition && count !== null && count >= 0 && Number.isInteger(count),
+    Number.isInteger(price) && price > 0,
+  ];
+  function makeCover(index: number) {
+    const first = <T,>(items: T[]) => [items[index], ...items.filter((_, i) => i !== index)];
+    previewUrlsRef.current = first(previewUrls);
+    setPreviewUrls(previewUrlsRef.current);
+    setFiles(first(files));
+  }
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const galleryInputRef = useRef<HTMLInputElement>(null);
 
@@ -112,7 +164,9 @@ export default function NewProductForm({
       }
     }
     void restorePhoto();
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {
@@ -153,9 +207,9 @@ export default function NewProductForm({
     const oldUrl = previewUrls[index];
     if (oldUrl) URL.revokeObjectURL(oldUrl);
     const nextUrl = URL.createObjectURL(edited);
-    previewUrlsRef.current = previewUrlsRef.current.map((url, i) => i === index ? nextUrl : url);
-    setFiles((current) => current.map((file, i) => i === index ? edited : file));
-    setPreviewUrls((current) => current.map((url, i) => i === index ? nextUrl : url));
+    previewUrlsRef.current = previewUrlsRef.current.map((url, i) => (i === index ? nextUrl : url));
+    setFiles((current) => current.map((file, i) => (i === index ? edited : file)));
+    setPreviewUrls((current) => current.map((url, i) => (i === index ? nextUrl : url)));
     setEditingIndex(null);
     setStatus("idle");
   }
@@ -173,43 +227,50 @@ export default function NewProductForm({
     if (!savedId || status !== "error-publish" || !retryAllowed) return;
     setStatus("submitting");
     setProgress("Vérification de l’annonce…");
-    const result = await publishNewProductAction(savedId,shopId).catch(()=>({ok:false as const,reason:"failed"}));
-    if(result.ok){
-      router.replace("/compte/boutique/produits#annonce-"+savedId);
+    const result = await publishNewProductAction(savedId, shopId).catch(() => ({
+      ok: false as const,
+      reason: "failed",
+    }));
+    if (result.ok) {
+      router.replace("/compte/boutique/produits#annonce-" + savedId);
       return;
     }
-    setRetryAllowed(result.reason==="failed");
+    setRetryAllowed(result.reason === "failed");
     setStatus("error-publish");
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if(status==="submitting" || savedId)return;
+    if (status === "submitting" || savedId) return;
 
     const formData = new FormData(event.currentTarget);
     const name = String(formData.get("name") ?? "").trim();
-    const description = "État : "+String(formData.get("condition"))+"\n"+String(formData.get("description")??"").trim();
+    const description =
+      "État : " + String(formData.get("condition")) + "\n" + String(formData.get("description") ?? "").trim();
     const priceRaw = String(formData.get("price") ?? "").trim();
     const categoryId = String(formData.get("categoryId") ?? "");
     const productType = String(formData.get("productType") ?? "other");
     const perfumeVolumeRaw = String(formData.get("perfumeVolumeMl") ?? "").trim();
     const perfumeVolumeMl = perfumeVolumeRaw ? Number(perfumeVolumeRaw) : null;
-    const sizeLines = String(formData.get("sizeStock") ?? "").split("\n").map((line) => line.trim()).filter(Boolean);
-    const sizeStock: Record<string, number> = {};
-    for (const line of sizeLines) {
-      const match = line.match(/^([^:]{1,20}):\s*(\d+)$/);
-      if (match) sizeStock[match[1].trim().toUpperCase()] = Number(match[2]);
-    }
-    if(productType==="clothing" && (sizeLines.length!==Object.keys(sizeStock).length || sizeLines.length===0 || Object.keys(sizeStock).some(k=>!k||!Number.isSafeInteger(sizeStock[k])))){
-      setStatus("error-sizes");event.currentTarget.querySelector<HTMLTextAreaElement>("textarea[name=sizeStock]")?.focus();return;
+    const sizeStock = productType === "clothing" ? parseSizes(String(formData.get("sizeStock") ?? "")) : {};
+    if (!sizeStock) {
+      setStatus("error-sizes");
+      event.currentTarget.querySelector<HTMLTextAreaElement>("textarea[name=sizeStock]")?.focus();
+      return;
     }
     const price = Number(priceRaw);
 
     if (
-      name.length < 2 || name.length > 120 || !Number.isFinite(price) || price <= 0 || files.length === 0 ||
+      name.length < 2 ||
+      name.length > 120 ||
+      !Number.isFinite(price) ||
+      price <= 0 ||
+      files.length === 0 ||
       files.length > MAX_PRODUCT_IMAGES ||
       !["clothing", "perfume", "other"].includes(productType) ||
-      (productType === "perfume" && perfumeVolumeMl !== null && (!Number.isInteger(perfumeVolumeMl) || perfumeVolumeMl < 1 || perfumeVolumeMl > 5000))
+      (productType === "perfume" &&
+        perfumeVolumeMl !== null &&
+        (!Number.isInteger(perfumeVolumeMl) || perfumeVolumeMl < 1 || perfumeVolumeMl > 5000))
     ) {
       setStatus("error-validation");
       return;
@@ -224,7 +285,7 @@ export default function NewProductForm({
       const client = createSupabaseBrowserClient();
       supabase = client;
       for (let index = 0; index < files.length; index += 1) {
-        setProgress("Photo "+(index+1)+" sur "+files.length+"…");
+        setProgress("Photo " + (index + 1) + " sur " + files.length + "…");
         const compressed = await compressProductImage(files[index]);
         if (compressed.size > PRODUCT_IMAGE_STORAGE_MAX_BYTES) {
           if (uploadedPaths.length > 0) {
@@ -260,8 +321,17 @@ export default function NewProductForm({
           size_stock: productType === "clothing" ? sizeStock : {},
           perfume_volume_ml: productType === "perfume" ? perfumeVolumeMl : null,
           status: "pending",
-          stock_quantity: productType === "clothing" ? Object.values(sizeStock).reduce((sum, qty) => sum + qty, 0) : Math.max(0, Number(formData.get("stockQuantity") ?? 0)),
-          slug: name.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 60) + "-" + Date.now().toString(36),
+          stock_quantity:
+            productType === "clothing"
+              ? Object.values(sizeStock).reduce((sum, qty) => sum + qty, 0)
+              : Math.max(0, Number(formData.get("stockQuantity") ?? 0)),
+          slug:
+            name
+              .toLowerCase()
+              .replace(/[^a-z0-9]+/g, "-")
+              .slice(0, 60) +
+            "-" +
+            Date.now().toString(36),
         })
         .select("id")
         .single();
@@ -296,17 +366,20 @@ export default function NewProductForm({
         // Le produit et les images existent déjà. Une coupure réseau après l’appel
         // de publication ne doit pas supprimer l’annonce enregistrée.
         setProgress("Publication…");
-        const publication = await publishNewProductAction(product.id, shopId).catch(()=>({ok:false as const,reason:"failed"}));
+        const publication = await publishNewProductAction(product.id, shopId).catch(() => ({
+          ok: false as const,
+          reason: "failed",
+        }));
         if (!publication.ok) {
           setSavedId(product.id);
-          setRetryAllowed(publication.reason==="failed");
+          setRetryAllowed(publication.reason === "failed");
           setStatus("error-publish");
           return;
         }
       }
 
-      createdProductId=null;
-      uploadedPaths.length=0;
+      createdProductId = null;
+      uploadedPaths.length = 0;
       router.push("/compte/boutique/produits");
       router.refresh();
     } catch {
@@ -321,128 +394,357 @@ export default function NewProductForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+    <form
+      onSubmit={handleSubmit}
+      className="flex flex-col gap-4 [&_label_input]:text-base [&_label_select]:text-base [&_label_textarea]:text-base"
+    >
+      <section
+        aria-label="Aperçu de l’annonce"
+        className="rounded-3xl bg-brand-surface-soft p-4 border border-brand-border"
+      >
+        <div className="flex items-center gap-4">
+          <div className="size-20 grid place-items-center shrink-0 rounded-2xl overflow-hidden bg-brand-surface">
+            {previewUrls[0] ? (
+              // eslint-disable-next-line @next/next/no-img-element -- aperçu local
+              <img src={previewUrls[0]} alt="Couverture" className="size-full object-cover" />
+            ) : (
+              <PackageOpen size={30} />
+            )}
+          </div>
+          <div className="min-w-0">
+            <p className="text-xs font-semibold text-brand-muted">Aperçu · {stockLabel}</p>
+            <p className="truncate font-bold my-1">{title.trim() || "Nom du produit"}</p>
+            <p className="font-black text-lg">
+              {price > 0 ? price.toLocaleString("fr-FR") + " FCFA" : "Prix à définir"}
+            </p>
+          </div>
+        </div>
+        <div
+          className="mt-4 flex gap-1.5"
+          aria-label="Champs principaux"
+          role="progressbar"
+          aria-valuemin={0}
+          aria-valuemax={5}
+          aria-valuenow={fields.filter(Boolean).length}
+        >
+          {fields.map((_, i) => (
+            <span
+              key={i}
+              className={
+                "h-1 flex-1 rounded-full " +
+                (i < fields.filter(Boolean).length ? "bg-brand-accent" : "bg-brand-border")
+              }
+            />
+          ))}
+        </div>
+      </section>
       <p className="text-xs leading-relaxed text-[var(--brand-muted)]">
         {shopStatus === "active"
           ? "Ton produit sera publié automatiquement dès son enregistrement."
           : "Ta boutique doit d’abord être validée. Ton produit sera publié automatiquement dès que ta boutique sera active."}
       </p>
-      <fieldset className="contents" disabled={status==="submitting"||status==="error-publish"}>
-      <section className="grid gap-3 rounded-2xl border border-[var(--brand-border)] bg-[var(--brand-bg)] p-4 text-sm font-medium" aria-label="Photos du produit">
-        <p>Photos du produit (jusqu&apos;à 5)</p>
-        <div className="flex flex-wrap gap-2">
-          <button type="button" disabled={status === "submitting" || files.length >= MAX_PRODUCT_IMAGES} onClick={() => { if (cameraInputRef.current) { cameraInputRef.current.value = ""; cameraInputRef.current.click(); } }} className="rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-3 text-sm font-semibold text-[var(--brand-text)] disabled:opacity-50">Prendre une photo</button>
-          <button type="button" disabled={status === "submitting" || files.length >= MAX_PRODUCT_IMAGES} onClick={() => { if (galleryInputRef.current) { galleryInputRef.current.value = ""; galleryInputRef.current.click(); } }} className="rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-3 text-sm font-semibold text-[var(--brand-text)] disabled:opacity-50">Choisir dans la galerie</button>
-        </div>
-        <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" className="sr-only" onChange={(event) => { const file = event.currentTarget.files?.[0]; event.currentTarget.value = ""; if (file) void handleFilesSelected([file]); }} />
-        <input ref={galleryInputRef} type="file" accept="image/jpeg,image/png,image/webp" multiple className="sr-only" onChange={(event) => { const selected = Array.from(event.currentTarget.files ?? []); event.currentTarget.value = ""; void handleFilesSelected(selected); }} />
-        <span className="text-xs font-normal text-[var(--brand-muted)]">Prends une photo directement ou sélectionne plusieurs images dans la galerie.</span>
-      </section>
-
-      {previewUrls.length > 0 && (
-        <div className="grid grid-cols-3 gap-2">
-          {previewUrls.map((url, index) => (
-            <div key={url} className="relative aspect-square overflow-hidden rounded-xl border border-[var(--brand-border)] bg-[var(--brand-bg)]">
-              {/* eslint-disable-next-line @next/next/no-img-element -- aperçu local (blob URL) */}
-              <img src={url} alt={"Aperçu photo " + (index + 1)} className="h-full w-full object-contain" />
-              <button type="button" onClick={() => removeImage(index)} aria-label={"Retirer la photo " + (index + 1)} className="absolute right-1 top-1 grid h-7 w-7 place-items-center rounded-full bg-black/70 text-sm text-white">×</button>
-              <button type="button" onClick={() => setEditingIndex(index)} className="absolute bottom-1 right-1 rounded-full bg-white/95 px-2 py-1 text-[10px] font-semibold text-black">Améliorer</button>
-              {index === 0 && <span className="absolute bottom-1 left-1 rounded bg-black/70 px-2 py-1 text-[10px] text-white">Principale</span>}
-            </div>
-          ))}
-        </div>
-      )}
-      {editingIndex !== null && files[editingIndex] && (
-        <ProductPhotoStudio file={files[editingIndex]} onApply={(edited) => applyEditedPhoto(editingIndex, edited)} onCancel={() => setEditingIndex(null)} />
-      )}
-
-      <label className="grid gap-1.5 text-sm font-semibold">
-        Nom du produit
-        <input
-          name="name"
-          type="text"
-          required
-          minLength={2}
-          maxLength={120}
-          placeholder="Ex. Sac à main en cuir"
-          className="w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-3 text-sm font-normal text-[var(--brand-text)] placeholder:text-[var(--brand-muted)] focus:border-[var(--brand-accent)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-accent)]/15"
-        />
-      </label>
-
-      <label className="grid gap-1.5 text-sm font-semibold">
-        Catégorie
-        <select
-          name="categoryId"
-          required
-          defaultValue=""
-          className="w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-3 text-sm font-normal text-[var(--brand-text)] focus:border-[var(--brand-accent)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-accent)]/15"
+      <fieldset className="contents" disabled={status === "submitting" || status === "error-publish"}>
+        <section
+          className="grid gap-3 rounded-2xl border border-[var(--brand-border)] bg-[var(--brand-bg)] p-4 text-sm font-medium"
+          aria-label="Photos du produit"
         >
-          <option value="" disabled>Choisir une catégorie</option>
-          {categories.map((c) => (
-            <option key={c.id} value={c.id}>{c.name}</option>
-          ))}
-        </select>
-      </label>
+          <h2 className="flex justify-between text-base font-bold">
+            01 · Photos{" "}
+            <span>
+              {files.length} / {MAX_PRODUCT_IMAGES}
+            </span>
+          </h2>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              disabled={status === "submitting" || files.length >= MAX_PRODUCT_IMAGES}
+              onClick={() => {
+                if (cameraInputRef.current) {
+                  cameraInputRef.current.value = "";
+                  cameraInputRef.current.click();
+                }
+              }}
+              className="flex items-center justify-center gap-2 flex-1 min-h-14 rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-2 py-3 text-sm font-semibold text-[var(--brand-text)] disabled:opacity-50"
+              aria-label="Prendre une photo"
+            >
+              <Camera size={18} /> Photo
+            </button>
+            <button
+              type="button"
+              disabled={status === "submitting" || files.length >= MAX_PRODUCT_IMAGES}
+              onClick={() => {
+                if (galleryInputRef.current) {
+                  galleryInputRef.current.value = "";
+                  galleryInputRef.current.click();
+                }
+              }}
+              className="flex items-center justify-center gap-2 flex-1 min-h-14 rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-2 py-3 text-sm font-semibold text-[var(--brand-text)] disabled:opacity-50"
+              aria-label="Choisir dans la galerie"
+            >
+              <Images size={18} /> Galerie
+            </button>
+          </div>
+          <input
+            ref={cameraInputRef}
+            type="file"
+            accept="image/*"
+            capture="environment"
+            className="sr-only"
+            onChange={(event) => {
+              const file = event.currentTarget.files?.[0];
+              event.currentTarget.value = "";
+              if (file) void handleFilesSelected([file]);
+            }}
+          />
+          <input
+            ref={galleryInputRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            multiple
+            className="sr-only"
+            onChange={(event) => {
+              const selected = Array.from(event.currentTarget.files ?? []);
+              event.currentTarget.value = "";
+              void handleFilesSelected(selected);
+            }}
+          />
+          <span className="text-xs font-normal text-[var(--brand-muted)]">
+            Prends une photo directement ou sélectionne plusieurs images dans la galerie.
+          </span>
+        </section>
 
-      <label className="grid gap-1.5 text-sm font-semibold">
-        Type de produit
-        <select
-          name="productType"
-          value={productType}
-          onChange={(event) => setProductType(event.target.value as "clothing" | "perfume" | "other")}
-          className="w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-3 text-sm font-normal text-[var(--brand-text)] focus:border-[var(--brand-accent)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-accent)]/15"
-        >
-          <option value="clothing">Vêtement</option>
-          <option value="perfume">Parfum</option>
-          <option value="other">Autre produit</option>
-        </select>
-      </label>
+        {previewUrls.length > 0 && (
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            {previewUrls.map((url, index) => (
+              <div key={url} className="relative overflow-hidden rounded-2xl border border-brand-border">
+                {/* eslint-disable-next-line @next/next/no-img-element -- aperçu local */}
+                <img
+                  src={url}
+                  alt={"Aperçu photo " + (index + 1)}
+                  className="aspect-square w-full object-cover"
+                />
+                <button
+                  type="button"
+                  onClick={() => removeImage(index)}
+                  aria-label={"Retirer la photo " + (index + 1)}
+                  className="absolute top-1 right-1 size-10 bg-black/70 rounded-full text-white text-xl"
+                >
+                  ×
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setEditingIndex(index)}
+                  className="w-full min-h-11 text-xs font-semibold"
+                >
+                  Améliorer
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={index === 0}
+                  onClick={() => makeCover(index)}
+                  className={
+                    "w-full min-h-11 flex items-center justify-center gap-1 text-xs font-semibold " +
+                    (index === 0 ? "bg-brand-accent text-brand-accent-contrast" : "bg-brand-surface-soft")
+                  }
+                >
+                  {index === 0 ? (
+                    <>
+                      <Check size={15} /> Principale
+                    </>
+                  ) : (
+                    "Mettre en premier"
+                  )}
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+        {editingIndex !== null && files[editingIndex] && (
+          <ProductPhotoStudio
+            file={files[editingIndex]}
+            onApply={(edited) => applyEditedPhoto(editingIndex, edited)}
+            onCancel={() => setEditingIndex(null)}
+          />
+        )}
 
-      <div hidden={productType === "clothing"}>
+        <h2 className="mt-2 border-t border-brand-border pt-5 font-bold">02 · Détails du produit</h2>
         <label className="grid gap-1.5 text-sm font-semibold">
-          Stock disponible (unités)
-          <input name="stockQuantity" disabled={productType==="clothing"} type="number" min={0} step={1} defaultValue={1} className="w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-3 text-sm font-normal text-[var(--brand-text)] focus:border-[var(--brand-accent)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-accent)]/15" />
+          Nom du produit
+          <input
+            name="name"
+            onChange={(e) => setTitle(e.target.value)}
+            type="text"
+            required
+            minLength={2}
+            maxLength={120}
+            placeholder="Ex. Sac à main en cuir"
+            className="w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-3 text-sm font-normal text-[var(--brand-text)] placeholder:text-[var(--brand-muted)] focus:border-[var(--brand-accent)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-accent)]/15"
+          />
         </label>
-      </div>
 
-      <div hidden={productType !== "clothing"}>
         <label className="grid gap-1.5 text-sm font-semibold">
-          Tailles et quantités
-          <textarea name="sizeStock" disabled={productType!=="clothing"} required={productType==="clothing"} rows={3} placeholder={"S : 5\nM : 8\nL : 3"} className="w-full resize-y rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-3 text-sm font-normal text-[var(--brand-text)] placeholder:text-[var(--brand-muted)] focus:border-[var(--brand-accent)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-accent)]/15" />
-          <span className="text-xs font-normal leading-relaxed text-[var(--brand-muted)]">Une taille par ligne, au format « taille : quantité ». Exemple : S : 5.</span>
+          Catégorie
+          <select
+            name="categoryId"
+            onChange={(e) => setCategory(e.target.value)}
+            required
+            defaultValue=""
+            className="w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-3 text-sm font-normal text-[var(--brand-text)] focus:border-[var(--brand-accent)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-accent)]/15"
+          >
+            <option value="" disabled>
+              Choisir une catégorie
+            </option>
+            {categories.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </select>
         </label>
-      </div>
 
-      <div hidden={productType !== "perfume"}>
         <label className="grid gap-1.5 text-sm font-semibold">
-          Volume du parfum (ml, facultatif)
-          <input name="perfumeVolumeMl" disabled={productType!=="perfume"} type="number" min={1} max={5000} step={1} placeholder="Ex. 100" className="w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-3 text-sm font-normal text-[var(--brand-text)] placeholder:text-[var(--brand-muted)] focus:border-[var(--brand-accent)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-accent)]/15" />
+          Type de produit
+          <select
+            name="productType"
+            value={productType}
+            onChange={(event) => setProductType(event.target.value as "clothing" | "perfume" | "other")}
+            className="w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-3 text-sm font-normal text-[var(--brand-text)] focus:border-[var(--brand-accent)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-accent)]/15"
+          >
+            <option value="clothing">Vêtement</option>
+            <option value="perfume">Parfum</option>
+            <option value="other">Autre produit</option>
+          </select>
         </label>
-      </div>
 
-      <label className="grid gap-1.5 text-sm font-semibold">
-        Prix (FCFA)
-        <input name="price" type="number" required min={1} step={1} placeholder="Ex. 15 000" className="w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-3 text-sm font-normal text-[var(--brand-text)] placeholder:text-[var(--brand-muted)] focus:border-[var(--brand-accent)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-accent)]/15" />
-      </label>
+        <div hidden={productType === "clothing"}>
+          <label className="grid gap-1.5 text-sm font-semibold">
+            Stock disponible (unités)
+            <input
+              name="stockQuantity"
+              required
+              inputMode="numeric"
+              onChange={(e) => setStock(e.target.value)}
+              disabled={productType === "clothing"}
+              type="number"
+              min={0}
+              step={1}
+              defaultValue={1}
+              className="w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-3 text-sm font-normal text-[var(--brand-text)] focus:border-[var(--brand-accent)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-accent)]/15"
+            />
+          </label>
+        </div>
 
-      <label className="grid gap-1.5 text-sm font-semibold">
-        Description (facultatif)
-        <textarea name="description" maxLength={1960} rows={4} placeholder="Précise le modèle, les défauts, les accessoires et le format…" className="w-full resize-y rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-3 text-sm font-normal text-[var(--brand-text)] placeholder:text-[var(--brand-muted)] focus:border-[var(--brand-accent)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-accent)]/15" />
-      </label>
+        <div hidden={productType !== "clothing"}>
+          <label className="grid gap-1.5 text-sm font-semibold">
+            Tailles et quantités
+            <textarea
+              name="sizeStock"
+              onChange={(e) => setSizes(e.target.value)}
+              disabled={productType !== "clothing"}
+              required={productType === "clothing"}
+              rows={3}
+              placeholder={"S : 5\nM : 8\nL : 3"}
+              className="w-full resize-y rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-3 text-sm font-normal text-[var(--brand-text)] placeholder:text-[var(--brand-muted)] focus:border-[var(--brand-accent)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-accent)]/15"
+            />
+            <span className="text-xs font-normal leading-relaxed text-[var(--brand-muted)]">
+              Une taille par ligne, au format « taille : quantité ». Exemple : S : 5.
+            </span>
+          </label>
+        </div>
 
-      <label className="grid gap-1.5 text-sm font-semibold">État du produit
-        <select name="condition" required defaultValue="" className="rounded-xl border border-brand-border bg-brand-surface p-3">
-          <option value="" disabled>Choisir l’état</option>
-          {["Neuf","Comme neuf","Bon état","État correct","À réparer","Non applicable"].map(value=><option key={value}>{value}</option>)}
-        </select>
-      </label>
+        <div hidden={productType !== "perfume"}>
+          <label className="grid gap-1.5 text-sm font-semibold">
+            Volume du parfum (ml, facultatif)
+            <input
+              name="perfumeVolumeMl"
+              disabled={productType !== "perfume"}
+              type="number"
+              min={1}
+              max={5000}
+              step={1}
+              placeholder="Ex. 100"
+              className="w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-3 text-sm font-normal text-[var(--brand-text)] placeholder:text-[var(--brand-muted)] focus:border-[var(--brand-accent)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-accent)]/15"
+            />
+          </label>
+        </div>
+
+        <h2 className="mt-2 border-t border-brand-border pt-5 font-bold">03 · Prix et description</h2>
+        <label className="grid gap-1.5 text-sm font-semibold">
+          Prix (FCFA)
+          <input
+            name="price"
+            inputMode="numeric"
+            onChange={(e) => setAmount(e.target.value)}
+            type="number"
+            required
+            min={1}
+            step={1}
+            placeholder="Ex. 15 000"
+            className="w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-3 text-sm font-normal text-[var(--brand-text)] placeholder:text-[var(--brand-muted)] focus:border-[var(--brand-accent)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-accent)]/15"
+          />
+        </label>
+
+        <label className="grid gap-1.5 text-sm font-semibold">
+          Description (facultatif)
+          <textarea
+            name="description"
+            maxLength={1960}
+            rows={4}
+            placeholder="Précise le modèle, les défauts, les accessoires et le format…"
+            className="w-full resize-y rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-3 text-sm font-normal text-[var(--brand-text)] placeholder:text-[var(--brand-muted)] focus:border-[var(--brand-accent)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-accent)]/15"
+          />
+        </label>
+
+        <label className="grid gap-1.5 text-sm font-semibold">
+          État du produit
+          <select
+            name="condition"
+            onChange={(e) => setCondition(e.target.value)}
+            required
+            defaultValue=""
+            className="rounded-xl border border-brand-border bg-brand-surface p-3"
+          >
+            <option value="" disabled>
+              Choisir l’état
+            </option>
+            {["Neuf", "Comme neuf", "Bon état", "État correct", "À réparer", "Non applicable"].map((value) => (
+              <option key={value}>{value}</option>
+            ))}
+          </select>
+        </label>
+        <div className="rounded-2xl bg-brand-surface-soft p-4 text-sm">
+          <strong className="block break-words">{title.trim() || "Ton annonce"}</strong>
+          <p className="mt-1">
+            {condition || "État à préciser"} · {stockLabel}
+          </p>
+          <p className="mt-1 font-bold">
+            {price > 0 ? price.toLocaleString("fr-FR") + " FCFA / unité" : "Prix à définir"}
+          </p>
+        </div>
       </fieldset>
-      {status==="error-publish"&&savedId&&<div className="flex flex-wrap gap-3 text-sm">
-        <a className="inline-flex min-h-11 items-center underline" href={"/compte/boutique/produits#annonce-"+savedId}>Retrouver mon annonce</a>
-        {retryAllowed&&<button type="button" onClick={retryPublication} className="min-h-11 rounded-full border border-brand-border px-4 font-semibold">Réessayer la publication</button>}
-      </div>}
+      {status === "error-publish" && savedId && (
+        <div className="flex flex-wrap gap-3 text-sm">
+          <a
+            className="inline-flex min-h-11 items-center underline"
+            href={"/compte/boutique/produits#annonce-" + savedId}
+          >
+            Retrouver mon annonce
+          </a>
+          {retryAllowed && (
+            <button
+              type="button"
+              onClick={retryPublication}
+              className="min-h-11 rounded-full border border-brand-border px-4 font-semibold"
+            >
+              Réessayer la publication
+            </button>
+          )}
+        </div>
+      )}
       {status !== "idle" && status !== "submitting" && (
-        <p role="alert" className="text-red-600 text-sm">{ERROR_MESSAGES[status]}</p>
+        <p role="alert" className="text-red-600 text-sm">
+          {ERROR_MESSAGES[status]}
+        </p>
       )}
 
       <button
@@ -450,7 +752,7 @@ export default function NewProductForm({
         disabled={status === "submitting" || status === "error-publish"}
         className="rounded-full bg-[var(--brand-accent)] py-3 text-sm font-semibold text-[var(--brand-accent-contrast)] transition hover:brightness-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)] disabled:cursor-not-allowed disabled:opacity-50"
       >
-        {status === "submitting" ? progress : shopStatus === "active" ? "Publier le produit" : "Enregistrer le produit"}
+        {status === "submitting" ? progress : submitLabel}
       </button>
     </form>
   );
