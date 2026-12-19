@@ -1,11 +1,14 @@
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
-import { requirePermission } from "@/server/auth/roles";
+import { requireAdmin, getCurrentUserPermissions } from "@/server/auth/roles";
+import {redirect} from "next/navigation";
 import AdminDataTable from "../_components/AdminDataTable";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminMessagesPage() {
-  await requirePermission("support.manage");
+  await requireAdmin();
+  const keys = await getCurrentUserPermissions();
+  if (!keys.includes("messages.view") && !keys.includes("support.manage")) redirect("/admin");
   const supabase = createSupabaseAdminClient();
   const { data, error } = await supabase.from("conversations")
     .select("id, buyer_id, seller_id, shop_id, created_at, updated_at")

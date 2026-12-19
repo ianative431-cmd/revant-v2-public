@@ -15,8 +15,8 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
   {
     label: "Vue générale",
     items: [
-      { label: "Vue d’ensemble", href: "/admin", ready: true, requiredPermissions: ["users.view"] },
-      { label: "Analytique globale", href: "/admin/analytics", ready: true, requiredPermissions: ["users.view"] },
+      { label: "Vue d’ensemble", href: "/admin", ready: true },
+      { label: "Analyses", href: "/admin/analytics", ready: true, requiredPermissions: ["users.view"] },
     ],
   },
   {
@@ -25,6 +25,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
       { label: "Utilisateurs", href: "/admin/utilisateurs", ready: true, requiredPermissions: ["users.view"] },
       { label: "Vendeurs", href: "/admin/vendeurs", ready: true, requiredPermissions: ["users.view", "shops.view"] },
       { label: "Boutiques", href: "/admin/boutiques", ready: true, requiredPermissions: ["shops.view"] },
+      { label: "Catégories", href: "/admin/categories", ready: true, requiredPermissions: ["catalog.manage"] },
       { label: "Produits", href: "/admin/produits", ready: true, requiredPermissions: ["products.view"] },
     ],
   },
@@ -54,7 +55,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
     items: [
       { label: "Notifications", href: "/compte/notifications", ready: true },
       { label: "Messages", href: "/admin/messages", ready: true, requiredPermissions: ["support.manage"] },
-      { label: "WhatsApp Business", href: "/admin/whatsapp", ready: true, requiredPermissions: ["whatsapp.manage"] },
+      { label: "WhatsApp Business", href: "/admin/whatsapp", ready: true, superAdminOnly: true, requiredPermissions: ["whatsapp.manage"] },
     ],
   },
   {

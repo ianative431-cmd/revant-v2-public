@@ -17,7 +17,7 @@ export default async function AdminEquipePage(){
  await requireSuperAdmin();
  const db=createSupabaseAdminClient();
  const overrideDb=db as unknown as {from:(table:string)=>{select:(columns:string)=>{in:(column:string,values:string[])=>PromiseLike<{data:Array<{user_id:string;permission_id:number;granted:boolean;note:string|null;updated_at:string}>|null;error:unknown}>}}};
- const accessDb=db as unknown as {from:(table:string)=>{select:(columns:string)=>PromiseLike<{data:Array<{user_id:string;username_normalized:string;username:string;active:boolean;created_at:string}>|null;error:unknown}>}};
+ const accessDb=db as unknown as {from:(table:string)=>{select:(columns:string)=>PromiseLike<{data:Array<{user_id:string;workspace_roles:string[]|null;username_normalized:string;username:string;active:boolean;created_at:string}>|null;error:unknown}>}};
  const directory=await getAdminUserDirectory(500);
  const members=directory.filter(u=>u.roles.some(r=>TEAM.includes(r)));
  const candidates=directory.filter(u=>!u.email?.endsWith("@admin.revant.invalid")&&!u.roles.some(r=>TEAM.includes(r)));
@@ -31,13 +31,13 @@ export default async function AdminEquipePage(){
   db.from("role_permissions").select("role,permission_id"),
   db.from("permissions").select("id,key,description").order("key"),
   ids.length?overrideDb.from("admin_user_permission_overrides").select("user_id,permission_id,granted,note,updated_at").in("user_id",ids):Promise.resolve({data:[],error:null}),
-  accessDb.from("admin_access_identities").select("user_id,username_normalized,username,active,created_at")
+  accessDb.from("admin_access_identities").select("user_id,workspace_roles,username_normalized,username,active,created_at")
  ]);
  if(pe||le||ae||lte||ate||re||pr)throw new Error("Impossible de charger les activités et permissions de l’équipe.");
  const overrideSchemaReady=!or;
  const overrideRows=overrideSchemaReady?(overrideData??[]):[];
  const accessSchemaReady=!accessError;
- const accessRows=accessSchemaReady?(accessData??[]):[];
+ const accessRows=accessSchemaReady?(accessData?.filter(a=>!a.workspace_roles?.includes("member")&&!a.username_normalized.startsWith("removed:"))??[]):[];
  const accessByUser=new Map(accessRows.map(row=>[row.user_id,row] as const));
  const pm=new Map((profiles??[]).map(p=>[p.id,p] as const));
  const memberIds=new Set(ids);
@@ -52,8 +52,8 @@ export default async function AdminEquipePage(){
  const accessCandidates=directory.filter(u=>!u.email?.endsWith("@admin.revant.invalid")&&Boolean(u.email)&&!u.roles.includes("super_admin")&&!u.roles.some(r=>TEAM.includes(r)&&r!=="associate")).map(u=>({id:u.id,label:candidateLabel(u),username:accessByUser.get(u.id)?.username??null}));
  const accessIdentities=accessRows.filter(a=>!a.username_normalized.startsWith("adm:")).map(row=>({userId:row.user_id,username:row.username,active:row.active,createdAt:row.created_at,label:candidateLabel(directory.find(u=>u.id===row.user_id)??({id:row.user_id,email:null,phone:null} as typeof directory[number]))}));
  return <div className="space-y-5">
-  <header className="sa-page-heading"><div><h1>Équipe & permissions</h1><p>Attribue un rôle à chaque administrateur et contrôle ses accès aux espaces Revant.</p></div></header>
-  {accessSchemaReady?<ManualAdmin accounts={accessRows.filter(a=>a.username_normalized.startsWith("adm:")).map(({user_id,username,active})=>({user_id,username,active}))}/>:<p role="alert">Registre des accès indisponible.</p>}
+  <header className="sa-page-heading"><div><h1>Équipe & permissions</h1><p>Choisis un ou plusieurs rôles par administrateur, puis organise son équipe.</p></div></header>
+  {accessSchemaReady?<ManualAdmin accounts={accessRows.filter(a=>a.username_normalized.startsWith("adm:")).map(({user_id,username,active,workspace_roles})=>({user_id,username,active,roles:workspace_roles??["operations"],exceptions:overrideRows.filter(o=>o.user_id===user_id&&!o.note?.startsWith("Profil · ")).map(o=>({key:permissionById.get(o.permission_id)?.key??"",granted:o.granted}))}))}/>:<p role="alert">Registre des accès indisponible.</p>}
   <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
    <article className="sa-reference-kpi"><span className="sa-reference-kpi-icon blue"><UsersRound size={26}/></span><div><p className="sa-reference-kpi-label">Membres administratifs</p><p className="sa-reference-kpi-value">{members.length}</p><p className="sa-reference-kpi-note">Comptes avec accès admin</p></div></article>
    <article className="sa-reference-kpi"><span className="sa-reference-kpi-icon green"><Zap size={26}/></span><div><p className="sa-reference-kpi-label">Actions aujourd’hui</p><p className="sa-reference-kpi-value">{(logsToday??0)+(actionsToday??0)}</p><p className="sa-reference-kpi-note">D’après les journaux réels</p></div></article>

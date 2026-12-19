@@ -1,0 +1,737 @@
+/* Shared data panels use the user's active palette. */
+.revant-admin-shell.revant-super-admin-theme[data-super-admin-mode] {
+  --rv-border: 1px solid var(--sa-border);
+  --rv-shadow: 0 5px 20px color-mix(in srgb, var(--ink) 4%, transparent);
+  & .rv-workspace,
+  & .rv-analysis {
+    display: grid;
+    gap: 20px;
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  &
+    :is(
+      .rv-title,
+      .rv-row,
+      .rv-picker,
+      .rv-legend,
+      .rv-foot,
+      .rv-axis,
+      .rv-periods,
+      .rv-modes,
+      .rv-unlocked > div
+    ) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  & :is(.rv-title, .rv-card) small {
+    color: var(--tone) !important;
+    font-weight: 750;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+  }
+  & :is(.rv-title, .rv-card, .rv-desk) h2 {
+    font-size: clamp(18px, 1.5vw, 23px) !important;
+    font-weight: 680 !important;
+    letter-spacing: -0.035em;
+    line-height: 1.3;
+    margin-top: 4px;
+    color: var(--ink) !important;
+  }
+  & .rv-title h1 {
+    font-size: clamp(28px, 3vw, 38px);
+    font-weight: 700;
+    letter-spacing: -0.045em;
+    color: var(--ink) !important;
+  }
+  & :is(.rv-title p, .rv-note, .rv-speed p, .rv-legend, .rv-axis, .rv-foot, .rv-desk small) {
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--secondary) !important;
+  }
+  & :is(.rv-card, .rv-metrics button, .rv-shortcuts a, .rv-quiet, .rv-periods) {
+    border: var(--rv-border) !important;
+    background: var(--paper) !important;
+    box-shadow: var(--rv-shadow);
+    border-radius: 19px;
+    min-width: 0;
+    color: var(--ink) !important;
+  }
+  & :is(.rv-card, .rv-metrics button) {
+    padding: clamp(16px, 1.6vw, 26px);
+  }
+  & .rv-metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(158px, 100%), 1fr));
+    gap: 12px;
+  }
+  & .rv-metrics button {
+    position: relative;
+    text-align: left;
+    overflow: hidden;
+    cursor: pointer;
+    padding: 16px;
+    min-height: 134px;
+    transition: transform 0.15s;
+  }
+  & .rv-metrics button[aria-pressed="true"] {
+    border-color: var(--tone) !important;
+    background: linear-gradient(140deg, var(--paper) 12%, var(--sa-accent-soft)) !important;
+    box-shadow: 0 0 0 1px var(--tone);
+  }
+  & .rv-metrics span,
+  & .rv-quiet,
+  & .rv-legend span,
+  & .rv-foot span,
+  & .rv-links a,
+  & .rv-personal,
+  & .rv-unlocked span {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  & .rv-metrics span {
+    font-size: 12px;
+    font-weight: 560;
+    color: var(--secondary) !important;
+  }
+  & .rv-metrics strong {
+    display: block;
+    font-size: clamp(28px, 2vw, 35px);
+    font-weight: 670;
+    letter-spacing: -0.048em;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.55;
+    color: var(--ink) !important;
+  }
+  & .rv-metrics small {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--secondary) !important;
+  }
+  & .rv-metrics small[data-delta="1"] {
+    color: light-dark(#007553, #53e7b1) !important;
+  }
+  & .rv-metrics small[data-delta="-1"] {
+    color: light-dark(#ac3c22, #ffac91) !important;
+  }
+  & .rv-metrics button > svg {
+    position: absolute;
+    bottom: 19px;
+    right: 14px;
+    height: 27px;
+    width: 35%;
+    overflow: visible;
+    color: var(--tone) !important;
+  }
+  & :is(.rv-card, .rv-desk, .rv-metrics, .rv-shortcuts) svg {
+    color: var(--tone) !important;
+  }
+  & .rv-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1.9fr) minmax(270px, 1fr);
+    gap: 16px;
+  }
+  & .rv-modes,
+  & .rv-periods {
+    padding: 4px;
+    background: var(--sa-bg);
+    gap: 2px;
+    border-radius: 14px;
+  }
+  & :is(.rv-modes button, .rv-periods a, .rv-periods summary, .rv-quiet) {
+    padding: 10px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--secondary) !important;
+    border-radius: 11px;
+    cursor: pointer;
+  }
+  & .rv-modes button {
+    min-height: 38px;
+    padding: 8px 12px;
+  }
+  & :is(.rv-modes button[aria-pressed="true"], .rv-periods a[aria-current]) {
+    background: var(--tone) !important;
+    color: var(--paper) !important;
+  }
+  & .rv-modes button[aria-pressed="true"] svg {
+    color: inherit !important;
+  }
+  & .rv-legend {
+    justify-content: start;
+    gap: 18px;
+    font-size: 11px;
+    margin: 12px 0;
+  }
+  & .rv-legend i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--tone);
+  }
+  & .rv-plot {
+    height: 185px;
+    position: relative;
+    margin: 52px 14px 12px;
+  }
+  & .rv-plot svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  & .rv-plot input[type="range"] {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    cursor: crosshair;
+    touch-action: pan-y;
+  }
+  & .rv-plot:focus-within {
+    outline: 2px solid var(--tone);
+    outline-offset: 8px;
+  }
+  & .rv-plot output {
+    position: absolute;
+    white-space: nowrap;
+    padding: 6px 10px;
+    background: var(--ink) !important;
+    color: var(--paper) !important;
+    box-shadow: var(--rv-shadow);
+    margin-bottom: 12px;
+    font-size: 11px;
+    border-radius: 9px;
+    pointer-events: none;
+  }
+  & .rv-plot output b {
+    color: inherit !important;
+  }
+  & .rv-knot {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: var(--tone);
+    border: 2px solid var(--paper);
+    box-shadow: 0 0 0 5px var(--sa-accent-soft);
+  }
+  & .rv-axis {
+    font-size: 11px;
+  }
+  & .rv-foot {
+    padding-top: 14px;
+    margin-top: 14px;
+    border-top: var(--rv-border);
+    font-size: 11px;
+  }
+  & .rv-foot b {
+    color: var(--ink) !important;
+  }
+  & .rv-timing {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 17px 0;
+    border-bottom: var(--rv-border);
+    font-size: 12px;
+  }
+  & .rv-timing span {
+    flex: 1;
+    color: var(--secondary) !important;
+  }
+  & .rv-timing b {
+    font-size: 14px;
+    color: var(--ink) !important;
+    font-variant-numeric: tabular-nums;
+  }
+  & .rv-speed p {
+    font-size: 11px;
+    margin-top: 18px;
+  }
+  & .rv-compare div {
+    display: grid;
+    gap: 6px;
+    margin: 14px 0;
+  }
+  & .rv-compare span,
+  & .rv-regions > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 14px;
+    align-items: center;
+    font-size: 12px;
+  }
+  & .rv-regions > div {
+    margin-top: 16px;
+  }
+  & meter {
+    flex: 1;
+    width: 100%;
+    background: none;
+  }
+  & meter::-webkit-meter-optimum-value {
+    background: var(--tone);
+  }
+  & .rv-links {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(215px, 100%), 1fr));
+    gap: 4px 18px;
+    margin-top: 12px;
+  }
+  & .rv-links a {
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 560;
+    color: var(--ink) !important;
+    min-height: 44px;
+    border-bottom: var(--rv-border);
+  }
+  & .rv-links a:hover {
+    color: var(--tone) !important;
+  }
+  & .rv-periods form {
+    display: flex;
+    gap: 8px;
+    align-items: end;
+    flex-wrap: wrap;
+    padding: 10px;
+  }
+  & .rv-periods label {
+    display: grid;
+    font-size: 11px;
+    gap: 4px;
+  }
+  & .rv-periods input {
+    padding: 10px;
+    border-radius: 10px;
+  }
+  & .rv-picker select {
+    flex: 1;
+    min-width: min(240px, 100%);
+    padding: 14px;
+    border: var(--rv-border);
+    border-radius: 14px;
+  }
+  & .rv-options {
+    display: grid;
+    gap: 10px;
+    grid-template-columns: repeat(auto-fit, minmax(min(226px, 100%), 1fr));
+  }
+  & .rv-options legend {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  & .rv-desk .rv-options label {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding: 14px;
+    border-radius: 16px;
+    border: var(--rv-border);
+    cursor: pointer;
+    background: var(--paper) !important;
+    color: var(--ink) !important;
+  }
+  & .rv-options svg {
+    flex: none;
+  }
+  & .rv-desk .rv-options label:has(:checked) {
+    border-color: var(--tone);
+    background: var(--sa-accent-soft) !important;
+  }
+  & .rv-desk .rv-options input {
+    width: 17px;
+    height: 17px;
+    padding: 0;
+    accent-color: var(--tone);
+    flex: none;
+  }
+  & .rv-desk small {
+    display: block;
+    font-size: 11px;
+    font-weight: 450;
+  }
+  & .rv-unlocked {
+    padding: 16px;
+    background: var(--sa-bg);
+    border-radius: 15px;
+    font-size: 13px;
+  }
+  & .rv-unlocked > div {
+    justify-content: start;
+    gap: 6px;
+    margin: 10px 0;
+  }
+  & .rv-unlocked span {
+    background: var(--paper);
+    color: var(--ink) !important;
+    font-size: 11px;
+    padding: 5px 9px;
+    border-radius: 9px;
+  }
+  & .rv-desk button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  & .rv-desk .studio-action {
+    min-height: 46px;
+    border-radius: 12px;
+    font-weight: 650;
+  }
+  & .rv-desk .rv-quiet {
+    justify-content: center;
+    min-height: 44px;
+  }
+  & .sa-analytics .sa-panel {
+    background: var(--paper) !important;
+    border: var(--rv-border) !important;
+    border-radius: 18px !important;
+  }
+  & .sa-analytics .sa-tabs {
+    display: flex;
+    overflow-x: auto;
+    gap: 6px;
+  }
+  & .sa-analytics .sa-tabs button {
+    flex: none;
+  }
+  @media (max-width: 1040px) {
+    & .rv-split {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 620px) {
+    & .rv-metrics {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    & .rv-metrics button {
+      min-height: 114px;
+      padding: 12px;
+    }
+    & .rv-metrics span {
+      font-size: 11px;
+      line-height: 1.2;
+    }
+    & .rv-metrics button > svg {
+      width: 27%;
+      height: 20px;
+      right: 11px;
+      bottom: 14px;
+    }
+    & .rv-metrics button:last-child:nth-child(odd) {
+      grid-column: 1/-1;
+    }
+    & .rv-plot {
+      height: 145px;
+    }
+    & .rv-workspace,
+    & .rv-analysis {
+      gap: 14px;
+    }
+    & .rv-regions > div {
+      flex-wrap: wrap;
+    }
+    & .rv-desk .studio-row {
+      flex-wrap: wrap;
+    }
+  }
+}
+/* More expressive treatment for the working team, including small tablets. */
+.revant-admin-shell.revant-super-admin-theme[data-super-admin-mode][data-team-admin] {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  & .sa-main-column {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0 !important;
+    box-shadow: none !important;
+  }
+  & .sa-page {
+    width: 100% !important;
+    max-width: 1560px !important;
+    min-width: 0 !important;
+    margin: auto !important;
+    padding: clamp(12px, 2vw, 30px) !important;
+  }
+  & .sa-topbar {
+    height: 68px !important;
+    padding-inline: clamp(14px, 2vw, 30px) !important;
+    background: var(--paper) !important;
+  }
+  & .rv-banner {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: 25px;
+    min-height: 184px;
+    padding: clamp(24px, 2.5vw, 42px);
+    display: flex;
+    align-items: center;
+    background:
+      radial-gradient(ellipse at 86% 120%, var(--studio-deep), transparent 59%),
+      linear-gradient(105deg, #10141e, #18212a 62%, var(--studio-deep)) !important;
+    box-shadow: 0 10px 24px -12px var(--studio-deep);
+  }
+  & .rv-banner:before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle, #ffffff3d 1px, transparent 1px) 0 0/17px 17px;
+    mask-image: linear-gradient(90deg, transparent 20%, black);
+    z-index: -1;
+  }
+  & .rv-banner .rv-wave {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 62%;
+    height: 100%;
+    z-index: -1;
+    mask-image: linear-gradient(90deg, transparent, #000 45%);
+  }
+  & .rv-banner small {
+    font-size: 10px;
+    color: var(--studio-light) !important;
+    letter-spacing: 0.18em;
+    font-weight: 680;
+  }
+  & .rv-banner h1 {
+    font-size: clamp(30px, 3.3vw, 54px) !important;
+    color: white !important;
+    letter-spacing: -0.055em !important;
+    font-weight: 620 !important;
+    line-height: 1.13;
+    margin: 10px 0 18px;
+    overflow-wrap: anywhere;
+  }
+  & .rv-banner span,
+  & .rv-banner a {
+    display: inline-flex;
+    align-items: center;
+    color: #fff !important;
+    border: 1px solid #ffffff35;
+    background: #ffffff12 !important;
+    font-size: 12px;
+    padding: 7px 13px;
+    border-radius: 24px;
+    margin: 3px 5px 0 0;
+  }
+  & .rv-banner a {
+    position: absolute;
+    right: 16px;
+    top: 16px;
+    backdrop-filter: blur(16px);
+    min-height: 38px;
+  }
+  & .rv-banner a svg {
+    color: inherit !important;
+  }
+  & .rv-shortcuts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(128px, 100%), 1fr));
+    gap: 10px;
+  }
+  & .rv-shortcuts a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 15px 12px;
+    min-height: 58px;
+    border-radius: 15px;
+    font-size: 12px;
+    transition: transform 0.15s;
+  }
+  & .rv-shortcuts a b {
+    font-weight: 620;
+    color: var(--ink) !important;
+  }
+  & .rv-shortcuts a svg:last-child {
+    margin-left: auto;
+    opacity: 0.65;
+  }
+  & .rv-shortcuts a:hover,
+  & .rv-metrics button:hover {
+    transform: translateY(-2px);
+    border-color: var(--tone) !important;
+  }
+  & :is(.revant-admin-panel, .sa-reference-card, .sa-panel, .revant-admin-stat) {
+    border-radius: 20px !important;
+    border: var(--rv-border) !important;
+    box-shadow: var(--rv-shadow) !important;
+    background: var(--paper) !important;
+  }
+  & .sa-reference-nav a {
+    border-radius: 12px !important;
+    min-height: 42px !important;
+  }
+  & .sa-reference-nav-group a:hover:not([aria-current]) {
+    background: var(--sa-accent-soft) !important;
+  }
+  & .sa-reference-nav-group a[aria-current] {
+    background: var(--tone) !important;
+    color: var(--paper) !important;
+  }
+  & .sa-reference-nav-group a[aria-current] svg {
+    color: inherit !important;
+  }
+  & .sa-page :is(table, .sa-reference-table) {
+    max-width: 100%;
+  }
+  & .sa-page :is(td, th) {
+    font-size: 12px;
+  }
+  & .sa-page :is(button, a) {
+    touch-action: manipulation;
+  }
+  @media (max-width: 920px) {
+    flex-direction: column !important;
+    gap: 8px !important;
+    padding: 8px !important;
+    & .revant-admin-sidebar {
+      display: none !important;
+    }
+    & .revant-admin-mobile-nav {
+      display: flex !important;
+      position: sticky;
+      top: 0;
+      width: 100%;
+      border-radius: 16px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    & .revant-admin-mobile-nav a {
+      min-height: 42px !important;
+      white-space: nowrap;
+      flex: none;
+    }
+    & .sa-main-column {
+      width: 100%;
+      flex: auto;
+    }
+    & .sa-page table {
+      display: block;
+      overflow: auto;
+    }
+    & .sa-page {
+      padding: 12px 6px 24px !important;
+    }
+    & .sa-topbar {
+      height: auto !important;
+      min-height: 55px;
+    }
+  }
+  @media (max-width: 620px) {
+    & .rv-banner {
+      border-radius: 19px;
+      min-height: 164px;
+      padding: 20px;
+    }
+    & .rv-banner .rv-wave {
+      width: 64%;
+      opacity: 0.73;
+    }
+    & .rv-banner a {
+      font-size: 0;
+      gap: 0;
+      padding: 10px;
+      right: 10px;
+      top: 9px;
+    }
+    & .rv-banner h1 {
+      margin-top: 18px;
+    }
+    & .rv-shortcuts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    & .rv-shortcuts a {
+      padding: 9px 12px;
+      min-height: 46px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    & .rv-shortcuts a:hover,
+    & .rv-metrics button:hover {
+      transform: none;
+    }
+  }
+}
+.revant-admin-shell.revant-super-admin-theme[data-super-admin-mode] {
+  & .sa-analytics .sa-tabs button[aria-pressed="true"] {
+    background: var(--tone) !important;
+    border-color: var(--tone) !important;
+    color: var(--paper) !important;
+    box-shadow: none !important;
+  }
+  & .sa-analytics .sa-tabs button svg {
+    color: inherit !important;
+  }
+  & .sa-analytics .sa-searchbox input {
+    border: none !important;
+    background: none !important;
+  }
+  & .rv-plot {
+    margin-left: 42px;
+    margin-right: 22px;
+  }
+  & .rv-axis {
+    margin-left: 30px;
+  }
+  & .rv-yaxis {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    top: -7px;
+    bottom: -7px;
+    right: calc(100% + 14px);
+    text-align: right;
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    color: var(--secondary) !important;
+  }
+  & .rv-money .rv-timing {
+    flex-wrap: wrap;
+  }
+  & .rv-money .rv-timing span {
+    min-width: 130px;
+  }
+  &[data-team-admin] .sa-reference-nav .sa-reference-nav-group {
+    margin-top: 0 !important;
+    margin-bottom: 17px !important;
+    padding-bottom: 0 !important;
+  }
+  &[data-team-admin] .sa-reference-nav {
+    gap: 4px !important;
+    scrollbar-width: thin;
+  }
+  &[data-team-admin] .revant-admin-sidebar > a:first-child {
+    display: flex;
+    flex-direction: column;
+    font-size: 24px;
+    letter-spacing: -0.06em;
+    font-weight: 750;
+    line-height: 1.25;
+  }
+  &[data-team-admin] .revant-admin-sidebar > a:first-child span {
+    color: var(--tone) !important;
+    font-size: 10px;
+    font-weight: 650;
+    letter-spacing: 0.15em;
+  }
+  &[data-team-admin] .rv-shortcuts a:last-child:nth-child(odd) {
+    @media (max-width: 620px) {
+      grid-column: 1/-1;
+    }
+  }
+}

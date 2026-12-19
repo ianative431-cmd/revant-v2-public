@@ -1,5 +1,6 @@
 "use client";
 
+import Wave from "../admin/WorkspaceWave";
 import { useActionState, useState } from "react";
 import { signInTeamAdmin, type AdminLoginState } from "./actions";
 
@@ -13,11 +14,12 @@ export default function AdminConnexionPage() {
     <main className="revant-super-admin-auth manual-login flex min-h-screen items-center justify-center px-5 py-10">
       <section className="w-full max-w-md">
         <div className="manual-title">
+          <Wave/>
           <p className="text-xs font-semibold uppercase tracking-[.22em] text-white/45">
-            Revant · Accès privé
+            Revant · Équipe
           </p>
           <h1 className="mt-3 text-2xl font-semibold">{marketing ? "Admin Marketing" : "Administrateur"}</h1>
-          <p className="mt-2 text-sm text-white/55">Utilise les identifiants remis par ton Super Admin.</p>
+          <p className="mt-2 text-sm text-white/55">Utilise les identifiants remis par ton responsable.</p>
         </div>
 
         <form key={String(marketing)} action={action} className="space-y-4 rounded-3xl border p-6">
