@@ -853,3 +853,95 @@ html:has(dialog.rv-browser[open]) {
     color: var(--tone) !important;
   }
 }
+
+/* Shared navigation, including the page picker. */
+.revant-admin-shell.revant-super-admin-theme[data-super-admin-mode] {
+  & .rv-rail .rv-switch {
+    border-radius: 30px;
+    min-height: 44px;
+  }
+  & .rv-sections h2 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  & .rv-sections h2::after {
+    content: "";
+    height: 1px;
+    flex: 1;
+    background: var(--rule);
+  }
+  & .rv-sections a {
+    border-radius: 24px;
+    padding: 6px 12px 6px 7px;
+    gap: 10px;
+  }
+  & .rv-sections a svg:first-child {
+    box-sizing: content-box;
+    padding: 7px;
+    border-radius: 50%;
+    background: var(--soft);
+  }
+  & .rv-sections a[aria-current="page"] svg:first-child {
+    background: color-mix(in srgb, currentColor 11%, transparent);
+  }
+  & .rv-rail .rv-sections a[aria-current="page"]::after {
+    background: transparent;
+    border-top: 2px solid;
+    border-right: 2px solid;
+    border-radius: 1px;
+    transform: rotate(45deg);
+    margin-right: 6px;
+  }
+  & :is(.rv-dock, .rv-rail) :is(a, button):focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -3px;
+  }
+  @media (max-width: 920px) {
+    & .rv-dock {
+      width: min(calc(100vw - 24px), 394px);
+      border-radius: 40px;
+      background: linear-gradient(115deg, color-mix(in srgb, var(--studio-deep) 36%, #101619), #101416f5);
+      border: 1px solid #ffffff26;
+      box-shadow: inset 0 1px #ffffff12, 0 8px 24px #04091238;
+    }
+    & .rv-dock :is(a, button) {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 50px;
+      min-width: 44px;
+      border-radius: 30px;
+      color: #e3ebe9 !important;
+      font-size: 13px;
+      gap: 7px;
+      touch-action: manipulation;
+    }
+    & .rv-dock :is([aria-current="page"], [data-selected="true"]) {
+      flex: 1.45 0 102px;
+      background: var(--studio-light) !important;
+      color: #101a18 !important;
+      font-weight: 700;
+    }
+    & .rv-dock :is(a, button):not([aria-current], [data-selected="true"]) span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    & .rv-dock svg {
+      flex: none;
+      width: 22px;
+      height: 22px;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      & .rv-dock :is(a, button) {
+        transition: transform 110ms ease;
+      }
+      & .rv-dock :is(a, button):active {
+        transform: scale(.94);
+      }
+    }
+  }
+}
