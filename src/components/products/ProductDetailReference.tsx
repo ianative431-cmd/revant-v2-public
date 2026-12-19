@@ -1,10 +1,11 @@
 "use client";
 import { useRegion, Price } from "@/components/region/RegionalProvider";
 
+import { Expand, X, Truck } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { ProductChoiceContext } from "./ProductChoice";
-import { useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { remember, rememberPhoto } from "@/components/pwa/catalogue";
 import AddToCartButton from "@/components/products/AddToCartButton";
 import FavoriteButton from "@/components/products/FavoriteButton";
@@ -46,6 +47,8 @@ export default function ProductDetailReference({
   preview?: boolean;
 }) {
   const { t } = useRegion();
+  const viewer = useRef<HTMLDialogElement>(null);
+  const start = useRef<{ x: number; y: number } | null>(null);
   const safeImages = images
     .map((image) => safeProductImageUrl(image))
     .filter((image): image is string => image !== null);
@@ -79,17 +82,17 @@ export default function ProductDetailReference({
   const sizes = Object.entries(sizeStock).sort(([a], [b]) => a.localeCompare(b, "fr"));
   const requiresSize = sizes.length > 0;
   const selectedStock = selectedSize ? Number(sizeStock[selectedSize] ?? 0) : 0;
-  const availableStock = requiresSize
-    ? Math.min(selectedStock, product.stockQuantity)
-    : product.stockQuantity;
+  const availableStock = requiresSize ? Math.min(selectedStock, product.stockQuantity) : product.stockQuantity;
   const maxQuantity = Math.min(99, availableStock);
   const canOrder = !outOfStock && availableStock > 0;
   const safeQuantity = Math.min(quantity, Math.max(1, maxQuantity));
-  const variantQuery =
-    requiresSize && selectedSize ? `&variantLabel=${encodeURIComponent(selectedSize)}` : "";
+  const variantQuery = requiresSize && selectedSize ? `&variantLabel=${encodeURIComponent(selectedSize)}` : "";
   const checkoutHref = `/commande/visiteur?productId=${encodeURIComponent(product.id)}&quantity=${safeQuantity}${variantQuery}`;
   const showPurchase = !isOwner && !outOfStock;
-  const subtitle = [product.categoryName ? t(product.categoryName) : null, product.perfumeVolumeMl ? `${product.perfumeVolumeMl} ml` : null]
+  const subtitle = [
+    product.categoryName ? t(product.categoryName) : null,
+    product.perfumeVolumeMl ? `${product.perfumeVolumeMl} ml` : null,
+  ]
     .filter(Boolean)
     .join(" · ");
 
@@ -97,7 +100,21 @@ export default function ProductDetailReference({
     <div>
       {/* Photo + miniatures */}
       <section aria-label={t("Photos du produit")} className="relative">
-        <div className="relative aspect-square w-full overflow-hidden bg-[var(--brand-surface-soft)]">
+        <div
+          className="relative aspect-square w-full [touch-action:pan-y_pinch-zoom] overflow-hidden bg-[var(--brand-surface-soft)]"
+          onTouchStart={(e) => {
+            const point = e.touches[0];
+            start.current = e.touches.length === 1 ? { x: point.clientX, y: point.clientY } : null;
+          }}
+          onTouchEnd={(e) => {
+            const origin = start.current;
+            start.current = null;
+            if (!origin || safeImages.length < 2) return;
+            const dx = e.changedTouches[0].clientX - origin.x;
+            if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(e.changedTouches[0].clientY - origin.y) * 1.5)
+              select({ index: (selectedIndex + (dx < 0 ? 1 : -1) + safeImages.length) % safeImages.length });
+          }}
+        >
           {selectedIndex === 0 && choice.thumbnail && activeImage && (
             <Image unoptimized alt="" aria-hidden src={choice.thumbnail} fill className="object-cover" />
           )}
@@ -121,6 +138,38 @@ export default function ProductDetailReference({
           )}
         </div>
 
+        {activeImage && (
+          <>
+            <button
+              type="button"
+              onClick={() => viewer.current?.showModal()}
+              aria-label={t("Agrandir la photo")}
+              className="absolute top-24 right-4 z-10 flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full bg-black/65 px-3 text-xs font-bold text-white"
+            >
+              <Expand size={17} />
+              {safeImages.length > 1 && (
+                <span>
+                  {selectedIndex + 1} / {safeImages.length}
+                </span>
+              )}
+            </button>
+            <dialog
+              ref={viewer}
+              aria-label={product.name}
+              className="fixed m-auto w-screen max-w-none h-dvh max-h-none bg-black p-0 text-white backdrop:bg-black"
+            >
+              <Image src={activeImage} fill alt={product.name} sizes="100vw" className="object-contain" />
+              <button
+                type="button"
+                aria-label={t("Fermer")}
+                className="absolute right-4 top-[calc(1rem+env(safe-area-inset-top))] grid size-12 place-items-center rounded-full border border-white/30 bg-black/70"
+                onClick={() => viewer.current?.close()}
+              >
+                <X />
+              </button>
+            </dialog>
+          </>
+        )}
         {safeImages.length > 1 && (
           <div
             aria-label={t("Autres photos du produit")}
@@ -144,13 +193,13 @@ export default function ProductDetailReference({
 
       {/* Feuille blanche */}
       <section className="relative -mt-7 rounded-t-[32px] bg-[var(--brand-surface)] px-5 pb-6 pt-6">
-        <div className="flex items-start justify-between gap-4">
-          <div className="min-w-0">
-            <h1 className="text-[17px] font-bold leading-snug [overflow-wrap:anywhere]">{product.name}</h1>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0 flex-[1_1_145px]">
+            <h1 className="text-xl font-bold leading-snug [overflow-wrap:anywhere]">{product.name}</h1>
             {subtitle && <p className="mt-1 text-xs text-[var(--brand-muted)]">{subtitle}</p>}
           </div>
           <div className="shrink-0 text-right">
-            <p className="text-[17px] font-extrabold leading-snug">
+            <p className="text-xl font-extrabold leading-snug">
               <Price amount={product.price} currency={product.currency} />
             </p>
             {showPurchase && (
@@ -160,7 +209,7 @@ export default function ProductDetailReference({
                   aria-label={t("Diminuer la quantité")}
                   disabled={safeQuantity <= 1}
                   onClick={() => select({ quantity: Math.max(1, safeQuantity - 1) })}
-                  className="relative grid h-7 w-7 place-items-center rounded-full border border-[var(--brand-border)] text-sm after:absolute after:-inset-2 disabled:opacity-40"
+                  className="relative grid size-11 place-items-center rounded-full border border-[var(--brand-border)] text-sm after:absolute after:-inset-2 disabled:opacity-40"
                 >
                   −
                 </button>
@@ -175,7 +224,7 @@ export default function ProductDetailReference({
                   aria-label={t("Augmenter la quantité")}
                   disabled={!canOrder || safeQuantity >= maxQuantity}
                   onClick={() => select({ quantity: Math.min(maxQuantity, safeQuantity + 1) })}
-                  className="relative grid h-7 w-7 place-items-center rounded-full border border-[var(--brand-border)] text-sm after:absolute after:-inset-2 disabled:opacity-40"
+                  className="relative grid size-11 place-items-center rounded-full border border-[var(--brand-border)] text-sm after:absolute after:-inset-2 disabled:opacity-40"
                 >
                   +
                 </button>
@@ -200,7 +249,7 @@ export default function ProductDetailReference({
                     onClick={() => {
                       select({ size, quantity: 1 });
                     }}
-                    className={`min-w-14 rounded-lg border px-3 py-2 text-[11px] font-semibold transition disabled:cursor-not-allowed disabled:line-through disabled:opacity-35 ${selected ? "border-[var(--brand-text)] bg-[var(--brand-text)] text-[var(--brand-bg)]" : "border-[var(--brand-border)] bg-[var(--brand-surface)] text-[var(--brand-muted)] hover:border-[var(--brand-text)] hover:text-[var(--brand-text)]"}`}
+                    className={`min-h-11 min-w-14 rounded-xl border px-3 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:line-through disabled:opacity-35 ${selected ? "border-[var(--brand-text)] bg-[var(--brand-text)] text-[var(--brand-bg)]" : "border-[var(--brand-border)] bg-[var(--brand-surface)] text-[var(--brand-muted)] hover:border-[var(--brand-text)] hover:text-[var(--brand-text)]"}`}
                   >
                     {size}
                   </button>
@@ -215,19 +264,30 @@ export default function ProductDetailReference({
           </fieldset>
         )}
 
-        {product.description && (
-          <div className="mt-4">
-            <h2 className="text-sm font-semibold">{t("Description")}</h2>
-            <p className="mt-2 whitespace-pre-line text-[13px] leading-6 text-[var(--brand-muted)]">
-              {product.description}
+        {showPurchase && (
+          <div className="mt-5 rounded-2xl border border-brand-border bg-[var(--brand-surface-soft)] p-4">
+            {canOrder && (
+              <div
+                aria-live="polite"
+                className="mb-3 flex flex-wrap justify-between gap-2 border-b border-brand-border pb-3"
+              >
+                <div>
+                  <p className="text-xs font-semibold">{t("Sous-total hors livraison")}</p>
+                  <p className="mt-1 text-xs text-brand-muted">
+                    {safeQuantity} × <Price amount={product.price} currency={product.currency} />
+                    {selectedSize && " · " + selectedSize}
+                  </p>
+                </div>
+                <strong className="self-center text-lg">
+                  <Price amount={product.price * safeQuantity} currency={product.currency} />
+                </strong>
+              </div>
+            )}
+            <p className="flex gap-2 text-xs leading-5">
+              <Truck size={18} className="shrink-0" />
+              {t("Livraison en supplément éventuel. La boutique confirme les frais avant règlement.")}
             </p>
           </div>
-        )}
-
-        {showPurchase && (
-          <p className="mt-4 text-sm text-brand-muted">
-            {t("Livraison en supplément éventuel. La boutique confirme les frais avant règlement.")}
-          </p>
         )}
         <div className="mt-4">
           {preview ? (
@@ -278,7 +338,7 @@ export default function ProductDetailReference({
                 <Link
                   prefetch={false}
                   href={checkoutHref}
-                  className="mt-4 block text-center text-sm font-semibold underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-text)]"
+                  className="mt-3 block rounded-full border border-brand-border px-3 py-3 text-center text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-text)]"
                 >
                   {t("Commander sans créer de compte")}
                 </Link>
@@ -290,6 +350,14 @@ export default function ProductDetailReference({
             </>
           )}
         </div>
+        {product.description && (
+          <div className="mt-6 border-t border-brand-border pt-4">
+            <h2 className="text-sm font-semibold">{t("Description")}</h2>
+            <p className="mt-2 whitespace-pre-line [overflow-wrap:anywhere] text-[13px] leading-6 text-[var(--brand-muted)]">
+              {product.description}
+            </p>
+          </div>
+        )}
       </section>
     </div>
   );
