@@ -288,8 +288,8 @@ export default function AdminSidebar({ adminRole, adminPermissions, adminAccessI
       <nav className="rv-dock" aria-label="Accès mobile">
         {dock.map(({ href, icon: Icon, label }) => (
           <Link key={href} href={href} aria-current={current?.href === href ? "page" : undefined}>
-            <Icon size={20} />
-            {shortNames[href] ?? label}
+            {href === "/admin" ? <Home size={20} /> : <Icon size={20} />}
+            <span>{shortNames[href] ?? label}</span>
           </Link>
         ))}
         <button
@@ -300,7 +300,7 @@ export default function AdminSidebar({ adminRole, adminPermissions, adminAccessI
           data-selected={!dock.some((i) => i.href === current?.href)}
         >
           <LayoutGrid size={20} />
-          Menu
+          <span>Menu</span>
         </button>
       </nav>
       <dialog

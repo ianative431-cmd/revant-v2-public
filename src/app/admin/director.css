@@ -39,9 +39,6 @@
     background: var(--studio-light) !important;
     color: #14211d !important;
   }
-  & .rv-rail .rv-sections a[aria-current="page"]:after {
-    background: currentColor;
-  }
   & .rv-frame .rv-bar form.sa-global-search {
     min-width: 0 !important;
     flex: 0 1 400px;
