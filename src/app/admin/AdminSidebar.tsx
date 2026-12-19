@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "./CoreNavLink";
 import { usePathname } from "next/navigation";
 import {
+  Orbit,
   LayoutDashboard,
   ChartNoAxesCombined,
   Users,
@@ -85,6 +86,7 @@ const SUPER_ADMIN_GROUPS: Array<{ label: string; priority?: boolean; items: Supe
   {
     label: "Espaces spécialisés",
     items: [
+      { label: "Nexus · Studio marketing", href: "/admin/nexus", icon: Orbit },
       { label: "Maison Revant", href: "/admin/maison", icon: Home },
       { label: "Images des catégories", href: "/admin/categories/images", icon: Image },
       { label: "Appareils & sessions", href: "/admin/securite/appareils", icon: Smartphone },
@@ -188,6 +190,14 @@ export default function AdminSidebar({ adminRole, adminPermissions, adminAccessI
   ]
     .flatMap((href) => pages.filter((page) => page.href === href))
     .slice(0, 3);
+  const rail = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const nav = rail.current;
+    const item = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!nav || !item) return;
+    const top = item.getBoundingClientRect().top - nav.getBoundingClientRect().top;
+    if (top < 0 || top + item.clientHeight > nav.clientHeight) nav.scrollTop += top - nav.clientHeight / 3;
+  }, [pathname]);
   const dialog = useRef<HTMLDialogElement>(null);
   const field = useRef<HTMLInputElement>(null);
   const [search, setSearch] = useState("");
@@ -263,6 +273,7 @@ export default function AdminSidebar({ adminRole, adminPermissions, adminAccessI
           <Search size={16} /> Toutes les pages <kbd>⌘ K</kbd>
         </button>
         <nav
+          ref={rail}
           aria-label={owner ? "Navigation Super Admin" : "Navigation administrateur"}
           className="rv-sections"
         >
@@ -307,7 +318,8 @@ export default function AdminSidebar({ adminRole, adminPermissions, adminAccessI
             <Search size={18} />
             <input
               ref={field}
-              type="text" inputMode="search"
+              type="text"
+              inputMode="search"
               value={search}
               onChange={(e) => {
                 setSearch(e.target.value);
@@ -333,5 +345,28 @@ export default function AdminSidebar({ adminRole, adminPermissions, adminAccessI
         </div>
       </dialog>
     </>
+  );
+}
+
+// Keep the breadcrumb in the same route catalogue as the sidebar.
+export function OwnerTrail() {
+  const path = usePathname();
+  if (path === "/admin") return null;
+  const item = SUPER_ADMIN_GROUPS.flatMap((g) => g.items)
+    .sort((a, b) => b.href.length - a.href.length)
+    .find((page) => path === page.href || (page.href !== "/admin" && path.startsWith(page.href + "/")));
+  const group = SUPER_ADMIN_GROUPS.find((g) => item && g.items.includes(item));
+  const Icon = item?.icon ?? UsersRound;
+  return (
+    <nav aria-label="Fil d’Ariane" className="rv-trail">
+      <Link href="/admin">Revant</Link>
+      <ChevronRight size={14} />
+      <span>{group?.label ?? "Équipe"}</span>
+      <ChevronRight size={14} />
+      <span>
+        <Icon size={15} />
+        {item?.label ?? "Membres"}
+      </span>
+    </nav>
   );
 }

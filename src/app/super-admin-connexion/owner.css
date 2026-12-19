@@ -1,0 +1,205 @@
+main.revant-super-admin-auth.rv-owner-gate {
+  --studio-light: #dbecaf;
+  --studio-color: #aacd78;
+  --gate-ink: #14221c;
+  --gate-paper: #fff;
+  --gate-soft: #f5f7f4;
+  --gate-border: #dce2dd;
+  --gate-note: #4a6246;
+  display: grid;
+  align-items: center;
+  min-height: 100dvh;
+  padding: clamp(14px, 4vw, 50px);
+  background: radial-gradient(ellipse at 70% 15%, #eaf2df, transparent 50%), #eff1ed !important;
+  color: var(--gate-ink) !important;
+  font-family: "DM Sans", system-ui, sans-serif;
+  & > section {
+    width: 100%;
+    max-width: 980px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin: auto;
+    background: var(--gate-paper) !important;
+    border-radius: 34px;
+    box-shadow:
+      0 32px 95px #182b2014,
+      0 6px 18px #182b2008;
+    border: 1px solid var(--gate-border);
+    padding: 10px;
+    overflow: hidden;
+  }
+  & header {
+    position: relative;
+    isolation: isolate;
+    border-radius: 26px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 32px;
+    color: white !important;
+    background:
+      radial-gradient(ellipse at 90% 75%, #899f594d, transparent 60%),
+      linear-gradient(135deg, #101c1b, #132723 70%, #31432d);
+  }
+  & header:before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(#fff3 0.65px, transparent 0.9px) 0 0/18px 18px;
+    mask-image: linear-gradient(30deg, transparent, #000);
+  }
+  & header strong,
+  & header span {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+  }
+  & header strong {
+    font-size: 26px;
+    letter-spacing: -0.055em;
+  }
+  & header i {
+    display: grid;
+    place-items: center;
+    background: var(--studio-light);
+    border-radius: 12px;
+    width: 40px;
+    height: 40px;
+    color: #192818;
+    font-weight: 850;
+  }
+  & header span {
+    color: var(--studio-light) !important;
+    letter-spacing: 0.02em;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  & .rv-sculpture {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 123%;
+    max-width: none;
+    z-index: -1;
+  }
+  & .rv-keybox {
+    align-self: center;
+    min-width: 0;
+    padding: clamp(28px, 5vw, 66px);
+  }
+  & small {
+    letter-spacing: 0.18em;
+    font-size: 10px;
+    font-weight: 750;
+    color: var(--gate-note) !important;
+  }
+  & h1 {
+    font-size: clamp(32px, 4vw, 42px);
+    font-weight: 700;
+    line-height: 1.2;
+    margin: 6px 0 26px;
+    letter-spacing: -0.055em;
+    color: var(--gate-ink) !important;
+  }
+  & form,
+  & .rv-keybox > div {
+    background: transparent !important;
+    border: none !important;
+    padding: 0;
+    box-shadow: none !important;
+    color: var(--gate-ink) !important;
+  }
+  & fieldset {
+    min-width: 0;
+  }
+  & label {
+    font-size: 14px;
+    font-weight: 570;
+    color: var(--gate-ink) !important;
+  }
+  & input {
+    border: 1px solid var(--gate-border) !important;
+    background: var(--gate-soft) !important;
+    color: var(--gate-ink) !important;
+    min-height: 50px;
+    font-size: 16px;
+    border-radius: 13px;
+  }
+  & input:focus {
+    border-color: var(--gate-note) !important;
+    box-shadow: 0 0 0 3px #8fba6b38 !important;
+    outline: none;
+  }
+  & button[type="submit"],
+  & a[href*="google"] {
+    border-radius: 14px;
+    min-height: 50px;
+    color: var(--gate-paper) !important;
+    background: var(--gate-ink) !important;
+    font-weight: 640;
+    touch-action: manipulation;
+    font-size: 15px;
+    transition: transform 120ms ease;
+  }
+  & button[type="submit"]:active {
+    transform: scale(0.98);
+  }
+  & a[href="/admin"] {
+    font-size: 13px;
+    color: var(--gate-note) !important;
+  }
+  & [role="alert"] {
+    background: #ffeeeb;
+    color: #802f26 !important;
+    border-radius: 12px;
+    padding: 12px;
+  }
+  @media (prefers-color-scheme: dark) {
+    color-scheme: dark;
+    --gate-paper: #141e1c;
+    --gate-ink: #eef5eb;
+    --gate-soft: #0a1413;
+    --gate-border: #32443f;
+    --gate-note: #cedfae;
+    background: radial-gradient(ellipse at 20% 10%, #202e28, transparent 60%), #08110f !important;
+  }
+  @media (max-width: 780px) {
+    & > section {
+      grid-template-columns: 1fr;
+      max-width: 470px;
+      border-radius: 28px;
+      padding: 7px;
+    }
+    & header {
+      min-height: clamp(120px, 18svh, 200px);
+      padding: 19px;
+      border-radius: 22px;
+    }
+    & header strong {
+      font-size: 21px;
+    }
+    & header i {
+      height: 34px;
+      width: 34px;
+    }
+    & .rv-sculpture {
+      left: 79%;
+      width: 80%;
+    }
+    & .rv-keybox {
+      padding: 22px 16px 10px;
+    }
+    & h1 {
+      margin: 4px 0 16px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    & button[type="submit"] {
+      transition: none;
+      transform: none !important;
+    }
+  }
+}

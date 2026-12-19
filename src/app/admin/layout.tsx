@@ -8,7 +8,7 @@ import { hasAdminAccessIdentity } from "@/server/auth/admin-access";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import NotificationRealtimeSync from "@/components/notifications/NotificationRealtimeSync";
 import AdminPwaRegister from "@/components/pwa/AdminPwaRegister";
-import AdminSidebar from "./AdminSidebar";
+import AdminSidebar, { OwnerTrail } from "./AdminSidebar";
 import SuperAdminThemeToggle from "./SuperAdminThemeToggle";
 import AdminOfflineStatus from "./AdminOfflineStatus";
 import { Search, Bell } from "lucide-react";
@@ -22,6 +22,7 @@ import "./core-motion.css";
 import "./studio.css";
 import "./workspace.css";
 import "./desk.css";
+import "./director.css";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Revant — Super Admin",
@@ -67,6 +68,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   return (
     <div
       className="revant-admin-shell min-h-screen md:flex revant-super-admin-theme"
+      data-owner={isSuperAdmin ? "true" : undefined}
       data-team-admin={!isSuperAdmin ? "true" : undefined}
       style={palettes[palette].vars as React.CSSProperties}
       data-palette={palette}
@@ -91,7 +93,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
               <Search size={17} />
               <input
                 name="q"
-                placeholder="Rechercher un utilisateur, une boutique…"
+                placeholder="Rechercher dans l’annuaire…"
                 aria-label="Rechercher un utilisateur ou une boutique"
               />
             </form>
@@ -138,6 +140,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           </div>
         </header>
         <main className="sa-page" id="contenu" tabIndex={-1}>
+          {isSuperAdmin && <OwnerTrail />}
           {children}
         </main>
       </div>

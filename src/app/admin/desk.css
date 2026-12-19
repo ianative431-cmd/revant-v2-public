@@ -281,7 +281,7 @@ html:has(dialog.rv-browser[open]) {
     min-height: 48px;
     background: transparent !important;
     outline: none !important;
-    box-shadow:none!important;
+    box-shadow: none !important;
     color: var(--ink) !important;
     font-size: 16px;
   }
@@ -744,15 +744,100 @@ html:has(dialog.rv-browser[open]) {
 }
 .revant-admin-shell.revant-super-admin-theme[data-super-admin-mode] .sa-page {
   color: var(--ink) !important;
-  & .rv-finance nav {flex-wrap:wrap}
-  & .rv-finance nav a:not([aria-current]) {color:var(--ink)!important}
-  & .rv-finance .recharts-line-curve {stroke:var(--tone)!important}
-  & .rv-finance :is(input,select){color:var(--ink)!important}
-  & .rv-finance .recharts-cartesian-axis-tick-value{fill:var(--secondary)!important}
-  & .rv-finance :is(.text-brand-text,.text-brand-muted) svg{color:inherit!important}
-  @media(max-width:620px){
-    & .rv-finance nav{gap:5px}
-    & .rv-finance nav a{font-size:12px;flex:1;padding:0 8px;justify-content:center;white-space:nowrap}
-    & .rv-finance .rv-card{padding:14px}
+  & .rv-finance nav {
+    flex-wrap: wrap;
+  }
+  & .rv-finance nav a:not([aria-current]) {
+    color: var(--ink) !important;
+  }
+  & .rv-finance .recharts-line-curve {
+    stroke: var(--tone) !important;
+  }
+  & .rv-finance :is(input, select) {
+    color: var(--ink) !important;
+  }
+  & .rv-finance .recharts-cartesian-axis-tick-value {
+    fill: var(--secondary) !important;
+  }
+  & .rv-finance :is(.text-brand-text, .text-brand-muted) svg {
+    color: inherit !important;
+  }
+  @media (max-width: 620px) {
+    & .rv-finance nav {
+      gap: 5px;
+    }
+    & .rv-finance nav a {
+      font-size: 12px;
+      flex: 1;
+      padding: 0 8px;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    & .rv-finance .rv-card {
+      padding: 14px;
+    }
+  }
+}
+.revant-admin-shell.revant-super-admin-theme[data-super-admin-mode] {
+  &
+    .sa-page
+    :is(.sa-panel, .sa-reference-card, .sa-reference-kpi, .bg-white, .rv-card, .rv-records, .studio-panel) {
+    color: var(--ink) !important;
+  }
+  & .sa-page :is(.sa-primary-button, .sa-analytics .sa-tabs button[aria-pressed="true"]) {
+    background: var(--tone) !important;
+    color: var(--paper) !important;
+    border: 1px solid transparent !important;
+  }
+  & .sa-page :is(.sa-secondary-button, .sa-outline-button) {
+    background: var(--paper) !important;
+    color: var(--ink) !important;
+    border: var(--rv-border) !important;
+  }
+  & .sa-page :is(.sa-primary-button, .sa-secondary-button, .sa-outline-button) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 13px !important;
+    font-size: 13px;
+    min-height: 44px;
+    line-height: 1.25;
+  }
+  & .sa-page :is(.sa-panel, .sa-filterbar) :is(label, label > span) {
+    color: var(--ink) !important;
+  }
+  & .sa-page :is(.text-brand-muted, [class*="text-black/"], [class*="text-[#667085]"]) {
+    color: var(--secondary) !important;
+  }
+  & .sa-page .sa-panel.text-sm {
+    color: var(--secondary) !important;
+  }
+  & .sa-page .sa-filter-input {
+    padding: 9px 12px;
+  }
+  & .sa-page .sa-primary-button svg {
+    color: inherit !important;
+  }
+  & .rv-frame .rv-bar .sa-global-search {
+    order: 0 !important;
+  }
+  @media (max-width: 620px) {
+    & .rv-frame .rv-bar .sa-global-search {
+      order: 2 !important;
+    }
+  }
+}
+.revant-admin-shell.revant-super-admin-theme[data-super-admin-mode] {
+  & .rv-bar .sa-global-search svg,
+  & .sa-page [class*="text-[#98A2B3]"] {
+    color: var(--secondary) !important;
+  }
+  &[data-super-admin-mode="light"] .rv-finance .text-red-400 {
+    color: #a12433 !important;
+  }
+  &[data-super-admin-mode="light"] .rv-finance .text-emerald-400 {
+    color: #116347 !important;
   }
 }
