@@ -7,17 +7,13 @@ import { pushTestResult, alertPolicy, lockScreenText } from "../supabase/functio
 
 test("les résultats des prestataires ne prouvent pas l’affichage sur un appareil", () => {
   const raw = { sent: 1, expired: 1, providerDetails: "private" };
-  const result = pushTestResult(
-    raw,
-    { sent: 1 },
-    { android: { accepted: 1 }, apple: { accepted: 1, failed: 1 } },
-  );
-  assert.deepEqual(result, { accepted: ["web", "expo", "android", "apple"], expired: true, failed: true });
+  const result = pushTestResult(raw, { android: { accepted: 1 }, apple: { accepted: 1, failed: 1 } });
+  assert.deepEqual(result, { accepted: ["web", "android", "apple"], expired: true, failed: true });
   assert.match(describePushTest(result), /Vérifie la réception/);
   assert.doesNotMatch(describePushTest(result), /affiché/);
   assert.equal(describePushTest(undefined), null);
-  assert.match(describePushTest(pushTestResult({ expired: 1 }, {}, {})), /expiré/);
-  assert.match(describePushTest(pushTestResult({}, {}, { error: "native_relay" })), /Aucun service/);
+  assert.match(describePushTest(pushTestResult({ expired: 1 }, {})), /expiré/);
+  assert.match(describePushTest(pushTestResult({}, { error: "native_relay" })), /Aucun service/);
   assert.match(describePushTest({ skipped: true }), /préférences/);
 });
 
@@ -29,7 +25,6 @@ test("le relais distingue alertes, tests personnels et préférences désactivé
     notifications: { user_id: "demo", type: "message", id, title: "test", body: "privé", data: {} },
     user_notification_preferences: { messages: true, web_push_enabled: true },
     web_push_subscriptions: [{ id: "web", endpoint: "https://example.invalid" }],
-    device_push_tokens: [],
   };
   const sent = [],
     receipts = [];
@@ -44,6 +39,7 @@ test("le relais distingue alertes, tests personnels et préférences désactivé
     return {
       rpc: async () => ({ data: { revant_notification_push_secret: fixture } }),
       from(name) {
+        assert.ok(Object.hasOwn(data, name), "Source de notifications inattendue");
         const query = {
           data: data[name],
           select: () => query,
@@ -63,7 +59,11 @@ test("le relais distingue alertes, tests personnels et préférences désactivé
     setVapidDetails() {},
     sendNotification: async (_, message) => sent.push(JSON.parse(message)),
   };
-  const relay = async () => Response.json({ android: { configured: true, accepted: 1 } });
+  const relayCalls = [];
+  const relay = async (url, options) => {
+    relayCalls.push({ url, data: JSON.parse(options.body) });
+    return Response.json({ android: { configured: true, accepted: 1 } });
+  };
   const code = fs.readFileSync(
     new URL("../supabase/functions/dispatch-user-notification/index.ts", import.meta.url),
     "utf8",
@@ -103,5 +103,12 @@ test("le relais distingue alertes, tests personnels et préférences désactivé
   data.user_notification_preferences.system = false;
   await run();
   assert.equal(receipts[1].push_result.skipped, true);
+  assert.deepEqual(
+    relayCalls,
+    Array(2).fill({
+      url: "https://example.invalid",
+      data: { notification_id: id, apns_only: true, native_only: true },
+    }),
+  );
   assert.equal(sent.length, 2);
 });

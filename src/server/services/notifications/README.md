@@ -1,6 +1,6 @@
 # Alertes Revant
 
-Une insertion dans la boîte `notifications` appelle la fonction Supabase `dispatch-user-notification` via le déclencheur `trg_dispatch_notification_push`. Cette fonction respecte les préférences, envoie Web Push et Expo, puis délègue les applications natives à `/api/internal/notifications/push`. Le relais utilise Firebase Cloud Messaging sur Android et APNs sur iOS. Une campagne promotionnelle exige un accord explicite. Le contenu des messages et les codes de remise restent dans Revant.
+Une insertion dans la boîte `notifications` appelle la fonction Supabase `dispatch-user-notification` via le déclencheur `trg_dispatch_notification_push`. Cette fonction respecte les préférences, envoie les alertes Web Push, puis délègue les applications natives à `/api/internal/notifications/push`. Le relais utilise Firebase Cloud Messaging sur Android et APNs sur iOS. Une campagne promotionnelle exige un accord explicite. Le contenu des messages et les codes de remise restent dans Revant.
 
 ## Essai personnel
 

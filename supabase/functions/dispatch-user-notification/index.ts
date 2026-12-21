@@ -86,48 +86,6 @@ async function sendWebPush(userId: string, payload: Record<string, unknown>, key
   if (expired.length) await admin.from("web_push_subscriptions").delete().in("id", expired);
   return { sent, failed, expired: expired.length };
 }
-async function sendExpoPush(userId: string, payload: Record<string, unknown>, soundEnabled: boolean) {
-  const { data: tokens, error } = await admin.from("device_push_tokens")
-    .select("id,token,provider").eq("user_id", userId).eq("is_active", true);
-  if (error) return { sent: 0, failed: 1, expired: 0 };
-  const expo = (tokens ?? []).filter((token) => token.provider === "expo" && String(token.token).startsWith("ExponentPushToken["));
-  if (!expo.length) return { sent: 0, failed: 0, expired: 0 };
-  let sent = 0, failed = 0;
-  const expired: string[] = [];
-  for (let offset = 0; offset < expo.length; offset += 100) {
-    const batch = expo.slice(offset, offset + 100);
-    const messages = batch.map((token) => ({
-      to: token.token,
-      title: String(payload.title ?? "Revant"),
-      body: String(payload.body ?? ""),
-      data: payload.data,
-      priority: payload.urgency === "high" ? "high" : "normal",
-      ...(soundEnabled ? { sound: "default" } : {}),
-    }));
-    try {
-      const response = await fetch("https://exp.host/--/api/v2/push/send", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify(messages),
-        signal: AbortSignal.timeout(6000),
-      });
-      if (!response.ok) { failed += batch.length; continue; }
-      const result = await response.json().catch(() => ({}));
-      const tickets = Array.isArray(result.data) ? result.data : [];
-      batch.forEach((token, index) => {
-        const ticket = tickets[index];
-        if (ticket?.status === "ok") sent++;
-        else {
-          failed++;
-          if (ticket?.details?.error === "DeviceNotRegistered") expired.push(token.id);
-        }
-      });
-    } catch { failed += batch.length; }
-  }
-  if (expired.length) await admin.from("device_push_tokens").update({ is_active: false, updated_at: new Date().toISOString() }).in("id", expired);
-  return { sent, failed, expired: expired.length };
-}
-
 Deno.serve(async (request: Request) => {
   try {
     if (request.method === "GET") {
@@ -203,13 +161,12 @@ Deno.serve(async (request: Request) => {
       signal: AbortSignal.timeout(10000),
     }).then(async response => response.ok ? await response.json() : { error: "native_relay", status: response.status }).catch(() => ({ error: "native_relay" }));
 
-    const [webPush, expoPush, nativeRelay] = await Promise.all([
+    const [webPush, nativeRelay] = await Promise.all([
       ensureVapidKeys().then(keys=>sendWebPush(notification.user_id,pushPayload,keys)).catch(()=>({sent:0,failed:1,expired:0})),
-      sendExpoPush(notification.user_id, pushPayload, preferences?.sound_enabled !== false),
       nativePromise,
     ]);
-    if (test) await receipt(pushTestResult(webPush, expoPush, nativeRelay));
-    return json({ processed: true, webPush, expoPush, nativeRelay });
+    if (test) await receipt(pushTestResult(webPush, nativeRelay));
+    return json({ processed: true, webPush, nativeRelay });
   } catch {
     console.error("Revant notification dispatch failed");
     return json({ error: "Notification dispatch failed" }, 500);
