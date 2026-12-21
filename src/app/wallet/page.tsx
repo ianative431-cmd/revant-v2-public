@@ -1,5 +1,7 @@
+import BuyerPayments from "@/components/pay/BuyerPayments";
+import { getTranslator } from "@/server/region";
 import Link from "next/link";
-import { ArrowDownLeft, ArrowUpRight, Bell, ChevronLeft, ChevronRight, CreditCard, LockKeyhole, MoreHorizontal, Plus, ReceiptText, ShieldCheck, TrendingUp } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, Bell, ChevronLeft, ChevronRight, Headphones, LockKeyhole, ShoppingBag, MoreHorizontal, Truck, ReceiptText, ShieldCheck, TrendingUp } from "lucide-react";
 import BottomNav from "@/components/layout/BottomNav";
 import SiteHeader from "@/components/layout/SiteHeader";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -59,37 +61,21 @@ function Notice({ title, children }: { title?: string; children: React.ReactNode
   );
 }
 
-function BuyerWallet() {
+async function BuyerWallet({ userId }: { userId: string }) {
+  const { t } = await getTranslator();
   return (
-    <section aria-labelledby="buyer-wallet-title" className="space-y-5">
-      <div className="wallet-panel rounded-[28px] bg-brand-surface p-6 text-center">
-        <p className="text-[10px] font-extrabold uppercase tracking-[.2em] text-brand-muted">REVANT · PAIEMENTS</p>
-        <h2 id="buyer-wallet-title" className="mt-3 text-[28px] font-black leading-tight tracking-tight">Tes moyens de paiement</h2>
-        <p className="mx-auto mt-2 max-w-xs text-sm leading-relaxed text-brand-muted">Retrouve ici les cartes et moyens de paiement que tu auras enregistrés pour tes prochains achats.</p>
-      </div>
-
+    <div className="space-y-5">
+      <BuyerPayments userId={userId} />
       <ActionRow>
-        <Action label="Ajouter" icon={Plus} soon />
-        <Action label="Reçus" icon={ReceiptText} href="/compte/recus"/>
-        <Action label="Cartes" icon={CreditCard} soon />
-        <Action label="Plus" icon={MoreHorizontal} soon />
+        <Action label={t("Achats")} icon={ShoppingBag} href="/compte/commandes" />
+        <Action label={t("Reçus")} icon={ReceiptText} href="/compte/recus" />
+        <Action label={t("Livraison")} icon={Truck} href="/compte/livraisons?vue=achats" />
+        <Action label={t("Aide")} icon={Headphones} href="/compte/support" />
       </ActionRow>
-
-      <SectionTitle>Mes cartes</SectionTitle>
-      <div className="rounded-[28px] bg-brand-surface p-5">
-        <div className="mx-auto flex min-h-[170px] max-w-sm flex-col justify-between rounded-[22px] wallet-card p-5 text-white shadow-[0_14px_35px_rgba(0,0,0,.28)] ring-1 ring-white/10">
-          <div className="flex items-center justify-between"><span className="text-[10px] font-extrabold tracking-[.2em]">REVANT WALLET</span><LockKeyhole size={17} aria-hidden /></div>
-          <div><p className="text-sm font-semibold">Tes cartes apparaîtront ici</p><p className="mt-1 text-[10px] text-white/90">Visa · Mastercard · autres réseaux compatibles</p></div>
-          <div className="flex items-center justify-between text-[10px] font-bold"><span>MOYENS DE PAIEMENT SÉCURISÉS</span><span className="tracking-wider">••••</span></div>
-        </div>
-        <div className="mx-auto mt-5 max-w-sm text-center">
-          <h3 className="text-sm font-bold">Aucune carte enregistrée</h3>
-          <p className="mt-1 text-xs leading-relaxed text-brand-muted">L’ajout de cartes est indisponible pour le moment. Tes reçus restent accessibles.</p>
-        </div>
-      </div>
-
-      <Notice title="Protection de tes données">Ne communique jamais ton numéro de carte ou ton cryptogramme à une boutique ou à un livreur.</Notice>
-    </section>
+      <Notice title={t("Paiement en ligne indisponible")}>
+        {t("Tu peux consulter tes commandes et tes reçus. L’ajout de cartes et les débits en ligne sont désactivés.")}
+      </Notice>
+    </div>
   );
 }
 
@@ -140,12 +126,12 @@ export default async function WalletPage({ searchParams }: Props) {
         <header className="flex items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
             <Link href="/compte" aria-label="Retour à mon compte" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-surface transition hover:bg-brand-surface-soft"><ChevronLeft size={20} aria-hidden /></Link>
-            <div className="min-w-0"><h1 className="text-base font-semibold leading-tight">Portefeuille</h1><p className="truncate text-xs text-brand-muted">{view === "vendeur" ? "Revenus et transactions" : "Cartes et reçus"}</p></div>
+            <div className="min-w-0"><h1 className="text-base font-semibold leading-tight">Portefeuille</h1><p className="truncate text-xs text-brand-muted">{view === "vendeur" ? "Revenus et transactions" : "Revant Pay"}</p></div>
           </div>
           <Link href="/compte/notifications" aria-label="Notifications" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-surface transition hover:bg-brand-surface-soft"><Bell size={19} aria-hidden /></Link>
         </header>
         {isSeller && <nav aria-label="Type de wallet" className="flex rounded-full border border-brand-border bg-brand-surface p-1"><Segment href="/wallet?vue=acheteur" active={view === "acheteur"}>Acheteur</Segment><Segment href="/wallet?vue=vendeur" active={view === "vendeur"}>Vendeur</Segment></nav>}
-        {view === "vendeur" && shop ? <SellerWallet shopName={shop.name}/> : <BuyerWallet/>}
+        {view === "vendeur" && shop ? <SellerWallet shopName={shop.name}/> : <BuyerWallet userId={user.id} />}
       </main>
       <BottomNav/>
     </div>

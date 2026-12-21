@@ -14,6 +14,37 @@ export type Database = {
   }
   public: {
     Tables: {
+      revant_pay_sandbox: {
+        Row: {
+          id: string
+          request_id: string
+          order_id: string
+          buyer_id: string
+          amount: number
+          delivery_fee: number
+          provider: "ipay" | "geniuspay"
+          scenario: "success" | "declined" | "insufficient" | "delayed"
+          status: "pending" | "paid" | "failed" | "cancelled" | "refunded"
+          provider_reference: string | null
+          created_at: string
+          checked_at: string | null
+        }
+        Insert: {
+          request_id: string
+          order_id: string
+          buyer_id: string
+          amount: number
+          delivery_fee: number
+          provider: "ipay" | "geniuspay"
+          scenario: string
+        }
+        Update: {
+          provider_reference?: string
+          status?: "pending" | "paid" | "failed" | "cancelled" | "refunded"
+          checked_at?: string
+        }
+        Relationships: []
+      }
       official_badges: {
         Row: {shop_id:string|null;profile_id:string|null;tier:string;updated_by:string;updated_at:string}
         Insert: {shop_id?:string|null;profile_id?:string|null;tier:string;updated_by:string;updated_at?:string}
@@ -3084,6 +3115,18 @@ export type Database = {
       }
     }
     Functions: {
+      reserve_revant_pay_sandbox: {
+        Args: {
+          p_order_id: string
+          p_buyer_id: string
+          p_request_id: string
+          p_expected_amount: number
+          p_expected_fee: number
+          p_provider: string
+          p_scenario: string
+        }
+        Returns: Database["public"]["Tables"]["revant_pay_sandbox"]["Row"][]
+      }
       dispatch_delivery: {Args:{mission:string;courier:string};Returns:boolean}
       admin_analytics_snapshot: {
         Args: { p_from: string; p_to: string }
