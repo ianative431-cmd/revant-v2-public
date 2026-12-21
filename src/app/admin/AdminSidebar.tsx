@@ -81,7 +81,7 @@ const SUPER_ADMIN_GROUPS: Array<{ label: string; priority?: boolean; items: Supe
       { label: "Support", href: "/admin/support", icon: Headset },
       { label: "Avis & signalements", href: "/admin/avis", icon: MessageCircle },
       { label: "Signalements", href: "/admin/signalements", icon: ShieldCheck },
-      { label: "Utilisateurs", href: "/admin/utilisateurs", icon: Users },
+      { label: "Acheteurs", href: "/admin/utilisateurs", icon: Users },
       { label: "Vendeurs", href: "/admin/vendeurs", icon: Store },
     ],
   },

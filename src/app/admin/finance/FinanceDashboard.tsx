@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { DAY_MS, dayStart, periodKey } from "@/lib/niamey-calendar.mjs";
 import Wave from "../WorkspaceWave";
 import Link from "next/link";
 import {
@@ -63,20 +64,10 @@ function money(amount: number, currency = "XOF") {
   return `${amount.toLocaleString("fr-FR")} ${currency}`;
 }
 
-function startOfDay(d: Date) {
-  const c = new Date(d);
-  c.setHours(0, 0, 0, 0);
-  return c;
-}
-
-function dayKey(d: Date) {
-  return d.toISOString().slice(0, 10);
-}
-
 function bucketLabel(key: string, granularity: "day" | "week" | "month") {
-  const d = new Date(key);
-  if (granularity === "month") return d.toLocaleDateString("fr-FR", { month: "short" });
-  return d.toLocaleDateString("fr-FR", { day: "2-digit", month: "short" });
+  const d = new Date(key + "T00:00:00Z");
+  if (granularity === "month") return d.toLocaleDateString("fr-FR", { timeZone: "UTC", month: "short", year: "2-digit" });
+  return d.toLocaleDateString("fr-FR", { timeZone: "UTC", day: "2-digit", month: "short" });
 }
 
 /** Badge de variation réel : n'affiche rien plutôt qu'un pourcentage inventé
@@ -153,7 +144,9 @@ export default function FinanceDashboard({
   canManagePayouts,
   canReadPayouts,
   shops,
+  nowMs,
 }: {
+  nowMs: number;
   summary: FinanceSummary;
   rule: WithdrawalRule;
   providers: PaymentProvider[];
@@ -170,17 +163,16 @@ export default function FinanceDashboard({
   const [statusFilter, setStatusFilter] = useState<string>("all");
 
   const computed = useMemo(() => {
-    const now = new Date();
     const rangeDays = RANGE_DAYS[range];
-    const rangeStart = new Date(now.getTime() - rangeDays * 86400000);
-    const prevRangeStart = new Date(rangeStart.getTime() - rangeDays * 86400000);
-    const today = startOfDay(now);
-    const yesterday = new Date(today.getTime() - 86400000);
+    const today = dayStart(nowMs);
+    const yesterday = today - DAY_MS;
+    const rangeStart = new Date(today - (rangeDays - 1) * DAY_MS);
+    const prevRangeStart = new Date(rangeStart.getTime() - rangeDays * DAY_MS);
 
     // The headline chart is denominated in XOF. The ledger keeps all currencies.
     const xof = payments.filter((payment) => payment.currency === "XOF");
     const paidInRange = xof.filter(
-      (p) => p.status === "paid" && p.paidAt && new Date(p.paidAt) >= rangeStart
+      (p) => p.status === "paid" && p.paidAt && new Date(p.paidAt) >= rangeStart && Date.parse(p.paidAt) <= nowMs
     );
     const paidPrevRange = xof.filter(
       (p) =>
@@ -195,15 +187,15 @@ export default function FinanceDashboard({
     const revenuePct = revenuePrevRange > 0 ? ((revenueInRange - revenuePrevRange) / revenuePrevRange) * 100 : null;
 
     const todayRevenue = xof
-      .filter((p) => p.status === "paid" && p.paidAt && startOfDay(new Date(p.paidAt)).getTime() === today.getTime())
+      .filter((p) => p.status === "paid" && p.paidAt && dayStart(Date.parse(p.paidAt)) === today)
       .reduce((s, p) => s + p.amount, 0);
     const yesterdayRevenue = xof
-      .filter((p) => p.status === "paid" && p.paidAt && startOfDay(new Date(p.paidAt)).getTime() === yesterday.getTime())
+      .filter((p) => p.status === "paid" && p.paidAt && dayStart(Date.parse(p.paidAt)) === yesterday)
       .reduce((s, p) => s + p.amount, 0);
     const todayPct = yesterdayRevenue > 0 ? ((todayRevenue - yesterdayRevenue) / yesterdayRevenue) * 100 : null;
 
     const activeShops = shops.filter((s) => s.status === "active").length;
-    const newShopsInRange = shops.filter((s) => new Date(s.createdAt) >= rangeStart).length;
+    const newShopsInRange = shops.filter((s) => new Date(s.createdAt) >= rangeStart && Date.parse(s.createdAt) <= nowMs).length;
     const newShopsPrevRange = shops.filter(
       (s) => new Date(s.createdAt) >= prevRangeStart && new Date(s.createdAt) < rangeStart
     ).length;
@@ -214,16 +206,7 @@ export default function FinanceDashboard({
     const granularity: "day" | "week" | "month" = rangeDays <= 30 ? "day" : rangeDays <= 90 ? "week" : "month";
     const buckets = new Map<string, number>();
     for (const p of paidInRange) {
-      const d = new Date(p.paidAt!);
-      let key: string;
-      if (granularity === "day") key = dayKey(d);
-      else if (granularity === "week") {
-        const monday = new Date(d);
-        monday.setDate(d.getDate() - ((d.getDay() + 6) % 7));
-        key = dayKey(monday);
-      } else {
-        key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-01`;
-      }
+      const key = periodKey(Date.parse(p.paidAt!), granularity);
       buckets.set(key, (buckets.get(key) ?? 0) + p.amount);
     }
     const series = Array.from(buckets.entries())
@@ -253,22 +236,21 @@ export default function FinanceDashboard({
       series,
       providerBreakdown,
     };
-  }, [payments, shops, range]);
+  }, [payments, shops, range, nowMs]);
 
   const filteredPayments = useMemo(() => {
     return payments
       .filter((p) => statusFilter === "all" || p.status === statusFilter)
       .filter((p) => {
         if (!search.trim()) return true;
-        const q = search.toLowerCase();
+        const q = search.trim().toLowerCase();
         return (
           p.id.toLowerCase().includes(q) ||
           p.orderId.toLowerCase().includes(q) ||
           p.provider.toLowerCase().includes(q)
         );
       })
-      .sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1))
-      .slice(0, 50);
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   }, [payments, search, statusFilter]);
 
   function exportCsv() {
@@ -282,7 +264,7 @@ export default function FinanceDashboard({
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `revant-paiements-${dayKey(new Date())}.csv`;
+    a.download = `revant-paiements-${periodKey(new Date())}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -305,7 +287,7 @@ export default function FinanceDashboard({
         {canReadPayouts && <Link href="/admin/retraits">Retraits</Link>}
         <a href="#configuration-financiere">Configuration</a>
       </nav>
-      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between mb-6"><div><h2 className="text-sm font-semibold text-brand-text">Suivi des flux</h2><p className="text-xs text-brand-muted mt-0.5">Paiements en XOF comparés à la période précédente.</p></div>
+      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between mb-6"><div><h2 className="text-sm font-semibold text-brand-text">Suivi des flux</h2><p className="text-xs text-brand-muted mt-0.5">Paiements en XOF · heure de Niamey · comparaison avec la période précédente.</p></div>
         <div className="flex items-center gap-2 flex-wrap">
           <div className="relative">
             <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-muted" />
@@ -509,7 +491,7 @@ export default function FinanceDashboard({
                       </span>
                     </td>
                     <td className="px-1 py-2.5 text-brand-muted">
-                      {new Date(p.createdAt).toLocaleDateString("fr-FR")}
+                      {new Date(p.createdAt).toLocaleDateString("fr-FR", { timeZone: "Africa/Niamey" })}
                     </td>
                   </tr>
                 ))}
@@ -599,7 +581,7 @@ export default function FinanceDashboard({
                 <div className="min-w-0">
                   <p className="text-xs font-medium text-brand-text">{money(p.amount, p.currency)}</p>
                   <p className="text-[11px] text-brand-muted mt-0.5">
-                    {new Date(p.requestedAt).toLocaleDateString("fr-FR")}
+                    {new Date(p.requestedAt).toLocaleDateString("fr-FR", { timeZone: "Africa/Niamey" })}
                     {p.failureReason ? ` · ${p.failureReason}` : ""}
                   </p>
                 </div>

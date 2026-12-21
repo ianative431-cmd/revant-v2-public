@@ -1,4 +1,5 @@
 "use client";
+import { checkoutRoute } from "@/lib/checkout-route.mjs";
 import { useRegion, Price } from "@/components/region/RegionalProvider";
 
 import { Expand, X, Truck } from "lucide-react";
@@ -86,8 +87,7 @@ export default function ProductDetailReference({
   const maxQuantity = Math.min(99, availableStock);
   const canOrder = !outOfStock && availableStock > 0;
   const safeQuantity = Math.min(quantity, Math.max(1, maxQuantity));
-  const variantQuery = requiresSize && selectedSize ? `&variantLabel=${encodeURIComponent(selectedSize)}` : "";
-  const checkoutHref = `/commande/visiteur?productId=${encodeURIComponent(product.id)}&quantity=${safeQuantity}${variantQuery}`;
+  const checkoutHref = checkoutRoute(product.id, safeQuantity, requiresSize ? selectedSize : null);
   const showPurchase = !isOwner && !outOfStock;
   const subtitle = [
     product.categoryName ? t(product.categoryName) : null,

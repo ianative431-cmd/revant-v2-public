@@ -726,7 +726,7 @@ html:has(dialog.rv-browser[open]) {
     font-size: 16px;
     font-weight: 660;
   }
-  & .rv-card .text-brand-muted {
+  & .text-brand-muted {
     color: var(--secondary) !important;
   }
   & button[aria-pressed] {

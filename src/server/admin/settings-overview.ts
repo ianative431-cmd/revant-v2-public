@@ -17,13 +17,16 @@ export async function getAdminSettingsOverview() {
     admin.from("payment_providers").select("code,name,enabled,supported_currencies").order("name"),
     admin.from("withdrawal_rules").select("currency,min_amount,max_amount,fee_amount,fee_percent,kyc_required,manual_approval_required,enabled").order("currency"),
   ]);
-  if (settingsResult.error || publicValuesResult.error || providersResult.error || rulesResult.error) {
-    throw new Error("Impossible de charger les paramètres de plateforme.");
-  }
   const safePublicValues = (publicValuesResult.data ?? []).filter(
     (item) => !/(secret|token|password|private_key|api_key)/i.test(item.key)
   );
   return {
+    unavailable: {
+      settings: Boolean(settingsResult.error || publicValuesResult.error),
+      banner: Boolean(publicValuesResult.error),
+      providers: Boolean(providersResult.error),
+      withdrawals: Boolean(rulesResult.error),
+    },
     settings: (settingsResult.data ?? []) as SettingRow[],
     publicValues: safePublicValues as PublicSettingValue[],
     providers: (providersResult.data ?? []) as ProviderRow[],

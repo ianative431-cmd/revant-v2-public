@@ -1,4 +1,5 @@
 "use client";
+import { dayStart, DAY_MS } from "@/lib/niamey-calendar.mjs";
 import { useState, useSyncExternalStore } from "react";
 import {
   ArrowUpRight,
@@ -159,8 +160,8 @@ export default function Dashboard({ rows, owner, now }: { rows: Row[]; owner: st
   const [currency, choose] = useState(currencies.includes("XOF") ? "XOF" : (currencies[0] ?? "XOF"));
   const [period, range] = useState(30);
   const [filter, pick] = useState(-1);
-  const day = 86400000;
-  const end = Math.floor((now + 3600000) / day) * day - 3600000 + day;
+  const day = DAY_MS;
+  const end = dayStart(now) + day;
   const start = end - period * day;
   const data = rows.filter(
     (r) =>

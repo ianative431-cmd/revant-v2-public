@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
 
 export default function AdminReportsLegacyPage(): never {
-  redirect("/admin/avis");
+  redirect("/admin/avis#signalements");
 }

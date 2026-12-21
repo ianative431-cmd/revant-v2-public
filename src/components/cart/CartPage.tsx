@@ -1,12 +1,22 @@
 "use client";
 import { useRegion, Price } from "@/components/region/RegionalProvider";
 
-import { stockLimit } from "@/lib/cart-stock.mjs";
+import { checkoutRoute, isCheckoutProductId } from "@/lib/checkout-route.mjs";
+import { stockLimit, stockProductIds } from "@/lib/cart-stock.mjs";
 import { Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { safeProductImageUrl } from "@/lib/product-image";
+
+type StockProduct = {
+  id: string;
+  stock_quantity: number;
+  product_type: string;
+  size_stock: Record<string, number>;
+  base_price: number;
+  currency: string;
+};
 
 type CartItem = {
   id: string;
@@ -43,6 +53,7 @@ function normalizeItems(value: unknown): CartItem[] {
     )
     .map((item) => ({
       ...item,
+      id: item.id.trim().toLowerCase(),
       shopId: typeof item.shopId === "string" && UUID_PATTERN.test(item.shopId) ? item.shopId : undefined,
       shopName: typeof item.shopName === "string" ? item.shopName.slice(0, 100) : null,
       variantLabel:
@@ -57,7 +68,7 @@ function groupItems(items: CartItem[]): CartGroup[] {
   const groups = new Map<string, CartGroup>();
   for (const item of items) {
     // Older localStorage entries have no shop metadata; keep them separate rather than guessing.
-    const key = item.shopId ? `shop:${item.shopId}` : `unresolved:${item.id}`;
+    const key = item.shopId && isCheckoutProductId(item.id) ? `shop:${item.shopId}` : `unresolved:${item.id}`;
     const existing = groups.get(key);
     if (existing) {
       if (!existing.name && item.shopName) existing.name = item.shopName;
@@ -105,7 +116,7 @@ function cartSnapshot() {
 export default function CartPage() {
   const { t, money } = useRegion();
   const snapshot = useSyncExternalStore(subscribeToCart, cartSnapshot, () => null);
-  const { items, readError } = useMemo(() => {
+  const { items: savedItems, readError } = useMemo(() => {
     try {
       const value: unknown = JSON.parse(snapshot ?? "[]");
       return { items: normalizeItems(value), readError: !Array.isArray(value) };
@@ -114,7 +125,16 @@ export default function CartPage() {
     }
   }, [snapshot]);
   const [warning, setWarning] = useState("");
-  const [limits, setLimits] = useState<Record<string, number>>({});
+  const [catalog, setCatalog] = useState<Record<string, StockProduct | null>>({});
+  const items = savedItems.map((item) => {
+    const latest = catalog[item.id];
+    return latest && Number.isFinite(latest.base_price) && latest.currency
+      ? { ...item, price: latest.base_price, currency: latest.currency }
+      : item;
+  });
+  const pricesChanged = items.some((item, i) =>
+    item.price !== savedItems[i].price || item.currency !== savedItems[i].currency
+  );
   const [removed, setRemoved] = useState<{ item: CartItem; index: number } | null>(null);
   useEffect(() => {
     if (!removed) return;
@@ -122,30 +142,25 @@ export default function CartPage() {
     return () => window.clearTimeout(timer);
   }, [removed]);
 
-  const lines = JSON.stringify(items.map((item) => ({ id: item.id, variantLabel: item.variantLabel })));
+  const lines = JSON.stringify(stockProductIds(savedItems));
   useEffect(() => {
     const controller = new AbortController();
     const check = async () => {
-      const entries: CartItem[] = JSON.parse(lines);
-      const ids = [...new Set(entries.map((item) => item.id))];
-      const stocks: Record<string, number> = {};
+      const ids: string[] = JSON.parse(lines);
+      const products: Record<string, StockProduct | null> = {};
       for (let i = 0; i < ids.length; i += 20) {
+        const batch = ids.slice(i, i + 20);
         const params = new URLSearchParams();
-        ids.slice(i, i + 20).forEach((id) => params.append("id", id));
+        batch.forEach((id) => params.append("id", id));
         const result = await fetch("/api/products/stock?" + params, {
           signal: controller.signal,
           cache: "no-store",
         });
         if (!result.ok) throw new Error();
-        const products = (await result.json()) as { id: string }[];
-        for (const entry of entries.filter((e) => ids.slice(i, i + 20).includes(e.id))) {
-          stocks[cartLineKey(entry)] = stockLimit(
-            products.find((p) => p.id === entry.id),
-            entry.variantLabel,
-          );
-        }
+        const rows: StockProduct[] = await result.json();
+        for (const id of batch) products[id] = rows.find((p) => p.id === id) ?? null;
       }
-      if (!controller.signal.aborted) setLimits(stocks);
+      if (!controller.signal.aborted) setCatalog(products);
     };
     let pending = false;
     const refreshStock = () => {
@@ -172,7 +187,12 @@ export default function CartPage() {
       window.removeEventListener("online", refreshStock);
     };
   }, [lines]);
-  const limitFor = (item: CartItem) => limits[cartLineKey(item)] ?? item.limit ?? 99;
+  const limitFor = (item: CartItem) => {
+    if (!isCheckoutProductId(item.id)) return 0;
+    return Object.hasOwn(catalog, item.id)
+      ? stockLimit(catalog[item.id], item.variantLabel)
+      : item.limit ?? 99;
+  };
   function save(next: CartItem[]) {
     try {
       localStorage.setItem("revant-cart", JSON.stringify(next));
@@ -230,6 +250,7 @@ export default function CartPage() {
             <button onClick={undo}>{t("Annuler")}</button>
           </div>
         )}
+        {pricesChanged && <p role="status">{t("Prix mis à jour par la boutique. Vérifie le sous-total.")}</p>}
         {warning && <p role="status">{t(warning)}</p>}
         {snapshot === null ? null : readError ? (
           <p role="alert">{t("Lecture du panier impossible sur cet appareil.")}</p>
@@ -255,7 +276,14 @@ export default function CartPage() {
               const shopScoped = group.items.every(
                 (item) => Boolean(item.shopId) && item.shopId === group.items[0]?.shopId,
               );
-              const invalidStock = group.items.some((item) => (item.quantity ?? 1) > limitFor(item));
+              const unitsById = new Map<string, number>();
+              for (const item of group.items) {
+                unitsById.set(item.id, (unitsById.get(item.id) ?? 0) + (item.quantity ?? 1));
+              }
+              const invalidStock = group.items.some((item) =>
+                (item.quantity ?? 1) > limitFor(item) ||
+                (unitsById.get(item.id) ?? 0) > (catalog[item.id]?.stock_quantity ?? Infinity)
+              );
               const canBatchCheckout = shopScoped && totals.length === 1 && group.items.length <= 20;
               const checkoutItems = group.items.map((item) => ({
                 productId: item.id,
@@ -339,7 +367,7 @@ export default function CartPage() {
                             {!canBatchCheckout && quantity <= limit && (
                               <Link
                                 prefetch={false}
-                                href={`/commande/visiteur?productId=${encodeURIComponent(item.id)}&quantity=${quantity}${item.variantLabel ? `&variantLabel=${encodeURIComponent(item.variantLabel)}` : ""}`}
+                                href={checkoutRoute(item.id, quantity, item.variantLabel)}
                                 className="inline-flex items-center min-h-11 text-sm font-bold underline"
                               >
                                 {t("Commander cet article")}
