@@ -1,5 +1,17 @@
 // Only translate interface labels. Listing and user content stay in their original language.
 const labels = new Map([
+  ["Aucune commande en cours", ["No orders in progress", "Babu odar da ake yi"]],
+  ["Commande", ["Order", "Oda"]],
+  ["Reçus", ["Receipts", "Rasitoci"]],
+  ["Aide", ["Help", "Taimako"]],
+  ["Achats", ["Purchases", "Sayayya"]],
+  ["Chargement impossible", ["Could not load orders", "Ba a iya nuna ododi ba"]],
+  ["Livraison comprise", ["Delivery included", "An haɗa kuɗin isarwa"]],
+  ["Confirmation de la boutique en attente", ["Waiting for shop confirmation", "Ana jiran amincewar shago"]],
+  ["Montant enregistré", ["Recorded amount", "Adadin da aka rubuta"]],
+  ["Frais de livraison à confirmer", ["Delivery fee to be confirmed", "Ana jiran tabbatar da kuɗin isarwa"]],
+  ["Paiement en ligne indisponible", ["Online payment unavailable", "Ba a iya biya ta intanet yanzu"]],
+  ["Tu peux consulter tes commandes et tes reçus. L’ajout de cartes et les débits en ligne sont désactivés.", ["You can view your orders and receipts. Adding cards and paying online are disabled.", "Za ka iya duba ododinka da rasitocinka. Ba za ka iya ƙara kati ko biya ta intanet yanzu ba."]],
   ["Région du Niger", ["Region in Niger", "Yankin Nijar"]],
   ["Choisir une région", ["Choose a region", "Zaɓi yanki"]],
   ["Ville ou commune", ["City or municipality", "Gari ko ƙaramar hukuma"]],
