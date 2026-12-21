@@ -1,3 +1,4 @@
+import { isCheckoutProductId } from "@/lib/checkout-route.mjs";
 import NigerLocation from "@/components/region/NigerLocation";
 import { Price } from "@/components/region/RegionalProvider";
 import { getTranslator } from "@/server/region";
@@ -7,12 +8,11 @@ import { randomUUID } from "node:crypto";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getProductsByIds } from "@/server/products/products";
 import { createGuestOrderBatch } from "@/server/orders/guest-actions";
-import { notFound } from "next/navigation";
+import Unavailable from "../Unavailable";
+import GuestSubmit from "../GuestSubmit";
 
 type CheckoutLine = { productId: string; quantity: number; variantLabel: string | null };
 type Props = { searchParams: Promise<{ items?: string; erreur?: string }> };
-
-const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 function parseItems(raw: string | undefined): CheckoutLine[] {
   if (!raw) return [];
@@ -30,7 +30,7 @@ function parseItems(raw: string | undefined): CheckoutLine[] {
           ? null
           : String(rawVariant).trim();
       if (
-        !UUID_PATTERN.test(productId) ||
+        !isCheckoutProductId(productId) ||
         !Number.isSafeInteger(quantity) ||
         quantity < 1 ||
         quantity > 99 ||
@@ -56,17 +56,18 @@ export default async function GuestCartCheckoutPage({ searchParams }: Props) {
   const { t, prefix } = await getTranslator();
   const { items: rawItems, erreur } = await searchParams;
   const items = parseItems(rawItems);
-  if (items.length === 0) notFound();
+  if (items.length === 0) return <Unavailable />;
 
   const supabase = await createSupabaseServerClient();
   const uniqueProductIds = [...new Set(items.map((item) => item.productId))];
   const products = await getProductsByIds(supabase, uniqueProductIds);
-  if (products.length !== uniqueProductIds.length) notFound();
+  if (products.length !== uniqueProductIds.length || products.some((p) => p.status !== "active"))
+    return <Unavailable />;
   const byId = new Map(products.map((product) => [product.id, product]));
   const resolved = items
     .map((item) => ({ ...item, product: byId.get(item.productId) }))
     .filter((item) => item.product);
-  if (resolved.length !== items.length) notFound();
+  if (resolved.length !== items.length) return <Unavailable />;
 
   const shopIds = new Set(resolved.map((item) => item.product!.shop_id));
   const currencies = new Set(resolved.map((item) => item.product!.currency));
@@ -91,7 +92,10 @@ export default async function GuestCartCheckoutPage({ searchParams }: Props) {
   });
   const units = items.reduce((sum, item) => sum + item.quantity, 0);
   const unavailable = !validScope || invalidProducts.length > 0 || aggregateStockInvalid;
-  const subtotal = resolved.reduce((sum, item) => sum + item.product!.base_price * item.quantity, 0);
+  const subtotal =
+    currencies.size === 1
+      ? resolved.reduce((sum, item) => sum + item.product!.base_price * item.quantity, 0)
+      : null;
   const currency = resolved[0]?.product?.currency ?? "XOF";
   const idempotencyKey = randomUUID();
 
@@ -116,20 +120,28 @@ export default async function GuestCartCheckoutPage({ searchParams }: Props) {
               >
                 <div className="min-w-0">
                   <p className="text-sm font-bold">{product!.name}</p>
-                  {variantLabel && <p className="mt-1 text-xs text-brand-muted">{t("Taille")} · {variantLabel}</p>}
-                  <p className="mt-1 text-xs text-brand-muted">{t("Quantité")} · {quantity}</p>
+                  {variantLabel && (
+                    <p className="mt-1 text-xs text-brand-muted">
+                      {t("Taille")} · {variantLabel}
+                    </p>
+                  )}
+                  <p className="mt-1 text-xs text-brand-muted">
+                    {t("Quantité")} · {quantity}
+                  </p>
                 </div>
                 <p className="shrink-0 text-sm font-black">
                   <Price checkout amount={product!.base_price * quantity} currency={product!.currency} />
                 </p>
               </div>
             ))}
-            <div className="flex items-center justify-between gap-3 pt-2">
-              <span className="text-sm font-bold">{t("Sous-total")}</span>
-              <span className="text-lg font-black">
-                <Price checkout amount={subtotal} currency={currency} />
-              </span>
-            </div>
+            {subtotal !== null && (
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+                <span className="text-sm font-bold">{t("Sous-total")}</span>
+                <span className="text-lg font-black">
+                  <Price checkout amount={subtotal} currency={currency} />
+                </span>
+              </div>
+            )}
             <div className="mt-2 flex justify-between gap-3 text-sm text-brand-muted">
               <span>{t("Livraison")}</span>
               <span>{t("À confirmer")}</span>
@@ -161,12 +173,14 @@ export default async function GuestCartCheckoutPage({ searchParams }: Props) {
                 : erreur === "variant"
                   ? t("Une taille n’est plus disponible. Modifie ta sélection.")
                   : erreur === "validation"
-                    ? t("La sélection ne peut pas être commandée en une seule demande.")
+                    ? t("Vérifie les informations saisies.")
                     : t("La commande n’a pas pu être créée. Vérifie les informations et réessaie.")}
             </p>
           )}
           <p role="note" className="mt-4 rounded-xl bg-brand-bg p-3 text-sm text-brand-muted">
-            {t("La boutique doit confirmer les frais de livraison et le total avant tout paiement. Aucune somme ne sera prélevée ici.")}
+            {t(
+              "La boutique doit confirmer les frais de livraison et le total avant tout paiement. Aucune somme ne sera prélevée ici.",
+            )}
           </p>
         </div>
         <div className="market-checkout-panel">
@@ -227,13 +241,7 @@ export default async function GuestCartCheckoutPage({ searchParams }: Props) {
               <label htmlFor="guest-cart-website">{t("Ne pas remplir")}</label>
               <input id="guest-cart-website" name="website" tabIndex={-1} autoComplete="off" />
             </div>
-            <button
-              type="submit"
-              disabled={unavailable}
-              className="market-cta mt-2 w-full py-3 text-sm hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {t("Envoyer ma demande")}
-            </button>
+            <GuestSubmit disabled={unavailable} label={t("Envoyer ma demande")} />
             <p className="text-center text-xs text-brand-muted">
               {t("Les prix et les stocks sont vérifiés avant l’envoi de ta demande.")}
             </p>

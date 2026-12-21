@@ -574,6 +574,8 @@ const labels = new Map([
     "La quantité cumulée dépasse le stock.",
     ["Total quantity exceeds available stock.", "Jimlar ta fi kayan da ake da su."],
   ],
+  ["Cette sélection n’est plus disponible.", ["This selection is no longer available.", "Ba a samun waɗannan kayayyaki yanzu."]],
+  ["Prix mis à jour par la boutique. Vérifie le sous-total.", ["The shop updated its prices. Check the subtotal.", "Shagon ya canja farashi. Duba jimlar kuɗin kaya."]],
   ["Corriger le panier", ["Update cart", "Gyara kwando"]],
   [
     "Le stock vient de changer. Vérifie les quantités dans ton panier.",

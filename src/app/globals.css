@@ -284,8 +284,8 @@ html[data-theme-mode] body :where(header, footer, nav, main, section, article, a
   transition-duration: 240ms;
   transition-timing-function: cubic-bezier(.2, .7, .25, 1);
 }
-a[class*="bg-brand-accent"], button[class*="bg-brand-accent"],
-a[class*="bg-[#F46A18]"], button[class*="bg-[#F46A18]"] {
+a[class~="bg-brand-accent"], button[class~="bg-brand-accent"],
+a[class~="bg-[#F46A18]"], button[class~="bg-[#F46A18]"] {
   color: var(--brand-accent-contrast) !important;
 }
 @keyframes revant-hero-copy-in {

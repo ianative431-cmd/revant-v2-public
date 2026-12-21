@@ -18,15 +18,15 @@ export default async function ApplicationQrPage() {
         <Link href="/" aria-label="Retour à l’accueil Revant" className="mx-auto inline-flex rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-accent">
           <Image src="/images/logo-revant-officiel-512.png?v=20261121" alt="Logo officiel Revant" width={64} height={64} priority unoptimized className="h-16 w-16 rounded-2xl object-contain" />
         </Link>
-        <p className="mt-5 text-[10px] font-extrabold uppercase tracking-[0.2em] text-neutral-500">Accès officiel</p>
+        <p className="mt-5 text-[10px] font-extrabold uppercase tracking-[0.2em] text-brand-muted">Accès officiel</p>
         <h1 className="mt-2 text-2xl font-black tracking-tight text-brand-text sm:text-3xl">Découvrir Revant</h1>
-        <p className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-neutral-600">
+        <p className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-brand-muted">
           Scanne ce QR code avec l’appareil photo de ton téléphone pour ouvrir la marketplace Revant.
         </p>
 
         <div className="mx-auto mt-7 w-fit rounded-[24px] border border-neutral-100 bg-white p-3 shadow-sm">
           {/* eslint-disable-next-line @next/next/no-img-element -- QR PNG généré côté serveur */}
-          <img src={qrCodeDataUrl} alt="QR code officiel ouvrant l’accueil de l’application Revant" width={240} height={240} className="h-60 w-60 max-w-full" />
+          <img src={qrCodeDataUrl} alt="QR code officiel ouvrant l’accueil de l’application Revant" width={240} height={240} className="h-auto w-60 max-w-full" />
         </div>
 
         <a
@@ -36,8 +36,8 @@ export default async function ApplicationQrPage() {
         >
           Télécharger le QR code
         </a>
-        <p className="mt-4 break-all rounded-xl bg-brand-bg px-3 py-3 text-xs text-neutral-600">{applicationUrl}</p>
-        <p className="mt-4 text-xs text-neutral-500">Ce QR code est réservé à l’application. Le QR de chaque boutique reste indépendant dans « Ma boutique ».</p>
+        <p className="mt-4 break-all rounded-xl bg-brand-bg px-3 py-3 text-xs text-brand-muted">{applicationUrl}</p>
+        <p className="mt-4 text-xs text-brand-muted">Ce QR code est réservé à l’application. Le QR de chaque boutique reste indépendant dans « Ma boutique ».</p>
         <Link href="/" className="mt-6 inline-block text-sm font-semibold text-brand-text underline underline-offset-4">Retour à l’accueil</Link>
       </section>
     </main>

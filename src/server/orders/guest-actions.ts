@@ -1,5 +1,6 @@
 "use server";
 
+import { checkoutRoute, isCheckoutProductId } from "@/lib/checkout-route.mjs";
 import { deliveryCity } from "@/lib/niger.mjs";
 import { createHash } from "node:crypto";
 import {
@@ -31,7 +32,6 @@ type GuestCartLine = {
 };
 
 const UUID_V4_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 function normalizeGuestCart(raw: string): GuestCartLine[] | null {
   try {
@@ -46,7 +46,7 @@ function normalizeGuestCart(raw: string): GuestCartLine[] | null {
       const variantLabel = variant === null || variant === undefined || String(variant).trim() === ""
         ? null
         : String(variant).trim();
-      if (!UUID_PATTERN.test(productId) || !Number.isSafeInteger(quantity) || quantity < 1 || quantity > 99) return null;
+      if (!isCheckoutProductId(productId) || !Number.isSafeInteger(quantity) || quantity < 1 || quantity > 99) return null;
       if (variantLabel !== null && variantLabel.length > 50) return null;
       return { product_id: productId.toLowerCase(), quantity, variant_label: variantLabel };
     });
@@ -101,21 +101,21 @@ export async function createGuestOrder(formData: FormData): Promise<never> {
   const address = String(formData.get("address") ?? "").trim();
   const website = String(formData.get("website") ?? "").trim();
 
-  if (!productId || !Number.isSafeInteger(quantity) || quantity < 1 || quantity > 99 || !UUID_V4_PATTERN.test(idempotencyKey) || name.length < 2 || name.length > 100 || phone.length < 8 || phone.length > 24 || city.length < 2 || city.length > 100 || address.length < 5 || address.length > 300) {
-    redirect(`/commande/visiteur?productId=${encodeURIComponent(productId)}&erreur=validation`);
+  if (!isCheckoutProductId(productId) || !Number.isSafeInteger(quantity) || quantity < 1 || quantity > 99 || !UUID_V4_PATTERN.test(idempotencyKey) || name.length < 2 || name.length > 100 || phone.length < 8 || phone.length > 24 || city.length < 2 || city.length > 100 || address.length < 5 || address.length > 300) {
+    redirect(checkoutRoute(productId, quantity, variantLabel, "validation"));
   }
 
   if (variantLabel !== null && variantLabel.length > 50) {
-    redirect(`/commande/visiteur?productId=${encodeURIComponent(productId)}&quantity=${quantity}&erreur=variant`);
+    redirect(checkoutRoute(productId, quantity, variantLabel, "variant"));
   }
 
   if (!(await checkGuestCheckoutRateLimit(phone))) {
-    redirect(`/commande/visiteur?productId=${encodeURIComponent(productId)}&quantity=${quantity}&erreur=commande`);
+    redirect(checkoutRoute(productId, quantity, variantLabel, "commande"));
   }
 
   const tokenSecret = process.env.GUEST_ORDER_TOKEN_SECRET || process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!tokenSecret || tokenSecret.length < 32) {
-    redirect(`/commande/visiteur?productId=${encodeURIComponent(productId)}&quantity=${quantity}&erreur=commande`);
+    redirect(checkoutRoute(productId, quantity, variantLabel, "commande"));
   }
   const token = createGuestOrderTrackingToken(idempotencyKey, quantity, tokenSecret, variantLabel);
   const tokenHash = hashGuestTrackingToken(token);
@@ -139,7 +139,7 @@ export async function createGuestOrder(formData: FormData): Promise<never> {
 
   if (error || !data?.order_number) {
     const code = error?.message.includes("product unavailable") ? "stock" : error?.message.includes("variant") ? "variant" : "commande";
-    redirect(`/commande/visiteur?productId=${encodeURIComponent(productId)}&quantity=${quantity}&erreur=${code}`);
+    redirect(checkoutRoute(productId, quantity, variantLabel, code));
   }
 
   const cookieStore = await cookies();
@@ -163,8 +163,9 @@ export async function createGuestOrderBatch(formData: FormData): Promise<never> 
   const address = String(formData.get("address") ?? "").trim();
   const website = String(formData.get("website") ?? "").trim();
 
-  if (!items || !UUID_V4_PATTERN.test(idempotencyKey) || name.length < 2 || name.length > 100 || phone.length < 8 || phone.length > 24 || city.length < 2 || city.length > 100 || address.length < 5 || address.length > 300) {
-    redirect("/panier?erreur=validation");
+  if (!items) redirect("/commande/panier");
+  if (!UUID_V4_PATTERN.test(idempotencyKey) || name.length < 2 || name.length > 100 || phone.length < 8 || phone.length > 24 || city.length < 2 || city.length > 100 || address.length < 5 || address.length > 300) {
+    redirect(checkoutErrorUrl(items, "validation"));
   }
 
   if (!(await checkGuestCheckoutRateLimit(phone))) {

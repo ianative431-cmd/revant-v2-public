@@ -469,6 +469,10 @@
     padding-inline: clamp(14px, 2vw, 30px) !important;
     background: var(--paper) !important;
   }
+}
+
+/* The Finance header also appears in the owner workspace. */
+.revant-admin-shell.revant-super-admin-theme[data-super-admin-mode] {
   & .rv-banner {
     position: relative;
     isolation: isolate;
@@ -514,6 +518,9 @@
     margin: 10px 0 18px;
     overflow-wrap: anywhere;
   }
+}
+
+.revant-admin-shell.revant-super-admin-theme[data-super-admin-mode][data-team-admin] {
   & .rv-banner span,
   & .rv-banner a {
     display: inline-flex;

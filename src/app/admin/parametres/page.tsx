@@ -14,7 +14,8 @@ function safeValue(value: unknown) {
 }
 
 export default async function AdminSettingsPage() {
-  const { settings, publicValues, providers, withdrawalRules } = await getAdminSettingsOverview();
+  const { settings, publicValues, providers, withdrawalRules, unavailable } =
+    await getAdminSettingsOverview();
   const publicValueByKey = new Map(publicValues.map((item) => [item.key, item.value]));
   const jar = await cookies();
   const rows = settings
@@ -49,7 +50,13 @@ export default async function AdminSettingsPage() {
           flat: Number(jar.get("revant-studio-flat")?.value === "1"),
         }}
       />
-      <Banner current={homeBanner(publicValueByKey.get(bannerKey))} />
+      {unavailable.banner ? (
+        <p role="alert" id="panel1">
+          Bannière indisponible. Recharge la page avant de la modifier.
+        </p>
+      ) : (
+        <Banner current={homeBanner(publicValueByKey.get(bannerKey))} />
+      )}
       <section id="panel2" className="rounded-2xl bg-white p-4">
         <Link href="/admin/categories/images" className="studio-gear">
           Gérer les images des catégories →
@@ -63,21 +70,27 @@ export default async function AdminSettingsPage() {
             Gérer la commission et la finance
           </Link>
         </div>
-        <AdminDataTable
-          rows={rows}
-          columns={[
-            { key: "clé", label: "Paramètre" },
-            { key: "valeur", label: "Valeur" },
-            { key: "type", label: "Type" },
-            { key: "description", label: "Description" },
-            { key: "visibilité", label: "Visibilité" },
-            { key: "modifié", label: "Dernière mise à jour" },
-          ]}
-        />
+        {unavailable.settings ? (
+          <p role="alert">Paramètres de plateforme indisponibles.</p>
+        ) : (
+          <AdminDataTable
+            rows={rows}
+            columns={[
+              { key: "clé", label: "Paramètre" },
+              { key: "valeur", label: "Valeur" },
+              { key: "type", label: "Type" },
+              { key: "description", label: "Description" },
+              { key: "visibilité", label: "Visibilité" },
+              { key: "modifié", label: "Dernière mise à jour" },
+            ]}
+          />
+        )}
       </section>
       <section id="panel3" className="rounded-2xl bg-white p-4">
         <h2 className="font-semibold">Prestataires de paiement</h2>
-        {providers.length === 0 ? (
+        {unavailable.providers ? (
+          <p role="alert">Prestataires indisponibles.</p>
+        ) : providers.length === 0 ? (
           <p className="mt-3 text-sm text-black/50">Aucun prestataire enregistré.</p>
         ) : (
           <div className="mt-3 space-y-2">
@@ -103,7 +116,9 @@ export default async function AdminSettingsPage() {
       </section>
       <section id="panel4" className="rounded-2xl bg-white p-4">
         <h2 className="font-semibold">Règles de retrait</h2>
-        {withdrawalRules.length === 0 ? (
+        {unavailable.withdrawals ? (
+          <p role="alert">Règles de retrait indisponibles.</p>
+        ) : withdrawalRules.length === 0 ? (
           <p className="mt-3 text-sm text-black/50">Aucune règle de retrait configurée.</p>
         ) : (
           <div className="mt-3 overflow-x-auto">

@@ -58,7 +58,7 @@ export default async function AdminAvisPage() {
           </article>
         ))}
       </section>
-      <section className="space-y-3">
+      <section id="signalements" className="space-y-3">
         <div><h2 className="text-base font-bold">Signalements</h2><p className="text-xs text-black/50">Les décisions passent par la fonction admin_update_report, qui enregistre les actions et le journal d&apos;audit.</p></div>
         {(reports ?? []).length === 0 ? <p className="rounded-2xl border border-dashed border-black/15 bg-white p-6 text-center text-sm text-black/45">Aucun signalement réel pour le moment.</p> : (reports ?? []).map((report) => (
           <article key={report.id} className="revant-admin-review-card rounded-2xl border border-black/5 bg-white p-4">

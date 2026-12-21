@@ -11,7 +11,7 @@ export async function GET(request: Request) {
   const client = await createSupabaseServerClient();
   const { data, error } = await client
     .from("products")
-    .select("id,stock_quantity,size_stock,product_type")
+    .select("id,stock_quantity,size_stock,product_type,base_price,currency")
     .eq("status", "active")
     .in("id", ids);
   if (error) return Response.json([], { status: 503 });

@@ -15,7 +15,7 @@ export default async function Certification({
   await requireSuperAdmin();
   const params = await searchParams,
     users = params.users === "1",
-    q = (params.q ?? "")
+    q = (typeof params.q === "string" ? params.q : "")
       .replace(/[^\p{L}\p{N} -]/gu, "")
       .trim()
       .slice(0, 72),
@@ -35,18 +35,23 @@ export default async function Certification({
     .select("id,name,slug,city,is_pro")
     .order("created_at", { ascending: false })
     .order("id");
+  const phone = q.replace(/[ -]/g, "");
+  const fields = ["display_name", "first_name", "last_name"].map((k) => k + ".ilike.%" + q + "%");
+  if (/^\d+$/.test(phone)) fields.push("phone.ilike.%" + phone + "%");
+  const parts = q.split(/\s+/);
+  if (parts.length > 1) {
+    const first = parts[0],
+      rest = parts.slice(1).join(" ");
+    fields.push(
+      "and(first_name.ilike.%" + first + "%,last_name.ilike.%" + rest + "%)",
+      "and(last_name.ilike.%" + first + "%,first_name.ilike.%" + rest + "%)",
+    );
+  }
   const result = users
-    ? await (
-        id
-          ? profiles.eq("id", q)
-          : q
-            ? profiles.or(
-                ["display_name", "first_name", "last_name", "phone"]
-                  .map((k) => k + ".ilike.%" + q + "%")
-                  .join(","),
-              )
-            : profiles
-      ).range(start, start + 20)
+    ? await (id ? profiles.eq("id", q) : q ? profiles.or(fields.join(",")) : profiles).range(
+        start,
+        start + 20,
+      )
     : await (
         id ? shops.eq("id", q) : q ? shops.or("name.ilike.%" + q + "%,slug.ilike.%" + q + "%") : shops
       ).range(start, start + 20);
@@ -107,6 +112,7 @@ export default async function Certification({
         <input
           name="q"
           aria-label="Recherche"
+          key={String(users) + q}
           defaultValue={q}
           placeholder={users ? "Nom, téléphone ou ID" : "Boutique ou identifiant"}
         />

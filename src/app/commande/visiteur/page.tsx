@@ -1,4 +1,5 @@
-import GuestSubmit from "./GuestSubmit";
+import { isCheckoutProductId } from "@/lib/checkout-route.mjs";
+import GuestSubmit from "../GuestSubmit";
 import NigerLocation from "@/components/region/NigerLocation";
 import { Price } from "@/components/region/RegionalProvider";
 import { getTranslator } from "@/server/region";
@@ -7,7 +8,7 @@ import { randomUUID } from "node:crypto";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getProductById } from "@/server/products/products";
 import { createGuestOrder } from "@/server/orders/guest-actions";
-import { notFound } from "next/navigation";
+import Unavailable from "../Unavailable";
 
 type Props = {
   searchParams: Promise<{ productId?: string; quantity?: string; variantLabel?: string; erreur?: string }>;
@@ -16,19 +17,20 @@ type Props = {
 export default async function GuestCheckoutPage({ searchParams }: Props) {
   const { t, prefix } = await getTranslator();
   const { productId, quantity: rawQuantity, variantLabel: rawVariantLabel, erreur } = await searchParams;
-  if (!productId) notFound();
+  if (!productId || !isCheckoutProductId(productId)) return <Unavailable />;
   const supabase = await createSupabaseServerClient();
   const product = await getProductById(supabase, productId);
-  if (!product || product.status !== "active" || product.stock_quantity <= 0) notFound();
+  if (!product || product.status !== "active") return <Unavailable />;
   const quantity = rawQuantity === undefined ? 1 : Number(rawQuantity);
-  if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity > 99) notFound();
-  const variantLabel = rawVariantLabel?.trim() || null;
+  if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity > 99) return <Unavailable />;
+  const variantLabel = typeof rawVariantLabel === "string" ? rawVariantLabel.trim() || null : null;
   const requiresVariant = product.product_type === "clothing" && Object.keys(product.size_stock).length > 0;
   const variantStock = variantLabel ? product.size_stock[variantLabel] : undefined;
   const variantUnavailable = requiresVariant
     ? !variantLabel || !Number.isSafeInteger(variantStock) || Number(variantStock) < quantity
     : variantLabel !== null;
-  const stockUnavailable = quantity > product.stock_quantity || erreur === "stock" || variantUnavailable;
+  const stockUnavailable =
+    quantity > product.stock_quantity || erreur === "stock" || erreur === "variant" || variantUnavailable;
   const idempotencyKey = randomUUID();
   const subtotal = product.base_price * quantity;
 
@@ -42,7 +44,9 @@ export default async function GuestCheckoutPage({ searchParams }: Props) {
           <p className="text-xs font-bold tracking-widest text-brand-muted">{t("COMMANDE INVITÉ")}</p>
           <h1 className="mt-2 text-2xl font-black">{t("Commander sans compte")}</h1>
           <p className="mt-2 text-sm text-brand-muted">
-            {t("Remplis tes coordonnées de livraison. Aucun mot de passe ni inscription ne sont nécessaires.")}
+            {t(
+              "Remplis tes coordonnées de livraison. Aucun mot de passe ni inscription ne sont nécessaires.",
+            )}
           </p>
           <div className="mt-5 flex flex-wrap items-center gap-4 rounded-2xl border border-brand-border bg-brand-bg p-4">
             <div className="min-w-0 flex-[1_1_145px]">
@@ -71,7 +75,7 @@ export default async function GuestCheckoutPage({ searchParams }: Props) {
               )}
             </p>
           )}
-          {!variantUnavailable && stockUnavailable && (
+          {!variantUnavailable && stockUnavailable && erreur !== "variant" && (
             <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">
               {t("Stock disponible pour")} {product.name} : {product.stock_quantity}.{" "}
               <Link className="underline" href={`/produit/${product.id}`}>
@@ -79,7 +83,7 @@ export default async function GuestCheckoutPage({ searchParams }: Props) {
               </Link>
             </p>
           )}
-          {erreur && erreur !== "stock" && (
+          {erreur && erreur !== "stock" && !variantUnavailable && (
             <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">
               {erreur === "validation"
                 ? t("Vérifie les informations saisies.")

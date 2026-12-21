@@ -28,6 +28,7 @@ export default async function AdminFinancePage() {
   const canReadPayouts = roles.includes("super_admin") || (!roles.includes("associate") && !bound);
   return (
     <FinanceDashboard
+      nowMs={new Date().getTime()}
       summary={snapshot.summary}
       rule={snapshot.rule}
       providers={snapshot.providers}
