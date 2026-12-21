@@ -1,0 +1,13 @@
+{
+  "name": "Revant",
+  "language": "fr-FR",
+  "category": "Shopping",
+  "appleSubtitle": "Acheter et vendre au Niger",
+  "applePromotionalText": "Repère une annonce, échange avec la boutique et suis ta commande. Pour vendre, publie tes photos et gère tes articles depuis ton téléphone.",
+  "appleKeywords": "occasion,annonces,boutiques,revente,articles,livraison,mode,électronique,Niamey",
+  "playShortDescription": "Achète et vends au Niger. Échange directement avec les boutiques.",
+  "description": "Avec Revant, découvre des articles à vendre au Niger et publie les tiens.\n\nPour acheter\n• Explore les annonces, consulte les photos et compare les prix.\n• Garde tes coups de cœur en favoris.\n• Pose tes questions à la boutique depuis la messagerie.\n• Vérifie les détails de ta commande et suis sa livraison.\n\nPour vendre\n• Présente tes produits avec des photos, une description et un prix.\n• Mets à jour tes annonces et tes stocks.\n• Retrouve les échanges avec tes acheteurs et gère tes commandes.\n\nTu peux signaler un contenu, bloquer un compte et gérer tes préférences depuis Revant. Une connexion Internet est nécessaire pour consulter les dernières offres, échanger et passer commande.",
+  "support": "https://revant-v2-ui-premium.onrender.com/assistance",
+  "privacy": "https://revant-v2-ui-premium.onrender.com/legal/confidentialite",
+  "deletion": "https://revant-v2-ui-premium.onrender.com/suppression-compte"
+}

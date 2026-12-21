@@ -1,4 +1,5 @@
 import "server-only";
+import { hiddenShopIds } from "@/server/messages/hidden-shops";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Product } from "@/types/product";
 
@@ -114,6 +115,8 @@ export async function getActiveProducts(
     .from("products")
     .select(PRODUCT_SELECT)
     .eq("status", "active");
+  const hidden = await hiddenShopIds();
+  if (hidden.length) query = query.not("shop_id","in","("+hidden.join(",")+")");
   if (options?.includeIds) {
     if (!options.includeIds.length) return [];
     query = query.in("id", options.includeIds);

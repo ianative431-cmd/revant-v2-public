@@ -1,7 +1,7 @@
 import type { LegalDocument } from "./types";
 
+import { CONTACT_EMAIL } from "./contact";
 const EFFECTIVE_DATE = "2026-09-24";
-const CONTACT_EMAIL = "ianative431@gmail.com";
 
 export const LEGAL_DOCUMENTS: LegalDocument[] = [
   {

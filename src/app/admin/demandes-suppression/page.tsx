@@ -1,84 +1,108 @@
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { requireSuperAdmin } from "@/server/auth/roles";
+import { isId } from "@/server/services/payments/sandbox.mjs";
 
-export const dynamic = "force-dynamic";
-
-type DeletionRequest = {
-  id: string;
-  user_id: string | null;
-  status: string;
-  blockers: string[] | null;
-  created_at: string;
-  updated_at: string;
-};
-
-const BLOCKER_LABELS: Record<string, string> = {
-  shop_transfer_or_closure: "Boutique à transférer ou clôturer",
-  financial_or_order_obligations: "Commandes ou obligations financières",
-  legal_or_identity_records: "Dossiers légaux ou d’identité",
-  communication_or_moderation_history: "Historique de communication ou modération",
-  related_records_need_review: "Autres données liées à examiner",
-  storage_cleanup_required: "Fichiers Storage à traiter",
-};
-
-export default async function AdminDeletionRequestsPage() {
+const path = "/admin/demandes-suppression";
+function privacyAdmin() {
+  return createSupabaseAdminClient() as unknown as SupabaseClient;
+}
+async function review(form: FormData) {
+  "use server";
+  const user = await requireSuperAdmin();
+  const id = String(form.get("requestId"));
+  if (!isId(id) || form.get("ack") !== "on") redirect(path + "?changed=1");
+  const { data } = await privacyAdmin()
+    .from("privacy_requests")
+    .update({ status: "reviewing", reviewed_by: user.id, reviewed_at: new Date().toISOString() })
+    .eq("id", id)
+    .eq("status", "requested")
+    .select("id")
+    .maybeSingle();
+  revalidatePath(path);
+  redirect(data ? path : path + "?changed=1");
+}
+export default async function Requests({
+  searchParams,
+}: {
+  searchParams: Promise<{ changed?: string; page?: string }>;
+}) {
   await requireSuperAdmin();
-
-  if (process.env.ACCOUNT_DELETION_REQUESTS_ENABLED !== "true") {
-    return (
-      <section className="mx-auto max-w-4xl space-y-4">
-        <h1 className="text-xl font-bold">Demandes de suppression</h1>
-        <p className="rounded-xl bg-white p-5 text-sm text-black/60">La file sera disponible après validation et application contrôlée de la migration des demandes de suppression. Aucune donnée n’a été modifiée.</p>
-      </section>
-    );
-  }
-
-  const supabase = createSupabaseAdminClient();
-  const db = supabase as unknown as SupabaseClient;
-  const { data, error } = await db
-    .from("account_deletion_requests")
-    .select("id,user_id,status,blockers,created_at,updated_at")
-    .in("status", ["requested", "blocked", "approved"])
-    .order("created_at", { ascending: true })
-    .limit(100);
-
-  const requests = (data ?? []) as DeletionRequest[];
-
+  const { changed, page } = await searchParams;
+  const start = page && /^\d{1,6}$/.test(page) ? Math.max(Number(page) - 1, 0) * 40 : 0;
+  const { data, error, count } = await privacyAdmin()
+    .from("privacy_requests")
+    .select("id,user_id,status,created_at,reviewed_at", { count: "exact" })
+    .order("created_at")
+    .range(start, start + 39);
   return (
-    <section className="mx-auto max-w-5xl space-y-5">
+    <section className="mx-auto max-w-4xl space-y-4 text-sm">
       <header>
-        <p className="text-xs font-semibold uppercase tracking-wide text-black/45">Super Admin · Confidentialité</p>
-        <h1 className="mt-1 text-xl font-bold">Demandes de suppression</h1>
-        <p className="mt-1 text-sm text-black/60">File de revue en lecture seule. Aucun compte, fichier ou historique financier ne peut être supprimé depuis cet écran.</p>
+        <h1 className="text-2xl font-bold">Demandes de suppression</h1>
+        <p className="mt-2">
+          Traite les demandes par ordre de réception. La prise en charge met fin à l’annulation en
+          libre-service. Elle ne supprime aucune donnée.
+        </p>
       </header>
-      {error ? (
-        <p role="alert" className="rounded-xl bg-white p-5 text-sm text-red-700">Impossible de charger les demandes. Vérifie que la migration a été appliquée avant d’activer le parcours.</p>
-      ) : requests.length === 0 ? (
-        <p className="rounded-xl bg-white p-5 text-sm text-black/60">Aucune demande ouverte.</p>
-      ) : (
-        <div className="space-y-3">
-          {requests.map((request) => (
-            <article key={request.id} className="rounded-2xl border border-black/10 bg-white p-4">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <h2 className="text-sm font-semibold">Demande {request.id.slice(0, 8)}…</h2>
-                  <p className="mt-1 text-xs text-black/50">Compte : {request.user_id ? `${request.user_id.slice(0, 8)}…` : "Identité déjà détachée"}</p>
-                </div>
-                <span className="rounded-full bg-black/5 px-3 py-1 text-xs font-medium">{request.status}</span>
-              </div>
-              <p className="mt-2 text-xs text-black/50">Reçue le {new Date(request.created_at).toLocaleString("fr-FR")}</p>
-              {(request.blockers ?? []).length > 0 && (
-                <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-black/65">
-                  {(request.blockers ?? []).map((code) => <li key={code}>{BLOCKER_LABELS[code] ?? "Vérification complémentaire requise"}</li>)}
-                </ul>
-              )}
-              {request.status === "requested" && <p className="mt-3 text-xs text-black/55">Pré-vérification sans blocage détecté. La suppression finale nécessite encore une revue distincte.</p>}
-            </article>
-          ))}
-        </div>
+      <details className="rounded-2xl border p-4" data-inline-section="">
+        <summary className="cursor-pointer font-semibold">Étapes de traitement</summary>
+        <ol className="mt-3 list-decimal space-y-2 pl-5">
+          <li>
+            Vérifier le compte dans le registre interne et confirmer la réception et le délai au titulaire.
+          </li>
+          <li>
+            Résoudre les opérations en cours et isoler les seules données dont la conservation est justifiée.
+          </li>
+          <li>
+            Faire supprimer les contenus, les fichiers, les accès et l’identité par la personne habilitée. La
+            demande disparaît une fois l’identité supprimée.
+          </li>
+          <li>
+            Confirmer le traitement au titulaire et expliquer les éventuelles obligations de conservation.
+          </li>
+        </ol>
+      </details>
+      {changed && (
+        <p role="alert">
+          La demande a changé ou le traitement est indisponible. Vérifie la liste avant de poursuivre.
+        </p>
       )}
-      <p className="text-xs leading-5 text-black/45">Les décisions, la réauthentification, le transfert de boutique, la conservation légale et l’exécution de suppression seront ajoutés dans une étape séparée avec journal d’audit. Cette page n’effectue aucune action destructive.</p>
+      {error ? (
+        <p role="alert">Impossible de charger les demandes.</p>
+      ) : !data?.length ? (
+        <p>Aucune demande sur cette page.</p>
+      ) : (
+        data.map((r) => (
+          <article className="space-y-3 rounded-2xl border border-current/15 p-5" key={r.id}>
+            <h2 className="font-bold">
+              {r.status === "reviewing" ? "En traitement" : "À prendre en charge"} ·{" "}
+              {r.id.slice(0, 8).toUpperCase()}
+            </h2>
+            <p>
+              Reçue le {new Date(r.created_at).toLocaleString("fr-FR", { timeZone: "Africa/Niamey" })} (Niger)
+            </p>
+            <details data-inline-section="">
+              <summary className="cursor-pointer">Identifiant du titulaire</summary>
+              <code className="break-all">{r.user_id}</code>
+            </details>
+            {r.status === "requested" && (
+              <form className="flex flex-wrap items-center gap-3" action={review}>
+                <input type="hidden" name="requestId" value={r.id} />
+                <label>
+                  <input type="checkbox" name="ack" required /> Je prends en charge ce dossier
+                </label>
+                <button className="min-h-11 rounded-xl border px-4 font-bold">Commencer le traitement</button>
+              </form>
+            )}
+          </article>
+        ))
+      )}
+      <nav className="flex gap-4">
+        {start > 0 && <a href={path + "?page=" + start / 40}>Précédent</a>}
+        {(count ?? 0) > start + 40 && <a href={path + "?page=" + (start / 40 + 2)}>Suivant</a>}
+      </nav>
     </section>
   );
 }

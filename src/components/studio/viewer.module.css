@@ -177,3 +177,13 @@
     transform: scaleX(1);
   }
 }
+.viewer a.report {
+ display:inline-flex;
+ align-items:center;
+ min-height:44px;
+ background:transparent;
+ color:white;
+ padding:4px 0;
+ font-size:13px;
+ text-decoration:underline;
+}

@@ -7,6 +7,7 @@ import { signInWithEmail, sendPhoneOtp, verifyPhoneOtp } from "../actions";
 import GoogleSignInButton from "@/components/auth/GoogleSignInButton";
 
 export default function ConnexionPage() {
+  const deleting=useSearchParams().get("intent")==="delete";
   const seller=useSearchParams().get("intent")==="sell";
   const [mode, setMode] = useState<"email" | "phone">("email");
 
@@ -19,10 +20,13 @@ export default function ConnexionPage() {
       >
         <span aria-hidden="true">←</span> Retour
       </Link>
+      {deleting&&<p className="mb-4 text-sm">Connecte-toi pour gérer la demande de suppression de ton compte. <Link href="/suppression-compte" className="underline">Besoin d’aide ?</Link></p>}
       <h1 className="text-xl font-bold mb-1">Connexion</h1>
       <p className="text-sm text-[var(--brand-muted)] mb-4">{seller?"Connecte-toi pour ouvrir ou retrouver ta boutique.":"Accède à ton compte Revant."}</p>
-      <GoogleSignInButton nextPath={seller?"/compte/boutique":"/compte"} />
+      <div data-social-login="">
+      <GoogleSignInButton nextPath={deleting?"/compte/suppression":seller?"/compte/boutique":"/compte"} />
       <p className="my-4 text-center text-xs text-[var(--brand-muted)]">ou continue avec</p>
+      </div>
 
       <div className="flex gap-2 mb-6">
         <button
@@ -58,12 +62,14 @@ export default function ConnexionPage() {
 }
 
 function EmailLoginForm() {
+  const deleting=useSearchParams().get("intent")==="delete";
   const seller=useSearchParams().get("intent")==="sell";
   const [state, formAction, pending] = useActionState(signInWithEmail, { error: null });
   const [showPassword, setShowPassword] = useState(false);
 
   return (
     <form action={formAction} className="flex flex-col gap-3">
+      {deleting&&<input type="hidden" name="intent" value="delete"/>}
       {seller&&<input type="hidden" name="intent" value="sell"/>}
       <input
         name="email"
@@ -106,6 +112,7 @@ function EmailLoginForm() {
 }
 
 function PhoneLoginForm() {
+  const deleting=useSearchParams().get("intent")==="delete";
   const seller=useSearchParams().get("intent")==="sell";
   const [otpSent, setOtpSent] = useState(false);
   const [phone, setPhone] = useState("");
@@ -157,6 +164,7 @@ function PhoneLoginForm() {
 
   return (
     <form action={verifyAction} className="flex flex-col gap-3">
+      {deleting&&<input type="hidden" name="intent" value="delete"/>}
       {seller&&<input type="hidden" name="intent" value="sell"/>}
       <input type="hidden" name="phone" value={phone} />
       <p className="text-sm text-[var(--brand-muted)]">Code envoyé au {phone}</p>

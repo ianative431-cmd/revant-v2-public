@@ -1,5 +1,6 @@
 import SwiftUI
 import WebKit
+import UIKit
 
 struct RevantWebView: UIViewRepresentable {
     let path: String
@@ -22,6 +23,7 @@ struct RevantWebView: UIViewRepresentable {
 
         let configuration = WKWebViewConfiguration()
         configuration.userContentController = controller
+        configuration.applicationNameForUserAgent = "RevantIOS/1.0"
 
         let webView = WKWebView(frame: .zero, configuration: configuration)
         webView.navigationDelegate = context.coordinator
@@ -105,6 +107,8 @@ struct RevantWebView: UIViewRepresentable {
 
     final class Coordinator: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
         weak var webView: WKWebView?
+        private weak var retryView: UIView?
+        private var retryURL: URL?
         var lastNavigationID: UUID?
         var urlObservation: NSKeyValueObservation?
 
@@ -174,7 +178,75 @@ struct RevantWebView: UIViewRepresentable {
             }
         }
 
+        // Open email and other sites with the system. Only the marketplace uses the in-app browser.
+        func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
+                     decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+            guard let url = action.request.url else { decisionHandler(.cancel); return }
+            if RevantWebView.isMarketplace(url) {
+                if action.targetFrame == nil {
+                    decisionHandler(.cancel)
+                    webView.load(action.request)
+                } else {
+                    decisionHandler(.allow)
+                }
+                return
+            }
+            if action.targetFrame?.isMainFrame == false { decisionHandler(.allow); return }
+            decisionHandler(.cancel)
+            if action.navigationType == .linkActivated && ["https", "mailto", "tel"].contains(url.scheme ?? "") {
+                UIApplication.shared.open(url)
+            }
+        }
+
+        func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+            showRetry(webView, error: error as NSError)
+        }
+
+        func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+            showRetry(webView, error: error as NSError)
+        }
+
+        private func showRetry(_ webView: WKWebView, error: NSError) {
+            guard error.domain == NSURLErrorDomain, error.code != NSURLErrorCancelled else { return }
+            retryView?.removeFromSuperview()
+            let url = error.userInfo[NSURLErrorFailingURLErrorKey] as? URL
+            retryURL = RevantWebView.isMarketplace(url) ? url : RevantWebView.baseURL
+            let backdrop = UIView()
+            backdrop.backgroundColor = .systemBackground
+            let label = UILabel()
+            label.font = .preferredFont(forTextStyle: .body)
+            label.adjustsFontForContentSizeCategory = true
+            label.numberOfLines = 0
+            label.textAlignment = .center
+            label.text = "Connexion interrompue. Vérifie le réseau avant de réessayer."
+            let retry = UIButton(type: .system)
+            retry.configuration = .filled()
+            retry.setTitle("Réessayer", for: .normal)
+            retry.addTarget(self, action: #selector(reloadMarketplace), for: .touchUpInside)
+            let stack = UIStackView(arrangedSubviews: [label, retry])
+            stack.axis = .vertical
+            stack.spacing = 18
+            stack.translatesAutoresizingMaskIntoConstraints = false
+            backdrop.addSubview(stack)
+            backdrop.frame = webView.bounds
+            backdrop.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+            webView.addSubview(backdrop)
+            retryView = backdrop
+            NSLayoutConstraint.activate([
+                stack.centerXAnchor.constraint(equalTo: backdrop.centerXAnchor),
+                stack.centerYAnchor.constraint(equalTo: backdrop.centerYAnchor),
+                stack.widthAnchor.constraint(equalTo: backdrop.widthAnchor, multiplier: 0.8),
+                retry.heightAnchor.constraint(greaterThanOrEqualToConstant: 48)
+            ])
+        }
+
+        @objc private func reloadMarketplace() {
+            webView?.load(URLRequest(url: retryURL ?? RevantWebView.baseURL))
+        }
+
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+            retryView?.removeFromSuperview()
+            retryURL = nil
             deliverStoredPushToken()
             deliverStoredLiveActivityTokens()
         }

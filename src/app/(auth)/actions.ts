@@ -99,7 +99,7 @@ export async function signUpWithEmail(
   }
 
   if (!data.session) return { error: null, success: true };
-  redirect(formData.get("intent")==="sell"?"/compte/boutique":"/compte");
+  redirect(formData.get("intent")==="sell"?"/compte/boutique":formData.get("intent")==="delete"?"/compte/suppression":"/compte");
 }
 
 export async function signInWithEmail(
@@ -128,7 +128,7 @@ export async function signInWithEmail(
     return { error: "E-mail ou mot de passe incorrect." };
   }
 
-  redirect(formData.get("intent")==="sell"?"/compte/boutique":"/compte");
+  redirect(formData.get("intent")==="sell"?"/compte/boutique":formData.get("intent")==="delete"?"/compte/suppression":"/compte");
 }
 
 // --- Connexion / inscription par téléphone (Niger, +227) via Supabase Auth (SMS piloté par Twilio, configuré côté Supabase) ---
@@ -210,7 +210,7 @@ export async function verifyPhoneOtp(
     return { error: "Code incorrect ou expiré." };
   }
 
-  redirect(formData.get("intent")==="sell"?"/compte/boutique":"/compte");
+  redirect(formData.get("intent")==="sell"?"/compte/boutique":formData.get("intent")==="delete"?"/compte/suppression":"/compte");
 }
 
 

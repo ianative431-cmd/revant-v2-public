@@ -4,12 +4,14 @@ on:
   workflow_dispatch:
   pull_request:
     paths:
+      - "store/check-native.mjs"
       - "android-apps/**"
       - ".github/workflows/android-apks.yml"
   push:
     branches:
       - "feat/super-admin-local-first"
     paths:
+      - "store/check-native.mjs"
       - "android-apps/**"
       - ".github/workflows/android-apks.yml"
 
@@ -73,6 +75,7 @@ jobs:
         working-directory: ${{ matrix.app.directory }}
         run: |
           npm run configure:deep-link
+          node ../../store/check-native.mjs --android
           grep -q "ne.revant.marketplace" android/app/src/main/res/values/strings.xml
           grep -q "@string/custom_url_scheme" android/app/src/main/AndroidManifest.xml
       - name: Build debug APK

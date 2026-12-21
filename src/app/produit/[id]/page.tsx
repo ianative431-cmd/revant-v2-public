@@ -1,3 +1,4 @@
+import {blockProductSeller} from "@/server/messages/block-actions";
 import { Translated } from "@/components/region/RegionalProvider";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
@@ -106,8 +107,16 @@ export default async function ProductPage({ params }: Props) {
             </form>
           )}
 
-          {reportTargets.length > 0 && <ReportContentButton targets={reportTargets} />}
+          {reportTargets.length > 0 && <div id="signaler" className="scroll-mt-24">
+            <ReportContentButton targets={reportTargets} />
+            {shop&&<details data-inline-section="" className="my-2 rounded-xl border border-brand-border p-3 text-sm">
+              <summary className="cursor-pointer font-semibold">Bloquer ce vendeur</summary>
+              <p className="my-3">Ses articles ne seront plus proposés dans ton fil. Les messages entre vos deux comptes seront bloqués. Tu peux annuler ce choix depuis Mon compte.</p>
+              <form action={blockProductSeller}><input type="hidden" name="productId" value={product.id}/><button className="min-h-11 rounded-xl bg-red-700 px-4 font-semibold text-white">Confirmer le blocage</button></form>
+            </details>}
+          </div>}
 
+          {!currentUser&&<Link href="/assistance" id="signaler" className="block p-3 text-center text-sm underline">Signaler ou demander de l’aide</Link>}
           <p className="mt-4 text-center text-[11px] leading-relaxed text-[var(--brand-muted)]">
             <Translated>Aucun compte n’est nécessaire pour passer commande.</Translated>
           </p>

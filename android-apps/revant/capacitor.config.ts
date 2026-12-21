@@ -7,6 +7,7 @@ const config: CapacitorConfig = {
   webDir: 'www',
   server: {
     url: 'https://revant-v2-ui-premium.onrender.com/?source=android-app',
+    errorPath: 'offline.html',
     cleartext: false,
     androidScheme: 'https'
   },

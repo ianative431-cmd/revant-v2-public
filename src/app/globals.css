@@ -449,3 +449,6 @@ html[data-revant-native] .revant-website-footer,
 @media (display-mode: standalone), (display-mode: fullscreen) {
   .revant-website-footer { display: none !important; }
 }
+
+/* The iOS marketplace offers Revant's own login methods exclusively. */
+html[data-revant-native="ios"] [data-social-login] { display: none !important; }

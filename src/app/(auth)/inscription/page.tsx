@@ -46,8 +46,10 @@ export default function InscriptionPage() {
       <p className="text-sm text-[var(--brand-muted)] mb-4">
         {seller?"Crée ton compte pour ouvrir ta boutique.":"Rejoins Revant — seconde vie, nouvelle valeur."}
       </p>
+      <div data-social-login="">
       <GoogleSignInButton nextPath={seller?"/compte/boutique":"/compte"} />
       <p className="my-4 text-center text-xs text-[var(--brand-muted)]">ou inscris-toi avec</p>
+      </div>
 
       <div className="flex gap-2 mb-6">
         <button

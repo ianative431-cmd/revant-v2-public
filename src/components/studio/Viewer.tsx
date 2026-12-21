@@ -123,6 +123,7 @@ export default function Viewer({ initial }: { initial: Item[] }) {
             <footer>
               <b>{item.title}</b>
               <p>{item.price}</p>
+              <Link className={css.report} href={item.url+"#signaler"} onClick={()=>show()}>Signaler</Link>
               <div>
                 <button
                   type="button"

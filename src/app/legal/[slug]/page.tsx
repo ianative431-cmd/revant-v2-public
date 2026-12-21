@@ -1,3 +1,4 @@
+import Notice from "@/components/privacy/Notice";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -30,6 +31,7 @@ export default async function LegalDocumentPage({
   const { slug } = await params;
   const doc = getLegalDocument(slug);
   if (!doc) notFound();
+  if (slug === "confidentialite") return <Notice />;
 
   const paymentFeaturesPending = [
     "remboursement-annulation",
