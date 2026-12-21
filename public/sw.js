@@ -96,6 +96,13 @@ self.addEventListener("push", (event) => {
     if (Array.isArray(payload.actions)) options.actions = payload.actions.slice(0, 2).filter(item => item && typeof item.action === "string" && typeof item.title === "string");
     await self.registration.showNotification(typeof payload.title === "string" ? payload.title.slice(0, 90) : "Revant", options);
     if (payload.data?.test === true && options.data.notificationId) {
+      // Keep just the most recent test reference, never its text or push subscription.
+      // This also runs when no Revant window is open. Cache failure must not interrupt delivery.
+      try {
+        const cache = await caches.open("revant-private-notifications-v1");
+        const key = new URL("/__revant_local_push_test__", self.location.origin);
+        await cache.put(key.href, Response.json({ id: options.data.notificationId, at: Date.now() }));
+      } catch { /* Private mode or full storage. */ }
       const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
       for (const client of windows) {
         client.postMessage({ type: "revant-test-shown", id: options.data.notificationId });

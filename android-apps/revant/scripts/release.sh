@@ -8,10 +8,8 @@ cd "$(dirname "$0")/.."
 : "${REVANT_KEY_PASSWORD:?Mot de passe de la clé requis}"
 test -r "$REVANT_KEYSTORE"
 test -f android/app/google-services.json || { echo "Configuration Firebase Revant requise" >&2; exit 1; }
-node -e 'const cfg=require("./android/app/google-services.json"); if(!cfg.client.some(c=>c.client_info?.android_client_info?.package_name==="ne.revant.marketplace"))throw Error("Firebase ne correspond pas à Revant")'
 npm run sync
-npm run configure:deep-link
-grep -q 'capacitor-push-notifications' android/app/capacitor.build.gradle
+npm run configure:deep-link -- --require-push
 (cd android && ./gradlew --no-daemon clean bundleRelease)
 bundle="android/app/build/outputs/bundle/release/app-release.aab"
 test -s "$bundle"

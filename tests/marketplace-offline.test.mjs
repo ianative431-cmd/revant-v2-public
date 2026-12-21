@@ -7,7 +7,7 @@ import { retained } from "../public/offline/library.js";
 
 const origin = "https://revant.example";
 const sw = await readFile(new URL("../public/sw.js", import.meta.url), "utf8");
-function setup(online = true, network = async () => "live") {
+function setup(online = true, network = async () => "live", privateCache = null) {
   const handlers = {};
   const added = [],
     deleted = [];
@@ -21,14 +21,14 @@ function setup(online = true, network = async () => "live") {
     clients: { claim: async () => {} },
   };
   const caches = {
-    open: async () => ({
+    open: async (name) => name === "revant-private-notifications-v1" ? privateCache : ({
       match: async (path) => "cache:" + path,
       addAll: async (urls) => added.push(...urls),
     }),
     keys: async () => ["revant-shell-v10", "revant-shell-v11", "revant-public-catalogue-v1", "admin-shell"],
     delete: async (key) => deleted.push(key),
   };
-  runInNewContext(sw, { self, caches, URL, Request, fetch: network });
+  runInNewContext(sw, { self, caches, URL, Request, Response, fetch: network });
   return { handlers, added, deleted, self };
 }
 
@@ -195,4 +195,28 @@ test("the browser confirms a personal test only after showing it, without forwar
   assert.equal(sent.length, 0);
   await dispatchTest(true);
   assert.deepEqual(JSON.parse(JSON.stringify(sent)), [{ type: "revant-test-shown", id: "example-id" }]);
+});
+
+test("an alert test leaves a single content-free receipt even when every tab is closed", async () => {
+  const store = new Map();
+  const { handlers, self } = setup(true, undefined, {put:(key,value)=>store.set(key,value)});
+  self.clients.matchAll = async () => [];
+  self.registration = {showNotification:async()=>{}};
+  const push = (notificationId, test) => {
+    let work;
+    handlers.push({
+      waitUntil(job) {work = job;},
+      data: {json:()=>({title:"test",body:"private message",data:{test, notificationId}})}
+    });
+    return work;
+  };
+  await push("ordinary",false);
+  assert.equal(store.size,0);
+  await push("first",true);
+  await push("second",true);
+  assert.equal(store.size,1);
+  const saved = await store.get(origin+"/__revant_local_push_test__").json();
+  assert.deepEqual(Object.keys(saved).sort(),["at","id"]);
+  assert.equal(saved.id,"second");
+  assert.ok(saved.at>0);
 });
