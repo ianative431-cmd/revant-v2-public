@@ -1,4 +1,4 @@
-import { alertPolicy, lockScreenText } from "../_shared/alert-policy.mjs";
+import { alertPolicy, lockScreenText, pushTestResult } from "../_shared/alert-policy.mjs";
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.117.1";
 // @ts-expect-error npm:web-push exposes CommonJS typings through Deno's npm compatibility layer.
@@ -151,14 +151,26 @@ Deno.serve(async (request: Request) => {
     if (notificationError) return json({ error: "Notification lookup failed" }, 500);
     if (!notification) return json({ skipped: true, reason: "not_found" });
 
+    const data = record(notification.data);
+    const test = notification.type === "system" && data.kind === "push_test";
+    async function receipt(outcome: Record<string, unknown>) {
+      if (!test) return;
+      const { error } = await admin.from("notifications")
+        .update({ data: { ...data, push_result: outcome } })
+        .eq("user_id", notification.user_id).eq("id", notificationId);
+      if (error) console.error("Revant test status unavailable");
+    }
+
     const { data: preferences, error: preferenceError } = await admin.from("user_notification_preferences")
       .select("orders,payments,payouts,messages,deliveries,delivery_assignments,delivery_pickups,delivery_completed,delivery_issues,promotions,security,system,shop_updates,team_tasks,support,kyc,referrals,web_push_enabled,sound_enabled")
       .eq("user_id", notification.user_id).maybeSingle();
     if (preferenceError) return json({ error: "Preference lookup failed" }, 500);
 
-    const data = record(notification.data);
     const policy=alertPolicy(notification.type,data,preferences,notification.id);
-    if (!policy.enabled) return json({skipped:true,reason:"preferences"});
+    if (!policy.enabled) {
+      await receipt({ skipped: true });
+      return json({skipped:true,reason:"preferences"});
+    }
     const target = data.kind === "delivery_code" ? "/compte/notifications" : safePath(data.action_url) ?? (notification.type === "message" ? "/messages"
       : notification.type === "order" || notification.type === "delivery" ? "/compte/commandes" : "/compte/notifications");
     const imageUrl = safeImage(data.image_url);
@@ -174,6 +186,7 @@ Deno.serve(async (request: Request) => {
       data: {
         url: target,
         notificationId: notification.id,
+        ...(test ? { test: true } : {}),
         ...(typeof data.order_id === "string" ? { orderId: data.order_id } : {}),
         ...(imageUrl ? { imageUrl } : {}),
         ...(accentColor ? { accentColor } : {}),
@@ -195,6 +208,7 @@ Deno.serve(async (request: Request) => {
       sendExpoPush(notification.user_id, pushPayload, preferences?.sound_enabled !== false),
       nativePromise,
     ]);
+    if (test) await receipt(pushTestResult(webPush, expoPush, nativeRelay));
     return json({ processed: true, webPush, expoPush, nativeRelay });
   } catch {
     console.error("Revant notification dispatch failed");

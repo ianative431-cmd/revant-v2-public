@@ -105,9 +105,20 @@ export function AndroidPushBridge() {
   return null;
 }
 
-export default function AndroidNotifications() {
+export default function AndroidNotifications({
+  disabled = false,
+  onRegistered,
+}: {
+  disabled?: boolean;
+  onRegistered: (value: boolean) => void;
+}) {
   const [state, setState] = useState<"web" | "off" | "on" | "pending" | "unsupported">("web");
+  useEffect(() => {
+    onRegistered(state === "on");
+  }, [state, onRegistered]);
   const [notice, setNotice] = useState("");
+  const [showLink, setShowLink] = useState(false);
+  const webUrl = "https://revant-v2-ui-premium.onrender.com/compte/notifications";
   useEffect(() => {
     if (Capacitor.getPlatform() !== "android") return;
     let alive = true;
@@ -122,7 +133,7 @@ export default function AndroidNotifications() {
       const { PushNotifications: push } = await import("@capacitor/push-notifications");
       const [permission, service] = await Promise.all([
         push.checkPermissions(),
-        fetch(endpoint, { cache: "no-store" }).then((r) => r.json()),
+        fetch(endpoint, { cache: "no-store", signal: AbortSignal.timeout(12000) }).then((r) => r.json()),
       ]);
       if (!service.configured) return "unsupported";
       const saved = registered();
@@ -131,6 +142,7 @@ export default function AndroidNotifications() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...saved, checkOnly: true }),
+        signal: AbortSignal.timeout(12000),
       });
       if (!association.ok) throw new Error();
       return (await association.json()).registered === true ? "on" : "off";
@@ -170,7 +182,9 @@ export default function AndroidNotifications() {
         setNotice("Autorise Revant dans les réglages de notifications Android.");
         return;
       }
-      const service = await fetch(endpoint, { cache: "no-store" }).then((r) => r.json());
+      const service = await fetch(endpoint, { cache: "no-store", signal: AbortSignal.timeout(12000) }).then(
+        (r) => r.json(),
+      );
       if (!service.userId || !service.configured) throw new Error();
       await push.createChannel({
         id: "revant_alerts",
@@ -194,18 +208,56 @@ export default function AndroidNotifications() {
   if (state === "web") return null;
   if (state === "unsupported")
     return (
-      <p className="mt-3 text-sm">
-        Notifications Android indisponibles. Vérifie la version de l’application et la configuration du
-        service.
-      </p>
+      <div className="space-y-3 text-sm">
+        <p>
+          Cette version de l’application ne peut pas encore recevoir les alertes Android. Tu peux les recevoir
+          avec Chrome, même après avoir fermé Revant.
+        </p>
+        <p>
+          Connecte-toi au même compte dans Chrome, puis choisis « Activer sur ce téléphone ». Si l’option
+          manque, ouvre le lien dans un onglet Chrome standard.
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            className="min-h-11 rounded-xl bg-brand-accent px-4 font-bold text-[var(--brand-accent-contrast)]"
+            onClick={async () => {
+              try {
+                const { Browser } = await import("@capacitor/browser");
+                await Browser.open({ url: webUrl });
+              } catch {
+                setShowLink(true);
+              }
+            }}
+          >
+            Ouvrir dans le navigateur
+          </button>
+          <button
+            type="button"
+            className="min-h-11 rounded-xl border border-brand-border px-4 font-semibold"
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(webUrl);
+                setNotice("Lien copié. Colle-le dans Chrome.");
+              } catch {
+                setShowLink(true);
+              }
+            }}
+          >
+            Copier le lien
+          </button>
+        </div>
+        {showLink && <p className="select-all break-all">{webUrl}</p>}
+        {notice && <p role="status">{notice}</p>}
+      </div>
     );
   return (
     <div className="mt-3">
       <button
         type="button"
         onClick={toggle}
-        disabled={state === "pending"}
-        className="min-h-11 rounded-full bg-brand-accent px-4 text-sm font-bold text-white"
+        disabled={state === "pending" || (disabled && state !== "on")}
+        className="min-h-11 rounded-full bg-brand-accent px-4 text-sm font-bold text-[var(--brand-accent-contrast)] disabled:opacity-50"
       >
         {state === "pending"
           ? "Enregistrement…"

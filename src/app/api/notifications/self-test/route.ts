@@ -1,4 +1,4 @@
-import { pushReadiness } from "@/lib/push-readiness.mjs";
+import { describePushTest, pushReadiness } from "@/lib/push-readiness.mjs";
 import { env } from "@/lib/env";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { requireUserWithLegalConsent } from "@/server/legal/consent";
@@ -49,13 +49,38 @@ export async function POST(request: Request) {
     relay && !!(process.env.APNS_TEAM_ID && process.env.APNS_KEY_ID && process.env.APNS_PRIVATE_KEY),
   );
   if (!readiness.ok) return Response.json({ error: readiness.message }, { status: 409 });
-  const { error: insertError } = await admin.from("notifications").insert({
-    user_id: user.id,
-    type: "system",
-    title: "Test Revant",
-    body: "Tu as demandé un test de notification sur tes appareils.",
-    data: { kind: "push_test", category: "system", action_url: "/compte/notifications" },
-  });
-  if (insertError) return Response.json({ error: "Impossible de créer le test." }, { status: 503 });
-  return Response.json({ queued: true, message: readiness.message }, { status: 202 });
+  const { data: test, error: insertError } = await admin
+    .from("notifications")
+    .insert({
+      user_id: user.id,
+      type: "system",
+      title: "Test Revant",
+      body: "Tu as demandé un test de notification sur tes appareils.",
+      data: { kind: "push_test", category: "system", action_url: "/compte/notifications" },
+    })
+    .select("id")
+    .single();
+  if (insertError || !test) return Response.json({ error: "Impossible de créer le test." }, { status: 503 });
+  return Response.json({ queued: true, id: test.id, message: readiness.message }, { status: 202 });
+}
+
+export async function GET(request: Request) {
+  const id = new URL(request.url).searchParams.get("id");
+  if (!id || !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id))
+    return Response.json({ error: "Référence invalide." }, { status: 400 });
+  const user = await requireUserWithLegalConsent();
+  const { data: test, error } = await createSupabaseAdminClient()
+    .from("notifications")
+    .select("data")
+    .eq("id", id)
+    .eq("user_id", user.id)
+    .eq("type", "system")
+    .maybeSingle();
+  if (error) return Response.json({ error: "Suivi indisponible." }, { status: 503 });
+  const payload = test?.data as Record<string, unknown> | undefined;
+  if (payload?.kind !== "push_test") return Response.json({ error: "Test introuvable." }, { status: 404 });
+  return Response.json(
+    { message: describePushTest(payload.push_result) },
+    { headers: { "Cache-Control": "private, no-store" } },
+  );
 }

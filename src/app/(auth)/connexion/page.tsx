@@ -7,6 +7,7 @@ import { signInWithEmail, sendPhoneOtp, verifyPhoneOtp } from "../actions";
 import GoogleSignInButton from "@/components/auth/GoogleSignInButton";
 
 export default function ConnexionPage() {
+  const alerts = useSearchParams().get("intent") === "alerts";
   const deleting=useSearchParams().get("intent")==="delete";
   const seller=useSearchParams().get("intent")==="sell";
   const [mode, setMode] = useState<"email" | "phone">("email");
@@ -22,9 +23,9 @@ export default function ConnexionPage() {
       </Link>
       {deleting&&<p className="mb-4 text-sm">Connecte-toi pour gérer la demande de suppression de ton compte. <Link href="/suppression-compte" className="underline">Besoin d’aide ?</Link></p>}
       <h1 className="text-xl font-bold mb-1">Connexion</h1>
-      <p className="text-sm text-[var(--brand-muted)] mb-4">{seller?"Connecte-toi pour ouvrir ou retrouver ta boutique.":"Accède à ton compte Revant."}</p>
+      <p className="text-sm text-[var(--brand-muted)] mb-4">{alerts?"Connecte-toi pour activer et tester les alertes de ce téléphone.":seller?"Connecte-toi pour ouvrir ou retrouver ta boutique.":"Accède à ton compte Revant."}</p>
       <div data-social-login="">
-      <GoogleSignInButton nextPath={deleting?"/compte/suppression":seller?"/compte/boutique":"/compte"} />
+      <GoogleSignInButton nextPath={alerts?"/compte/notifications":deleting?"/compte/suppression":seller?"/compte/boutique":"/compte"} />
       <p className="my-4 text-center text-xs text-[var(--brand-muted)]">ou continue avec</p>
       </div>
 
@@ -62,6 +63,7 @@ export default function ConnexionPage() {
 }
 
 function EmailLoginForm() {
+  const alerts = useSearchParams().get("intent") === "alerts";
   const deleting=useSearchParams().get("intent")==="delete";
   const seller=useSearchParams().get("intent")==="sell";
   const [state, formAction, pending] = useActionState(signInWithEmail, { error: null });
@@ -69,6 +71,7 @@ function EmailLoginForm() {
 
   return (
     <form action={formAction} className="flex flex-col gap-3">
+      {alerts && <input type="hidden" name="intent" value="alerts"/>}
       {deleting&&<input type="hidden" name="intent" value="delete"/>}
       {seller&&<input type="hidden" name="intent" value="sell"/>}
       <input
@@ -112,6 +115,7 @@ function EmailLoginForm() {
 }
 
 function PhoneLoginForm() {
+  const alerts = useSearchParams().get("intent") === "alerts";
   const deleting=useSearchParams().get("intent")==="delete";
   const seller=useSearchParams().get("intent")==="sell";
   const [otpSent, setOtpSent] = useState(false);
@@ -164,6 +168,7 @@ function PhoneLoginForm() {
 
   return (
     <form action={verifyAction} className="flex flex-col gap-3">
+      {alerts && <input type="hidden" name="intent" value="alerts"/>}
       {deleting&&<input type="hidden" name="intent" value="delete"/>}
       {seller&&<input type="hidden" name="intent" value="sell"/>}
       <input type="hidden" name="phone" value={phone} />

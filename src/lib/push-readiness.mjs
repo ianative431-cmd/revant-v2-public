@@ -25,3 +25,25 @@ export function pushReadiness(counts, android, apple) {
       "Aucun appareil enregistré. Autorise les notifications sur ce téléphone, puis active-les dans Revant.",
   };
 }
+
+// An HTTP acceptance is not a delivery receipt.
+export function describePushTest(result) {
+  if (!result) return null;
+  if (result.skipped) return "Test ignoré. Vérifie tes préférences de notification.";
+  const channels = [
+    ["web", "le navigateur"],
+    ["android", "Android"],
+    ["apple", "Apple"],
+    ["expo", "Expo"],
+  ]
+    .filter(([key]) => Array.isArray(result.accepted) && result.accepted.includes(key))
+    .map(([, label]) => label);
+  if (channels.length) {
+    const partial = result.expired || result.failed ? " Certains envois restent à vérifier." : "";
+    return "Envoi accepté par " + channels.join(", ") + ". Vérifie la réception sur ton appareil." + partial;
+  }
+  if (result.expired) return "L’abonnement a expiré. Réactive les alertes sur cet appareil.";
+  return result.failed
+    ? "Aucun service n’a confirmé l’envoi. Vérifie ta connexion et réessaie."
+    : "Aucun appareil disponible pour ce test. Réactive les alertes sur ton téléphone.";
+}
