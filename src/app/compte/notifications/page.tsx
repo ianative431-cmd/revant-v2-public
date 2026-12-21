@@ -1,3 +1,5 @@
+import { getCurrentUser } from "@/server/auth/session";
+import { redirect } from "next/navigation";
 import { driverNotification } from "@/lib/delivery-notification.mjs";
 import Image from "next/image";
 import Link from "next/link";
@@ -15,6 +17,8 @@ const CATEGORY_LABEL:Record<string,string>={orders:"Commande",payments:"Paiement
 function safeImage(value:unknown){if(typeof value!=="string")return null;try{const u=new URL(value),base=process.env.NEXT_PUBLIC_SUPABASE_URL?new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).origin:"";return u.protocol==="https:"&&u.origin===base&&u.pathname.startsWith("/storage/v1/object/public/notification-media/")?u.toString():null;}catch{return null;}}
 function safePath(value:unknown){if(typeof value!=="string"||!value.startsWith("/")||value.startsWith("//")||value.includes("\\"))return null;try{const u=new URL(value,"https://revant.invalid");return u.origin==="https://revant.invalid"?u.pathname+u.search+u.hash:null;}catch{return null;}}
 export default async function NotificationsPage(){
+ if (!(await getCurrentUser())) redirect("/connexion?intent=alerts");
+ const appleReady = Boolean(process.env.NOTIFICATION_WEBHOOK_SECRET && process.env.APNS_TEAM_ID && process.env.APNS_KEY_ID && process.env.APNS_PRIVATE_KEY);
  const user=await requireUserWithLegalConsent();const [canManageSupport,roles]=await Promise.all([hasPermission("support.manage"),getCurrentUserRoles()]);
  const supabase=await createSupabaseServerClient();const [{data:driverProfile},{data,error}]=await Promise.all([supabase.from("drivers").select("id").eq("user_id",user.id).eq("status","active").maybeSingle(),supabase.from("notifications").select("id,type,title,body,data,read_at,created_at").eq("user_id",user.id).order("created_at",{ascending:false}).limit(100)]);
  const notifications=data??[];const unreadCount=notifications.filter(item=>!item.read_at).length;
@@ -39,8 +43,8 @@ export default async function NotificationsPage(){
  return <div className="revant-notifications-page min-h-screen bg-brand-bg px-4 py-8 flex justify-center"><div className="revant-notifications-layout w-full max-w-4xl space-y-5">
   <NotificationRealtimeSync userId={user.id}/>{!error&&<NotificationOfflineCache userId={user.id} notifications={offlineItems}/>}
   <Link href="/compte" className="text-sm underline text-brand-text/60">← Mon compte</Link>
-  <header className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-[.16em] text-brand-accent">Centre personnel</p><h1 className="mt-1 text-2xl font-black text-brand-text">Notifications</h1><p className="mt-1 text-sm text-brand-text/60">Ton activité : {audienceLabel}. Les notifications déjà synchronisées restent consultables hors connexion sur cet appareil.</p></div><span className="rounded-full bg-brand-surface px-3 py-1.5 text-xs font-semibold text-brand-text/70">{error?"—":unreadCount+" non lue"+(unreadCount>1?"s":"")}</span></header>
-  <details className="rounded-2xl border border-brand-border bg-brand-surface p-4"><summary className="cursor-pointer font-bold py-2">Régler les alertes sur mon téléphone</summary><NotificationPreferences roles={roles} isDriver={isDriver}/></details>
+  <header className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-[.16em] text-brand-accent">Centre personnel</p><h1 className="mt-1 text-2xl font-black text-brand-text">Notifications</h1><p className="mt-1 text-sm text-brand-text/60">{audienceLabel.charAt(0).toUpperCase() + audienceLabel.slice(1)}</p></div><span className="rounded-full bg-brand-surface px-3 py-1.5 text-xs font-semibold text-brand-text/70">{error?"—":unreadCount+" non lue"+(unreadCount>1?"s":"")}</span></header>
+  <NotificationPreferences roles={roles} isDriver={isDriver} appleReady={appleReady} />
   {unreadCount>0&&<div className="flex justify-end"><MarkAllNotificationsReadButton/></div>}
   {error?<p className="rounded-xl bg-brand-surface p-4 text-sm text-red-700">Impossible de charger les notifications pour le moment.</p>:display.length===0?<p className="rounded-2xl bg-brand-surface p-6 text-center text-sm text-brand-text/55">Tu n’as aucune notification pour le moment.</p>:<div className="space-y-3">{display.map(item=><article key={item.id} style={{borderLeftColor:item.read_at?"transparent":item.accentColor}} className="revant-notification-card rounded-2xl border border-brand-border border-l-4 bg-brand-surface p-4 shadow-sm">
    <div className="flex flex-wrap items-start justify-between gap-2"><div><p className="text-[10px] font-semibold uppercase tracking-wide text-brand-text/45">{(item.category&&CATEGORY_LABEL[item.category])??TYPE_LABEL[item.type]??item.type}</p><h2 className="mt-1 text-sm font-bold text-brand-text">{item.title}</h2></div>{!item.read_at&&<span className="rounded-full px-2 py-1 text-[10px] font-bold" style={{backgroundColor:item.accentColor+"1A",color:item.accentColor}}>Nouveau</span>}</div>

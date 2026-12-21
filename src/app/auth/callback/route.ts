@@ -4,7 +4,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 export const dynamic = "force-dynamic";
 
 const ALLOWED_DESTINATIONS = new Set([
-  "/compte", "/compte/suppression", "/compte/boutique", "/reinitialiser-mot-de-passe",
+  "/compte", "/compte/notifications", "/compte/suppression", "/compte/boutique", "/reinitialiser-mot-de-passe",
   "/admin-connexion/initialiser", "/admin-connexion/recuperer-cle",
 ]);
 

@@ -175,3 +175,24 @@ test("a silent push has no vibration and opening it cannot leave the marketplace
   await work;
   assert.equal(opened, origin + "/compte/notifications");
 });
+
+test("the browser confirms a personal test only after showing it, without forwarding contents", async () => {
+  const { handlers, self } = setup();
+  const sent = [];
+  self.clients.matchAll = async () => [{ postMessage: event => sent.push(event) }];
+  let work;
+  const waitUntil = promise => { work = promise; };
+  const dispatchTest = (test) => {
+    handlers.push({ waitUntil, data: { json: () => ({
+      title: "Test Revant", body: "private", data: { test, notificationId: "example-id" }
+    }) } });
+    return work;
+  };
+  self.registration = { showNotification: async () => { throw new Error("blocked"); } };
+  await assert.rejects(dispatchTest(true), /blocked/);
+  self.registration.showNotification = async () => {};
+  await dispatchTest(false);
+  assert.equal(sent.length, 0);
+  await dispatchTest(true);
+  assert.deepEqual(JSON.parse(JSON.stringify(sent)), [{ type: "revant-test-shown", id: "example-id" }]);
+});

@@ -12,7 +12,7 @@ async function handle(request: Request) {
     key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) return Response.json({ configured: false }, { status: 503 });
   const fcm = env.firebase();
-  const configured = !!(fcm.project && fcm.email && fcm.key);
+  const configured = !!(process.env.NOTIFICATION_WEBHOOK_SECRET && fcm.project && fcm.email && fcm.key);
   if (request.method === "GET")
     return Response.json({ configured, userId: user.id }, { headers: { "Cache-Control": "no-store" } });
   const body = await request.json().catch(() => null);

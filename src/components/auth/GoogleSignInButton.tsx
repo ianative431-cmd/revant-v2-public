@@ -7,7 +7,7 @@ import { nativeOAuthFlow } from "@/lib/native-oauth-flow.mjs";
 const subscribe = () => () => {};
 const isIOSApp = () => document.documentElement.dataset.revantNative==="ios" || !!window.RevantNative || navigator.userAgent.includes("RevantIOS/");
 type Props = {
-  nextPath?: "/compte" | "/compte/boutique" | "/compte/suppression";
+  nextPath?: "/compte" | "/compte/boutique" | "/compte/suppression" | "/compte/notifications";
   variant?: "light" | "dark";
 };
 

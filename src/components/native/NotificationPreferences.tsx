@@ -1,5 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
+import { Bell, BellOff, ChevronDown, SlidersHorizontal } from "lucide-react";
+import TestAlert from "@/components/notifications/TestAlert";
 import AndroidNotifications from "./AndroidNotifications";
 import { Capacitor } from "@capacitor/core";
 async function worker() {
@@ -22,10 +24,11 @@ async function isBound(subscription: PushSubscription) {
   const [association, key] = await Promise.all([
     fetch("/api/notifications/subscription", {
       method: "POST",
+      signal: AbortSignal.timeout(12000),
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ checkOnly: true, subscription: subscription.toJSON() }),
     }),
-    fetch("/api/notifications/vapid-public-key", { cache: "no-store" }),
+    fetch("/api/notifications/vapid-public-key", { cache: "no-store", signal: AbortSignal.timeout(12000) }),
   ]);
   if (!association.ok || association.redirected || !key.ok) throw new Error();
   return (
@@ -105,9 +108,11 @@ function publicKeyBytes(value: string) {
 export default function NotificationPreferences({
   roles = [],
   isDriver = false,
+  appleReady = false,
 }: {
   roles?: Role[];
   isDriver?: boolean;
+  appleReady?: boolean;
 }) {
   const [preferences, setPreferences] = useState<Preferences>(DEFAULTS);
   const [failed, setFailed] = useState(false);
@@ -120,7 +125,9 @@ export default function NotificationPreferences({
   const [pushBusy, setPushBusy] = useState(false);
   const [native, setNative] = useState(false);
   const [android, setAndroid] = useState(false);
-  const [testing, setTesting] = useState(false);
+  const [androidReady, setAndroidReady] = useState(false);
+  const [saved, setSaved] = useState(DEFAULTS);
+  const dirty = (Object.keys(DEFAULTS) as (keyof Preferences)[]).some((k) => preferences[k] !== saved[k]);
   const options = useMemo(() => {
     const entries = new Map<keyof Preferences, Option>();
     const add = (items: Option[]) =>
@@ -251,13 +258,21 @@ export default function NotificationPreferences({
   }, [roles, isDriver]);
   useEffect(() => {
     let active = true;
-    fetch("/api/native/notification-preferences", { credentials: "same-origin", cache: "no-store" })
+    fetch("/api/native/notification-preferences", {
+      signal: AbortSignal.timeout(12000),
+      credentials: "same-origin",
+      cache: "no-store",
+    })
       .then(async (r) => {
         if (!r.ok || r.redirected) throw new Error();
         return r.json() as Promise<Partial<Preferences>>;
       })
       .then((data) => {
-        if (active) setPreferences({ ...DEFAULTS, ...data });
+        if (active) {
+          const current = { ...DEFAULTS, ...data };
+          setPreferences(current);
+          setSaved(current);
+        }
       })
       .catch(() => {
         if (active) {
@@ -292,7 +307,11 @@ export default function NotificationPreferences({
       worker()
         .then((reg) => reg.pushManager.getSubscription())
         .then(async (sub) => {
-          const bound = sub && Notification.permission === "granted" && (await isBound(sub));
+          const bound =
+            sub &&
+            (!sub.expirationTime || sub.expirationTime > Date.now()) &&
+            Notification.permission === "granted" &&
+            (await isBound(sub));
           if (active) setPushStatus(bound ? "enabled" : "disabled");
         })
         .catch(() => {
@@ -312,11 +331,13 @@ export default function NotificationPreferences({
     try {
       const response = await fetch("/api/native/notification-preferences", {
         method: "PUT",
+        signal: AbortSignal.timeout(12000),
         credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(preferences),
       });
       if (!response.ok || response.redirected) throw new Error();
+      setSaved(preferences);
       setMessage("Préférences enregistrées.");
     } catch {
       setMessage("Impossible d’enregistrer les préférences.");
@@ -339,13 +360,20 @@ export default function NotificationPreferences({
             : "Autorisation non accordée.",
         );
       }
-      const keyResponse = await fetch("/api/notifications/vapid-public-key", { cache: "no-store" });
+      const keyResponse = await fetch("/api/notifications/vapid-public-key", {
+        cache: "no-store",
+        signal: AbortSignal.timeout(12000),
+      });
       if (!keyResponse.ok) throw new Error("Le service de notifications n’est pas configuré.");
       const { publicKey } = (await keyResponse.json()) as { publicKey: string };
       const registration = await worker();
       const applicationServerKey = publicKeyBytes(publicKey);
       let subscription = await registration.pushManager.getSubscription();
-      if (subscription && !matchesKey(subscription, applicationServerKey)) {
+      if (
+        subscription &&
+        (!matchesKey(subscription, applicationServerKey) ||
+          (subscription.expirationTime && subscription.expirationTime <= Date.now()))
+      ) {
         await subscription.unsubscribe();
         subscription = null;
       }
@@ -355,6 +383,7 @@ export default function NotificationPreferences({
       });
       const saved = await fetch("/api/notifications/subscription", {
         method: "POST",
+        signal: AbortSignal.timeout(12000),
         credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -364,9 +393,15 @@ export default function NotificationPreferences({
       });
       if (!saved.ok || saved.redirected) throw new Error("Impossible d’enregistrer cet appareil.");
       setPushStatus("enabled");
-      setMessage("Appareil enregistré. Enregistre aussi tes préférences de réception.");
+      setMessage("");
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Activation impossible.");
+      setMessage(
+        error instanceof DOMException
+          ? "Activation interrompue. Vérifie ta connexion et les autorisations du navigateur, puis réessaie."
+          : error instanceof Error
+            ? error.message
+            : "Activation impossible.",
+      );
     } finally {
       setPushBusy(false);
     }
@@ -380,6 +415,7 @@ export default function NotificationPreferences({
       if (subscription) {
         const removed = await fetch("/api/notifications/subscription", {
           method: "DELETE",
+          signal: AbortSignal.timeout(12000),
           credentials: "same-origin",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ endpoint: subscription.endpoint }),
@@ -396,150 +432,172 @@ export default function NotificationPreferences({
       setPushBusy(false);
     }
   }
-  async function testPush() {
-    setTesting(true);
-    setMessage("");
-    try {
-      const response = await fetch("/api/notifications/self-test", {
-        method: "POST",
-        headers: { "X-Revant-Action": "test-push" },
-      });
-      const result = await response.json();
-      setMessage(
-        response.ok && result.queued
-          ? result.message ?? "Test demandé. Vérifie les notifications de tes appareils enregistrés."
-          : (result.error ?? "Test indisponible."),
-      );
-    } catch {
-      setMessage("Test impossible. Vérifie ta connexion.");
-    } finally {
-      setTesting(false);
-    }
-  }
+
+  const blocked = loading || saving || failed || pushBusy;
+  const canReceive = saved.web_push_enabled;
+  const onWeb = !native && !android;
+  const current = pushStatus === "enabled";
+  const status = failed
+    ? "Réglages indisponibles"
+    : loading || (onWeb && pushStatus === "loading")
+      ? "Vérification de l’appareil…"
+      : !canReceive
+        ? "Alertes en pause"
+        : android
+          ? "Alertes Android"
+          : native
+            ? "Alertes iPhone et iPad"
+            : current
+              ? "Navigateur enregistré"
+              : pushStatus === "denied"
+                ? "Autorisation bloquée"
+                : pushStatus === "unsupported"
+                  ? "Installation requise"
+                  : "Alertes sur ce téléphone";
+  const primary =
+    "inline-flex min-h-11 items-center justify-center rounded-xl bg-brand-accent px-4 text-sm font-bold text-[var(--brand-accent-contrast)] disabled:opacity-50";
+  const muted =
+    "min-h-11 rounded-xl border border-brand-border px-4 text-sm font-semibold disabled:opacity-50";
+  const Icon = !canReceive || (onWeb && pushStatus === "denied") ? BellOff : Bell;
   return (
-    <section className="mb-5 rounded-2xl border border-brand-border bg-brand-surface p-4 shadow-sm sm:p-5">
-      <div>
-        <h2 className="text-base font-bold text-brand-text">Mes préférences de notification</h2>
-        <p className="mt-1 text-xs leading-relaxed text-brand-muted">
-          Les catégories affichées dépendent de tes rôles. Ton historique reste disponible même sans alerte.
-        </p>
-      </div>
-      <div className="mt-4 divide-y divide-brand-border">
-        {options.map((option) => (
-          <label key={option.key} className="flex cursor-pointer items-center justify-between gap-4 py-3">
-            <span className="min-w-0">
-              <span className="block text-sm font-semibold text-brand-text">{option.label}</span>
-              <span className="mt-0.5 block text-xs text-brand-muted">{option.description}</span>
-            </span>
-            <input
-              type="checkbox"
-              checked={preferences[option.key]}
-              disabled={loading || saving || failed}
-              onChange={(e) => setPreferences((current) => ({ ...current, [option.key]: e.target.checked }))}
-              className="h-5 w-5 shrink-0 accent-[var(--brand-accent)]"
-            />
-          </label>
-        ))}
-      </div>
-      <div className="mt-4 rounded-xl border border-brand-border bg-brand-bg p-3">
-        <h3 className="text-sm font-bold text-brand-text">Réception sur tes appareils</h3>
-        <label className="mt-3 flex items-center justify-between gap-3">
-          <span>
-            <span className="block text-sm font-semibold text-brand-text">Notifications push</span>
-            <span className="block text-xs text-brand-muted">
-              Active ce réglage, enregistre, puis autorise chaque appareil.
-            </span>
-          </span>
-          <input
-            type="checkbox"
-            checked={preferences.web_push_enabled}
-            disabled={loading || saving || failed}
-            onChange={(e) => setPreferences((v) => ({ ...v, web_push_enabled: e.target.checked }))}
-            className="h-5 w-5 accent-[var(--brand-accent)]"
-          />
-        </label>
-        <label className="mt-3 flex items-center justify-between gap-3">
-          <span>
-            <span className="block text-sm font-semibold text-brand-text">Son et vibration</span>
-            <span className="block text-xs text-brand-muted">
-              Selon les capacités et réglages de l’appareil
-            </span>
-          </span>
-          <input
-            type="checkbox"
-            checked={preferences.sound_enabled}
-            disabled={loading || saving || failed}
-            onChange={(e) => setPreferences((v) => ({ ...v, sound_enabled: e.target.checked }))}
-            className="h-5 w-5 accent-[var(--brand-accent)]"
-          />
-        </label>
-        <AndroidNotifications />
-        {android || native ? null : pushStatus === "unsupported" ? (
-          <p className="mt-3 text-xs text-brand-muted">
-            Navigateur non compatible. Sur iPhone, ajoute Revant à l’écran d’accueil puis ouvre-le depuis son
-            icône (iOS 16.4 ou plus récent).
+    <section
+      aria-label="Réglages des alertes"
+      className="overflow-hidden rounded-3xl border border-brand-border bg-brand-surface text-brand-text shadow-sm"
+    >
+      <div className="space-y-4 p-4 sm:p-5">
+        <div className="flex items-center gap-3">
+          <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[color-mix(in_srgb,var(--brand-accent)_14%,var(--brand-surface))]">
+            <Icon size={23} aria-hidden />
+          </div>
+          <div className="min-w-0">
+            <h2 className="text-base font-bold">{status}</h2>
+            <p className="text-xs leading-relaxed text-brand-muted">
+              {canReceive
+                ? onWeb && current
+                  ? "Ce navigateur peut recevoir les alertes de ton compte."
+                  : "Choisis les alertes que tu veux recevoir sur ton appareil."
+                : "Active les notifications dans les réglages ci-dessous, puis enregistre."}
+            </p>
+          </div>
+        </div>
+        <AndroidNotifications disabled={blocked || !canReceive} onRegistered={setAndroidReady} />
+        {native &&
+          (appleReady ? (
+            <button
+              type="button"
+              className={primary}
+              disabled={blocked || !canReceive}
+              onClick={() => window.RevantNative?.requestPushPermission?.()}
+            >
+              Autoriser les alertes Apple
+            </button>
+          ) : (
+            <p className="text-sm">
+              Les alertes de l’application iOS sont en préparation. Sur iOS 16.4 ou plus récent, ouvre Revant
+              dans Safari, choisis Partager puis « Sur l’écran d’accueil ». Lance Revant depuis son icône et
+              ouvre Mon compte puis Notifications.
+            </p>
+          ))}
+        {onWeb && pushStatus === "unsupported" && (
+          <p className="text-sm leading-relaxed">
+            Sur iPhone ou iPad à partir d’iOS 16.4, ouvre Revant dans Safari, touche Partager puis « Sur
+            l’écran d’accueil ». Ouvre ensuite Revant depuis son icône. Sur Android, ouvre cette page dans
+            Chrome, hors navigation privée.
           </p>
-        ) : pushStatus === "denied" ? (
-          <p className="mt-3 text-xs text-red-700">
-            L’autorisation a été refusée. Modifie-la dans les réglages du navigateur ou du téléphone.
-          </p>
-        ) : (
-          <div className="mt-3 flex flex-wrap gap-2">
-            {pushStatus === "enabled" ? (
-              <button
-                type="button"
-                onClick={disableWebPush}
-                disabled={pushBusy}
-                className="rounded-full border border-brand-border px-3 py-2 text-xs font-bold text-brand-text disabled:opacity-50"
-              >
-                {pushBusy ? "Patiente…" : "Désactiver sur cet appareil"}
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={enableWebPush}
-                disabled={pushBusy || pushStatus === "loading"}
-                className="rounded-full bg-brand-accent px-3 py-2 text-xs font-bold text-white disabled:opacity-50"
-              >
-                {pushBusy ? "Activation…" : "Activer les notifications sur cet appareil"}
-              </button>
-            )}
+        )}
+        {onWeb && pushStatus === "denied" && (
+          <div className="space-y-2">
+            <p className="text-sm leading-relaxed">
+              Dans les paramètres du site ou de ton téléphone, autorise les notifications de Revant. Reviens
+              ici pour terminer l’activation.
+            </p>
+            <button type="button" className={muted} onClick={() => window.location.reload()}>
+              Revérifier l’autorisation
+            </button>
           </div>
         )}
-        {native && (
+        {onWeb && (current || pushStatus === "disabled") && (
           <button
             type="button"
-            onClick={() => window.RevantNative?.requestPushPermission?.()}
-            className="mt-3 rounded-full border border-brand-border px-3 py-2 text-xs font-bold text-brand-text"
+            className={current ? muted : primary}
+            disabled={blocked || (!canReceive && !current)}
+            onClick={current ? disableWebPush : enableWebPush}
           >
-            Configurer les notifications de l’application
+            {pushBusy ? "Mise à jour…" : current ? "Désactiver sur ce téléphone" : "Activer sur ce téléphone"}
           </button>
         )}
-        <button
-          type="button"
-          disabled={saving || testing || loading || failed || pushBusy}
-          onClick={testPush}
-          className="mt-3 min-h-11 rounded-full border border-brand-border px-4 text-xs font-bold text-brand-text disabled:opacity-50"
-        >
-          {testing ? "Demande en cours…" : "Tester sur mes appareils"}
-        </button>
-        <p className="mt-2 text-xs text-brand-muted">
-          Le test utilise tes préférences enregistrées et vise uniquement les appareils de ton compte.
-        </p>
+        {message && (
+          <p role="status" className="text-sm leading-relaxed">
+            {message}
+          </p>
+        )}
+        {dirty ? (
+          <p className="text-sm">Enregistre tes modifications avant le test.</p>
+        ) : !saved.system && canReceive ? (
+          <p className="text-sm">Pour tester, active aussi « Informations Revant » dans tes préférences.</p>
+        ) : (
+          canReceive &&
+          (current || (native && appleReady) || (android && androidReady)) && <TestAlert disabled={blocked} />
+        )}
       </div>
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-        <p role="status" aria-live="polite" className="text-xs text-brand-muted">
-          {message}
-        </p>
-        <button
-          type="button"
-          onClick={savePreferences}
-          disabled={loading || saving || failed}
-          className="rounded-full border border-brand-border px-4 py-2 text-xs font-semibold text-brand-text disabled:opacity-50"
-        >
-          {saving ? "Enregistrement…" : "Enregistrer mes préférences"}
-        </button>
-      </div>
+      <details data-inline-section="" className="border-t border-brand-border">
+        <summary className="flex min-h-14 cursor-pointer list-none items-center gap-2 px-4 text-sm font-semibold sm:px-5">
+          <SlidersHorizontal size={17} aria-hidden /> Mes préférences
+          {dirty && <span className="text-xs text-brand-muted">À enregistrer</span>}
+          <ChevronDown size={17} className="ml-auto" aria-hidden />
+        </summary>
+        <div className="px-4 pb-4 sm:px-5">
+          <p className="pb-2 text-xs text-brand-muted">
+            Ces réglages s’appliquent à tous tes appareils. Tu gardes ton historique même si les alertes sont
+            en pause.
+          </p>
+          <div className="divide-y divide-brand-border">
+            {(
+              [
+                {
+                  key: "web_push_enabled",
+                  label: "Notifications push",
+                  description: "Autoriser l’envoi sur les appareils enregistrés",
+                },
+                {
+                  key: "sound_enabled",
+                  label: "Son et vibration",
+                  description: "Selon les réglages de ton téléphone",
+                },
+                ...options,
+              ] as Option[]
+            ).map((option) => (
+              <label
+                key={option.key}
+                className="flex min-h-12 cursor-pointer items-center justify-between gap-3 py-3"
+              >
+                <span>
+                  <span className="block text-sm font-semibold">{option.label}</span>
+                  <span className="block text-xs text-brand-muted">{option.description}</span>
+                </span>
+                <input
+                  className="h-5 w-5 shrink-0 accent-[var(--brand-accent)]"
+                  type="checkbox"
+                  checked={preferences[option.key]}
+                  disabled={blocked}
+                  onChange={(e) => {
+                    const checked = e.target.checked;
+                    setMessage("");
+                    setPreferences((current) => ({ ...current, [option.key]: checked }));
+                  }}
+                />
+              </label>
+            ))}
+          </div>
+        </div>
+      </details>
+      {dirty && (
+        <div className="border-t border-brand-border p-4">
+          <button type="button" className={primary + " w-full"} onClick={savePreferences} disabled={blocked}>
+            {saving ? "Enregistrement…" : "Enregistrer mes préférences"}
+          </button>
+        </div>
+      )}
     </section>
   );
 }

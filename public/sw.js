@@ -95,6 +95,12 @@ self.addEventListener("push", (event) => {
     if (typeof payload.image === "string" && /^https:\/\//i.test(payload.image)) options.image = payload.image;
     if (Array.isArray(payload.actions)) options.actions = payload.actions.slice(0, 2).filter(item => item && typeof item.action === "string" && typeof item.title === "string");
     await self.registration.showNotification(typeof payload.title === "string" ? payload.title.slice(0, 90) : "Revant", options);
+    if (payload.data?.test === true && options.data.notificationId) {
+      const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      for (const client of windows) {
+        client.postMessage({ type: "revant-test-shown", id: options.data.notificationId });
+      }
+    }
   })());
 });
 self.addEventListener("notificationclick", (event) => {
