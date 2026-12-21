@@ -10,7 +10,7 @@ export default function Estimate({ rate: configured }: { rate: number | null }) 
   const result = estimateSale(price, fee, rate);
   const fields = ["Articles (FCFA)", "Livraison (FCFA)", "Commission (%)"];
   return (
-    <details className="group rounded-2xl border border-brand-border bg-brand-surface p-4 text-brand-text">
+    <details data-inline-section="" className="group rounded-2xl border border-brand-border bg-brand-surface p-4 text-brand-text">
       <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 text-sm font-bold">
         <Calculator size={18} className="shrink-0" />
         Simuler une vente avec Revant Pay

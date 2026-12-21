@@ -120,7 +120,7 @@ export default async function Studio({ searchParams }: { searchParams: Promise<{
             </Link>
           )}
           {posts.data.length > 0 && (
-            <details open>
+            <details data-inline-section="" open>
               <summary>Publications récentes</summary>
               {posts.data.map((p) => {
                 const expired = p.state === "active" && Date.parse(p.ends_at ?? "") <= now;
@@ -208,7 +208,7 @@ export default async function Studio({ searchParams }: { searchParams: Promise<{
               <ArrowDownToLine size={17} />
               Exporter le stock CSV
             </a>
-            <details>
+            <details data-inline-section="">
               <summary>Coût et seuil par article</summary>
               {products
                 .filter((p) => p.currency.trim() === "XOF")

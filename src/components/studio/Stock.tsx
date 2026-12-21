@@ -7,7 +7,7 @@ export function Stock({ stock }: { stock: Awaited<ReturnType<typeof stockOf>> })
       <div className={css.note}>
         {low.length ? low.length + " référence(s) à réapprovisionner" : "Aucune alerte de stock"}
       </div>
-      <details open={stock.length <= 8}>
+      <details data-inline-section="" open={stock.length <= 8}>
         <summary>Stock par référence ({stock.length})</summary>
         {stock.map((p) => (
           <div key={p.id} className={css.line}>

@@ -30,7 +30,7 @@ export default async function DeliveryAgreements() {
     };
   });
   return (
-    <details className="rounded-2xl border border-brand-border p-4">
+    <details data-inline-section="" className="rounded-2xl border border-brand-border p-4">
       <summary className="min-h-11 cursor-pointer content-center font-bold">
         Paiement à la livraison · {rows.length} derniers accords
       </summary>
