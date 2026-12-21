@@ -1,3 +1,4 @@
+import { erasureDeadline } from "@/content/legal/contact";
 import Link from "next/link";
 import { getCurrentUser } from "@/server/auth/session";
 import { redirect } from "next/navigation";
@@ -46,6 +47,9 @@ export default async function AccountDeletionPage({
                 ? "L’équipe examine ta demande. Contacte-la rapidement pour toute modification."
                 : "Tu peux annuler ta demande avant sa prise en charge. Ton compte est encore actif."}
             </p>
+            {reviewing && request.reviewed_at && (
+              <p className="font-bold">Échéance de traitement le {erasureDeadline(request.reviewed_at)}.</p>
+            )}
             {!reviewing && (
               <form action={cancelAccountDeletion}>
                 <input name="requestId" value={request.id} type="hidden" />

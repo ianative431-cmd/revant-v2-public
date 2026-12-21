@@ -1,5 +1,5 @@
 import { card, PrivacyPage, PrivacyLinks } from "./Privacy";
-import { CONTACT_EMAIL } from "@/content/legal/contact";
+import { CONTACT_EMAIL, PRIVACY_TIMING } from "@/content/legal/contact";
 export default function Notice() {
   return (
     <PrivacyPage
@@ -79,6 +79,7 @@ export default function Notice() {
           données depuis l’application, ouvre Mon compte puis Suppression du compte. Tu peux aussi utiliser le
           lien ci-dessous depuis un navigateur.
         </p>
+        <p>{PRIVACY_TIMING}</p>
       </section>
       <PrivacyLinks />
     </PrivacyPage>

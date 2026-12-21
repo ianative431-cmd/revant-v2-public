@@ -1,3 +1,4 @@
+import { erasureDeadline } from "@/content/legal/contact";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -42,8 +43,8 @@ export default async function Requests({
       <header>
         <h1 className="text-2xl font-bold">Demandes de suppression</h1>
         <p className="mt-2">
-          Traite les demandes par ordre de réception. La prise en charge met fin à l’annulation en
-          libre-service. Elle ne supprime aucune donnée.
+          Vérifie chaque demande dès réception. Le délai de 14 jours commence à la vérification. La prise en
+          charge met fin à l’annulation en libre-service. Elle ne supprime aucune donnée.
         </p>
       </header>
       <details className="rounded-2xl border p-4" data-inline-section="">
@@ -83,6 +84,9 @@ export default async function Requests({
             <p>
               Reçue le {new Date(r.created_at).toLocaleString("fr-FR", { timeZone: "Africa/Niamey" })} (Niger)
             </p>
+            {r.status === "reviewing" && r.reviewed_at && (
+              <p className="font-bold">À traiter au plus tard le {erasureDeadline(r.reviewed_at)}.</p>
+            )}
             <details data-inline-section="">
               <summary className="cursor-pointer">Identifiant du titulaire</summary>
               <code className="break-all">{r.user_id}</code>
@@ -91,7 +95,8 @@ export default async function Requests({
               <form className="flex flex-wrap items-center gap-3" action={review}>
                 <input type="hidden" name="requestId" value={r.id} />
                 <label>
-                  <input type="checkbox" name="ack" required /> Je prends en charge ce dossier
+                  <input type="checkbox" name="ack" required /> J’ai vérifié le titulaire et je prends en
+                  charge ce dossier
                 </label>
                 <button className="min-h-11 rounded-xl border px-4 font-bold">Commencer le traitement</button>
               </form>

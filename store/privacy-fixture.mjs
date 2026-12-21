@@ -36,6 +36,7 @@ async function check() {
     [seller, fresh.id],
   );
   await asUser(buyer);
+  assert.ok(Date.parse((await proc("status")).reviewed_at));
   assert.equal((await proc("cancel", fresh.id)).status, "reviewing");
   await db.query("insert into conversations values($1,$2,$3)", [thread, buyer, seller]);
   await db.query("insert into messages values ($1,$2)", [buyer, thread]);

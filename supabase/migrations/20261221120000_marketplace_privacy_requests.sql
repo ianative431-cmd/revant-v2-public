@@ -37,7 +37,8 @@ begin
  end if;
  select * into current_request from public.privacy_requests where user_id=subject;
  if not found then return jsonb_build_object('status','none'); end if;
- return jsonb_build_object('id',current_request.id,'status',current_request.status,'created_at',current_request.created_at);
+ return jsonb_build_object('id',current_request.id,'status',current_request.status,'created_at',current_request.created_at,
+                           'reviewed_at',current_request.reviewed_at);
 end;
 $$;
 revoke all on function public.customer_privacy_request(text,uuid) from public,anon;

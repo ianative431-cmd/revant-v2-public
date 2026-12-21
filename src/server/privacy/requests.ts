@@ -7,6 +7,7 @@ export type RequestStatus = {
   status: "none" | "requested" | "reviewing" | "staff" | "cancelled" | "error";
   id?: string;
   created_at?: string;
+  reviewed_at?: string | null;
 };
 export async function privacyRequest(
   action: "status" | "request" | "cancel",
