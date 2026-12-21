@@ -12,6 +12,7 @@ export default function NotificationOfflineCache({userId,notifications}:{userId:
   const imageItems=items.filter(item=>item.imageUrl).slice(0,10);
   const keep=new Set(imageItems.map(x=>x.imageUrl).filter((x):x is string=>Boolean(x)));
   await Promise.all(imageItems.map(async item=>{if(!item.imageUrl||await cache.match(item.imageUrl))return;try{const response=await fetch(item.imageUrl,{mode:"cors",credentials:"omit",cache:"no-store"});const type=response.headers.get("content-type")??"";if(!response.ok||response.type==="opaque"||!type.startsWith("image/"))return;const blob=await response.clone().blob();if(blob.size>2*1024*1024)return;await cache.put(item.imageUrl,response);}catch{/* text remains available */}}));
+  keep.add(new URL("/__revant_local_push_test__",location.origin).href);
   const requests=await cache.keys();await Promise.all(requests.filter(r=>r.url!==key&&!keep.has(r.url)).map(r=>cache.delete(r)));
  }catch{/* best-effort cache */}}
  void save();return()=>{cancelled=true;};

@@ -81,3 +81,9 @@ const gradle = (await readFile(path, "utf8"))
 if (!gradle.includes('versionName "' + version + '"') || !gradle.includes("versionCode " + code))
   throw new Error("Version Gradle absente.");
 await writeFile(path, gradle);
+
+const { checkPushBuild } = await import("./verify-push.mjs");
+const hasPush = checkPushBuild(appRoot, process.argv.includes("--require-push"));
+console.log(hasPush
+  ? "Android · Firebase et module push intégrés. La réception doit être testée sur téléphone."
+  : "Android · APK de test sans Firebase. Les alertes restent disponibles dans le navigateur.");
