@@ -14,6 +14,7 @@ import AccountHeader from "@/components/account/AccountHeader";
 import Scene from "@/components/account/Scene";
 import Image from "next/image";
 import {
+  Sparkles,
   ArrowUpRight,
   ChevronRight,
   Plus,
@@ -151,6 +152,11 @@ export default async function MaBoutiquePage() {
           <ShopReviewPanel status={shop.status} hasContact={hasContact} />
         </div>
       )}
+      <Link className="desk-row" href="/compte/boutique/studio">
+        <span className="desk-mark"><Sparkles size={20} /></span>
+        Studio · Stories et Boost
+        <ChevronRight size={18} />
+      </Link>
       <Link className="desk-row" href="/compte/livraisons?vue=boutique">
         <span className="desk-mark">
           <Truck size={20} />

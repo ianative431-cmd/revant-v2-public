@@ -1,6 +1,8 @@
+import { getCommissionPercent } from "@/server/admin/finance";
+import DeliveryAgreements from "./DeliveryAgreements";
 import Estimate from "./Estimate";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
-import { requirePermission } from "@/server/auth/roles";
+import { hasPermission, requirePermission } from "@/server/auth/roles";
 import AdminDataTable from "../_components/AdminDataTable";
 
 export const dynamic = "force-dynamic";
@@ -17,6 +19,7 @@ export default async function AdminPaiementsPage() {
     supabase.from("system_settings").select("value").eq("key", "revant.payments_enabled").maybeSingle(),
   ]);
   if (error) throw new Error("Impossible de charger les paiements.");
+  const rate = (await hasPermission("settings.manage")) ? await getCommissionPercent().catch(() => null) : null;
   const enabled = setting?.value === true;
   const rows = (data ?? []).map((item) => ({
     id: item.id.slice(0, 8),
@@ -51,7 +54,8 @@ export default async function AdminPaiementsPage() {
             ? "Le paramètre paiements est activé. Vérifier le prestataire et les webhooks avant toute opération réelle."
             : "Les encaissements sur Revant sont désactivés."}
       </p>
-      <Estimate />
+      <Estimate rate={rate} />
+      <DeliveryAgreements />
       <AdminDataTable
         rows={rows}
         columns={[

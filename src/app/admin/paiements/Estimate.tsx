@@ -4,13 +4,13 @@ import { useState } from "react";
 import { Calculator, ChevronDown } from "lucide-react";
 import { estimateSale } from "@/lib/revant-pay-estimate.mjs";
 
-export default function Estimate() {
-  const [values, setValues] = useState(["", "0", ""]);
+export default function Estimate({ rate: configured }: { rate: number | null }) {
+  const [values, setValues] = useState(["", "0", configured === null ? "" : String(configured)]);
   const [price, fee, rate] = values;
   const result = estimateSale(price, fee, rate);
   const fields = ["Articles (FCFA)", "Livraison (FCFA)", "Commission (%)"];
   return (
-    <details className="group rounded-2xl border border-brand-border bg-brand-surface p-4 text-brand-text">
+    <details data-inline-section="" className="group rounded-2xl border border-brand-border bg-brand-surface p-4 text-brand-text">
       <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 text-sm font-bold">
         <Calculator size={18} className="shrink-0" />
         Simuler une vente avec Revant Pay
@@ -20,6 +20,9 @@ export default function Estimate() {
         La commission s’applique ici au prix des articles, hors livraison. Cette simulation ne modifie ni les
         tarifs ni les soldes.
       </p>
+      {configured !== null && <button type="button" className="mb-2 min-h-11 px-2 text-sm font-semibold underline" onClick={() => setValues([price, fee, String(configured)])}>
+        Reprendre le taux configuré ({configured.toLocaleString("fr-FR")} %)
+      </button>}
       <div className="grid gap-3 md:grid-cols-3">
         {fields.map((title, i) => (
           <label key={title} className="grid min-w-0 gap-1 text-xs font-semibold">

@@ -1,3 +1,5 @@
+import DeliveryTerms from "@/components/pay/DeliveryTerms";
+import {termsFor} from "@/server/studio/db";
 import { OrderPayment } from "@/components/pay/BuyerPayments";
 import SandboxPanel from "@/components/pay/SandboxPanel";
 import Link from "next/link";
@@ -63,6 +65,8 @@ export default async function BuyerOrderDetailPage({ params }: Props) {
   if (reviewsError) throw reviewsError;
   const reviewByProduct = new Map((buyerReviews ?? []).filter((review) => review.product_id).map((review) => [review.product_id as string, { rating: review.rating, isPublished: review.is_published }]));
 
+  const quote=(await termsFor([order.id],{buyer:user.id}))?.get(order.id);
+  const agreed=quote?.state==="accepted";
   const delivery = order.delivery;
   const deliveryStatus = delivery?.status ?? null;
   let savedAddress: {
@@ -152,15 +156,17 @@ export default async function BuyerOrderDetailPage({ params }: Props) {
           </div>
           <div id="paiement" className="mt-4 scroll-mt-24 border-t border-[var(--brand-border)] pt-4">
             <div className="flex justify-between gap-3 text-sm"><span className="text-[var(--brand-muted)]">Sous-total enregistré</span><span className="font-bold">{Number(order.subtotal).toLocaleString("fr-FR")} {order.currency.trim()}</span></div>
-            <div className="mt-2 flex justify-between gap-3 text-sm"><span className="text-[var(--brand-muted)]">Frais de livraison</span><span className="font-bold">{Number(order.delivery_fee) > 0 ? `${Number(order.delivery_fee).toLocaleString("fr-FR")} ${order.currency.trim()}` : "À confirmer"}</span></div>
+            <div className="mt-2 flex justify-between gap-3 text-sm"><span className="text-[var(--brand-muted)]">Frais de livraison</span><span className="font-bold">{Number(order.delivery_fee) > 0 ? `${Number(order.delivery_fee).toLocaleString("fr-FR")} ${order.currency.trim()}` : agreed ? "Gratuite" : "À confirmer"}</span></div>
             <div className="mt-3 flex justify-between gap-3 border-t border-[var(--brand-border)] pt-3"><span className="text-sm font-extrabold">Montant enregistré</span><span className="text-base font-black text-brand-accent">{Number(order.total_amount).toLocaleString("fr-FR")} {order.currency.trim()}</span></div>
-            {Number(order.delivery_fee) === 0 && <p className="mt-2 text-[10px] leading-relaxed text-[var(--brand-muted)]">Le montant affiché n’inclut pas de frais de livraison confirmés. La boutique doit les préciser avant tout règlement.</p>}
+            {!agreed && Number(order.delivery_fee) === 0 && <p className="mt-2 text-[10px] leading-relaxed text-[var(--brand-muted)]">Le montant affiché n’inclut pas de frais de livraison confirmés. La boutique doit les préciser avant tout règlement.</p>}
           </div>
           {["pending", "confirmed", "processing", "ready_for_delivery", "shipped"].includes(order.status) && (
-            <OrderPayment order={order} />
+            <OrderPayment order={order} agreement={quote?.state} />
           )}
         </section>
 
+        {quote && !dispute && order.status==="confirmed" &&
+         <DeliveryTerms orderId={order.id} subtotal={order.subtotal} terms={{state:quote.state,fee:quote.fee,revision:quote.revision}}/>}
         <SandboxPanel order={order} buyerId={user.id} disputed={Boolean(dispute)} />
 
         <section className="revant-order-content-panel mt-5 rounded-[26px] border border-[var(--brand-border)] bg-[var(--brand-surface)] p-5 shadow-sm sm:p-6" aria-labelledby="order-timeline-title">

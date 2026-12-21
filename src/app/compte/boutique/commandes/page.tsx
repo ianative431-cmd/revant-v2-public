@@ -1,3 +1,5 @@
+import DeliveryTerms from "@/components/pay/DeliveryTerms";
+import {termsFor} from "@/server/studio/db";
 import AccountHeader from "@/components/account/AccountHeader";
 import { Truck } from "lucide-react";
 import Link from "next/link";
@@ -68,12 +70,14 @@ export default async function BoutiqueCommandesPage({
         : o.status === current),
   );
   const orderIds = orders.map((order) => order.id);
+  const termsPromise = termsFor(orderIds, {shop: shop.id});
   const { data: disputes, error: disputesError } = orderIds.length
     ? await supabase
         .from("disputes")
         .select("id,order_id,status,reason,resolution_note")
         .in("order_id", orderIds)
     : { data: [], error: null };
+  const terms = await termsPromise;
   if (disputesError) throw disputesError;
   const disputeByOrder = new Map((disputes ?? []).map((dispute) => [dispute.order_id, dispute]));
 
@@ -110,6 +114,10 @@ export default async function BoutiqueCommandesPage({
               const sellerTotal = order.items.reduce((sum, item) => sum + Number(item.line_total), 0);
               const currency = order.items[0]?.currency.trim() || order.currency.trim();
               const dispute = disputeByOrder.get(order.id);
+              const quote=terms?.get(order.id);
+              const canOffer=terms!==null && !dispute && order.buyer_id && order.status==="confirmed" &&
+                order.currency.trim()==="XOF" && order.subtotal===sellerTotal && order.delivery_fee===0 &&
+                (!order.delivery || (order.delivery.status==="unassigned"&&!order.delivery.requested_at));
               return (
                 <article
                   id={"commande-" + order.id}
@@ -197,6 +205,8 @@ export default async function BoutiqueCommandesPage({
                       <CancelOrderButton orderId={order.id} />
                     </div>
                   )}
+                  {(canOffer || (quote && order.status==="confirmed")) &&
+                    <DeliveryTerms seller orderId={order.id} subtotal={order.subtotal} terms={quote && {fee:quote.fee,revision:quote.revision,state:quote.state}}/>}
                   {(order.delivery || order.status === "confirmed") && (
                     <div className="mt-3 rounded-xl border border-[var(--brand-border)] bg-[var(--brand-bg)] p-3 text-xs text-[var(--brand-muted)]">
                       {order.delivery && (
@@ -207,7 +217,7 @@ export default async function BoutiqueCommandesPage({
                       {order.delivery?.delivery_address && (
                         <p className="mt-1">Destination : {order.delivery.delivery_address}</p>
                       )}
-                      {order.status === "confirmed" &&
+                      {(!quote || quote.state==="accepted") && order.status === "confirmed" &&
                         (!order.delivery ||
                           (order.delivery.status === "unassigned" && !order.delivery.requested_at)) && (
                           <div className="mt-2">

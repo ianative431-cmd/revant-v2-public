@@ -1,3 +1,4 @@
+import {termsFor} from "@/server/studio/db";
 import Scene from "@/components/account/Scene";
 import Link from "next/link";
 import { PackageOpen, CircleAlert } from "lucide-react";
@@ -41,6 +42,7 @@ export default async function Orders({
   const matches = (key: string) => orders.filter((o) => deliveryProgress(o.status, o.delivery).group === key);
   const visible = matches(group);
   const count = matches("actives").length;
+  const terms=shop?await termsFor(visible.map(o=>o.id),{shop:shop.id}):null;
   return (
     <>
       <section className="desk-banner">
@@ -140,7 +142,9 @@ export default async function Orders({
                       Vérifie le lieu de retrait et confirme les frais avec l’acheteur avant de demander un
                       livreur.
                     </p>
-                    <RequestDeliveryButton orderId={order.id} />
+                    {terms?.has(order.id)&&terms.get(order.id)?.state!=="accepted" ?
+                       <Link className={action} href={"/compte/boutique/commandes#commande-"+order.id}>Suivre l’accord sur les frais</Link> :
+                       <RequestDeliveryButton orderId={order.id} />}
                   </>
                 )}
                 {!seller && delivery?.status === "in_transit" && (

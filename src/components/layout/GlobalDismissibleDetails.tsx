@@ -12,6 +12,8 @@ export default function GlobalDismissibleDetails() {
       const target = event.target;
 
       document.querySelectorAll<HTMLDetailsElement>("details[open]").forEach((details) => {
+        // Closing in-flow panels on pointerdown moves the next control before the click.
+        if (details.hasAttribute("data-inline-section")) return;
         if (target instanceof Node && details.contains(target)) return;
         details.open = false;
       });

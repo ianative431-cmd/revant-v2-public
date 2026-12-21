@@ -18,6 +18,7 @@ const quickLinks = [
   ["Assistance Revant", "/compte/support", LifeBuoy],
 ] as const;
 const accountLinks = [
+  { href: "/compte/equipes", title: "Mes équipes", description: "Invitations et stocks des boutiques Pro" },
   { href: "/messages", title: "Messages", description: "Retrouver vos conversations" },
   { href: "/wallet", title: "Mon Wallet", description: "Consulter votre espace portefeuille" },
   { href: "/compte/notifications", title: "Notifications", description: "Gérer vos alertes" },

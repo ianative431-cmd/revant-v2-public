@@ -21,6 +21,7 @@ export type AvailableDelivery = {
 };
 
 export type AssignedDelivery = {
+  agreedTotal?: number;
   delivery_id: string;
   order_id: string;
   order_number: string;
@@ -155,6 +156,11 @@ export default function Board({
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
                       <p className="font-semibold">Commande {delivery.order_number}</p>
+                      {delivery.agreedTotal !== undefined && delivery.status !== "failed" && (
+                        <p className="mt-2 rounded-xl bg-brand-bg p-3 text-sm font-semibold">
+                          Total convenu à la remise · {delivery.agreedTotal.toLocaleString("fr-FR")} FCFA
+                        </p>
+                      )}
                       <p className="mt-1 text-xs text-brand-muted">
                         Attribuée le{" "}
                         {delivery.assigned_at ? new Date(delivery.assigned_at).toLocaleString("fr-FR") : "—"}

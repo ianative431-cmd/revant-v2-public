@@ -92,9 +92,7 @@ input:not([type="checkbox"]):not([type="radio"]),select,textarea{border-radius:1
 .revant-buyer-order-card,.revant-order-status-panel,.revant-order-content-panel{border:1px solid var(--brand-border)!important;border-radius:17px!important;background:var(--brand-surface)!important;box-shadow:var(--brand-shadow)!important}
 .revant-buyer-order-card{padding:clamp(15px,2.5vw,24px)!important}
 .revant-buyer-order-card>div:first-child span,.revant-order-status-panel>div:first-child>span{border:1px solid var(--brand-border);background:var(--brand-bg)!important;color:var(--brand-text)!important}
-.revant-order-status-panel{background:var(--revant-forest)!important;color:#fff9f0!important}
-.revant-order-status-panel p{color:rgba(255,249,240,.72)}
-.revant-order-status-panel>div:first-child>span{border-color:rgba(255,255,255,.22);background:rgba(255,255,255,.1)!important;color:#fff9f0!important}
+.revant-order-status-panel{color:var(--brand-text)}
 .revant-order-content-panel{padding:clamp(16px,3vw,28px)!important;box-shadow:none!important}
 .revant-order-content-panel h2{font-size:18px;font-weight:950;letter-spacing:-.04em}
 
