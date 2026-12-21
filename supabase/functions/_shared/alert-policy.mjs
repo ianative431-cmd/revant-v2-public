@@ -82,13 +82,12 @@ export function lockScreenText(notification) {
 
 // Safe to keep in the user's own test notification. Never retain endpoints,
 // provider responses, tokens or the notification payload in this receipt.
-export function pushTestResult(web, expo, relay) {
+export function pushTestResult(web, relay) {
   const accepted = [];
   if (web?.sent > 0) accepted.push("web");
-  if (expo?.sent > 0) accepted.push("expo");
   if (relay?.android?.accepted > 0) accepted.push("android");
   if (relay?.apple?.accepted > 0) accepted.push("apple");
-  const expired = web?.expired > 0 || expo?.expired > 0;
-  const failed = [web, expo, relay?.android, relay?.apple].some((r) => r?.failed > 0 || r?.error);
+  const expired = web?.expired > 0;
+  const failed = [web, relay?.android, relay?.apple].some((r) => r?.failed > 0 || r?.error);
   return { accepted, expired, failed: Boolean(failed || relay?.error) };
 }

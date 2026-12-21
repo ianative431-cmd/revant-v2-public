@@ -30,21 +30,15 @@ export async function POST(request: Request) {
     );
   }
   const count = { count: "exact", head: true } as const;
-  const [android, apple, web, expo] = await Promise.all([
+  const [android, apple, web] = await Promise.all([
     admin.from("android_push_tokens").select("user_id", count).eq("user_id", user.id),
     admin.from("user_push_tokens").select("user_id", count).eq("user_id", user.id).eq("platform", "ios"),
     admin.from("web_push_subscriptions").select("user_id", count).eq("user_id", user.id),
-    admin
-      .from("device_push_tokens")
-      .select("user_id", count)
-      .eq("user_id", user.id)
-      .eq("provider", "expo")
-      .eq("is_active", true),
   ]);
   const fcm = env.firebase();
   const relay = !!process.env.NOTIFICATION_WEBHOOK_SECRET;
   const readiness = pushReadiness(
-    { android: android.count, apple: apple.count, web: web.count, expo: expo.count },
+    { android: android.count, apple: apple.count, web: web.count },
     relay && !!(fcm.project && fcm.email && fcm.key),
     relay && !!(process.env.APNS_TEAM_ID && process.env.APNS_KEY_ID && process.env.APNS_PRIVATE_KEY),
   );

@@ -6,7 +6,6 @@ export function pushReadiness(counts, android, apple) {
     ["Android", counts.android, android],
     ["iOS", counts.apple, apple],
     ["navigateur", counts.web, true],
-    ["Expo", counts.expo, true],
   ]) {
     if (count > 0) (ready ? active : blocked).push(channel);
   }
@@ -34,7 +33,6 @@ export function describePushTest(result) {
     ["web", "le navigateur"],
     ["android", "Android"],
     ["apple", "Apple"],
-    ["expo", "Expo"],
   ]
     .filter(([key]) => Array.isArray(result.accepted) && result.accepted.includes(key))
     .map(([, label]) => label);
