@@ -71,6 +71,7 @@ export async function requestDeliveryForOrder(
     p_code_ciphertext: codeCiphertext,
     p_code_hint: code.slice(-2),
   });
+  if(error?.message?.includes("delivery_price_not_agreed")) return {error:"Attends l’accord de l’acheteur sur les frais de livraison."};
   if (error) return { error: deliveryError(error.message, "Impossible de demander un livreur.") };
   const count = Number(data ?? 0);
   if (count < 1) return { error: "Aucun livreur n’a reçu la demande. Réessaie plus tard." };

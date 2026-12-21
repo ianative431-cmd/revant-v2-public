@@ -102,3 +102,17 @@ jobs:
           path: ${{ matrix.app.directory }}/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
+      - name: Compile marketplace release bundle for validation
+        if: matrix.app.id == 'revant'
+        working-directory: android-apps/revant/android
+        run: |
+          ./gradlew bundleRelease --no-daemon
+          test -s app/build/outputs/bundle/release/app-release.aab
+      - name: Keep unsigned QA bundle
+        if: matrix.app.id == 'revant'
+        uses: actions/upload-artifact@v4
+        with:
+          name: revant-unsigned-qa
+          path: android-apps/revant/android/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 14

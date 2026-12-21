@@ -1,3 +1,5 @@
+import { pushReadiness } from "@/lib/push-readiness.mjs";
+import { env } from "@/lib/env";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { requireUserWithLegalConsent } from "@/server/legal/consent";
 import { checkRateLimit } from "@/server/security/rate-limit";
@@ -27,6 +29,26 @@ export async function POST(request: Request) {
       { status: 409 },
     );
   }
+  const count = { count: "exact", head: true } as const;
+  const [android, apple, web, expo] = await Promise.all([
+    admin.from("android_push_tokens").select("user_id", count).eq("user_id", user.id),
+    admin.from("user_push_tokens").select("user_id", count).eq("user_id", user.id).eq("platform", "ios"),
+    admin.from("web_push_subscriptions").select("user_id", count).eq("user_id", user.id),
+    admin
+      .from("device_push_tokens")
+      .select("user_id", count)
+      .eq("user_id", user.id)
+      .eq("provider", "expo")
+      .eq("is_active", true),
+  ]);
+  const fcm = env.firebase();
+  const relay = !!process.env.NOTIFICATION_WEBHOOK_SECRET;
+  const readiness = pushReadiness(
+    { android: android.count, apple: apple.count, web: web.count, expo: expo.count },
+    relay && !!(fcm.project && fcm.email && fcm.key),
+    relay && !!(process.env.APNS_TEAM_ID && process.env.APNS_KEY_ID && process.env.APNS_PRIVATE_KEY),
+  );
+  if (!readiness.ok) return Response.json({ error: readiness.message }, { status: 409 });
   const { error: insertError } = await admin.from("notifications").insert({
     user_id: user.id,
     type: "system",
@@ -35,5 +57,5 @@ export async function POST(request: Request) {
     data: { kind: "push_test", category: "system", action_url: "/compte/notifications" },
   });
   if (insertError) return Response.json({ error: "Impossible de créer le test." }, { status: 503 });
-  return Response.json({ queued: true }, { status: 202 });
+  return Response.json({ queued: true, message: readiness.message }, { status: 202 });
 }

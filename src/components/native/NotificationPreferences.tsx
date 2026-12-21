@@ -407,7 +407,7 @@ export default function NotificationPreferences({
       const result = await response.json();
       setMessage(
         response.ok && result.queued
-          ? "Test demandé. Vérifie les notifications de tes appareils enregistrés."
+          ? result.message ?? "Test demandé. Vérifie les notifications de tes appareils enregistrés."
           : (result.error ?? "Test indisponible."),
       );
     } catch {

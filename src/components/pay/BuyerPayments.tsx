@@ -1,3 +1,4 @@
+import { termsFor } from "@/server/studio/db";
 import Link from "next/link";
 import { ArrowUpRight, ChevronRight, PackageOpen, WalletCards } from "lucide-react";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -7,26 +8,30 @@ import styles from "./BuyerPayments.module.css";
 
 type Summary = Pick<Order, "status" | "total_amount" | "subtotal" | "delivery_fee" | "currency">;
 
-function quote(order: Summary) {
+function quote(order: Summary, agreement?: string) {
   const ready =
     order.status !== "pending" &&
-    order.delivery_fee > 0 &&
+    (agreement === "accepted" || order.delivery_fee > 0) &&
     order.subtotal + order.delivery_fee === order.total_amount;
   return {
     amount: ready ? order.total_amount : order.subtotal,
     label: ready ? "Livraison comprise" : "Sous-total hors livraison",
     step:
-      order.status === "pending"
-        ? "Confirmation de la boutique en attente"
-        : ready
-          ? "Montant enregistré"
-          : "Frais de livraison à confirmer",
+      agreement === "proposed"
+        ? "Vérifier les frais proposés"
+        : agreement === "accepted"
+          ? "À régler à la livraison"
+          : order.status === "pending"
+            ? "Confirmation de la boutique en attente"
+            : ready
+              ? "Montant enregistré"
+              : "Frais de livraison à confirmer",
   };
 }
 
-export async function OrderPayment({ order }: { order: Order }) {
+export async function OrderPayment({ order, agreement }: { order: Order; agreement?: string }) {
   const { t } = await getTranslator();
-  const { step } = quote(order);
+  const { step } = quote(order, agreement);
   return (
     <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-brand-border pt-4 text-sm">
       <div>
@@ -57,7 +62,8 @@ export default async function BuyerPayments({ userId }: { userId: string }) {
     .order("created_at", { ascending: false })
     .limit(3);
   const [first, ...others] = error ? [] : (data ?? []);
-  const summary = first && quote(first);
+  const terms = await termsFor(data?.map((row) => row.id) ?? [], { buyer: userId });
+  const summary = first && quote(first, terms?.get(first.id)?.state);
   return (
     <section aria-label="Revant Pay">
       <div className={styles.cover}>
@@ -104,7 +110,7 @@ export default async function BuyerPayments({ userId }: { userId: string }) {
         )}
       </div>
       {others.map((row) => {
-        const q = quote(row);
+        const q = quote(row, terms?.get(row.id)?.state);
         return (
           <Link
             key={row.id}

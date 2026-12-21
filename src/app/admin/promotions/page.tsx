@@ -1,10 +1,11 @@
+import Moderation from "./Moderation";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { requirePermission } from "@/server/auth/roles";
 import AdminDataTable from "../_components/AdminDataTable";
 
 export const dynamic = "force-dynamic";
 
-export default async function AdminPromotionsPage() {
+export default async function AdminPromotionsPage({searchParams}:{searchParams:Promise<{result?:string}>}) {
   await requirePermission("marketing.manage");
   const supabase = createSupabaseAdminClient();
   const { data, error } = await supabase.from("store_promotions")
@@ -25,5 +26,5 @@ export default async function AdminPromotionsPage() {
     favoris: Number(item.favorites),
     ventes: `${Number(item.attributed_sales).toLocaleString("fr-FR")} XOF`,
   }));
-  return <section className="revant-admin-promotions revant-admin-dashboard space-y-4"><header><h1 className="text-xl font-bold">Promotions boutique</h1><p className="mt-1 text-sm text-black/55">Suivi des placements sponsorisés déjà enregistrés. Ce module ne représente pas encore un système de codes promo ou de réductions sur les commandes.</p></header><AdminDataTable rows={rows} columns={[{key:"id",label:"Campagne"},{key:"boutique",label:"Boutique"},{key:"statut",label:"Statut"},{key:"emplacement",label:"Placement"},{key:"budget",label:"Budget"},{key:"début",label:"Début"},{key:"fin",label:"Fin"},{key:"vues",label:"Vues"},{key:"visites",label:"Visites"},{key:"clics",label:"Clics"},{key:"favoris",label:"Favoris"},{key:"ventes",label:"Ventes attribuées"}]} /></section>;
+  return <section className="revant-admin-promotions revant-admin-dashboard space-y-4"><header><h1 className="text-xl font-bold">Promotions boutique</h1><p className="mt-1 text-sm text-black/55">Suivi des placements sponsorisés déjà enregistrés. Ce module ne représente pas encore un système de codes promo ou de réductions sur les commandes.</p></header><Moderation result={(await searchParams).result}/><AdminDataTable rows={rows} columns={[{key:"id",label:"Campagne"},{key:"boutique",label:"Boutique"},{key:"statut",label:"Statut"},{key:"emplacement",label:"Placement"},{key:"budget",label:"Budget"},{key:"début",label:"Début"},{key:"fin",label:"Fin"},{key:"vues",label:"Vues"},{key:"visites",label:"Visites"},{key:"clics",label:"Clics"},{key:"favoris",label:"Favoris"},{key:"ventes",label:"Ventes attribuées"}]} /></section>;
 }

@@ -44,3 +44,5 @@ android-apps/*/node_modules/
 android-apps/*/android/
 **/google-services.json
 !.env.example
+
+/ios-apps/revant/build/

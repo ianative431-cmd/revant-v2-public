@@ -24,6 +24,8 @@ export default function ReferenceThemeBoundary({ children }: { children: ReactNo
       "/compte",
       "/compte/boutique",
       "/compte/boutique/commandes",
+      "/compte/boutique/studio",
+      "/compte/equipes",
       "/compte/commandes",
       "/compte/recus",
       "/compte/boutique/produits",

@@ -1,3 +1,5 @@
+import {Suspense} from "react";
+import Spotlights from "@/components/studio/Spotlights";
 import {homeBanner,bannerKey} from "@/lib/home-banner";
 import { Translated } from "@/components/region/RegionalProvider";
 import Image from "next/image";
@@ -83,7 +85,7 @@ export default async function Home({ searchParams }: Props) {
           productsUnavailable={productsUnavailable}
           header={<HomeHeader avatar={avatar} displayName={displayName} signedIn={Boolean(user)} />}
           hero={
-            <section className="market-hero">
+            <><section className="market-hero">
               <Image src={banner.src} alt="" fill unoptimized preload />
               {banner.id!=="mode" && <span aria-hidden style={{position:"absolute",inset:0,zIndex:-1,background:"linear-gradient(90deg,#000c,#0009 54%,transparent 85%)"}}/>}
               <h1>
@@ -95,7 +97,7 @@ export default async function Home({ searchParams }: Props) {
               <Link href="/vendre" prefetch={false}>
                 <Translated>Vendre</Translated> <ArrowUpRight size={18} aria-hidden />
               </Link>
-            </section>
+            </section><Suspense fallback={null}><Spotlights/></Suspense></>
           }
         />
       </main>

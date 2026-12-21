@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
+    "bundle:release": "bash scripts/release.sh",
     "sync": "cap sync android",
     "build:debug": "cap add android && cap sync android && npm run configure:deep-link && cd android && ./gradlew assembleDebug",
     "add:android": "cap add android",

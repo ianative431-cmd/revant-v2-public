@@ -1,3 +1,4 @@
+import { studioDb } from "@/server/studio/db";
 import type { AvailableDelivery, AssignedDelivery } from "./Board";
 import Scene from "@/components/account/Scene";
 import AccountHeader from "@/components/account/AccountHeader";
@@ -92,10 +93,16 @@ async function DriverDeliveries({ userId }: { userId: string }) {
   const available = availableResult.error ? [] : ((availableResult.data as AvailableDelivery[] | null) ?? []);
   const assigned = assignedResult.error ? [] : ((assignedResult.data as AssignedDelivery[] | null) ?? []);
 
+  // Only order IDs returned by this authenticated driver's assigned-missions RPC.
+  const amounts = assigned.length
+    ? await studioDb().from("delivery_terms").select("order_id,subtotal,fee").eq("state", "accepted")
+        .in("order_id", assigned.map((delivery) => delivery.order_id))
+    : null;
+  const totals = new Map(amounts?.data?.map((d) => [d.order_id, d.subtotal + d.fee]));
   return (
     <Board
       driver={driver}
-      assigned={assigned}
+      assigned={assigned.map((d) => ({...d, agreedTotal: totals.get(d.order_id)}))}
       available={available}
       assignedError={!!assignedResult.error}
       availableError={!!availableResult.error}

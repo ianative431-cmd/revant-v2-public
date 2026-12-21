@@ -25,7 +25,8 @@ const schemeFilterPresent = manifest.includes('android:scheme="@string/custom_ur
 
 if (!schemeFilterPresent) {
   const activityTags = [...manifest.matchAll(/<activity\b[^>]*>/g)];
-  const activity = activityTags.find((match) => /MainActivity|BridgeActivity/.test(match[0])) ?? activityTags[0];
+  const activity =
+    activityTags.find((match) => /MainActivity|BridgeActivity/.test(match[0])) ?? activityTags[0];
   if (!activity) throw new Error("Main Android activity not found in AndroidManifest.xml");
 
   const closingTagIndex = manifest.indexOf("</activity>", activity.index + activity[0].length);
@@ -50,3 +51,27 @@ if (!manifest.includes('android:scheme="@string/custom_url_scheme"')) {
 }
 
 process.stdout.write("Revant OAuth deep link registered: " + APP_SCHEME + "://auth/callback\n");
+
+// Capacitor regenerates the native folder. Package the official Revant logo and
+// release metadata every time, including on clean CI runners.
+const appRoot = resolve(androidRoot, "app");
+const manifestWithIcon = manifest.replace(
+  /android:(icon|roundIcon)="[^"]+"/g,
+  'android:$1="@drawable/revant_icon"',
+);
+await writeFile(manifestPath, manifestWithIcon);
+await writeFile(
+  resolve(appRoot, "src/main/res/drawable/revant_icon.png"),
+  await readFile(resolve(process.cwd(), "../../public/images/logo-revant-officiel-512.png")),
+);
+const code = process.env.REVANT_BUILD_NUMBER ?? "2";
+if (!/^[1-9]\d{0,9}$/.test(code) || Number(code) > 2100000000) throw new Error("Numéro de build invalide.");
+const { version } = JSON.parse(await readFile("package.json", "utf8"));
+if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error("Version invalide.");
+const path = resolve(appRoot, "build.gradle");
+const gradle = (await readFile(path, "utf8"))
+  .replace(/versionCode \d+/, "versionCode " + code)
+  .replace(/versionName "[^"]+"/, 'versionName "' + version + '"');
+if (!gradle.includes('versionName "' + version + '"') || !gradle.includes("versionCode " + code))
+  throw new Error("Version Gradle absente.");
+await writeFile(path, gradle);

@@ -21,6 +21,8 @@ const ROOT_SECTIONS = new Set([
   "/wallet",
   "/compte/boutique",
   "/compte/boutique/commandes",
+  "/compte/boutique/studio",
+  "/compte/equipes",
   "/compte/commandes",
   "/compte/recus",
   "/compte/boutique/produits",
@@ -37,7 +39,7 @@ function shouldShowBackButton(pathname: string): boolean {
     AUTH_ROUTES.has(pathname) ||
     ["/categories", "/compte/notifications", "/boutiques/creer"].includes(pathname) ||
     pathname.startsWith("/commande/") ||
-    (pathname.startsWith("/compte/commandes/") && pathname.endsWith("/recu")) ||
+    pathname.startsWith("/compte/commandes/") ||
     pathname.startsWith("/compte/boutique/produits") ||
     pathname.startsWith("/parametres/")
   )
