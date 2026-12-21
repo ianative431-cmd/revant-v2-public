@@ -34,6 +34,7 @@ export async function blockUserFromConversation(formData: FormData): Promise<nev
   });
 
   if (error && error.code !== "23505") redirect(`/messages/${conversationId}?status=error`);
+  revalidatePath("/");
   revalidatePath("/messages");
   revalidatePath(`/messages/${conversationId}`);
   revalidatePath("/compte/blocages");
@@ -55,5 +56,28 @@ export async function unblockUser(formData: FormData): Promise<void> {
 
   if (error) throw new Error("Impossible de débloquer ce compte.");
   revalidatePath("/compte/blocages");
+  revalidatePath("/");
   revalidatePath("/messages");
+}
+
+export async function blockProductSeller(form: FormData): Promise<never> {
+  const user = await requireUserWithLegalConsent();
+  const id = String(form.get("productId") ?? "");
+  if (!UUID_PATTERN.test(id)) redirect("/compte/blocages?status=error");
+  const db = (await createSupabaseServerClient()) as unknown as SupabaseClient;
+  const { data: p } = await db
+    .from("products")
+    .select("shop_id")
+    .eq("id", id)
+    .eq("status", "active")
+    .maybeSingle();
+  if (!p?.shop_id) redirect("/compte/blocages?status=error");
+  const { data: shop } = await db.from("shops").select("owner_id").eq("id", p.shop_id).maybeSingle();
+  if (!shop?.owner_id || shop.owner_id === user.id) redirect("/compte/blocages?status=error");
+  const { error } = await db.from("user_blocks").insert({ blocker_id: user.id, blocked_id: shop.owner_id });
+  if (error && error.code !== "23505") redirect("/compte/blocages?status=error");
+  revalidatePath("/");
+  revalidatePath("/messages");
+  revalidatePath("/compte/blocages");
+  redirect("/compte/blocages?status=blocked");
 }

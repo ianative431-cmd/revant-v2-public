@@ -1,11 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { nativeOAuthFlow } from "@/lib/native-oauth-flow.mjs";
 
+const subscribe = () => () => {};
+const isIOSApp = () => document.documentElement.dataset.revantNative==="ios" || !!window.RevantNative || navigator.userAgent.includes("RevantIOS/");
 type Props = {
-  nextPath?: "/compte" | "/compte/boutique";
+  nextPath?: "/compte" | "/compte/boutique" | "/compte/suppression";
   variant?: "light" | "dark";
 };
 
@@ -19,6 +21,9 @@ const NATIVE_CALLBACK_SCHEME = "ne.revant.marketplace://auth/callback";
 export default function GoogleSignInButton({ nextPath = "/compte", variant = "light" }: Props) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const ios=useSyncExternalStore(subscribe,isIOSApp,()=>false);
+  if(ios)return null;
 
   async function signIn() {
     setPending(true);

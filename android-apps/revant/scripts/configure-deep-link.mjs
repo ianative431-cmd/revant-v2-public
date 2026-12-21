@@ -59,7 +59,13 @@ const manifestWithIcon = manifest.replace(
   /android:(icon|roundIcon)="[^"]+"/g,
   'android:$1="@drawable/revant_icon"',
 );
-await writeFile(manifestPath, manifestWithIcon);
+await writeFile(manifestPath, manifestWithIcon.replace('android:allowBackup="true"', 'android:allowBackup="false"'));
+const stylesPath = resolve(appRoot, "src/main/res/values/styles.xml");
+const styles = await readFile(stylesPath, "utf8");
+await writeFile(stylesPath, styles.replace('<item name="android:background">@drawable/splash</item>',
+  '<item name="windowSplashScreenBackground">#F7F8F5</item>\n        <item name="windowSplashScreenAnimatedIcon">@drawable/revant_icon</item>\n        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>'));
+const vars = await readFile(resolve(androidRoot,"variables.gradle"),"utf8");
+if (Number(vars.match(/targetSdkVersion\s*=\s*(\d+)/)?.[1]??0)<36) throw new Error("La cible Play doit être Android 16 (API 36) ou supérieure.");
 await writeFile(
   resolve(appRoot, "src/main/res/drawable/revant_icon.png"),
   await readFile(resolve(process.cwd(), "../../public/images/logo-revant-officiel-512.png")),

@@ -1,4 +1,5 @@
 "use client";
+import ReportContentButton from "@/components/reports/ReportContentButton";
 import { useRegion } from "@/components/region/RegionalProvider";
 
 import { useCallback, useState } from "react";
@@ -93,6 +94,7 @@ export default function ProductReviews({
               </div>
               <h3 className="mt-2 text-sm font-extrabold">{review.title || t("Avis client")}</h3>
               {review.body && <p className="mt-1 whitespace-pre-line text-sm leading-6 text-[var(--brand-muted)]">{review.body}</p>}
+              <ReportContentButton label="Signaler cet avis" targets={[{type:"review",id:review.id,label:"Cet avis"}]}/>
             </article>
           ))}
         </div>

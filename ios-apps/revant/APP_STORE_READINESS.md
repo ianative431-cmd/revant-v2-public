@@ -1,6 +1,6 @@
 # Revant — Apple App Store readiness
 
-Last source and live-schema audit: 2026-11-14. A passing simulator build is not App Store approval.
+See [the current release checklist](../../store/guide-publication.md). A passing simulator build is not App Store approval.
 
 ## Implemented in this branch
 
@@ -21,8 +21,8 @@ Last source and live-schema audit: 2026-11-14. A passing simulator build is not 
 
 ## Verified App Review blockers / unresolved work
 
-### Account deletion — blocker
-The current source tree does not expose an in-app account deletion flow or a corresponding customer-facing deletion action. The live schema has many restrictive foreign keys from historical, financial and operational records to profiles, plus Storage objects. Implement deletion from inside the app only after auditing every table, ledger, order, KYC record, audit record and owned Storage object. Preserve records that must legally remain while deleting or anonymizing personal data where appropriate. Do not simply cascade-delete financial history or Auth users.
+### Account deletion — verify manual fulfillment
+Customers can request erasure, track it and cancel before review under Mon compte. The public deletion page also offers assistance outside the app. Super Admin staff can begin review. Validate the actual erasure, confirmation and response time using the [operator procedure](../../store/traitement-suppressions.md) before submitting.
 
 ### User-generated content safety — substantially improved, still requires testing
 The active Supabase project already contains `public.reports` with RLS policies allowing authenticated users to submit reports for user, shop, product, review, message and order targets, and to read their own reports. This branch adds customer report controls for products, shops and seller accounts, plus an Admin review queue. It also adds user blocking/unblocking and enforces blocks at the database boundary for conversations and messages. Test both block directions, direct API attempts, unblocking, and Admin report resolution against the migrated database before release.
@@ -41,7 +41,7 @@ Preference-aware APNs alerts are wired for seller order confirmation/cancellatio
 - Create a signed archive and upload through App Store Connect after all checks pass.
 
 ### Sign-in — policy review
-The customer app currently has first-party email/phone account methods and Google sign-in. Confirm the applicable exception under App Review Guideline 4.8 for the first-party sign-in system. If the exception does not apply to the final login flow, add Sign in with Apple. Do not assume Google alone determines the requirement.
+The iOS app offers Revant email and phone login. Google remains on Android and the web. Reassess guideline 4.8 if adding a social provider to iOS.
 
 ### Payments — policy review
 Physical goods sold through the marketplace can use the normal payment processor. Digital services consumed in the app—such as seller subscriptions, premium digital features or paid boosts—need a separate Apple In-App Purchase assessment before they are enabled in the iOS app. Do not route digital entitlements through Moneroo without confirming the applicable Apple rules.

@@ -1,5 +1,7 @@
 # Revant — account deletion audit and implementation status
 
+Historical snapshot only. The current request workflow and operator responsibilities are documented in [the deletion procedure](../../store/traitement-suppressions.md). The legacy pending migration below remains disabled.
+
 Audit date: 2026-11-14
 Target Supabase project: `xugcmpnrigqfszyfufoc`
 

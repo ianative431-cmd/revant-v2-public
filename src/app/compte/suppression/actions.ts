@@ -1,68 +1,24 @@
 "use server";
-
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import type { SupabaseClient } from "@supabase/supabase-js";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { requireUserWithLegalConsent } from "@/server/legal/consent";
-import { getCurrentUserRoles, type AppRole } from "@/server/auth/roles";
+import { privacyRequest } from "@/server/privacy/requests";
+import { isId } from "@/server/services/payments/sandbox.mjs";
+import { requireUser } from "@/server/auth/session";
+import { checkRateLimit } from "@/server/security/rate-limit";
 
-const ADMIN_ROLES: AppRole[] = [
-  "super_admin",
-  "admin",
-  "moderator",
-  "finance_admin",
-  "support_admin",
-  "kyc_admin",
-  "catalog_admin",
-  "associate",
-];
-
-function isAdminRole(roles: AppRole[]) {
-  return ADMIN_ROLES.some((role) => roles.includes(role));
+const path = "/compte/suppression";
+export async function requestAccountDeletion(form: FormData) {
+  const user = await requireUser();
+  if (form.get("confirmation") !== "SUPPRIMER MON COMPTE") redirect(path + "?status=confirmation");
+  if (!(await checkRateLimit("privacy-request:" + user.id, 5, 3600))) redirect(path + "?status=limit");
+  const result = await privacyRequest("request");
+  revalidatePath(path);
+  redirect(["requested", "reviewing", "staff"].includes(result.status) ? path : path + "?status=error");
 }
-
-function isEnabled() {
-  return process.env.ACCOUNT_DELETION_REQUESTS_ENABLED === "true";
-}
-
-/**
- * This action records a deletion request only. It never deletes Auth users,
- * profiles, shops, financial history or Storage objects.
- */
-export async function requestAccountDeletion(formData: FormData): Promise<void> {
-  if (!isEnabled()) redirect("/compte/suppression?status=unavailable");
-  if (formData.get("confirmation") !== "SUPPRIMER MON COMPTE") {
-    redirect("/compte/suppression?status=confirmation");
-  }
-
-  await requireUserWithLegalConsent();
-  const roles = await getCurrentUserRoles();
-  if (isAdminRole(roles)) redirect("/compte/suppression?status=admin");
-
-  const supabase = await createSupabaseServerClient();
-  const db = supabase as unknown as SupabaseClient;
-  const { data, error } = await db.rpc("request_account_deletion");
-
-  if (error) {
-    // Do not expose database details or identity information to the client.
-    redirect("/compte/suppression?status=error");
-  }
-
-  const result = (Array.isArray(data) ? data[0] : data) as
-    | { request_status?: string }
-    | null;
-  const status = result?.request_status === "blocked" ? "blocked" : "requested";
-  redirect(`/compte/suppression?status=${status}`);
-}
-
-export async function cancelAccountDeletion(): Promise<void> {
-  if (!isEnabled()) redirect("/compte/suppression?status=unavailable");
-
-  await requireUserWithLegalConsent();
-  const supabase = await createSupabaseServerClient();
-  const db = supabase as unknown as SupabaseClient;
-  const { error } = await db.rpc("cancel_my_account_deletion_request");
-
-  if (error) redirect("/compte/suppression?status=error");
-  redirect("/compte/suppression?status=cancelled");
+export async function cancelAccountDeletion(form: FormData) {
+  const id = String(form.get("requestId") ?? "");
+  if (!isId(id)) redirect(path + "?status=error");
+  const result = await privacyRequest("cancel", id);
+  revalidatePath(path);
+  redirect(path + (result.status === "cancelled" ? "?status=cancelled" : "?status=error"));
 }

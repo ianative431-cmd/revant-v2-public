@@ -1,3 +1,4 @@
+import { hiddenShopIds } from "@/server/messages/hidden-shops";
 import { studioDb } from "@/server/studio/db";
 import { activeShops } from "@/server/studio/access";
 import { canFeature } from "@/server/studio/metrics.mjs";
@@ -21,17 +22,18 @@ async function loadHighlights() {
     const [stories, boosts] = await Promise.all([recent("story", 14), recent("boost", 6)]);
     const posts = [...(stories.data ?? []), ...(boosts.data ?? [])];
     if (!posts.length) return null;
-    const [shops, products] = await Promise.all([
+    const [shops, products, hidden] = await Promise.all([
       activeShops([...new Set(posts.map((p) => p.shop_id))]),
       getProductsByIds(
         await createSupabaseServerClient(),
         posts.map((p) => p.product_id),
       ),
+      hiddenShopIds(),
     ]);
     const items = posts.flatMap((post) => {
       const product = products.find((p) => p.id === post.product_id),
         shop = shops.find((s) => s.id === post.shop_id);
-      if (!product || !shop || !post.ends_at || !canFeature(post, product, shop, now)) return [];
+      if (!product || !shop || hidden.includes(shop.id) || !post.ends_at || !canFeature(post, product, shop, now)) return [];
       return [
         {
           id: post.id,

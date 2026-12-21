@@ -1,3 +1,4 @@
+import ReportContentButton from "@/components/reports/ReportContentButton";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -47,7 +48,7 @@ export default async function MessageThreadPage({ params, searchParams }: { para
         <header className="revant-message-thread-header mt-4 rounded-t-2xl border border-brand-border bg-brand-surface p-4 shadow-sm">
           <h1 className="text-lg font-black">{title}</h1>
           <p className="mt-1 text-xs text-brand-muted">Échanges privés entre les participants de cette conversation.</p>
-          <details className="mt-3">
+          <details data-inline-section="" className="mt-3">
             <summary className="cursor-pointer text-xs font-semibold text-brand-muted">Options de conversation</summary>
             <form action={blockUserFromConversation} className="mt-3">
               <input type="hidden" name="conversationId" value={conversation.id} />
@@ -57,6 +58,9 @@ export default async function MessageThreadPage({ params, searchParams }: { para
             </form>
             <p className="mt-2 text-[11px] text-brand-muted">Le blocage empêche les nouveaux messages et masque cette conversation des deux côtés.</p>
           </details>
+          <ReportContentButton label="Signaler un message" targets={messages.filter(m=>m.sender_id!==user.id).reverse().map(m=>({
+            id:m.id,type:"message" as const,label:new Date(m.created_at).toLocaleString("fr-FR")+" · "+(m.body??"Pièce jointe").slice(0,44)
+          }))}/>
         </header>
         <section className="revant-message-thread-body flex-1 space-y-3 border-x border-brand-border bg-brand-surface px-4 py-5">
           {messages.length === 0 ? (
