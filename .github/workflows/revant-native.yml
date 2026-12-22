@@ -1,0 +1,40 @@
+name: Revant Android natif
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "android-apps/revant-native/**"
+      - "src/lib/niger.mjs"
+      - "src/app/api/native/guest/**"
+      - ".github/workflows/revant-native.yml"
+
+permissions:
+  contents: read
+jobs:
+  buyer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 24
+    defaults:
+      run:
+        working-directory: android-apps/revant-native
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.14.3"
+      - run: node prepare.mjs
+      - run: gradle assembleDebug testDebugUnitTest --stacktrace
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: revant-mobile
+          path: |
+            android-apps/revant-native/build/outputs/apk/debug/*.apk
+            android-apps/revant-native/build/screens/*.png
+            android-apps/revant-native/build/test-results/testDebugUnitTest/*.xml
+          if-no-files-found: error
+          retention-days: 14

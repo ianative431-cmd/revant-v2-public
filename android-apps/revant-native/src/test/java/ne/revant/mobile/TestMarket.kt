@@ -1,0 +1,64 @@
+package ne.revant.mobile
+
+import android.app.Application
+import android.graphics.Bitmap
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.test.core.app.ApplicationProvider
+import java.io.File
+import org.json.JSONObject
+import org.junit.*
+import org.junit.Assert.*
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.*
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk=[35],qualifiers="w390dp-h844dp-xhdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class TestMarket {
+    @get:Rule val rule=createComposeRule()
+    private val item=Product(JSONObject("""{"id":"a","name":"Boubou","base_price":12500,"currency":"XOF","shop_id":"s","stock_quantity":3,"product_type":"clothing","size_stock":{"S":1,"M":3}}"""))
+    private fun screen(file:String) {
+        rule.waitForIdle()
+        val bmp=rule.onRoot().captureToImage().asAndroidBitmap()
+        val dir=File("build/screens").apply { mkdirs() }
+        File(dir,"$file.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG,100,it) }
+    }
+
+    @Test fun localExperience() {
+        val app=ApplicationProvider.getApplicationContext<Application>()
+        val m=Market(app)
+        m.home=listOf(item)
+        m.more=false
+        assertTrue(m.places.map { it.region }.distinct().size==8)
+        rule.setContent { Revant(m) }
+        rule.onNodeWithText("Boubou").performClick()
+        rule.onNodeWithText("Choisis une taille").assertIsNotEnabled()
+        rule.onNodeWithText("S").performClick()
+        rule.onNodeWithText("Ajouter au panier").performClick()
+        rule.onNodeWithText("Continuer en invité").assertExists()
+        rule.runOnIdle { assertEquals(12500L,m.total) }
+        screen("panier")
+        rule.onNodeWithContentDescription("Mon espace").performClick()
+        rule.onNodeWithText("Thème et couleurs").performClick()
+        screen("theme")
+        rule.onNodeWithText("Sombre").performClick()
+        rule.onNodeWithText("Améthyste").performClick()
+        screen("nuit")
+        val restored=Market(app)
+        assertEquals(2,restored.palette)
+        assertEquals("Sombre",restored.mode)
+        assertEquals(12500L,restored.total)
+    }
+
+    @Test fun stockBounds() {
+        assertFalse(canAdd(emptyList(),item,""))
+        val cart=listOf(Line(item,"S",1))
+        assertFalse(canAdd(cart,item,"S"))
+        assertTrue(canAdd(cart,item,"M"))
+        assertFalse(canAdd(cart+Line(item,"M",2),item,"M"))
+        assertFalse(canAdd(cart,Product(JSONObject(item.json.toString()).put("shop_id","other")),"S"))
+    }
+}

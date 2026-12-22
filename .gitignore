@@ -46,3 +46,8 @@ android-apps/*/android/
 !.env.example
 
 /ios-apps/revant/build/
+
+android-apps/revant-native/.gradle/
+android-apps/revant-native/.kotlin/
+android-apps/revant-native/build/
+android-apps/revant-native/local.properties
