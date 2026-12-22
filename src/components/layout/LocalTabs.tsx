@@ -17,7 +17,7 @@ import CartPage from "@/components/cart/CartPage";
 import SettingsViews, { localSettings, type InitialTheme } from "./SettingsViews";
 import SettingsPanel from "./SettingsPanel";
 
-type Tabs = { selected: string; navigate: (href: string) => void };
+type Tabs = { localOnly: boolean; selected: string; navigate: (href: string) => void };
 const TabContext = createContext<Tabs | null>(null);
 export const useTabs = () => useContext(TabContext);
 const local = (path: string) => path === "/panier" || path === "/parametres" || localSettings.has(path);
@@ -58,7 +58,13 @@ export default function LocalTabs({ children, mode, palette }: InitialTheme & { 
   const visible = local(selected) ? selected : pathname;
   const preview = visible !== pathname;
   return (
-    <TabContext.Provider value={{ selected: dismiss ? "" : selected, navigate }}>
+    <TabContext.Provider
+      value={{
+        localOnly: local(pathname) && selected === pathname && !dismiss,
+        selected: dismiss ? "" : selected,
+        navigate,
+      }}
+    >
       {local(visible) && (
         <div
           key={visible}
@@ -91,6 +97,7 @@ export function LocalTabLink({
     <Link
       {...props}
       href={href}
+      data-local-panel={(tabs?.localOnly && local(href)) || undefined}
       onNavigate={(e) => {
         if (!tabs || !local(href)) return;
         e.preventDefault();

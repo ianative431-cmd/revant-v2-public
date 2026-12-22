@@ -55,6 +55,9 @@ export function OfflineAccess() {
         return;
       const link = event.target instanceof Element && event.target.closest("a");
       if (!link || link.target || link.hasAttribute("download")) return;
+      // The current LocalTabs tree already owns this destination. Let its
+      // navigation handler update the address without an offline page reload.
+      if (link.dataset.localPanel === "true") return;
       const target = new URL(link.href);
       if (target.origin !== location.origin || (target.hash && target.pathname === location.pathname)) return;
       event.preventDefault();
