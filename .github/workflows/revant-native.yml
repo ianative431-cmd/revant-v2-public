@@ -27,13 +27,20 @@ jobs:
         with:
           gradle-version: "8.14.3"
       - run: node prepare.mjs
-      - run: gradle assembleDebug testDebugUnitTest --stacktrace
+      - run: gradle testDebugUnitTest assemblePreview --stacktrace
+      - name: Vérifier le paquet et sa signature de test
+        run: |
+          APK=$(find build/outputs/apk/preview -name '*.apk' -print -quit)
+          test -s "$APK"
+          SIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          "$SIGNER" verify --verbose "$APK"
+          stat -c %s "$APK"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: revant-mobile
           path: |
-            android-apps/revant-native/build/outputs/apk/debug/*.apk
+            android-apps/revant-native/build/outputs/apk/preview/*.apk
             android-apps/revant-native/build/screens/*.png
             android-apps/revant-native/build/test-results/testDebugUnitTest/*.xml
           if-no-files-found: error

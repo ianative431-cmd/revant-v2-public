@@ -1,6 +1,7 @@
 "use client";
 import { useRegion } from "@/components/region/RegionalProvider";
 
+import { Check } from "lucide-react";
 import { useState } from "react";
 import { useThemeAttribute } from "./useThemeAttribute";
 import {
@@ -30,11 +31,7 @@ export default function PaletteSwitcher({ current }: { current: SitePaletteId })
   }
 
   return (
-    <div
-      className="grid gap-1 grid-cols-2 sm:grid-cols-4 rounded-2xl border border-[var(--brand-border)] bg-[var(--brand-surface)] p-1 shadow-sm"
-      role="group"
-      aria-label={t("Palette de couleurs Revant")}
-    >
+    <div className="studio-palette" role="group" aria-label={t("Palette de couleurs Revant")}>
       {ORDER.map((id) => {
         const isActive = active === id;
         return (
@@ -45,24 +42,17 @@ export default function PaletteSwitcher({ current }: { current: SitePaletteId })
             aria-pressed={isActive}
             aria-label={t(SITE_PALETTES[id].label)}
             title={t(SITE_PALETTES[id].label)}
-            className={`inline-flex min-h-12 min-w-0 flex-row sm:flex-col items-center justify-start sm:justify-center gap-2 sm:gap-1.5 rounded-xl px-2 sm:px-1 py-2 text-xs sm:text-sm font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)] ${
-              isActive
-                ? "border border-[var(--brand-accent)] bg-[var(--brand-accent-soft)] text-[var(--brand-text)] shadow-sm"
-                : "border border-transparent text-[var(--brand-muted)] hover:bg-[var(--brand-accent-soft)]"
-            }`}
+            className="studio-tint"
           >
             <span
-              className="size-5 shrink-0 rounded-full border border-black/10"
-              style={{
-                background:
-                  "linear-gradient(125deg," +
-                  SITE_PALETTES[id].highlight +
-                  " 55%," +
-                  SITE_PALETTES[id].accent +
-                  " 55%)",
-              }}
+              className="studio-chip"
               aria-hidden="true"
-            />
+              style={{ backgroundColor: SITE_PALETTES[id].accent }}
+            >
+              <span style={{ backgroundColor: SITE_PALETTES[id].highlight }}>
+                {isActive && <Check size={16} strokeWidth={3} color="#121212" />}
+              </span>
+            </span>
             <span>{t(SITE_PALETTES[id].label)}</span>
           </button>
         );

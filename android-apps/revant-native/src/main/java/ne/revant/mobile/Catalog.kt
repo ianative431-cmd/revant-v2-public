@@ -96,7 +96,12 @@ internal fun Catalog(m: Market, state: LazyGridState, favorites: Boolean) {
         Row(Modifier.fillMaxWidth().padding(horizontal=16.dp), verticalAlignment=Alignment.CenterVertically) {
             PhotoSearch(m)
         }
-        if (m.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
+        if (m.loading) {
+            LinearProgressIndicator(Modifier.fillMaxWidth())
+            if (source.isEmpty()) Box(Modifier.padding(horizontal=18.dp,vertical=8.dp)) {
+                Caption(if(m.query.isBlank()) "Actualisation en cours. Les favoris et le panier restent disponibles." else "Recherche en cours…")
+            }
+        }
     }
     LazyVerticalGrid(GridCells.Adaptive(143.dp),state=state,contentPadding=PaddingValues(16.dp,6.dp),
         horizontalArrangement=Arrangement.spacedBy(12.dp),verticalArrangement=Arrangement.spacedBy(16.dp)) {
@@ -128,16 +133,18 @@ internal fun Catalog(m: Market, state: LazyGridState, favorites: Boolean) {
                 }
             }
         }
-        items(list,key={ it.id }) { p ->
+        items(list,key={ it.id },span={ GridItemSpan(if(list.size==1) maxLineSpan else 1) }) { p ->
             Column(Modifier.clip(round).clickable { m.open(p) }.padding(bottom=6.dp)) {
                 Box {
-                    Picture(p.images.firstOrNull(), p.name, Modifier.fillMaxWidth().aspectRatio(.85f))
+                    Picture(p.images.firstOrNull(), p.name, Modifier.fillMaxWidth().heightIn(max=360.dp).aspectRatio(if(list.size==1) 1.2f else .85f))
                     Favorite(m,p,Modifier.align(Alignment.TopEnd).padding(4.dp))
                 }
                 Column(Modifier.padding(start=6.dp,top=9.dp),verticalArrangement=Arrangement.spacedBy(3.dp)) {
                     Text(p.name,fontWeight=FontWeight.SemiBold,maxLines=2,overflow=TextOverflow.Ellipsis)
                     Text(price(p.amount,p.currency),fontWeight=FontWeight.Black,color=scheme.primary)
                     if(p.stock<1) Caption("Épuisé")
+                    if(list.size==1 && p.description.isNotBlank())
+                        Text(p.description,color=scheme.onSurfaceVariant,maxLines=2,overflow=TextOverflow.Ellipsis,fontSize=14.sp)
                 }
             }
         }

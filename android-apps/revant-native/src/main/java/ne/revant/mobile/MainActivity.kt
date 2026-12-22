@@ -25,7 +25,6 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
 import androidx.core.view.WindowCompat
-import kotlinx.coroutines.delay
 
 class MainActivity : ComponentActivity() {
     private val market by viewModels<Market>()
@@ -105,13 +104,13 @@ internal fun Revant(m: Market) {
                                 .heightIn(min=48.dp).widthIn(min=48.dp).padding(horizontal=12.dp),
                                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
                                 Icon(icon,p.title, tint = fg)
-                                if (active) Text(when(p) {
+                                if (active && androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 350 && androidx.compose.ui.platform.LocalDensity.current.fontScale < 1.25f) Text(when(p) {
                                     Page.Home -> "Accueil"
                                     Page.Settings -> "Moi"
                                     else -> p.title
                                 },Modifier.padding(start=6.dp),color=fg,fontSize=13.sp,fontWeight=FontWeight.Bold)
                                 if (p == Page.Cart && m.lines.isNotEmpty())
-                                    Text(m.lines.sumOf { it.qty }.toString(),Modifier.padding(start=3.dp),fontSize=12.sp,color=fg)
+                                    Text(m.lines.sumOf { it.qty }.let { if (it>99) "99+" else it.toString() },Modifier.padding(start=3.dp),fontSize=12.sp,color=fg)
                             }
                         }
                     }
@@ -164,8 +163,8 @@ private fun Settings(m: Market, swatch: Swatch) {
     Column(Modifier.verticalScroll(rememberScrollState()).padding(18.dp),verticalArrangement=Arrangement.spacedBy(16.dp)) {
         Box(Modifier.fillMaxWidth().clip(round).background(Brush.linearGradient(listOf(swatch.ink,Color(0xff121514))))) {
             Canvas(Modifier.matchParentSize()) {
-                for (i in 1..11) drawCircle(swatch.light.copy(alpha=.65f),size.height * (i+2)/11f,
-                    center=androidx.compose.ui.geometry.Offset(size.width*.97f, size.height*.04f),
+                for (i in 1..11) drawCircle(swatch.light.copy(alpha=.65f),minOf(size.width*.42f, size.height) * (i+2)/12f,
+                    center=androidx.compose.ui.geometry.Offset(size.width*1.04f, size.height*.04f),
                     style=androidx.compose.ui.graphics.drawscope.Stroke(1.6.dp.toPx()))
             }
             Column(Modifier.padding(22.dp)) {

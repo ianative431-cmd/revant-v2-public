@@ -68,7 +68,7 @@ private fun request(path: String, data: JSONObject? = null): JSONObject {
     val conn = URL(HOST + path).openConnection() as HttpURLConnection
     try {
         conn.connectTimeout = 10000
-        conn.readTimeout = 20000
+        conn.readTimeout = if (data == null) 65000 else 30000
         conn.instanceFollowRedirects = false
         conn.setRequestProperty("Accept", "application/json")
         if (data != null) {
@@ -168,6 +168,8 @@ internal class Market(app: Application) : AndroidViewModel(app) {
                 val list = (old + rows).distinctBy { it.id }
                 if (search.isEmpty()) {
                     home = list
+                    val byId = list.associateBy { it.id }
+                    saved = saved.map { byId[it.id] ?: it }
                     val first = list.take(48)
                     withContext(Dispatchers.IO) {
                         prefs.edit().putString("catalog",JSONArray(first.map { it.json }).toString()).apply()

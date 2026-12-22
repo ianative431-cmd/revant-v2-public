@@ -14,16 +14,17 @@ import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import { useDismissProduct } from "@/components/products/ProductTransition";
 import CartPage from "@/components/cart/CartPage";
+import SettingsViews, { localSettings, type InitialTheme } from "./SettingsViews";
 import SettingsPanel from "./SettingsPanel";
 
 type Tabs = { selected: string; navigate: (href: string) => void };
 const TabContext = createContext<Tabs | null>(null);
 export const useTabs = () => useContext(TabContext);
-const local = (path: string) => path === "/panier" || path === "/parametres";
+const local = (path: string) => path === "/panier" || path === "/parametres" || localSettings.has(path);
 
 // Public, device-local panels stay mounted when the navigation commits so a quick
 // edit, undo, focus or search is never reset by a slower server response.
-export default function LocalTabs({ children }: { children: ReactNode }) {
+export default function LocalTabs({ children, mode, palette }: InitialTheme & { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const dismiss = useDismissProduct();
@@ -35,7 +36,17 @@ export default function LocalTabs({ children }: { children: ReactNode }) {
     scroll.current = null;
   }, [pathname, selected]);
   function navigate(href: string) {
-    if (selected === href && selected !== pathname) return;
+    if (selected === href && local(href) && !dismiss) {
+      if (selected === pathname) window.scrollTo({ top: 0, behavior: "instant" });
+      return;
+    }
+    // All local routes share the same server navigation. Changing the panel
+    // never needs to invalidate that tree or wait for another session request.
+    if (local(pathname) && local(href) && pathname === selected && !dismiss) {
+      window.history.pushState(null, "", href);
+      window.scrollTo({ top: 0, behavior: "instant" });
+      return;
+    }
     const instant = local(href) && href !== pathname;
     scroll.current = instant ? { href, top: 0 } : null;
     startTransition(() => {
@@ -57,7 +68,13 @@ export default function LocalTabs({ children }: { children: ReactNode }) {
           }}
           data-tab-preview={preview || undefined}
         >
-          {visible === "/panier" ? <CartPage /> : <SettingsPanel />}
+          {visible === "/panier" ? (
+            <CartPage />
+          ) : visible === "/parametres" ? (
+            <SettingsPanel />
+          ) : (
+            <SettingsViews path={visible} mode={mode} palette={palette} />
+          )}
         </div>
       )}
       {children}

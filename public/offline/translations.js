@@ -1,5 +1,6 @@
 // Only translate interface labels. Listing and user content stay in their original language.
 const labels = new Map([
+  ["Personnalise le confort d’utilisation.", ["Adjust the display to suit you.", "Daidaita yadda kake son ganin shafin."]],
   ["Aucune commande en cours", ["No orders in progress", "Babu odar da ake yi"]],
   ["Commande", ["Order", "Oda"]],
   ["Reçus", ["Receipts", "Rasitoci"]],

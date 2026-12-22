@@ -22,7 +22,7 @@ function Item({
   onSelect?: (href: string) => void;
 }) {
   // Private destinations require a new server check on each visit.
-  const warm = !active && ["/", "/panier", "/parametres"].includes(href);
+  const warm = !active && href === "/";
   return (
     <Link
       prefetch={warm}

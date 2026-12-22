@@ -27,6 +27,8 @@ const ROOT_SECTIONS = new Set([
   "/legal/confidentialite",
   "/compte/commandes",
   "/compte/recus",
+  "/compte/historique",
+  "/compte/blocages",
   "/compte/boutique/produits",
   "/compte/livraisons",
   "/boutiques",

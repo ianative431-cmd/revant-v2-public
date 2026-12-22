@@ -1,0 +1,281 @@
+/* Personal settings use the active theme, including dark system themes. */
+.studio {
+  --studio-ink: var(--brand-accent-text);
+  --studio-soft: color-mix(in srgb, var(--studio-ink) 10%, var(--brand-surface));
+}
+.studio main > header {
+  margin-bottom: 18px;
+}
+.studio main > a:first-child {
+  margin-bottom: 12px;
+  min-height: 44px;
+}
+.studio main > header p:first-child,
+.studio .studio-index a > span {
+  color: var(--studio-ink);
+}
+.studio main > header h1 {
+  font-size: clamp(1.45rem, 6vw, 1.95rem);
+  letter-spacing: -0.045em;
+}
+.studio main > header p:last-child {
+  margin-top: 4px;
+  font-size: 0.81rem;
+}
+.studio.revant-settings-page main > .revant-settings-glass {
+  border: 0;
+  padding: 0;
+  box-shadow: none;
+  background: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.studio-preview,
+.studio-type {
+  isolation: isolate;
+  position: relative;
+  display: flex;
+  overflow: hidden;
+  border-radius: 24px;
+  margin-bottom: 18px;
+  min-height: 132px;
+  padding: 18px 22px;
+}
+.studio-preview {
+  flex-direction: column;
+  justify-content: center;
+  background-image: linear-gradient(107deg, transparent, #101412 95%);
+  color: white;
+}
+.studio-preview svg {
+  position: absolute;
+  z-index: -1;
+  height: 110%;
+  right: -16%;
+  top: 0;
+  width: 61%;
+  mask-image: linear-gradient(to right, transparent, #000 30%);
+}
+.studio-preview > span {
+  font-weight: 850;
+  font-size: 0.66rem;
+  letter-spacing: 0.23em;
+}
+.studio-preview strong {
+  font-size: clamp(1.2rem, 5vw, 1.6rem);
+  max-width: 73%;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+  margin: 21px 0 3px;
+}
+.studio-preview small {
+  font-size: 0.79rem;
+  font-weight: 500;
+  color: white;
+}
+.studio-type {
+  background: var(--studio-soft);
+  align-items: baseline;
+  gap: 6%;
+  color: var(--studio-ink);
+  justify-content: center;
+  font-weight: 750;
+  line-height: 1.14;
+  letter-spacing: -0.06em;
+}
+.studio-type span:nth-child(1) {
+  font-size: 1.5rem;
+}
+.studio-type span:nth-child(2) {
+  font-size: 2.5rem;
+}
+.studio-type span:nth-child(3) {
+  font-size: clamp(3.8rem, 17vw, 5.3rem);
+}
+.studio-modes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  border: 1px solid var(--brand-border);
+  border-radius: 19px;
+  background: var(--brand-surface);
+  padding: 4px;
+}
+.studio-mode {
+  cursor: pointer;
+  min-height: 44px;
+  display: grid;
+}
+.studio-mode > span {
+  border-radius: 14px;
+  color: var(--brand-muted);
+}
+html[data-theme-mode] .revant-reference-theme .studio .studio-mode input:checked + span {
+  color: var(--brand-bg) !important;
+  background: var(--brand-text);
+}
+.studio-mode input:focus-visible + span,
+.studio :is(a, button):focus-visible {
+  outline: 2px solid var(--studio-ink);
+  outline-offset: 2px;
+}
+.studio-palette {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.studio-palette button.studio-tint {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  font-size: 0.8rem;
+  line-height: 1.25;
+  font-weight: 700;
+  text-align: left;
+  border-radius: 18px;
+  padding: 12px;
+  background: var(--brand-surface);
+  border: 1px solid var(--brand-border);
+}
+.studio-palette .studio-tint[aria-pressed="true"],
+.studio button.studio-control[aria-pressed="true"] {
+  background: var(--studio-soft);
+  border-color: var(--studio-ink);
+  box-shadow: inset 0 0 0 1px var(--studio-ink);
+}
+.studio-chip {
+  display: flex;
+  width: 100%;
+  height: 30px;
+  justify-content: flex-end;
+  overflow: hidden;
+  border-radius: 12px;
+}
+.studio-chip > span {
+  width: 36%;
+  display: grid;
+  place-items: center;
+  border-radius: 17px 0 0 17px;
+}
+.studio-index {
+  display: grid;
+  gap: 10px;
+}
+.studio-index a {
+  display: flex;
+  align-items: center;
+  padding: 16px;
+  gap: 14px;
+  background: var(--brand-surface);
+  border: 1px solid var(--brand-border);
+  border-radius: 20px;
+}
+.studio-index a > span {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  background: var(--studio-soft);
+  flex-shrink: 0;
+  border-radius: 15px;
+}
+.studio-index a > svg {
+  margin-left: auto;
+  flex-shrink: 0;
+  color: var(--brand-muted);
+}
+.studio-index strong {
+  font-size: 0.97rem;
+}
+.studio-index p {
+  font-size: 0.8rem;
+  color: var(--brand-muted);
+  line-height: 1.42;
+  margin-top: 3px;
+}
+.studio button.studio-control {
+  border-radius: 20px;
+  padding: 16px;
+}
+.studio .studio-control > span:first-child {
+  background: var(--studio-soft);
+  color: var(--studio-ink);
+  border-radius: 14px;
+}
+.studio-glass {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: linear-gradient(45deg, var(--brand-accent) 40%, var(--market-highlight) 61%);
+  position: relative;
+}
+.studio-glass::after {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border-radius: 7px;
+  background: #ffffff33;
+  border: 1px solid #ffffffbb;
+  backdrop-filter: blur(1px);
+}
+.studio-glass[data-intensity="balanced"]::after {
+  backdrop-filter: blur(4px);
+}
+.studio-glass[data-intensity="strong"]::after {
+  backdrop-filter: blur(9px);
+}
+.studio-quick a:first-child {
+  background: linear-gradient(120deg, var(--brand-accent), #131813);
+  color: white;
+}
+html[data-theme-mode] .revant-reference-theme .studio-quick a:first-child svg {
+  color: var(--market-highlight) !important;
+}
+.studio-quick a {
+  position: relative;
+  overflow: hidden;
+}
+.studio-quick a:first-child::after {
+  content: "";
+  position: absolute;
+  width: 100px;
+  height: 100px;
+  top: -35px;
+  right: -38px;
+  border-radius: 50%;
+  background: repeating-radial-gradient(circle, var(--market-highlight) 0 1px, transparent 2px 7px);
+}
+@media (min-width: 610px) {
+  .studio-palette {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 340px) {
+  .studio-mode svg {
+    display: none;
+  }
+  .studio-index a {
+    gap: 9px;
+    padding: 12px;
+  }
+}
+.desk .account-information {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: linear-gradient(122deg, var(--brand-accent), #121714);
+  color: white;
+  padding: 22px;
+  border-radius: 22px;
+  margin-bottom: 18px;
+}
+.account-information svg {
+  flex-shrink: 0;
+  color: var(--market-highlight);
+}
+.desk .account-information p {
+  color: white;
+  font-size: 0.83rem;
+  margin-top: 5px;
+  line-height: 1.5;
+}

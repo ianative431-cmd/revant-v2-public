@@ -1,7 +1,7 @@
 "use client";
 import { useRegion } from "@/components/region/RegionalProvider";
 
-import Link from "next/link";
+import { LocalTabLink as Link } from "./LocalTabs";
 import { Search } from "lucide-react";
 import { useMemo, useState } from "react";
 
@@ -13,16 +13,29 @@ type SettingsSearchEntry = {
   keywords: string;
 };
 
+function normalize(value: string) {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLocaleLowerCase("fr");
+}
+
 export default function SettingsSearch({ entries }: { entries: SettingsSearchEntry[] }) {
   const { t } = useRegion();
   const [query, setQuery] = useState("");
-  const normalizedQuery = query.trim().toLocaleLowerCase("fr");
+  const normalizedQuery = normalize(query.trim());
+  const index = useMemo(
+    () =>
+      entries.map((entry) => ({
+        entry,
+        text: normalize(`${entry.label} ${entry.description} ${entry.group} ${entry.keywords}`),
+      })),
+    [entries],
+  );
   const results = useMemo(() => {
     if (!normalizedQuery) return [];
-    return entries.filter((entry) =>
-      `${entry.label} ${entry.description} ${entry.group} ${entry.keywords}`.toLocaleLowerCase("fr").includes(normalizedQuery),
-    );
-  }, [entries, normalizedQuery]);
+    return index.filter(({ text }) => text.includes(normalizedQuery)).map(({ entry }) => entry);
+  }, [index, normalizedQuery]);
 
   return (
     <section className="mb-7" aria-label={t("Recherche dans les paramètres")}>
@@ -38,21 +51,39 @@ export default function SettingsSearch({ entries }: { entries: SettingsSearchEnt
           className="min-w-0 flex-1 bg-transparent py-3 text-sm text-brand-text outline-none placeholder:text-brand-muted"
         />
         {query && (
-          <button type="button" onClick={() => setQuery("")} className="rounded-lg px-2 py-1 text-xs font-semibold text-brand-accent">
+          <button
+            type="button"
+            onClick={() => setQuery("")}
+            className="min-h-11 rounded-lg px-2 py-1 text-xs font-semibold text-brand-accent"
+          >
             {t("Effacer")}
           </button>
         )}
       </label>
       {normalizedQuery && (
-        <div className="mt-3 overflow-hidden rounded-2xl border border-brand-border bg-brand-surface" aria-live="polite">
-          {results.length ? results.map((entry) => (
-            <Link key={entry.href + entry.label} href={entry.href} className="block border-b border-brand-border px-4 py-3 last:border-b-0 hover:bg-brand-bg">
-              <span className="block text-sm font-semibold text-brand-text">{entry.label}</span>
-              <span className="mt-1 block text-xs text-brand-muted">{entry.description}</span>
-              <span className="mt-1 block text-[10px] font-bold uppercase tracking-wider text-brand-accent">{entry.group}</span>
-            </Link>
-          )) : (
-            <p className="px-4 py-4 text-sm text-brand-muted">{t(t("Aucun paramètre ne correspond à"))} « {query} ».</p>
+        <div
+          className="mt-3 overflow-hidden rounded-2xl border border-brand-border bg-brand-surface"
+          aria-live="polite"
+        >
+          {results.length ? (
+            results.map((entry) => (
+              <Link
+                prefetch={false}
+                key={entry.href + entry.label}
+                href={entry.href}
+                className="block border-b border-brand-border px-4 py-3 last:border-b-0 hover:bg-brand-bg"
+              >
+                <span className="block text-sm font-semibold text-brand-text">{entry.label}</span>
+                <span className="mt-1 block text-xs text-brand-muted">{entry.description}</span>
+                <span className="mt-1 block text-[10px] font-bold uppercase tracking-wider text-brand-accent">
+                  {entry.group}
+                </span>
+              </Link>
+            ))
+          ) : (
+            <p className="px-4 py-4 text-sm text-brand-muted">
+              {t(t("Aucun paramètre ne correspond à"))} « {query} ».
+            </p>
           )}
         </div>
       )}

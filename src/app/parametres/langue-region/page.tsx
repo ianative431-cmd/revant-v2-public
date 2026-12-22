@@ -1,10 +1,2 @@
-import SettingsFeaturePage from "@/components/layout/SettingsFeaturePage";
-import RegionalSettings from "@/components/region/RegionalSettings";
-
-export default function LanguageRegionSettingsPage() {
-  return (
-    <SettingsFeaturePage title="Langue et région" description="Personnalise l’affichage de Revant sur cet appareil.">
-      <RegionalSettings />
-    </SettingsFeaturePage>
-  );
-}
+// LocalTabs renders this public panel on direct loads and local navigation.
+export { default } from "@/components/layout/BottomNav";

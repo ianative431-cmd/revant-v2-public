@@ -15,19 +15,19 @@ export default async function MesRecusPage() {
     <main className="desk narrow">
       <div>
         <AccountHeader title="Mes reçus" back="/parametres" />
-        <p className="desk-note mb-4">
-          <ReceiptText className="inline mr-2" size={18} />
-          Un reçu est disponible pour chaque commande livrée.
-        </p>
+        <section className="account-information">
+          <ReceiptText size={25} aria-hidden />
+          <div>
+            <strong>Documents de livraison</strong>
+            <p>Un reçu est disponible pour chaque commande livrée.</p>
+          </div>
+        </section>
         {receipts.length === 0 ? (
           <div className="rounded-2xl border border-brand-border bg-brand-surface p-6 text-center">
             <p className="text-sm font-semibold">Aucun reçu disponible pour le moment.</p>
-            <p className="mt-2 text-xs leading-relaxed text-brand-muted">
-              Un reçu de commande apparaît ici lorsque la commande est livrée.
-            </p>
             <Link
               href="/compte/commandes"
-              className="mt-4 inline-flex rounded-full bg-brand-accent px-4 py-2.5 text-xs font-bold text-white"
+              className="mt-4 inline-flex min-h-11 items-center rounded-full bg-brand-accent px-4 py-2.5 text-xs font-bold text-white"
             >
               Consulter mes commandes
             </Link>
@@ -50,7 +50,7 @@ export default async function MesRecusPage() {
                     Disponible
                   </span>
                 </div>
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-brand-border pt-3">
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-dashed border-brand-border pt-3">
                   <p className="text-sm font-bold">
                     {Number(order.total_amount).toLocaleString("fr-FR")} {order.currency.trim()}
                   </p>
@@ -67,8 +67,8 @@ export default async function MesRecusPage() {
         )}
 
         <p className="mt-5 rounded-xl bg-brand-accent/5 p-3 text-xs leading-relaxed text-brand-muted">
-          Ces documents confirment la commande et son statut de livraison. Ils ne constituent pas une preuve
-          de paiement électronique.
+          Ces documents confirment la commande et son statut de livraison. Ils ne constituent pas une preuve de
+          paiement électronique.
         </p>
       </div>
     </main>
