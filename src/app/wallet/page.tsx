@@ -1,9 +1,9 @@
 import BuyerPayments from "@/components/pay/BuyerPayments";
 import { getTranslator } from "@/server/region";
 import Link from "next/link";
-import { ArrowDownLeft, ArrowUpRight, Bell, ChevronLeft, ChevronRight, Headphones, LockKeyhole, ShoppingBag, MoreHorizontal, Truck, ReceiptText, ShieldCheck, TrendingUp } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, ChevronLeft, ChevronRight, Headphones, LockKeyhole, ShoppingBag, MoreHorizontal, Truck, ReceiptText, ShieldCheck, TrendingUp } from "lucide-react";
 import BottomNav from "@/components/layout/BottomNav";
-import SiteHeader from "@/components/layout/SiteHeader";
+import { BackLink } from "@/components/layout/LocalTabs";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { requireUserWithLegalConsent } from "@/server/legal/consent";
 import { getShopByOwnerId } from "@/server/shops/shops";
@@ -14,7 +14,7 @@ type IconType = React.ComponentType<{ size?: number; strokeWidth?: number; "aria
 const circle = "flex h-14 w-14 items-center justify-center rounded-full bg-brand-surface-soft text-brand-text";
 
 function Segment({ href, active, children }: { href: string; active: boolean; children: React.ReactNode }) {
-  return <Link href={href} aria-current={active ? "page" : undefined}
+  return <Link href={href} prefetch={false} replace scroll={false} aria-current={active ? "page" : undefined}
     className={`flex-1 rounded-full px-4 py-2.5 text-center text-xs font-bold transition ${active ? "bg-brand-text text-brand-bg" : "text-brand-muted hover:text-brand-text"}`}>{children}</Link>;
 }
 
@@ -121,14 +121,10 @@ export default async function WalletPage({ searchParams }: Props) {
   const view = isSeller && params.vue === "acheteur" ? "acheteur" : isSeller ? "vendeur" : "acheteur";
   return (
     <div className="revant-wallet-page min-h-screen bg-brand-bg pb-32 text-brand-text">
-      <SiteHeader/>
       <main className="revant-wallet-v2 mx-auto w-full max-w-md space-y-5 px-4 py-6 sm:py-8">
-        <header className="flex items-center justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-3">
-            <Link href="/compte" aria-label="Retour à mon compte" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-surface transition hover:bg-brand-surface-soft"><ChevronLeft size={20} aria-hidden /></Link>
-            <div className="min-w-0"><h1 className="text-base font-semibold leading-tight">Portefeuille</h1><p className="truncate text-xs text-brand-muted">{view === "vendeur" ? "Revenus et transactions" : "Revant Pay"}</p></div>
-          </div>
-          <Link href="/compte/notifications" aria-label="Notifications" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-surface transition hover:bg-brand-surface-soft"><Bell size={19} aria-hidden /></Link>
+        <header className="flex min-w-0 items-center gap-3">
+          <BackLink href="/compte" aria-label="Retour à la page précédente" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-surface transition hover:bg-brand-surface-soft"><ChevronLeft size={20} aria-hidden /></BackLink>
+          <div className="min-w-0"><h1 className="text-base font-semibold leading-tight">Portefeuille</h1><p className="truncate text-xs text-brand-muted">{view === "vendeur" ? "Revenus et transactions" : "Revant Pay"}</p></div>
         </header>
         {isSeller && <nav aria-label="Type de wallet" className="flex rounded-full border border-brand-border bg-brand-surface p-1"><Segment href="/wallet?vue=acheteur" active={view === "acheteur"}>Acheteur</Segment><Segment href="/wallet?vue=vendeur" active={view === "vendeur"}>Vendeur</Segment></nav>}
         {view === "vendeur" && shop ? <SellerWallet shopName={shop.name}/> : <BuyerWallet userId={user.id} />}

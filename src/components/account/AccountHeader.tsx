@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
+import { BackLink } from "@/components/layout/LocalTabs";
 import { ArrowLeft } from "lucide-react";
 import "./account.css";
 
@@ -14,21 +14,9 @@ export default function AccountHeader({
 }) {
   return (
     <header className="desk-head">
-      <Link
-        href={back}
-        className="desk-icon"
-        aria-label={
-          back === "/compte"
-            ? "Mon compte"
-            : back === "/compte/boutique"
-              ? "Ma boutique"
-              : back.endsWith("produits")
-                ? "Mes annonces"
-                : "Retour"
-        }
-      >
+      <BackLink href={back} className="desk-icon" aria-label="Retour à la page précédente">
         <ArrowLeft size={21} aria-hidden />
-      </Link>
+      </BackLink>
       <h1>{title}</h1>
       {children || <span />}
     </header>

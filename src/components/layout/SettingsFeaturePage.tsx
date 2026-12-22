@@ -1,5 +1,5 @@
 import { Translated } from "@/components/region/RegionalProvider";
-import { LocalTabLink } from "./LocalTabs";
+import { BackLink } from "./LocalTabs";
 import { ArrowLeft } from "lucide-react";
 import type { ReactNode } from "react";
 
@@ -17,16 +17,15 @@ export default function SettingsFeaturePage({
   return (
     <div className="revant-settings-page studio min-h-screen bg-brand-bg pb-32 text-brand-text">
       <main className="mx-auto w-full max-w-2xl px-4 pb-8 pt-20 sm:px-6">
-        <LocalTabLink
-          prefetch={false}
+        <BackLink
           href={backHref}
-          className="mb-5 inline-flex min-h-10 items-center gap-2 rounded-xl px-2 text-sm font-semibold text-brand-muted transition-colors hover:bg-brand-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-accent"
+          className="mb-5 inline-flex min-h-11 items-center gap-2 rounded-xl px-2 text-sm font-semibold text-brand-muted transition-colors hover:bg-brand-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-accent"
         >
           <ArrowLeft size={17} aria-hidden="true" />
           <span>
             <Translated>Retour</Translated>
           </span>
-        </LocalTabLink>
+        </BackLink>
         <header className="mb-6">
           <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-brand-accent">
             <Translated>REVANT · PARAMÈTRES</Translated>

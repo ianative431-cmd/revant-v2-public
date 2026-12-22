@@ -95,7 +95,9 @@ internal class Market(app: Application) : AndroidViewModel(app) {
     }.getOrDefault(emptyList())
 
     var page by mutableStateOf(Page.Home)
-    var previous = Page.Home
+        private set
+    private val trail = mutableListOf<Page>()
+    val handlesBack get() = page != Page.Home || category.isNotEmpty() || query.isNotEmpty()
     var selected by mutableStateOf<Product?>(null)
     var home by mutableStateOf(restore("catalog", ::Product))
     var saved by mutableStateOf(restore("saved", ::Product))
@@ -129,21 +131,38 @@ internal class Market(app: Application) : AndroidViewModel(app) {
         prefs.edit().putString("mode",mode).putInt("palette",palette).apply()
     }
 
+    fun visit(target: Page) {
+        if (target == page || busy) return
+        if (target == Page.Home) {
+            trail.clear()
+        } else {
+            // Adding an item finishes the detail view. Never reopen checkout from a receipt.
+            if (page != Page.Product && page != Page.Checkout && page != Page.Receipt) trail.add(page)
+            trail.remove(target)
+        }
+        error = ""
+        page = target
+    }
+
     fun open(p: Product) {
-        previous = page
         selected = p
-        page = Page.Product
+        visit(Page.Product)
     }
 
     fun back() {
-        if (busy) return
+        if (busy) {
+            notice = "Confirmation de la commande en cours…"
+            return
+        }
         error = ""
-        page = when (page) {
-            Page.Product -> previous
-            Page.Checkout -> Page.Cart
-            Page.Theme, Page.Orders -> Page.Settings
-            Page.Receipt -> Page.Orders
-            else -> Page.Home
+        when {
+            page == Page.Receipt -> page = Page.Orders
+            page != Page.Home -> page = trail.removeLastOrNull() ?: Page.Home
+            category.isNotEmpty() -> category = ""
+            query.isNotEmpty() -> {
+                query = ""
+                fetch()
+            }
         }
     }
 
@@ -228,6 +247,8 @@ internal class Market(app: Application) : AndroidViewModel(app) {
                 key = UUID.randomUUID().toString()
                 prefs.edit().putString("receipts", JSONArray(receipts).toString()).remove("cart").remove("attempt").apply()
                 order = receipt
+                trail.clear()
+                trail.addAll(listOf(Page.Home, Page.Settings))
                 page = Page.Receipt
             } catch (e: Declined) {
                 error = when (e.status) {

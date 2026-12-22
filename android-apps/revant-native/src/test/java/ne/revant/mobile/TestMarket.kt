@@ -60,6 +60,36 @@ class TestMarket {
         assertEquals(12500L,restored.total)
     }
 
+    @Test fun backFollowsVisits() {
+        val m = Market(ApplicationProvider.getApplicationContext<Application>())
+        m.home = listOf(item)
+        m.more = false
+        rule.setContent { Revant(m) }
+        fun systemBack(expected: Page) {
+            rule.runOnIdle { rule.activity.onBackPressedDispatcher.onBackPressed() }
+            rule.runOnIdle { assertEquals(expected, m.page) }
+        }
+        rule.onNodeWithContentDescription("Favoris").performClick()
+        rule.onNodeWithContentDescription("Panier").performClick()
+        rule.onNodeWithContentDescription("Mon espace").performClick()
+        rule.onNodeWithText("Thème et couleurs").performClick()
+        systemBack(Page.Settings)
+        systemBack(Page.Cart)
+        systemBack(Page.Saved)
+        systemBack(Page.Home)
+        rule.onNodeWithText("Boubou").performClick()
+        systemBack(Page.Home)
+        rule.runOnIdle {
+            m.visit(Page.Cart)
+            m.open(item)
+            m.visit(Page.Cart)
+        }
+        systemBack(Page.Home)
+        rule.runOnIdle { m.category = "Mode" }
+        systemBack(Page.Home)
+        assertFalse(m.handlesBack)
+    }
+
     @Test fun stockBounds() {
         assertFalse(canAdd(emptyList(),item,""))
         val cart=listOf(Line(item,"S",1))

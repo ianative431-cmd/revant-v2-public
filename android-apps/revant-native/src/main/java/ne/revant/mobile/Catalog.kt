@@ -84,9 +84,6 @@ private fun PhotoSearch(m: Market) {
 internal fun Catalog(m: Market, state: LazyGridState, favorites: Boolean) {
     val source = if (favorites) m.saved else m.results ?: m.home.filter { it.name.contains(m.query.trim(),true) }
     val list = if (favorites || m.category.isEmpty()) source else source.filter { it.category == m.category }
-    LaunchedEffect(m.query,m.category) {
-        if (!favorites && state.firstVisibleItemIndex>0 && state.layoutInfo.totalItemsCount > list.size+1) state.scrollToItem(0)
-    }
     if (!favorites) {
         OutlinedTextField(value=m.query, onValueChange={ m.query=it.take(80); m.fetch() }, singleLine=true,
             placeholder={ Text("Que cherches-tu ?") },shape=CircleShape,
@@ -129,7 +126,7 @@ internal fun Catalog(m: Market, state: LazyGridState, favorites: Boolean) {
                 Heading(if (favorites) "Ta sélection commence ici" else if (m.offline) "Aucun article en mémoire" else "Aucun article trouvé")
                 if (favorites) Caption("Touche le cœur d’un article pour le retrouver ici.")
                 Primary(if(favorites) "Découvrir les articles" else "Revoir le catalogue") {
-                    m.page=Page.Home; m.query="";m.fetch()
+                    m.visit(Page.Home); m.query="";m.fetch()
                 }
             }
         }
@@ -201,7 +198,7 @@ internal fun Detail(m: Market, p: Product) {
             else -> "Ajouter au panier"
         },canAdd(m.lines,p,size)) {
             m.change(p,size,1)
-            m.page=Page.Cart
+            m.visit(Page.Cart)
         }
         Spacer(Modifier.height(2.dp))
     }

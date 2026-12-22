@@ -12,12 +12,18 @@ import {
 } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
+import { pageBack } from "./pageBack";
 import { useDismissProduct } from "@/components/products/ProductTransition";
 import CartPage from "@/components/cart/CartPage";
 import SettingsViews, { localSettings, type InitialTheme } from "./SettingsViews";
 import SettingsPanel from "./SettingsPanel";
 
-type Tabs = { localOnly: boolean; selected: string; navigate: (href: string) => void };
+type Tabs = {
+  localOnly: boolean;
+  selected: string;
+  navigate: (href: string) => void;
+  back: (href: string) => void;
+};
 const TabContext = createContext<Tabs | null>(null);
 export const useTabs = () => useContext(TabContext);
 const local = (path: string) => path === "/panier" || path === "/parametres" || localSettings.has(path);
@@ -55,6 +61,25 @@ export default function LocalTabs({ children, mode, palette }: InitialTheme & { 
       router.push(href, { scroll: !instant });
     });
   }
+  function back(fallback: string) {
+    if (selected !== pathname && local(selected)) {
+      // Cancel a preview before its route has committed. There's no entry to pop yet.
+      scroll.current = null;
+      startTransition(() => {
+        select(pathname);
+        router.replace(location.pathname + location.search + location.hash, { scroll: false });
+      });
+      return;
+    }
+    pageBack(() => {
+      if (local(pathname) && local(fallback)) {
+        window.history.replaceState(null, "", fallback);
+        window.scrollTo({ top: 0, behavior: "instant" });
+      } else {
+        router.replace(fallback);
+      }
+    });
+  }
   const visible = local(selected) ? selected : pathname;
   const preview = visible !== pathname;
   return (
@@ -63,6 +88,7 @@ export default function LocalTabs({ children, mode, palette }: InitialTheme & { 
         localOnly: local(pathname) && selected === pathname && !dismiss,
         selected: dismiss ? "" : selected,
         navigate,
+        back,
       }}
     >
       {local(visible) && (
@@ -102,6 +128,28 @@ export function LocalTabLink({
         if (!tabs || !local(href)) return;
         e.preventDefault();
         tabs.navigate(href);
+      }}
+    />
+  );
+}
+
+// The href also works on a direct visit, before hydration and in a new tab.
+export function BackLink({
+  href,
+  ...props
+}: Omit<ComponentProps<typeof Link>, "href" | "onNavigate"> & { href: string }) {
+  const tabs = useTabs();
+  return (
+    <Link
+      {...props}
+      href={href}
+      prefetch={false}
+      replace
+      data-local-panel={(tabs?.localOnly && local(href)) || undefined}
+      onNavigate={(event) => {
+        if (!tabs) return;
+        event.preventDefault();
+        tabs.back(href);
       }}
     />
   );

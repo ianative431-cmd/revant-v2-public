@@ -78,6 +78,11 @@ internal fun Revant(m: Market) {
         Page.Cart to Icons.Default.ShoppingCart, Page.Settings to Icons.Default.Person)
     val homeScroll = rememberLazyGridState()
     val savedScroll = rememberLazyGridState()
+    val cartScroll = androidx.compose.foundation.lazy.rememberLazyListState()
+    // Keep the viewport on return from a product. Only filter changes reset it.
+    LaunchedEffect(m.query, m.category) {
+        if (m.page == Page.Home) homeScroll.scrollToItem(0)
+    }
     val snackbar = remember { SnackbarHostState() }
     LaunchedEffect(m.notice) {
         if (m.notice.isNotEmpty()) {
@@ -87,7 +92,7 @@ internal fun Revant(m: Market) {
             if (m.notice == msg) m.notice = ""
         }
     }
-    BackHandler(enabled = m.page != Page.Home) { m.back() }
+    BackHandler(enabled = m.handlesBack) { m.back() }
     MaterialTheme(colorScheme = palette) {
         Scaffold(contentWindowInsets = WindowInsets.safeDrawing,
             snackbarHost = { SnackbarHost(snackbar) },
@@ -100,7 +105,7 @@ internal fun Revant(m: Market) {
                             val active = m.page == p
                             val fg = if (active) Color(0xff171916) else base
                             Row(Modifier.clip(CircleShape).background(if (active) swatch.light else Color.Transparent)
-                                .semantics { selected = active }.clickable { m.page = p }
+                                .semantics { selected = active }.clickable { m.visit(p) }
                                 .heightIn(min=48.dp).widthIn(min=48.dp).padding(horizontal=12.dp),
                                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
                                 Icon(icon,p.title, tint = fg)
@@ -134,7 +139,7 @@ internal fun Revant(m: Market) {
                         Page.Home -> Catalog(m,homeScroll,false)
                         Page.Saved -> Catalog(m,savedScroll,true)
                         Page.Product -> m.selected?.let { Detail(m,it) }
-                        Page.Cart -> Basket(m)
+                        Page.Cart -> Basket(m,cartScroll)
                         Page.Checkout -> Form(m)
                         Page.Receipt, Page.Orders -> Orders(m)
                         Page.Settings, Page.Theme -> Settings(m,swatch)
@@ -176,7 +181,7 @@ private fun Settings(m: Market, swatch: Swatch) {
         }
         if (m.page == Page.Settings) {
             listOf(Page.Theme,Page.Orders).forEach { target ->
-                Surface(onClick={ m.page=target },shape=round,modifier=Modifier.fillMaxWidth()) {
+                Surface(onClick={ m.visit(target) },shape=round,modifier=Modifier.fillMaxWidth()) {
                     Row(Modifier.padding(20.dp),verticalAlignment=Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Heading(target.title)

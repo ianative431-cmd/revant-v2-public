@@ -20,17 +20,17 @@ import java.util.Locale
 private const val shipping = "Livraison à confirmer par la boutique avant paiement. Aucun débit à cette étape."
 
 @Composable
-internal fun Basket(m: Market) {
+internal fun Basket(m: Market, state: androidx.compose.foundation.lazy.LazyListState) {
     if (m.lines.isEmpty()) {
         Column(Modifier.padding(20.dp),verticalArrangement=Arrangement.spacedBy(16.dp)) {
             Heading("Ton panier est vide")
             Caption("Les articles que tu ajoutes restent sur ce téléphone, même hors connexion.")
-            Primary("Explorer le catalogue") { m.page=Page.Home }
+            Primary("Explorer le catalogue") { m.visit(Page.Home) }
         }
         return
     }
     Column(Modifier.fillMaxSize().padding(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
-        LazyColumn(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+        LazyColumn(Modifier.weight(1f),state=state,verticalArrangement=Arrangement.spacedBy(10.dp)) {
             items(m.lines,key={ it.key }) { line ->
                 val p=line.product
                 Surface(shape=round) {
@@ -55,7 +55,7 @@ internal fun Basket(m: Market) {
         }
         Heading("Sous-total · "+price(m.total,m.lines.first().product.currency))
         Caption(shipping)
-        Primary("Continuer en invité") { m.page=Page.Checkout }
+        Primary("Continuer en invité") { m.visit(Page.Checkout) }
     }
 }
 
@@ -123,6 +123,6 @@ internal fun Orders(m: Market) {
                 }
             }
         }
-        item { Primary("Retour au catalogue") { m.page=Page.Home; m.fetch() } }
+        item { Primary("Retour au catalogue") { m.visit(Page.Home); m.fetch() } }
     }
 }
