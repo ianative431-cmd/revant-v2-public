@@ -69,9 +69,9 @@ private fun PhotoSearch(m: Market) {
             finally { reading=false }
         }
     }
-    IconButton(onClick={ picker.launch("image/*") }, enabled=!reading) {
+    TextButton(onClick={ picker.launch("image/*") }, enabled=!reading) {
         if (reading) CircularProgressIndicator(Modifier.size(20.dp))
-        else Icon(Icons.Default.Search,"Lire la référence sur une photo")
+        else Text("Lire une référence sur une photo")
     }
     if (labels.isNotEmpty()) AlertDialog(onDismissRequest={ labels=emptyList() },title={ Text("Rechercher une référence") },
         text={ Column(Modifier.verticalScroll(rememberScrollState())) {
@@ -95,7 +95,6 @@ internal fun Catalog(m: Market, state: LazyGridState, favorites: Boolean) {
             trailingIcon={ if (m.query.isNotEmpty()) IconButton(onClick={m.query="";m.fetch()}) { Icon(Icons.Default.Close,"Effacer") } })
         Row(Modifier.fillMaxWidth().padding(horizontal=16.dp), verticalAlignment=Alignment.CenterVertically) {
             PhotoSearch(m)
-            Caption("Lire une référence sur une photo")
         }
         if (m.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
     }

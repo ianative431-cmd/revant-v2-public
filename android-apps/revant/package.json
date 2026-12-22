@@ -23,6 +23,7 @@
   "overrides": {
     "cross-spawn": "8.0.0",
     "minimatch": "11.0.13",
-    "tar": "8.1.9"
+    "tar": "8.1.9",
+    "plist": "5.0.1"
   }
 }
