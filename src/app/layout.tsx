@@ -14,6 +14,7 @@ import "./super-admin-theme.css";
 import "./revant-violet-wallet.css";
 import "./marketplace.css";
 import "./market-design.css";
+import "./studio.css";
 import Footer from "@/components/layout/Footer";
 import TouchFeedback from "@/components/layout/TouchFeedback";
 import GlobalDismissibleDetails from "@/components/layout/GlobalDismissibleDetails";
@@ -68,7 +69,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <NativeOAuthCallbackHandler />
 
         <Suspense fallback={null}><FloatingBackButton /></Suspense>
-        <ReferenceThemeBoundary>
+        <ReferenceThemeBoundary mode={mode} palette={palette}>
           <div className="flex-1 flex flex-col">{children}</div>
           <Footer />
         </ReferenceThemeBoundary>

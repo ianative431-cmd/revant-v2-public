@@ -22,9 +22,11 @@ function Item({
   onSelect?: (href: string) => void;
 }) {
   // Private destinations require a new server check on each visit.
-  const warm = !active && ["/", "/panier", "/parametres"].includes(href);
+  const tabs = useTabs();
+  const warm = !active && href === "/";
   return (
     <Link
+      data-local-panel={(tabs?.localOnly && (href === "/panier" || href === "/parametres")) || undefined}
       prefetch={warm}
       href={href}
       onNavigate={(event) => {
@@ -39,9 +41,7 @@ function Item({
       <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full">
         <Icon size={20} strokeWidth={active ? 2 : 1.7} aria-hidden />
       </span>
-      {active && (
-        <span className="revant-nav-label whitespace-nowrap text-[13px] font-semibold">{label}</span>
-      )}
+      {active && <span className="revant-nav-label whitespace-nowrap text-[13px] font-semibold">{label}</span>}
     </Link>
   );
 }

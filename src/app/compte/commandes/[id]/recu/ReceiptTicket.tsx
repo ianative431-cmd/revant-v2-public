@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { BackLink } from "@/components/layout/LocalTabs";
 import { ArrowLeft, Download, Share2 } from "lucide-react";
 import { useRef, useState } from "react";
 
@@ -116,9 +117,9 @@ export default function ReceiptTicket(ticket: Ticket) {
   return (
     <main className="receipt-page">
       <header>
-        <Link href="/compte/commandes" aria-label="Retour aux commandes">
+        <BackLink href="/compte/commandes" aria-label="Retour à la page précédente">
           <ArrowLeft size={25} />
-        </Link>
+        </BackLink>
         <h1>Reçu de commande</h1>
       </header>
       <article>

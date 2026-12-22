@@ -7,8 +7,8 @@
     "build:debug": "cap sync android && cd android && ./gradlew assembleDebug"
   },
   "dependencies": {
-    "@capacitor/core": "8.6.2",
-    "@capacitor/android": "8.6.2"
+    "@capacitor/android": "8.6.2",
+    "@capacitor/core": "8.6.2"
   },
   "devDependencies": {
     "@capacitor/cli": "8.6.2",
@@ -17,6 +17,7 @@
   "overrides": {
     "cross-spawn": "8.0.0",
     "minimatch": "11.0.13",
-    "tar": "8.1.9"
+    "tar": "8.1.9",
+    "plist": "5.0.1"
   }
 }

@@ -3,6 +3,7 @@ import NigerLocation from "@/components/region/NigerLocation";
 import { Price } from "@/components/region/RegionalProvider";
 import { getTranslator } from "@/server/region";
 import Link from "next/link";
+import { BackLink } from "@/components/layout/LocalTabs";
 import { ArrowLeft } from "lucide-react";
 import { randomUUID } from "node:crypto";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -103,9 +104,9 @@ export default async function GuestCartCheckoutPage({ searchParams }: Props) {
     <main className="market-checkout">
       <div>
         <header>
-          <Link href="/panier" aria-label={t("Retour au panier")}>
+          <BackLink href="/panier" aria-label="Retour à la page précédente">
             <ArrowLeft size={22} />
-          </Link>
+          </BackLink>
           <h1>{t("Ma commande")}</h1>
         </header>
         <div className="market-checkout-panel">

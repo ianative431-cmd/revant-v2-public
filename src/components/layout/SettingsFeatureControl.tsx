@@ -51,13 +51,13 @@ function OptionButton({ selected, title, description, onClick, preview }: {
 }) {
   return (
     <button type="button" aria-pressed={selected} onClick={onClick}
-      className={`flex min-h-[76px] w-full items-center gap-3 rounded-xl border p-3 text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent ${selected ? "border-brand-accent bg-brand-accent/5" : "border-brand-border bg-brand-surface hover:bg-brand-bg"}`}>
+      className={`studio-control flex min-h-[76px] w-full items-center gap-3 rounded-xl border p-3 text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent ${selected ? "border-brand-accent bg-brand-accent/5" : "border-brand-border bg-brand-surface hover:bg-brand-bg"}`}>
       {preview && <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-bg text-brand-accent">{preview}</span>}
       <span className="min-w-0 flex-1">
         <span className="block text-sm font-semibold text-brand-text">{title}</span>
         <span className="mt-0.5 block text-xs leading-relaxed text-brand-muted">{description}</span>
       </span>
-      <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${selected ? "border-brand-accent bg-brand-accent text-white" : "border-brand-border text-transparent"}`}><Check size={12} aria-hidden="true" /></span>
+      <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${selected ? "border-brand-accent bg-brand-accent text-white" : "border-brand-border text-transparent"}`}>{selected && <Check size={12} aria-hidden="true" />}</span>
     </button>
   );
 }
@@ -85,7 +85,7 @@ export default function SettingsFeatureControl({ setting }: { setting: SettingKe
     ];
     return <div className="space-y-3">
       <p className="text-xs leading-relaxed text-brand-muted">{t("Choisis le niveau de transparence. Les photos, les noms et les prix restent nets.")}</p>
-      {options.map((option) => <OptionButton key={option.value} selected={settings.glass === option.value} title={option.title} description={`${option.description} · ${option.blur}`} onClick={() => update("glass", option.value)} preview={<span className="h-5 w-5 rounded-lg border border-brand-accent/40 bg-brand-accent/10 shadow-sm" />} />)}
+      {options.map((option) => <OptionButton key={option.value} selected={settings.glass === option.value} title={option.title} description={`${option.description} · ${option.blur}`} onClick={() => update("glass", option.value)} preview={<span className="studio-glass" data-intensity={option.value} />} />)}
       <p className="pt-1 text-[11px] text-brand-muted">{t("Enregistré sur cet appareil.")}</p>
     </div>;
   }

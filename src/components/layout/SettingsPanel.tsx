@@ -2,7 +2,7 @@
 import { useRegion } from "@/components/region/RegionalProvider";
 
 import { REGIONS } from "../../../public/offline/region.js";
-import Link from "next/link";
+import { LocalTabLink as Link } from "./LocalTabs";
 import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import {
@@ -188,7 +188,7 @@ const FEATURE_SEARCH_ENTRIES = [
   {
     href: "/parametres/apparence/identite-visuelle",
     label: "Identité visuelle",
-    description: "Vert, violet ou orange",
+    description: "Personnaliser la palette de couleurs de Revant",
     group: "Apparence",
   },
   {
@@ -225,7 +225,7 @@ function SettingsLink({ href, label, description, Icon }: SettingsItem) {
   return (
     <Link
       href={href}
-      prefetch={href.startsWith("/parametres/")}
+      prefetch={false}
       className="revant-settings-row flex min-h-[66px] items-center gap-3 px-4 py-3 transition-colors hover:bg-brand-accent/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-accent sm:px-5"
     >
       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-bg text-brand-accent">
@@ -250,7 +250,7 @@ export default function SettingsPanel() {
     ...FEATURE_SEARCH_ENTRIES,
   ].map(item => ({
     ...item, label:t(item.label), group:t(item.group), description:t(item.description),
-    keywords:item.href === "/parametres/langue-region" ? "ville commune région Niger city region gari yanki devise monnaie currency langue language pays country euro EUR franc CFA FCFA XOF français english anglais haoussa hausa dollar USD NGN naira harshe kuɗi ƙasa" : "",
+    keywords:item.href.includes("identite-visuelle") ? "vert violet améthyste orange marron gris jaune sable beige clair citron tangerine" : item.href === "/parametres/langue-region" ? "ville commune région Niger city region gari yanki devise monnaie currency langue language pays country euro EUR franc CFA FCFA XOF français english anglais haoussa hausa dollar USD NGN naira harshe kuɗi ƙasa" : "",
   }));
 
   return (
@@ -263,7 +263,7 @@ export default function SettingsPanel() {
             {t("Ton compte, tes alertes et ton affichage.")}
           </p>
         </header>
-        <div className="mb-5 grid grid-cols-2 gap-3">
+        <div className="studio-quick mb-5 grid grid-cols-2 gap-3">
           {(
             [
               ["/parametres/apparence/theme", "Thème", Palette],
@@ -273,7 +273,7 @@ export default function SettingsPanel() {
             <Link
               key={href}
               href={href}
-              prefetch={href.startsWith("/parametres/")}
+              prefetch={false}
               className="flex flex-col gap-3 rounded-2xl border border-brand-border bg-brand-surface p-4 text-sm font-bold"
             >
               <Icon size={23} className="text-brand-accent" />

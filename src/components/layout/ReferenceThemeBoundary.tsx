@@ -1,11 +1,12 @@
 "use client";
 
+import type { InitialTheme } from "./SettingsViews";
 import LocalTabs from "./LocalTabs";
 import ProductTransition from "@/components/products/ProductTransition";
 import type { ReactNode } from "react";
 import { usePathname } from "next/navigation";
 
-export default function ReferenceThemeBoundary({ children }: { children: ReactNode }) {
+export default function ReferenceThemeBoundary({ children,mode,palette }: InitialTheme & { children: ReactNode }) {
   const pathname = usePathname() ?? "/";
   const isExcluded =
     pathname === "/admin" ||
@@ -43,7 +44,7 @@ export default function ReferenceThemeBoundary({ children }: { children: ReactNo
       data-reference-page={isReferencePage ? "true" : undefined}
     >
       <ProductTransition>
-        <LocalTabs>{children}</LocalTabs>
+        <LocalTabs mode={mode} palette={palette}>{children}</LocalTabs>
       </ProductTransition>
     </div>
   );

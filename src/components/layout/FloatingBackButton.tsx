@@ -1,7 +1,8 @@
 "use client";
 import { useRegion } from "@/components/region/RegionalProvider";
 
-import { useEffect, useRef } from "react";
+import { useLayoutEffect } from "react";
+import { pageBack, recordPage } from "./pageBack";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 
@@ -27,6 +28,8 @@ const ROOT_SECTIONS = new Set([
   "/legal/confidentialite",
   "/compte/commandes",
   "/compte/recus",
+  "/compte/historique",
+  "/compte/blocages",
   "/compte/boutique/produits",
   "/compte/livraisons",
   "/boutiques",
@@ -76,49 +79,12 @@ export default function FloatingBackButton() {
   const search = useSearchParams().toString();
   const current = pathname + (search ? "?" + search : "");
   const router = useRouter();
-  const routeStack = useRef<string[]>([]);
-  const initialLength = useRef(0);
-
-  useEffect(() => {
-    initialLength.current = window.history.length;
-    const handlePopState = () => {
-      const currentPath = window.location.pathname + window.location.search;
-      const existingIndex = routeStack.current.lastIndexOf(currentPath);
-
-      if (existingIndex >= 0) {
-        routeStack.current = routeStack.current.slice(0, existingIndex + 1);
-      } else {
-        routeStack.current.push(currentPath);
-      }
-    };
-
-    window.addEventListener("popstate", handlePopState);
-    return () => window.removeEventListener("popstate", handlePopState);
-  }, []);
-
-  useEffect(() => {
-    const stack = routeStack.current;
-    if (stack[stack.length - 1] !== current) {
-      stack.push(current);
-      if (stack.length > 40) stack.splice(0, stack.length - 40);
-    }
-  }, [current]);
+  useLayoutEffect(() => recordPage(pathname), [pathname, current]);
 
   if (!pathname || !shouldShowBackButton(pathname)) return null;
 
   function handleBack() {
-    const stack = routeStack.current;
-
-    if (stack[stack.length - 1] === current && stack.length > 1) {
-      stack.pop();
-      // A direct visit or a replace redirect may not have a previous in-app entry.
-      if (pathname.startsWith("/produit/") && window.history.length > initialLength.current) {
-        router.back();
-        return;
-      }
-    }
-    const previous = stack.at(-1);
-    router.push(previous && previous !== current ? previous : getFallbackPath(pathname));
+    pageBack(() => router.replace(getFallbackPath(pathname)));
   }
 
   return (

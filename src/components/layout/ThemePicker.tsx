@@ -1,7 +1,7 @@
 "use client";
 import { useRegion } from "@/components/region/RegionalProvider";
 
-import { Check, MonitorSmartphone, Moon, Sun } from "lucide-react";
+import { MonitorSmartphone, Moon, Sun } from "lucide-react";
 import { useState } from "react";
 import { useThemeAttribute } from "./useThemeAttribute";
 import { DISPLAY_MODE_COOKIE, isDisplayMode, type DisplayMode } from "@/content/theme/display-mode";
@@ -33,9 +33,9 @@ export default function ThemePicker({ current }: { current: DisplayMode }) {
   return (
     <fieldset className="min-w-0">
       <legend className="mb-3 text-base font-bold">{t("Mode d’affichage")}</legend>
-      <div className="grid grid-cols-3 gap-2 sm:gap-4">
+      <div className="studio-modes">
         {modes.map(({ id, title, Icon }) => (
-          <label key={id} className="mode-option">
+          <label key={id} className="studio-mode">
             <input
               className="sr-only"
               type="radio"
@@ -44,16 +44,6 @@ export default function ThemePicker({ current }: { current: DisplayMode }) {
               checked={id === active}
               onChange={() => select(id)}
             />
-            <span className="mode-sample" data-mode={id} aria-hidden="true">
-              <span className="mode-ui">
-                <i />
-                <i />
-                <i />
-                <i />
-                <i />
-              </span>
-              {id === active && <Check size={18} strokeWidth={3} />}
-            </span>
             <span className="flex items-center justify-center gap-1 text-xs font-semibold sm:text-sm">
               <Icon size={15} aria-hidden />
               {t(title)}
@@ -61,7 +51,7 @@ export default function ThemePicker({ current }: { current: DisplayMode }) {
           </label>
         ))}
       </div>
-      <p className="mt-4 text-sm text-brand-muted" role="status">
+      <p className="mt-2 text-xs text-brand-muted" role="status">
         {!saved
           ? t("Choix temporaire. Autorise les cookies pour le conserver.")
           : active === "system"
