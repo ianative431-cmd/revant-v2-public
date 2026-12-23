@@ -681,6 +681,54 @@ export type Database = {
           },
         ]
       }
+      supplier_directory: {
+        Row: {
+          id: string
+          name: string
+          category: string
+          description: string
+          url: string
+          whatsapp: string | null
+          audit: string
+          delivery: string
+          status: "pending" | "approved" | "rejected"
+          created_by: string
+          reviewed_by: string | null
+          reviewed_at: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          name: string
+          category: string
+          description: string
+          url: string
+          whatsapp?: string | null
+          audit: string
+          delivery: string
+          status?: "pending" | "approved" | "rejected"
+          created_by: string
+          reviewed_by?: string | null
+          reviewed_at?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          name?: string
+          category?: string
+          description?: string
+          url?: string
+          whatsapp?: string | null
+          audit?: string
+          delivery?: string
+          status?: "pending" | "approved" | "rejected"
+          created_by?: string
+          reviewed_by?: string | null
+          reviewed_at?: string | null
+          created_at?: string
+        }
+        Relationships: []
+      }
       external_destination_links: {
         Row: {
           created_at: string

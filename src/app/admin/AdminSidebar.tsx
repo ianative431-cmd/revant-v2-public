@@ -90,6 +90,7 @@ const SUPER_ADMIN_GROUPS: Array<{ label: string; priority?: boolean; items: Supe
     items: [
       { label: "Nexus · Studio marketing", href: "/admin/nexus", icon: Orbit },
       { label: "Maison Revant", href: "/admin/maison", icon: Home },
+      { label: "Fournisseurs", href: "/admin/fournisseurs", icon: Package },
       { label: "Images des catégories", href: "/admin/categories/images", icon: Image },
       { label: "Appareils & sessions", href: "/admin/securite/appareils", icon: Smartphone },
     ],

@@ -164,6 +164,11 @@ export default async function MaBoutiquePage() {
         Gérer les livraisons
         <ChevronRight size={18} />
       </Link>
+      <Link className="desk-row" href="/compte/boutique/fournisseurs">
+        <span className="desk-mark"><Boxes size={20} /></span>
+        <span>Fournisseurs<small>Approvisionnement en gros</small></span>
+        <ChevronRight size={18} />
+      </Link>
       <div className="desk-columns">
         {groups.map(([title, path, metrics]) => (
           <section key={title}>
