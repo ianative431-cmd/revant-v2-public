@@ -3,7 +3,7 @@ import {useSearchParams} from "next/navigation";
 
 import { useActionState, useState } from "react";
 import Link from "next/link";
-import { signUpWithEmail, sendPhoneOtp, verifyPhoneOtp } from "../actions";
+import { signUpWithEmail, requestSellerSignup, sendPhoneOtp, verifyPhoneOtp } from "../actions";
 import GoogleSignInButton from "@/components/auth/GoogleSignInButton";
 
 function LegalSummaryAndConsent() {
@@ -72,7 +72,7 @@ export default function InscriptionPage() {
         </button>
       </div>
 
-      {mode === "email" ? <EmailSignupForm /> : <PhoneSignupForm />}
+      {mode === "email" ? <EmailSignupForm /> : seller ? <SellerPhoneRequestForm /> : <PhoneSignupForm />}
 
       <p className="text-sm text-[var(--brand-muted)] mt-6 text-center">
         Déjà un compte ?{" "}
@@ -217,6 +217,42 @@ function PhoneSignupForm() {
         className="bg-brand-accent text-white rounded-full py-3 text-sm font-medium disabled:opacity-50"
       >
         {verifyPending ? "Vérification..." : "Valider le code"}
+      </button>
+    </form>
+  );
+}
+
+function SellerPhoneRequestForm() {
+  const [step, setStep] = useState<1 | 2>(1);
+  const [state, formAction, pending] = useActionState(requestSellerSignup, { error: null });
+
+  if (state.success) {
+    return (
+      <p className="text-sm" role="status">
+        Demande enregistrée. Après validation, connecte-toi avec ton numéro : un code SMS confirmera qu’il est à toi.
+      </p>
+    );
+  }
+
+  return (
+    <form
+      action={formAction}
+      onSubmit={(event) => { if (step === 1) { event.preventDefault(); setStep(2); } }}
+      className="flex flex-col gap-3"
+    >
+      <div className={step === 1 ? "flex flex-col gap-3" : "hidden"}>
+        <input name="phone" type="tel" autoComplete="tel" required pattern="\+227[0-9]{8}" placeholder="+22790000000" className="border border-[var(--brand-border)] bg-[var(--brand-bg)] text-brand-text rounded-xl px-4 py-3 text-sm" />
+        <LegalSummaryAndConsent />
+      </div>
+      {step === 2 && (
+        <>
+          <input name="firstName" required maxLength={60} autoComplete="given-name" placeholder="Prénom" className="border border-[var(--brand-border)] bg-[var(--brand-bg)] text-brand-text rounded-xl px-4 py-3 text-sm" />
+          <input name="lastName" required maxLength={60} autoComplete="family-name" placeholder="Nom" className="border border-[var(--brand-border)] bg-[var(--brand-bg)] text-brand-text rounded-xl px-4 py-3 text-sm" />
+        </>
+      )}
+      {state.error && <p className="text-red-600 text-sm">{state.error}</p>}
+      <button type="submit" disabled={pending} className="bg-brand-accent text-white rounded-full py-3 text-sm font-medium disabled:opacity-50">
+        {step === 1 ? "Continuer" : pending ? "Envoi..." : "Envoyer ma demande"}
       </button>
     </form>
   );
