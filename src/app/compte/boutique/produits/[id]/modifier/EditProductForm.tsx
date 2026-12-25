@@ -15,6 +15,7 @@ import {
 import type { Product } from "@/types/product";
 import type { Category } from "@/server/catalog/categories";
 import ProductPhotoStudio from "@/components/products/ProductPhotoStudio";
+import { publishNewProductAction } from "@/server/products/publish-action";
 
 const MAX_PRODUCT_IMAGES = 5;
 
@@ -242,6 +243,14 @@ export default function EditProductForm({
             return;
           }
         }
+      }
+
+      // Une modification de contenu repasse l'annonce en attente : on la republie.
+      const publication = await publishNewProductAction(product.id, shopId).catch(() => null);
+      if (!publication || (!publication.ok && publication.reason === "failed")) {
+        setError("Modifications enregistrées, mais la publication a échoué. Appuie à nouveau sur Enregistrer.");
+        setSaving(false);
+        return;
       }
 
       router.push("/compte/boutique/produits");
