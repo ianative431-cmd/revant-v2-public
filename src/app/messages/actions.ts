@@ -6,25 +6,10 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { requireUserWithLegalConsent } from "@/server/legal/consent";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
+import { resolveChat } from "@/server/messages/direct";
+import { checkRateLimit } from "@/server/security/rate-limit";
+
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-
-async function hasBlockBetween(supabase: SupabaseClient, firstUserId: string, secondUserId: string) {
-  const { data: directBlock } = await supabase
-    .from("user_blocks")
-    .select("blocker_id")
-    .eq("blocker_id", firstUserId)
-    .eq("blocked_id", secondUserId)
-    .maybeSingle();
-  if (directBlock) return true;
-
-  const { data: reverseBlock } = await supabase
-    .from("user_blocks")
-    .select("blocker_id")
-    .eq("blocker_id", secondUserId)
-    .eq("blocked_id", firstUserId)
-    .maybeSingle();
-  return Boolean(reverseBlock);
-}
 
 export async function sendTextMessage(formData: FormData) {
   const user = await requireUserWithLegalConsent();
@@ -36,17 +21,9 @@ export async function sendTextMessage(formData: FormData) {
 
   const supabase = await createSupabaseServerClient();
   const db = supabase as unknown as SupabaseClient;
-  const { data: conversation } = await db
-    .from("conversations")
-    .select("id,buyer_id,seller_id")
-    .eq("id", conversationId)
-    .maybeSingle();
-  if (!conversation || (conversation.buyer_id !== user.id && conversation.seller_id !== user.id)) {
-    redirect("/messages?status=unavailable");
-  }
-
-  const otherUserId = conversation.buyer_id === user.id ? conversation.seller_id : conversation.buyer_id;
-  if (await hasBlockBetween(db, user.id, otherUserId)) redirect("/messages?status=blocked");
+  const contact = await resolveChat(db,user.id,{conversation:conversationId}).catch(() => null);
+  if (!contact?.thread) redirect("/messages?status=unavailable");
+  if (!(await checkRateLimit("message:" + user.id, 40, 60))) redirect(`/messages/${conversationId}?status=error`);
 
   const { error } = await db.from("messages").insert({
     conversation_id: conversationId,
@@ -75,31 +52,20 @@ export async function startConversationAboutProduct(formData: FormData) {
     .maybeSingle();
   if (!product?.shop_id) redirect("/messages?status=unavailable");
 
-  const { data: shop } = await db
-    .from("shops")
-    .select("id,owner_id")
-    .eq("id", product.shop_id)
-    .maybeSingle();
-  if (!shop?.owner_id) redirect("/messages?status=unavailable");
-  if (shop.owner_id === user.id) redirect(`/produit/${productId}`);
-  if (await hasBlockBetween(db, user.id, shop.owner_id)) redirect("/messages?status=blocked");
+  return openShopChat(db,user.id,product.shop_id);
+}
 
-  const { data: existing } = await db
-    .from("conversations")
-    .select("id")
-    .eq("buyer_id", user.id)
-    .eq("seller_id", shop.owner_id)
-    .eq("shop_id", shop.id)
-    .limit(1)
-    .maybeSingle();
-  if (existing?.id) redirect(`/messages/${existing.id}`);
-
-  const { data: created, error } = await db
-    .from("conversations")
-    .insert({ buyer_id: user.id, seller_id: shop.owner_id, shop_id: shop.id })
-    .select("id")
-    .single();
-  if (error || !created?.id) redirect("/messages?status=unavailable");
+async function openShopChat(db: SupabaseClient, user: string, shop: string) {
+  if (!UUID_PATTERN.test(shop)) redirect("/messages?status=invalid");
+  if (!(await checkRateLimit("conversation:" + user, 30, 60))) redirect("/messages?status=unavailable");
+  const chat = await resolveChat(db,user,{shop},true).catch(() => null);
+  if (!chat?.thread) redirect("/messages?status=unavailable");
   revalidatePath("/messages");
-  redirect(`/messages/${created.id}`);
+  redirect(`/messages/${chat.thread.id}`);
+}
+
+export async function startConversationWithShop(formData: FormData) {
+  const user = await requireUserWithLegalConsent();
+  const db = await createSupabaseServerClient();
+  return openShopChat(db as unknown as SupabaseClient,user.id,String(formData.get("shopId") ?? ""));
 }

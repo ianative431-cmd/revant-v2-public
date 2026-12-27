@@ -1,3 +1,5 @@
+import { startConversationWithShop } from "@/app/messages/actions";
+import { getCurrentUser } from "@/server/auth/session";
 import OfficialBadge from "@/components/OfficialBadge";
 import {officialTier} from "@/server/official";
 import Link from "next/link";
@@ -80,9 +82,10 @@ export default async function ShopPublicPage({ params }: Props) {
   const tier = (await officialTier("shop_id",shop.id)) ?? (shop.is_pro ? "pro" : "simple");
   const isDefaultType = !shop.is_restaurant && !shop.is_pro && !shop.is_premium;
   const typeLabel = isDefaultType || shop.is_premium ? null : getShopTypeLabel(shop);
-  const [products, certificationResult] = await Promise.all([
+  const [products, certificationResult, visitor] = await Promise.all([
     getActiveProductsForShop(supabase, shop.id),
     supabase.from("certifications").select("id").eq("shop_id", shop.id).eq("type", "shop").eq("status", "approved").limit(1).maybeSingle(),
+    getCurrentUser(),
   ]);
   const isCertified = Boolean(certificationResult.data?.id);
   const bannerUrl = safeImageUrl(shop.banner_url) ?? safeImageUrl(shop.background_image_url);
@@ -186,10 +189,16 @@ export default async function ShopPublicPage({ params }: Props) {
                   <p className="max-w-3xl whitespace-pre-line text-sm leading-7 text-[var(--brand-muted)]">{shop.description}</p>
                 )}
               </div>
-              <div className="flex w-full shrink-0 flex-col gap-2 sm:flex-row lg:w-auto">
+              <div className="flex w-full shrink-0 flex-col gap-2 sm:flex-row sm:flex-wrap lg:w-auto lg:max-w-[54%] lg:justify-end">
                 <a href="#produits" className="inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--brand-accent)] px-5 py-3 text-xs font-extrabold text-white shadow-sm transition hover:brightness-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]">
                   Découvrir les produits
                 </a>
+                {visitor?.id !== shop.owner_id && <form action={startConversationWithShop}>
+                  <input type="hidden" name="shopId" value={shop.id} />
+                  <button type="submit" className="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-[var(--brand-accent)] px-5 py-3 text-xs font-extrabold text-[var(--brand-text)] transition hover:text-[var(--brand-accent)]">
+                    Écrire au vendeur
+                  </button>
+                </form>}
                 {(phone||whatsappDigits||socials.length>0) && <a href="#contact" className="inline-flex min-h-11 items-center justify-center rounded-full border border-[var(--brand-border)] bg-[var(--brand-surface)] px-5 py-3 text-xs font-bold text-[var(--brand-text)] transition hover:border-[var(--brand-accent)] hover:text-[var(--brand-accent)]">
                   Contacter la boutique
                 </a>}
