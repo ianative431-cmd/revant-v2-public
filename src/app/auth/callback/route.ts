@@ -29,6 +29,15 @@ export async function GET(request: Request) {
   const code = requestUrl.searchParams.get("code");
   const nativeFlow = requestUrl.searchParams.get("native") === "1";
   const requestedNext = requestUrl.searchParams.get("next") ?? "/compte";
+  // The handset keeps the PKCE verifier. Never include tokens or a user-controlled destination.
+  if (!nativeFlow && requestedNext === "/mobile-chat") {
+    const target = new URL("ne.revant.marketplace.mobile.local://auth/callback");
+    if (code && /^[a-zA-Z0-9_-]{20,256}$/.test(code)) target.searchParams.set("code",code);
+    else target.searchParams.set("error","login");
+    const response = redirectNoStore(target.toString());
+    response.headers.set("Referrer-Policy","no-referrer");
+    return response;
+  }
   // Only forward the short-lived PKCE code to the fixed private origin.
   // The verifier never leaves the private host.
   if(!nativeFlow && requestedNext==="/revant-maitre/activation/google"){
