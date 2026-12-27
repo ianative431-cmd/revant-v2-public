@@ -1,9 +1,7 @@
 -- Seller inserts are still staged as pending while the photos are uploading.
 -- The photo write now completes publication in the same transaction.
-drop trigger if exists remoderate_product_after_image_change on public.product_images;
-drop trigger if exists audit_product_remoderation on public.products;
-drop function if exists private.remoderate_product_after_image_change();
-drop function if exists private.audit_product_remoderation();
+-- Retain the original trigger names and the separate audit trail for any
+-- explicit moderation decisions. No listing, policy or function is dropped.
 
 create or replace function private.guard_product_writes()
 returns trigger
@@ -72,7 +70,7 @@ $function$;
 
 -- Runs as the seller. The product update is subject to the same owner RLS,
 -- profile checks and status transitions as a retry from the inventory.
-create or replace function private.publish_listing_with_photo()
+create or replace function private.remoderate_product_after_image_change()
 returns trigger
 language plpgsql
 security invoker
@@ -91,11 +89,11 @@ begin
 end;
 $function$;
 
-revoke all on function private.publish_listing_with_photo() from public, anon, authenticated;
-create trigger publish_listing_with_photo
+revoke all on function private.remoderate_product_after_image_change() from public, anon, authenticated;
+create or replace trigger remoderate_product_after_image_change
 after insert or update of image_url, product_id on public.product_images
 for each row when (btrim(new.image_url) <> '')
-execute function private.publish_listing_with_photo();
+execute function private.remoderate_product_after_image_change();
 
 -- Only submitted, complete listings. Do not republish hidden or declined content.
 with published as (
@@ -174,16 +172,15 @@ begin
 end;
 $function$;
 revoke all on function private.open_shop_on_listing() from public, anon, authenticated, service_role;
-create trigger open_shop_on_listing
+create or replace trigger open_shop_on_listing
 after update of status on public.products
 for each row when (old.status in ('pending','archived') and new.status = 'active')
 execute function private.open_shop_on_listing();
 
 -- A later suspension or closure must also hide already published items.
 -- The separate owner SELECT policy continues to expose the seller's inventory.
-drop policy if exists "public can view active products" on public.products;
-create policy "public can view active products"
-on public.products for select to anon, authenticated
+alter policy "public can view active products" on public.products
+to anon, authenticated
 using (
   status = 'active' and exists (
     select 1 from public.shops s where s.id = products.shop_id and s.status = 'active'
