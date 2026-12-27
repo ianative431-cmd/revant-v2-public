@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { getRequiredConsentVersions } from "@/server/legal/consent";
@@ -187,6 +188,35 @@ export async function sendPhoneOtp(
   }
 
   return { error: null };
+}
+
+// Demande vendeur : n'accorde aucun accès. La possession du numéro est prouvée
+// ensuite par le code SMS de la connexion, après approbation.
+export async function requestSellerSignup(
+  _prevState: AuthActionState,
+  formData: FormData
+): Promise<AuthActionState> {
+  const phone = String(formData.get("phone") ?? "").trim();
+  const firstName = String(formData.get("firstName") ?? "").trim();
+  const lastName = String(formData.get("lastName") ?? "").trim();
+  if (!isValidNigerPhone(phone)) return { error: "Numéro invalide. Format attendu : +227XXXXXXXX." };
+  if (!firstName || !lastName || firstName.length > 60 || lastName.length > 60) {
+    return { error: "Indique ton prénom et ton nom." };
+  }
+  const consent = buildLegalConsentOrError(formData);
+  if (consent.error) return { error: consent.error };
+
+  const ip = await getClientIdentifier();
+  const checks = [checkRateLimit(`seller-request:phone:${phone}`, 3, 3600)];
+  if (ip !== "unknown") checks.push(checkRateLimit(`seller-request:ip:${ip}`, 8, 3600));
+  if ((await Promise.all(checks)).some((ok) => !ok)) return { error: RATE_LIMIT_ERROR_MESSAGE };
+
+  const { error } = await (createSupabaseAdminClient() as unknown as SupabaseClient)
+    .from("seller_signup_requests")
+    .insert({ phone, first_name: firstName, last_name: lastName, legal_consent: consent.legal_consent });
+  // 23505 : une demande existe déjà. Même réponse pour ne pas révéler les numéros inscrits.
+  if (error && error.code !== "23505") return { error: "Impossible d'enregistrer la demande. Réessaie plus tard." };
+  return { error: null, success: true };
 }
 
 export async function verifyPhoneOtp(
