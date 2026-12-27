@@ -64,7 +64,7 @@ internal data class Place(val region: String, val city: String) {
 
 private class Declined(val status: Int) : IOException()
 
-private fun request(path: String, data: JSONObject? = null): JSONObject {
+internal fun request(path: String, data: JSONObject? = null): JSONObject {
     val conn = URL(HOST + path).openConnection() as HttpURLConnection
     try {
         conn.connectTimeout = 10000
@@ -84,11 +84,17 @@ private fun request(path: String, data: JSONObject? = null): JSONObject {
 }
 
 internal enum class Page(val title: String) {
-    Home("Découvrir"), Saved("Favoris"), Cart("Panier"), Settings("Mon espace"),
+    Home("Découvrir"), Saved("Favoris"), Cart("Panier"), Messages("Messages"), Chat("Discussion"), Settings("Mon espace"),
     Product("Article"), Checkout("Livraison"), Receipt("Commande"), Theme("Thème et couleurs"), Orders("Mes commandes")
 }
 
 internal class Market(app: Application) : AndroidViewModel(app) {
+    var mail = Mailbox(viewModelScope,MailStore(app))
+        private set
+    internal constructor(app: Application, store: PrivateStore, transport: Transport) : this(app) {
+        mail = Mailbox(viewModelScope,store,MailApi(store,transport))
+    }
+    val downloads = Downloads(app,viewModelScope)
     private val prefs = app.getSharedPreferences("buyer", Context.MODE_PRIVATE)
     private fun <T> restore(key: String, convert: (JSONObject) -> T) = runCatching {
         JSONArray(prefs.getString(key, "[]")).objects().map(convert)
@@ -107,6 +113,7 @@ internal class Market(app: Application) : AndroidViewModel(app) {
     var query by mutableStateOf("")
     var category by mutableStateOf("")
     var loading by mutableStateOf(false)
+    var local by mutableStateOf(false)
     var offline by mutableStateOf(false)
     var more by mutableStateOf(true)
     var results by mutableStateOf<List<Product>?>(null)
@@ -132,16 +139,25 @@ internal class Market(app: Application) : AndroidViewModel(app) {
     }
 
     fun visit(target: Page) {
-        if (target == page || busy) return
+        if (target == page || busy || mail.sending) return
+        if (page == Page.Chat) mail.leaveChat()
+        if (page == Page.Messages) mail.stopReading()
         if (target == Page.Home) {
             trail.clear()
         } else {
             // Adding an item finishes the detail view. Never reopen checkout from a receipt.
-            if (page != Page.Product && page != Page.Checkout && page != Page.Receipt) trail.add(page)
+            if (page == Page.Product && target == Page.Chat) trail.add(Page.Product)
+            else if (page != Page.Product && page != Page.Checkout && page != Page.Receipt && page != Page.Chat) trail.add(page)
             trail.remove(target)
         }
         error = ""
         page = target
+    }
+
+    fun writeTo(person: Contact, article: String? = null) {
+        if (busy || mail.sending) return
+        visit(Page.Chat)
+        mail.open(person,article)
     }
 
     fun open(p: Product) {
@@ -150,6 +166,12 @@ internal class Market(app: Application) : AndroidViewModel(app) {
     }
 
     fun back() {
+        if (mail.sending) {
+            notice = "Envoi en cours…"
+            return
+        }
+        if (page == Page.Chat) mail.leaveChat()
+        if (page == Page.Messages) mail.stopReading()
         if (busy) {
             notice = "Confirmation de la commande en cours…"
             return
@@ -166,7 +188,24 @@ internal class Market(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    fun showLocal() {
+        fetching?.cancel()
+        loading = false
+        local = true
+        category = ""
+        query = ""
+        results = null
+        visit(Page.Home)
+    }
+
+    fun online() {
+        local = false
+        offline = false
+        fetch()
+    }
+
     fun fetch(term: String = query, append: Boolean = false) {
+        if (local) { category = ""; return }
         val search = term.trim()
         fetching?.cancel()
         if (!append) {

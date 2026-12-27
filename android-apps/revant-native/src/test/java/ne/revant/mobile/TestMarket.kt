@@ -8,6 +8,10 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.core.app.ApplicationProvider
 import java.io.File
+import java.io.IOException
+import java.time.Instant
+import androidx.lifecycle.viewModelScope
+import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.*
 import org.junit.Assert.*
@@ -88,6 +92,110 @@ class TestMarket {
         rule.runOnIdle { m.category = "Mode" }
         systemBack(Page.Home)
         assertFalse(m.handlesBack)
+    }
+
+    private class Memory : PrivateStore {
+        val data=java.util.concurrent.ConcurrentHashMap<String,JSONObject>()
+        override fun load(id: String) = data[id]
+        override fun save(id: String,value: JSONObject?) {
+            if (value == null) data.remove(id) else data[id]=value
+        }
+        override fun clear() { data.clear() }
+    }
+
+    @Test fun nativeChat() {
+        val app=ApplicationProvider.getApplicationContext<Application>()
+        val store=Memory()
+        val contact=JSONObject().put("name","Atelier test").put("city","Niamey").put("shopId","s").put("asBuyer",true)
+        val ids=java.util.concurrent.CopyOnWriteArrayList<String>()
+        val messages=JSONArray()
+        val service: Transport = { url,_,token,_,body ->
+            when {
+                url.endsWith("view=config") -> JSONObject().put("url",BACKEND).put("key","test")
+                url.contains("grant_type=password") -> JSONObject().put("access_token","jwt").put("refresh_token","refresh")
+                    .put("user",JSONObject().put("id","account").put("email","acheteur@example.com"))
+                url.contains("logout") -> JSONObject()
+                token != "jwt" -> throw ServiceError(401)
+                url.contains("view=sellers") -> JSONObject().put("sellers",JSONArray().put(contact)).put("more",false).put("next",1)
+                url.contains("view=inbox") -> JSONObject().put("threads",JSONArray()).put("more",false).put("next",0)
+                url.contains("view=thread") -> JSONObject(contact.toString()).put("messages",messages).put("more",false)
+                    .put("conversation",if(messages.length()==0) JSONObject.NULL else "thread")
+                body?.optString("action") == "send" -> {
+                    ids.add(body.getString("clientId"))
+                    if (ids.size == 1) throw IOException()
+                    val msg=JSONObject().put("id",ids.last()).put("text",body.getString("body"))
+                        .put("mine",true).put("at",Instant.now().toString())
+                    messages.put(msg)
+                    JSONObject().put("conversation","thread").put("message",msg)
+                }
+                else -> throw IOException()
+            }
+        }
+        val m=Market(app,store,service)
+        m.home=listOf(item)
+        m.more=false
+        rule.setContent { Revant(m) }
+        rule.onNodeWithText("Boubou").performClick()
+        rule.onNodeWithText("Écrire au vendeur").performClick()
+        rule.onNodeWithText("Continuer avec Google").assertExists()
+        screen("connexion")
+        rule.onNodeWithContentDescription("Retour").performClick()
+        rule.runOnIdle { assertEquals(Page.Product,m.page) }
+        rule.onNodeWithContentDescription("Retour").performClick()
+        rule.onNodeWithContentDescription("Messages").performClick()
+        rule.runOnIdle { m.mail.login("acheteur@example.com","fictif") }
+        rule.waitUntil(10000) { m.mail.account != null && !m.mail.loading }
+        rule.onNodeWithText("Vendeurs").performClick()
+        rule.waitUntil(10000) { m.mail.directory.size == 1 }
+        screen("vendeurs")
+        rule.onNodeWithText("Atelier test").performClick()
+        rule.waitUntil(10000) { !m.mail.loading }
+        rule.onNodeWithText("Ton message").performTextInput("Bonjour !")
+        rule.runOnIdle {
+            assertTrue(ids.isEmpty())
+            val reopened=Market(app,store,service)
+            reopened.mail.open(Contact("s","Test"))
+            assertEquals("Bonjour !",reopened.mail.draft)
+        }
+        rule.onNodeWithContentDescription("Envoyer").performClick()
+        rule.waitUntil(10000) { !m.mail.sending && m.mail.failure.isNotEmpty() }
+        rule.runOnIdle { assertEquals("Bonjour !",m.mail.draft) }
+        rule.onNodeWithContentDescription("Envoyer").performClick()
+        rule.waitUntil(10000) { m.mail.rows.isNotEmpty() && !m.mail.sending }
+        assertEquals(2,ids.size)
+        assertEquals(ids.first(),ids.last())
+        rule.runOnIdle { assertEquals("",m.mail.draft) }
+        screen("discussion")
+        rule.onNodeWithContentDescription("Retour").performClick()
+        rule.runOnIdle { m.mail.signOut() }
+        rule.waitUntil(10000) { store.data.isEmpty() }
+    }
+
+    @Test fun fullOfflineCatalogue() {
+        val app=ApplicationProvider.getApplicationContext<Application>()
+        val m=Market(app)
+        val seen=java.util.concurrent.CopyOnWriteArrayList<Int>()
+        val downloads = Downloads(app,m.viewModelScope,page={ offset ->
+            seen.add(offset)
+            val array=JSONArray()
+            for (i in offset until minOf(offset+24,53)) {
+                array.put(JSONObject(item.json.toString()).put("id",i.toString()).put("name","Boubou $i"))
+            }
+            JSONObject().put("products",array).put("hasMore",offset+24 < 53)
+        })
+        rule.runOnIdle { downloads.sync() }
+        rule.waitUntil(10000) { !downloads.running }
+        assertEquals(listOf(0,24,48),seen.toList())
+        assertEquals(53,downloads.items.size)
+        val copy=Market(app)
+        rule.waitUntil(10000) { copy.downloads.items.size==53 }
+        rule.runOnIdle {
+            copy.showLocal()
+            copy.query="boubou 52"
+            copy.fetch()
+            assertFalse(copy.loading)
+            assertEquals(1,copy.downloads.items.count { matches(it,copy.query) })
+        }
     }
 
     @Test fun stockBounds() {
