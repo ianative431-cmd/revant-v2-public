@@ -448,7 +448,9 @@ export default function NewProductForm({
       <p className="text-xs leading-relaxed text-[var(--brand-muted)]">
         {blocked
           ? "La publication est indisponible pour cette boutique."
-          : "Ton annonce apparaîtra dans le catalogue dès l’enregistrement des photos."}
+          : shopStatus === "active"
+            ? "Ton annonce apparaîtra dans le catalogue dès l’enregistrement des photos."
+            : "En publiant cette annonce, tu ouvres aussi ta boutique au public."}
       </p>
       <fieldset className="contents" disabled={blocked || status === "submitting" || status === "error-publish"}>
         <section

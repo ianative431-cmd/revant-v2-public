@@ -61,5 +61,5 @@ export async function submitShopForReview(
   revalidatePath("/compte/boutique");
   revalidatePath("/admin/boutiques");
   revalidatePath("/shop/" + shop.slug);
-  return { error: null, success: "Demande envoyée. La boutique attend maintenant la validation de Revant." };
+  return { error: null, success: "Demande envoyée. Tu peux aussi ouvrir ta vitrine dès maintenant en publiant une annonce." };
 }

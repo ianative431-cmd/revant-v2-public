@@ -131,7 +131,7 @@ export default async function MaBoutiquePage() {
             {
               {
                 active: "Boutique publiée",
-                pending: "En validation",
+                pending: "Vitrine en préparation",
                 suspended: "Suspendue",
                 closed: "Fermée",
                 draft: "Brouillon",

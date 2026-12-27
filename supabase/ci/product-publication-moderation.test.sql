@@ -62,13 +62,16 @@ select distinct owner_id from public.shops;
 
 alter table public.products add column stock_quantity integer not null default 1;
 alter table public.products add column updated_at timestamptz default now();
+alter table public.shops add column updated_at timestamptz default now();
 alter table public.product_images enable row level security;
 create policy owner_photos on public.product_images for all to authenticated using (
   exists (select 1 from public.products p join public.shops s on s.id = p.shop_id
           where p.id = product_id and s.owner_id = auth.uid())
 );
 grant select on public.products, public.product_images to anon;
-create policy public_catalog on public.products for select to anon, authenticated using (status = 'active');
+grant select on public.shops to anon;
+create policy public_shops on public.shops for select to anon, authenticated using (status = 'active');
+create policy "public can view active products" on public.products for select to anon, authenticated using (status = 'active');
 create policy public_photos on public.product_images for select to anon, authenticated using (
   exists (select 1 from public.products p where p.id = product_id and p.status = 'active')
 );
@@ -77,7 +80,9 @@ insert into public.shops(id, status) values
  ('11000000-0000-4000-8000-000000000001', 'draft'),
  ('11000000-0000-4000-8000-000000000002', 'pending'),
  ('11000000-0000-4000-8000-000000000003', 'suspended'),
- ('11000000-0000-4000-8000-000000000004', 'closed');
+ ('11000000-0000-4000-8000-000000000004', 'closed'),
+ ('11000000-0000-4000-8000-000000000005', 'draft'),
+ ('11000000-0000-4000-8000-000000000006', 'draft');
 insert into public.products(id, shop_id, name, base_price, status, moderation_required) values
  ('21000000-0000-4000-8000-000000000001', '11000000-0000-4000-8000-000000000001','Old listing',500,'pending',true),
  ('21000000-0000-4000-8000-000000000002', '11000000-0000-4000-8000-000000000002','Rejected',500,'rejected',false),
@@ -96,13 +101,23 @@ begin
      or (select count(*) from public.products where id::text like '21000000-%' and status = 'active') <> 1 then
     raise exception 'incorrect backfill';
   end if;
+  if not exists(select 1 from public.shops where id = '11000000-0000-4000-8000-000000000001' and status = 'active')
+    or not exists(select 1 from public.shops where id = '11000000-0000-4000-8000-000000000002' and status = 'pending')
+    or exists(select 1 from public.shops where id in ('11000000-0000-4000-8000-000000000003','11000000-0000-4000-8000-000000000004') and status = 'active') then
+    raise exception 'only shops with live listings should open';
+  end if;
+  if has_function_privilege('authenticated','private.open_shop_on_listing()','execute')
+    or has_function_privilege('anon','private.open_shop_on_listing()','execute') then
+    raise exception 'the shop trigger must not be callable by clients';
+  end if;
 end $$;
 
 set role authenticated;
 set request.jwt.claim.sub = '30000000-0000-4000-8000-000000000001';
 insert into public.products(id,shop_id,status,name,base_price)
 values ('21000000-0000-4000-8000-000000000007','11000000-0000-4000-8000-000000000002','pending','New listing',1500),
-       ('21000000-0000-4000-8000-000000000008','10000000-0000-4000-8000-000000000005','pending','Active shop',2100);
+       ('21000000-0000-4000-8000-000000000008','10000000-0000-4000-8000-000000000005','pending','Active shop',2100),
+       ('21000000-0000-4000-8000-000000000009','11000000-0000-4000-8000-000000000005','pending','First listing',3200);
 do $$
 begin
   begin
@@ -130,7 +145,16 @@ end $$;
 insert into public.product_images(product_id,image_url) values
  ('21000000-0000-4000-8000-000000000007','https://example.test/one.jpg'),
  ('21000000-0000-4000-8000-000000000007','https://example.test/two.jpg'),
- ('21000000-0000-4000-8000-000000000008','https://example.test/three.jpg');
+ ('21000000-0000-4000-8000-000000000008','https://example.test/three.jpg'),
+ ('21000000-0000-4000-8000-000000000009','https://example.test/four.jpg');
+do $$
+begin
+  if (select count(*) from public.shops where id in ('11000000-0000-4000-8000-000000000002','11000000-0000-4000-8000-000000000005') and status = 'active') <> 2
+     or not exists (select 1 from public.shops where id = '11000000-0000-4000-8000-000000000006' and status = 'draft')
+     or (select count(*) from public.audit_logs where metadata->>'reason' = 'first_published_listing' and entity_id::text like '11000000-%') <> 3 then
+    raise exception 'store opening must be scoped, automatic and audited exactly once';
+  end if;
+end $$;
 update public.products set base_price = 1750 where name = 'New listing';
 update public.product_images set image_url = 'https://example.test/cover.jpg'
   where image_url = 'https://example.test/one.jpg';
@@ -163,11 +187,37 @@ reset request.jwt.claim.sub;
 set role anon;
 do $$
 begin
-  if (select count(*) from public.products where id::text like '21000000-%') <> 3
+  if (select count(*) from public.products where id::text like '21000000-%') <> 4
     or not exists (select 1 from public.products p join public.product_images i on p.id = i.product_id
        where p.name = 'New listing' and p.base_price = 1750 and p.status = 'active' and not p.moderation_required
        and i.image_url = 'https://example.test/cover.jpg') then
     raise exception 'public catalog should contain all submitted listings with their edits';
   end if;
+end $$;
+reset role;
+
+-- Suspending a shop takes its existing items and photos off the public feed.
+update public.shops set status = 'suspended' where id = '11000000-0000-4000-8000-000000000002';
+set role anon;
+do $$
+begin
+  if exists(select 1 from public.products where name = 'New listing')
+     or exists(select 1 from public.product_images where image_url = 'https://example.test/cover.jpg') then
+    raise exception 'a suspended shop is still visible';
+  end if;
+end $$;
+reset role;
+
+update public.profiles set is_suspended = true where id = '30000000-0000-4000-8000-000000000001';
+set role authenticated;
+set request.jwt.claim.sub = '30000000-0000-4000-8000-000000000001';
+do $$
+begin
+  begin
+    insert into public.products(id, shop_id, status, name, base_price)
+    values ('21000000-0000-4000-8000-000000000010','11000000-0000-4000-8000-000000000006','pending','Blocked',900);
+    raise exception 'a suspended seller can submit';
+  exception when insufficient_privilege then null;
+  end;
 end $$;
 reset role;

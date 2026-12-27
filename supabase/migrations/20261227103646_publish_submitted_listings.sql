@@ -113,3 +113,79 @@ insert into public.audit_logs(actor_id, action, entity_type, entity_id, descript
 select null, 'update', 'product', id, 'Automatic catalog publication',
        jsonb_build_object('from_status','pending','to_status','active','reason','publish_submitted_listings')
 from published;
+
+-- Existing submissions may predate the storefront. Empty shops stay private.
+with eligible as materialized (
+  select s.id, s.status from public.shops s
+  join public.profiles u on u.id = s.owner_id
+  where s.status in ('draft','pending') and u.is_suspended is false
+    and exists (
+      select 1 from public.products p join public.product_images i on i.product_id = p.id
+      where p.shop_id = s.id and p.status = 'active' and btrim(i.image_url) <> ''
+    )
+), opened as (
+  update public.shops s set status = 'active', updated_at = now()
+  from eligible e where s.id = e.id and s.status = e.status
+  returning s.id, e.status as previous
+)
+insert into public.audit_logs(actor_id, action, entity_type, entity_id, description, metadata)
+select null, 'update', 'shop', id, 'Shop opened on first published listing',
+       jsonb_build_object('from_status',previous,'to_status','active','reason','first_published_listing')
+from opened;
+
+-- Only this private trigger can open a shop on an owner's first publication.
+-- No client can use it to set arbitrary shop fields, change roles or undo a ban.
+create or replace function private.open_shop_on_listing()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  seller uuid := auth.uid();
+  shop_owner uuid;
+  previous public.shop_status;
+begin
+  select s.owner_id, s.status into shop_owner, previous
+    from public.shops s join public.profiles u on u.id = s.owner_id
+   where s.id = new.shop_id and u.is_suspended is false
+   for no key update of s;
+  if not found or previous not in ('active','draft','pending') then
+    raise exception 'seller_unavailable' using errcode = '42501';
+  end if;
+  if previous = 'active' then return new; end if;
+  if seller is distinct from shop_owner and current_setting('role', true) is distinct from 'service_role' then
+    raise exception 'shop_owner_required' using errcode = '42501';
+  end if;
+  if not exists (
+    select 1 from public.product_images i where i.product_id = new.id and btrim(i.image_url) <> ''
+  ) then
+    raise exception 'product_image_required' using errcode = '42501';
+  end if;
+
+  update public.shops set status = 'active', updated_at = now()
+  where id = new.shop_id and owner_id = shop_owner and status in ('draft','pending');
+
+  insert into public.audit_logs(actor_id, action, entity_type, entity_id, description, metadata)
+  values (seller, 'update', 'shop', new.shop_id, 'Shop opened on first published listing',
+    jsonb_build_object('from_status',previous,'to_status','active',
+                      'reason','first_published_listing','product_id',new.id));
+  return new;
+end;
+$function$;
+revoke all on function private.open_shop_on_listing() from public, anon, authenticated, service_role;
+create trigger open_shop_on_listing
+after update of status on public.products
+for each row when (old.status in ('pending','archived') and new.status = 'active')
+execute function private.open_shop_on_listing();
+
+-- A later suspension or closure must also hide already published items.
+-- The separate owner SELECT policy continues to expose the seller's inventory.
+drop policy if exists "public can view active products" on public.products;
+create policy "public can view active products"
+on public.products for select to anon, authenticated
+using (
+  status = 'active' and exists (
+    select 1 from public.shops s where s.id = products.shop_id and s.status = 'active'
+  )
+);
