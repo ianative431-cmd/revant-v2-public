@@ -76,7 +76,7 @@ export default function NewProductForm({
   categories: Category[];
 }) {
   const router = useRouter();
-  const submitLabel = shopStatus === "active" ? "Publier le produit" : "Enregistrer le produit";
+  const blocked = shopStatus === "suspended" || shopStatus === "closed";
   const [files, setFiles] = useState<File[]>([]);
   const [productType, setProductType] = useState<"clothing" | "perfume" | "other">("other");
   const [previewUrls, setPreviewUrls] = useState<string[]>([]);
@@ -241,7 +241,7 @@ export default function NewProductForm({
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (status === "submitting" || savedId) return;
+    if (blocked || status === "submitting" || savedId) return;
 
     const formData = new FormData(event.currentTarget);
     const name = String(formData.get("name") ?? "").trim();
@@ -355,36 +355,43 @@ export default function NewProductForm({
 
       const { error: imageError } = await client.from("product_images").insert(imageRows);
 
-      if (imageError) {
-        await client.from("products").delete().eq("id", product.id);
-        await client.storage.from(PRODUCT_IMAGE_BUCKET).remove(uploadedPaths);
-        setStatus("error-generic");
-        return;
-      }
+      if (imageError) throw imageError;
 
-      if (shopStatus === "active") {
-        // Le produit et les images existent déjà. Une coupure réseau après l’appel
-        // de publication ne doit pas supprimer l’annonce enregistrée.
-        setProgress("Publication…");
-        const publication = await publishNewProductAction(product.id, shopId).catch(() => ({
-          ok: false as const,
-          reason: "failed",
-        }));
-        if (!publication.ok) {
-          setSavedId(product.id);
-          setRetryAllowed(publication.reason === "failed");
-          setStatus("error-publish");
-          return;
-        }
-      }
-
+      // Les images et la publication ont été enregistrées ensemble. Une erreur
+      // de confirmation ou de navigation ne doit jamais supprimer le produit.
       createdProductId = null;
       uploadedPaths.length = 0;
-      router.push("/compte/boutique/produits");
+      setProgress("Publication…");
+      const publication = await publishNewProductAction(product.id, shopId).catch(() => ({
+        ok: false as const,
+        reason: "failed",
+      }));
+      if (!publication.ok) {
+        setSavedId(product.id);
+        setRetryAllowed(publication.reason === "failed");
+        setStatus("error-publish");
+        return;
+      }
+      router.replace("/compte/boutique/produits#annonce-" + product.id);
       router.refresh();
     } catch {
       if (supabase && createdProductId) {
-        await supabase.from("products").delete().eq("id", createdProductId);
+        // La réponse réseau peut se perdre après validation de la transaction.
+        // Ne nettoyer les photos que si la ligne incomplète a bien été retirée.
+        const { data: removed } = await supabase
+          .from("products")
+          .delete()
+          .eq("id", createdProductId)
+          .eq("shop_id", shopId)
+          .eq("status", "pending")
+          .select("id")
+          .maybeSingle();
+        if (!removed) {
+          setSavedId(createdProductId);
+          setRetryAllowed(true);
+          setStatus("error-publish");
+          return;
+        }
       }
       if (supabase && uploadedPaths.length > 0) {
         await supabase.storage.from(PRODUCT_IMAGE_BUCKET).remove(uploadedPaths);
@@ -439,11 +446,11 @@ export default function NewProductForm({
         </div>
       </section>
       <p className="text-xs leading-relaxed text-[var(--brand-muted)]">
-        {shopStatus === "active"
-          ? "Ton produit sera publié automatiquement dès son enregistrement."
-          : "Ta boutique doit d’abord être validée. Ton produit sera publié automatiquement dès que ta boutique sera active."}
+        {blocked
+          ? "La publication est indisponible pour cette boutique."
+          : "Ton annonce apparaîtra dans le catalogue dès l’enregistrement des photos."}
       </p>
-      <fieldset className="contents" disabled={status === "submitting" || status === "error-publish"}>
+      <fieldset className="contents" disabled={blocked || status === "submitting" || status === "error-publish"}>
         <section
           className="grid gap-3 rounded-2xl border border-[var(--brand-border)] bg-[var(--brand-bg)] p-4 text-sm font-medium"
           aria-label="Photos du produit"
@@ -749,10 +756,10 @@ export default function NewProductForm({
 
       <button
         type="submit"
-        disabled={status === "submitting" || status === "error-publish"}
+        disabled={blocked || status === "submitting" || status === "error-publish"}
         className="rounded-full bg-[var(--brand-accent)] py-3 text-sm font-semibold text-[var(--brand-accent-contrast)] transition hover:brightness-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)] disabled:cursor-not-allowed disabled:opacity-50"
       >
-        {status === "submitting" ? progress : submitLabel}
+        {status === "submitting" ? progress : "Publier l’annonce"}
       </button>
     </form>
   );

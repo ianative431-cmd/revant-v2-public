@@ -21,28 +21,33 @@ export default function ProductManageRow({
   const [pending, setPending] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const blocked = shopStatus === "suspended" || shopStatus === "closed";
+  const canPublish = !blocked && product.images.length > 0 && (status === "archived" || status === "pending");
 
   async function toggleStatus() {
     setPending(true);
     setError(null);
     const supabase = createSupabaseBrowserClient();
     const nextStatus = status === "active" ? "archived" : "active";
-    if (shopStatus !== "active" || status === "pending" || status === "rejected") {
+    if (nextStatus === "active" && !canPublish) {
       setPending(false);
-      setError(
-        "Cette annonce ne peut pas être publiée avant la validation de la boutique ou après un refus.",
-      );
+      setError("Cette annonce ne peut pas être publiée.");
       return;
     }
 
-    const { error: updateError } = await supabase
+    const { data, error: updateError } = await supabase
       .from("products")
       .update({ status: nextStatus })
-      .eq("id", product.id);
+      .eq("id", product.id)
+      .eq("shop_id", product.shop_id)
+      .eq("status", status)
+      .select("status")
+      .maybeSingle();
 
     setPending(false);
-    if (updateError) {
+    if (updateError || data?.status !== nextStatus) {
       setError("Impossible de mettre à jour l'annonce.");
+      router.refresh();
       return;
     }
     setStatus(nextStatus);
@@ -115,9 +120,11 @@ export default function ProductManageRow({
       </div>
       {status === "pending" && (
         <p className="desk-note mt-3">
-          {shopStatus === "active"
-            ? "En attente de validation."
-            : "La boutique doit être validée avant la mise en vente."}
+          {blocked
+            ? "La publication est indisponible pour cette boutique."
+            : product.images.length === 0
+              ? "Ajoute une photo pour terminer la publication."
+              : "La publication a été interrompue. Tu peux la relancer ici."}
         </p>
       )}
       {confirmDelete ? (
@@ -140,14 +147,10 @@ export default function ProductManageRow({
           </Link>
           <button
             className="desk-button"
-            disabled={pending || shopStatus !== "active" || status === "pending" || status === "rejected"}
+            disabled={pending || (status !== "active" && !canPublish)}
             onClick={toggleStatus}
           >
-            {status === "active"
-              ? "Archiver"
-              : status === "pending" || status === "rejected"
-                ? labels[status]
-                : "Publier"}
+            {status === "active" ? "Archiver" : canPublish ? "Publier" : labels[status]}
           </button>
           <button
             className="desk-icon desk-danger"
@@ -169,7 +172,7 @@ export default function ProductManageRow({
 }
 export const labels = {
   active: "En ligne",
-  pending: "En attente",
+  pending: "À finaliser",
   rejected: "Refusée",
   archived: "Archivée",
   draft: "Brouillon",

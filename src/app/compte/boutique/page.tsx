@@ -107,7 +107,7 @@ export default async function MaBoutiquePage() {
       products,
       [
         ["Stock épuisé", outOfStockResult.count, "?filtre=stock", PackageX],
-        ["En attente", pendingProductsResult.count, "?filtre=pending", Hourglass],
+        ["À finaliser", pendingProductsResult.count, "?filtre=pending", Hourglass],
         ["En ligne", activeProductsResult.count, "?filtre=active", Store],
         ["Total des annonces", productTotalResult.count, "", Boxes],
       ],

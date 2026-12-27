@@ -25,13 +25,32 @@ test("database trigger rejects seller attempts to insert active products", () =>
   );
 });
 
-test("seller form inserts products as pending and requests server-side publication only for active shops", () => {
+const publication = await readFile(
+  new URL("../supabase/migrations/20261227103646_publish_submitted_listings.sql", import.meta.url),
+  "utf8"
+);
+const action = await readFile(
+  new URL("../src/server/products/publish-action.ts", import.meta.url),
+  "utf8"
+);
+
+test("a completed photo upload publishes without an approval round trip", () => {
   assert.match(productForm, /status: "pending"/);
-  assert.match(
-    productForm,
-    /if \(shopStatus === "active"\) \{[\s\S]*?publishNewProductAction\(product\.id, shopId\)/
-  );
-  assert.match(productForm, /Ton produit sera publié automatiquement dès son enregistrement/);
-  assert.match(productForm, /shopStatus === "active" \? "Publier le produit" : "Enregistrer le produit"/);
-  assert.doesNotMatch(productForm, /Envoyer pour validation/);
+  assert.match(productForm, /from\("product_images"\)\.insert\(imageRows\)[\s\S]*publishNewProductAction\(product\.id, shopId\)/);
+  assert.doesNotMatch(productForm, /if \(shopStatus === "active"\)|Envoyer pour validation/);
+  assert.match(publication, /after insert or update of image_url, product_id on public\.product_images/i);
+  assert.match(publication, /p\.id = new\.product_id and p\.status = 'pending'/i);
+  assert.doesNotMatch(publication, /new\.moderation_required\s*:=\s*true/i);
+});
+
+test("a lost upload response never removes a listing that has already gone live", () => {
+  assert.match(productForm, /\.delete\(\)[\s\S]*?\.eq\("status", "pending"\)[\s\S]*?if \(!removed\)[\s\S]*?return;/);
+  assert.equal(productForm.match(/\.delete\(\)/g)?.length, 1);
+});
+
+test("retries are idempotent and use the owner's permissions", () => {
+  assert.doesNotMatch(action, /createSupabaseAdminClient/);
+  assert.match(action, /\.eq\("owner_id", user\.id\)/);
+  assert.match(action, /product\.status === "pending"[\s\S]*?\.eq\("shop_id", shopId\)[\s\S]*?\.eq\("status", "pending"\)/);
+  assert.match(action, /product\.status !== "active"[\s\S]*?revalidatePath\("\/"\)/);
 });
