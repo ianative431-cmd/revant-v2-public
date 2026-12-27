@@ -245,12 +245,14 @@ export default function EditProductForm({
         }
       }
 
-      // Une modification de contenu repasse l'annonce en attente : on la republie.
-      const publication = await publishNewProductAction(product.id, shopId).catch(() => null);
-      if (!publication || (!publication.ok && publication.reason === "failed")) {
-        setError("Modifications enregistrées, mais la publication a échoué. Appuie à nouveau sur Enregistrer.");
-        setSaving(false);
-        return;
+      uploadedPaths.length = 0;
+      if (product.status === "active" || product.status === "pending") {
+        const publication = await publishNewProductAction(product.id, shopId).catch(() => null);
+        if (!publication?.ok) {
+          setError("Modifications enregistrées. Vérifie le statut de l’annonce dans Mes annonces.");
+          setSaving(false);
+          return;
+        }
       }
 
       router.push("/compte/boutique/produits");

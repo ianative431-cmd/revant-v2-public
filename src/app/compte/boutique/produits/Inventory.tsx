@@ -8,7 +8,7 @@ const filters = {
   all: "Toutes",
   active: "En ligne",
   stock: "Stock épuisé",
-  pending: "En attente",
+  pending: "À finaliser",
   draft: "Brouillons",
   rejected: "Refusées",
   archived: "Archivées",

@@ -19,7 +19,7 @@ export default async function SellPage() {
             [
               Camera,
               "Ta première annonce",
-              "Ajoute tes photos, le prix et l’état. La boutique doit être validée pour publier.",
+              "Ajoute tes photos, le prix et l’état. Publier l’annonce ouvre ta boutique et ajoute l’article au catalogue.",
             ],
           ] as const
         ).map(([Icon, title, detail]) => (
