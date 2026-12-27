@@ -94,6 +94,16 @@ class TestMarket {
         assertFalse(m.handlesBack)
     }
 
+    // waitUntil advances the Compose clock. Robolectric's paused Android
+    // looper also needs to process Main continuations from Dispatchers.IO.
+    private fun awaitWork(done: () -> Boolean) {
+        rule.waitUntil(10000) {
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
+            done()
+        }
+        rule.waitForIdle()
+    }
+
     private class Memory : PrivateStore {
         val data=java.util.concurrent.ConcurrentHashMap<String,JSONObject>()
         override fun load(id: String) = data[id]
@@ -144,13 +154,15 @@ class TestMarket {
         rule.onNodeWithContentDescription("Retour").performClick()
         rule.onNodeWithContentDescription("Messages").performClick()
         rule.runOnIdle { m.mail.login("acheteur@example.com","fictif") }
-        rule.waitUntil(10000) { m.mail.account != null && !m.mail.loading }
+        awaitWork { !m.mail.busy && !m.mail.loading }
+        assertNotNull(m.mail.failure,m.mail.account)
         rule.onNodeWithText("Vendeurs").performClick()
-        rule.waitUntil(10000) { m.mail.directory.size == 1 }
+        awaitWork { !m.mail.loading }
+        assertEquals(m.mail.failure + m.mail.status,1,m.mail.directory.size)
         screen("vendeurs")
         rule.onNodeWithText("Atelier test").performClick()
-        rule.waitUntil(10000) { !m.mail.loading }
-        rule.onNodeWithText("Ton message").performTextInput("Bonjour !")
+        awaitWork { !m.mail.loading }
+        rule.onNode(hasSetTextAction()).performTextInput("Bonjour !")
         rule.runOnIdle {
             assertTrue(ids.isEmpty())
             val reopened=Market(app,store,service)
@@ -158,17 +170,18 @@ class TestMarket {
             assertEquals("Bonjour !",reopened.mail.draft)
         }
         rule.onNodeWithContentDescription("Envoyer").performClick()
-        rule.waitUntil(10000) { !m.mail.sending && m.mail.failure.isNotEmpty() }
+        awaitWork { !m.mail.sending && m.mail.failure.isNotEmpty() }
         rule.runOnIdle { assertEquals("Bonjour !",m.mail.draft) }
         rule.onNodeWithContentDescription("Envoyer").performClick()
-        rule.waitUntil(10000) { m.mail.rows.isNotEmpty() && !m.mail.sending }
+        awaitWork { !m.mail.sending && !m.mail.loading }
+        assertTrue(m.mail.failure,m.mail.rows.isNotEmpty())
         assertEquals(2,ids.size)
         assertEquals(ids.first(),ids.last())
         rule.runOnIdle { assertEquals("",m.mail.draft) }
         screen("discussion")
         rule.onNodeWithContentDescription("Retour").performClick()
         rule.runOnIdle { m.mail.signOut() }
-        rule.waitUntil(10000) { store.data.isEmpty() }
+        awaitWork { store.data.isEmpty() }
     }
 
     @Test fun fullOfflineCatalogue() {
@@ -184,11 +197,11 @@ class TestMarket {
             JSONObject().put("products",array).put("hasMore",offset+24 < 53)
         })
         rule.runOnIdle { downloads.sync() }
-        rule.waitUntil(10000) { !downloads.running }
+        awaitWork { !downloads.running }
         assertEquals(listOf(0,24,48),seen.toList())
-        assertEquals(53,downloads.items.size)
+        assertEquals(downloads.progress,53,downloads.items.size)
         val copy=Market(app)
-        rule.waitUntil(10000) { copy.downloads.items.size==53 }
+        awaitWork { copy.downloads.items.size==53 }
         rule.runOnIdle {
             copy.showLocal()
             copy.query="boubou 52"
@@ -196,6 +209,62 @@ class TestMarket {
             assertFalse(copy.loading)
             assertEquals(1,copy.downloads.items.count { matches(it,copy.query) })
         }
+    }
+
+    @Test fun googleReturnAndConsent() {
+        val app=ApplicationProvider.getApplicationContext<Application>()
+        val store=Memory()
+        var challenge=""
+        var allowed=false
+        val m=Market(app,store) { url,method,token,_,body ->
+            when {
+                url.endsWith("view=config") -> JSONObject().put("url",BACKEND).put("key","test")
+                url.contains("grant_type=pkce") -> {
+                    assertEquals("temporary-test-code-12345678",body!!.getString("auth_code"))
+                    val digested=java.security.MessageDigest.getInstance("SHA-256")
+                        .digest(body.getString("code_verifier").toByteArray())
+                    assertEquals(challenge,android.util.Base64.encodeToString(digested,11))
+                    JSONObject().put("access_token","jwt").put("refresh_token","refresh")
+                        .put("user",JSONObject().put("id","account").put("email","acheteur@example.com"))
+                }
+                token != "jwt" -> throw ServiceError(401)
+                method == "PUT" -> {
+                    assertEquals("1",body!!.getJSONObject("data").getJSONObject("legal_consent")
+                        .getJSONObject("versions").getString("cgu"))
+                    allowed=true
+                    JSONObject()
+                }
+                !allowed -> throw ServiceError(403,JSONObject().put("error","consent")
+                    .put("documents",JSONObject().put("cgu","1").put("confidentialite","1")))
+                url.contains("view=thread") -> JSONObject().put("name","Test").put("shopId","s").put("messages",JSONArray()).put("more",false)
+                else -> throw IOException()
+            }
+        }
+        rule.runOnIdle {
+            m.writeTo(Contact("s","Vendeur"),"Boubou")
+            m.mail.google {
+                assertEquals("google",it.getQueryParameter("provider"))
+                assertEquals("$HOST/auth/callback?next=%2Fmobile-chat",it.getQueryParameter("redirect_to"))
+                challenge=it.getQueryParameter("code_challenge")!!
+            }
+        }
+        awaitWork { !m.mail.busy }
+        assertTrue(challenge.isNotEmpty())
+        val uri=android.net.Uri.parse("$RETURN_SCHEME://auth/callback?code=temporary-test-code-12345678")
+        rule.runOnIdle {
+            m.mail.finishGoogle(uri.buildUpon().authority("wrong").build()) { fail("wrong host") }
+            assertNull(m.mail.account)
+            m.mail.finishGoogle(uri) { assertTrue(it) }
+        }
+        awaitWork { !m.mail.busy && !m.mail.loading }
+        assertNotNull(m.mail.consent)
+        assertFalse(allowed)
+        assertNull(store.load("pkce"))
+        rule.runOnIdle { m.mail.accept() }
+        awaitWork { !m.mail.busy && !m.mail.loading }
+        assertTrue(allowed)
+        assertEquals("Test",m.mail.contact?.name)
+        assertTrue(m.mail.suggestion!!.contains("Boubou"))
     }
 
     @Test fun stockBounds() {
