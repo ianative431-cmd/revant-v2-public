@@ -93,7 +93,7 @@ insert into public.products(id, shop_id, name, base_price, status, moderation_re
 insert into public.product_images(product_id,image_url)
 select id, 'https://example.test/old.jpg' from public.products where id::text like '21000000-%';
 
-\ir ../migrations/20261227103646_publish_submitted_listings.sql
+\ir ../migrations/20261227111307_publish_submitted_listings.sql
 
 do $$
 begin

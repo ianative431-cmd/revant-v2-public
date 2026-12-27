@@ -26,7 +26,7 @@ test("database trigger rejects seller attempts to insert active products", () =>
 });
 
 const publication = await readFile(
-  new URL("../supabase/migrations/20261227103646_publish_submitted_listings.sql", import.meta.url),
+  new URL("../supabase/migrations/20261227111307_publish_submitted_listings.sql", import.meta.url),
   "utf8"
 );
 const action = await readFile(
