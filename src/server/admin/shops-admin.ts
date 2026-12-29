@@ -10,6 +10,7 @@ import type { Shop } from "@/types/shop";
  */
 export async function getAllShopsForAdmin(): Promise<Shop[]> {
   const admin = createSupabaseAdminClient();
-  const { data } = await admin.from("shops").select("*").order("created_at", { ascending: false });
+  const { data, error } = await admin.from("shops").select("*").order("created_at", { ascending: false });
+  if (error) throw new Error("Impossible de charger les boutiques.");
   return (data ?? []) as Shop[];
 }

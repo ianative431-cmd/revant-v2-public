@@ -121,7 +121,13 @@ export default async function Certification({
       {params.result && (
         <p role="status">{params.result === "ok" ? "Badge enregistré." : "Enregistrement impossible."}</p>
       )}
-      {!rows.length && <p>Aucun résultat.</p>}
+      {!rows.length && (
+        <p role="status">
+          {q ? "Aucun résultat. Essaie un autre nom ou un identifiant." : users
+            ? "Aucun profil à certifier sur cette page."
+            : "Aucune boutique à certifier sur cette page. Pour vérifier un profil, ouvre Utilisateurs."}
+        </p>
+      )}
       {rows.map((r) => {
         const tier =
           badges.data?.find((b) => b[key] === r.id)?.tier ?? ("is_pro" in r && r.is_pro ? "pro" : "simple");

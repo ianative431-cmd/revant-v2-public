@@ -102,7 +102,9 @@ export default async function AdminParrainagesPage({
         </span>
       </div>
       <AdminDataTable
-        emptyLabel="Aucun parrainage trouvé."
+        emptyLabel={code || status
+          ? "Aucun parrainage avec ces critères. Réinitialise les filtres pour revoir toute la liste."
+          : "Aucun parrainage enregistré. Les inscriptions avec un code de parrainage apparaîtront ici."}
         rows={rows}
         columns={[
           { key: "id", label: "Parrainage" },
