@@ -27,7 +27,7 @@ export const PROFILES = [
   {
     id: "communication",
     name: "Communication",
-    summary: "Promotions, parrainages, produits et conversations",
+    summary: "Messages à tous les utilisateurs, promotions, parrainages et produits",
     keys: ["marketing.manage", "messages.view", "products.view"],
   },
   {
