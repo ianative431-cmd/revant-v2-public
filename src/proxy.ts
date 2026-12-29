@@ -51,9 +51,17 @@ export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set("Content-Security-Policy", cspHeader);
 
-  // The owner login issues its own cookies. Do not delay or overwrite them
+  // The team sign-in page is independent of any existing session.
+  if (request.method === "GET" && ["/admin-connexion", "/revant-gestion"].includes(request.nextUrl.pathname)) {
+    return response;
+  }
+
+  // Admin logins issue their own cookies. Do not delay or overwrite them
   // by refreshing a previous session in the proxy.
-  if (request.method === "POST" && ["/super-admin-connexion/session", "/revant-maitre/session"].includes(request.nextUrl.pathname)) {
+  if (request.method === "POST" && [
+    "/admin-connexion/session", "/revant-gestion/session",
+    "/super-admin-connexion/session", "/revant-maitre/session",
+  ].includes(request.nextUrl.pathname)) {
     return response;
   }
 

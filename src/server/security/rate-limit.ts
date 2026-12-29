@@ -24,6 +24,21 @@ export async function checkRateLimit(
   windowSeconds: number,
   signal?: AbortSignal
 ): Promise<boolean> {
+  try {
+    return await checkRateLimitOrThrow(key, maxAttempts, windowSeconds, signal);
+  } catch {
+    // Refuser l'opération même si la protection partagée est indisponible.
+    return false;
+  }
+}
+
+// Les routes de connexion distinguent une panne du service d'un quota atteint.
+export async function checkRateLimitOrThrow(
+  key: string,
+  maxAttempts: number,
+  windowSeconds: number,
+  signal?: AbortSignal
+): Promise<boolean> {
   const supabase = createSupabaseAdminClient(signal);
   // Hash every key so e-mail addresses, phone numbers and IP addresses
   // are never stored in plaintext in the rate-limit table.
@@ -34,15 +49,11 @@ export async function checkRateLimit(
     p_window_seconds: windowSeconds,
   });
 
-  if (error) {
-    // Fail closed: si la protection partagée ne répond plus, on refuse
-    // temporairement les opérations sensibles plutôt que de désactiver
-    // la défense contre le brute force.
-    console.error("[rate-limit] vérification impossible :", error.message);
-    return false;
+  if (error || typeof data !== "boolean") {
+    console.error("[rate-limit] vérification impossible");
+    throw new Error("Limitation temporairement indisponible");
   }
-
-  return data === true;
+  return data;
 }
 
 /**

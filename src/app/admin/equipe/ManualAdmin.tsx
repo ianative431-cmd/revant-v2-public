@@ -1,5 +1,8 @@
 "use client";
+import "./access.css";
+import Wave from "../WorkspaceWave";
 import Link from "next/link";
+import AccessKeyField from "@/components/auth/AccessKeyField";
 import { useActionState, useState } from "react";
 import {
   ArrowUpRight,
@@ -11,7 +14,8 @@ import {
   Megaphone,
   Headphones,
   Boxes,
-  Check,
+  Check, ChevronDown, Crown, Link2, LockKeyhole, PanelsTopLeft, ShieldCheck,
+  UserRound, CircleCheck, CircleAlert, LoaderCircle, Save, ListChecks,
 } from "lucide-react";
 import { manageManualAdmin, manageOwnMember, manageSupervisedMember } from "@/server/admin/manual-actions";
 import { DELEGABLE, PROFILES, profileKeys, workspacePages } from "@/content/admin/workspace";
@@ -26,30 +30,30 @@ type Account = {
 };
 type Team = { id: string; allowed: string[]; supervised: boolean };
 const loginUrl = "https://revant-admin-private.onrender.com/admin-connexion";
-function AdminLink() {
-  const [state, set] = useState("");
+export function AdminLink() {
+  const [state, set] = useState<"idle" | "copied" | "manual">("idle");
   return (
-    <div className="rv-row">
-      <a href={loginUrl} className="studio-gear">
-        Page de connexion <ArrowUpRight size={16} />
-      </a>
+    <div className="access-link">
       <button
         type="button"
-        className="rv-quiet"
         onClick={async () => {
           try {
             await navigator.clipboard.writeText(loginUrl);
-            set("Lien copié");
+            set("copied");
+            window.setTimeout(() => set("idle"), 2500);
           } catch {
-            set("Copie manuelle");
+            set("manual");
           }
         }}
       >
-        Copier le lien Admin
+        {state === "copied" ? <Check size={16} /> : <Link2 size={17} />}
+        <span aria-live="polite">{state === "copied" ? "Lien copié" : "Copier le lien de connexion"}</span>
       </button>
-      <span role="status">{state}</span>
-      {state === "Copie manuelle" && (
-        <input readOnly aria-label="Lien Admin" onFocus={(e) => e.target.select()} value={loginUrl} />
+      <a href={loginUrl} target="_blank" rel="noopener noreferrer" aria-label="Ouvrir la page de connexion Admin">
+        <ArrowUpRight size={16} />
+      </a>
+      {state === "manual" && (
+        <input readOnly aria-label="Lien de connexion à copier" onFocus={(e) => e.target.select()} value={loginUrl} />
       )}
     </div>
   );
@@ -72,7 +76,7 @@ function RoleModels({ roles, apply }: { roles: string[]; apply: (roles: string[]
   }
   return (
     <details
-      className="rounded-xl border border-brand-border p-3"
+      className="access-models"
       onToggle={(e) => {
         if (!e.currentTarget.open) return;
         try {
@@ -88,7 +92,7 @@ function RoleModels({ roles, apply }: { roles: string[]; apply: (roles: string[]
         }
       }}
     >
-      <summary className="font-semibold">Créer ou appliquer un modèle de rôle</summary>
+      <summary><ListChecks size={17} /> Modèles de rôles <ChevronDown size={16} /></summary>
       <p className="my-3 text-sm">
         Coche les rôles ci-dessus, puis nomme cette combinaison. Les modèles restent sur cet appareil. Vérifie
         les pages avant de valider les droits du compte.
@@ -138,60 +142,64 @@ function RoleModels({ roles, apply }: { roles: string[]; apply: (roles: string[]
     </details>
   );
 }
-const icons = [Layers3, Wallet, Megaphone, Headphones, Boxes];
-export default function ManualAdmin({ accounts, team }: { accounts: Account[]; team?: Team }) {
-  const [target, setTarget] = useState("");
+const icons: Record<string, typeof Layers3> = {
+  operations: Layers3, finance: Wallet, communication: Megaphone, support: Headphones, catalogue: Boxes,
+};
+
+export default function ManualAdmin({
+  accounts, team, initialTarget = "",
+}: { accounts: Account[]; team?: Team; initialTarget?: string }) {
+  const [target, setTarget] = useState(initialTarget);
   const selected = accounts.find((a) => a.user_id === target);
   return (
-    <section id="administrateurs" className="studio-panel manual-access rv-desk">
-      <div className="studio-row">
-        <h2 className="flex items-center gap-2">
-          <UsersRound size={21} />
-          {team ? "Membres de l’équipe" : "Administrateurs"}
-        </h2>
-        <AdminLink />
-      </div>
-      <div className="rv-picker">
-        <select
-          aria-label={team ? "Membre de l’équipe" : "Compte administrateur"}
-          value={selected?.user_id ?? ""}
-          onChange={(e) => setTarget(e.target.value)}
-        >
-          <option value="">{team ? "Ajouter un membre" : "Créer un administrateur"}</option>
-          {accounts.map((a) => (
-            <option key={a.user_id} value={a.user_id}>
-              {a.username} · {a.active ? "Actif" : team ? "Suspendu" : "Révoqué"}
-            </option>
-          ))}
-        </select>
-        {selected && (
-          <button className="rv-quiet" onClick={() => setTarget("")}>
-            <UserRoundPlus size={16} /> Ajouter
-          </button>
-        )}
-      </div>
+    <section id="administrateurs" className="access-editor">
+      {team && <div className="access-top"><h2>Membres de l’équipe</h2><AdminLink /></div>}
       <Editor
-        key={(selected?.user_id ?? "new") + "-" + selected?.active + "-" + selected?.roles.join("-")}
+        key={selected?.user_id ?? "new"}
         selected={selected}
         team={team}
+        accounts={accounts}
+        choose={setTarget}
       />
     </section>
   );
 }
-function Editor({ selected, team }: { selected?: Account; team?: Team }) {
-  const [message, action, pending] = useActionState(
-    !team ? manageManualAdmin : team.supervised ? manageSupervisedMember : manageOwnMember,
-    "",
-  );
+
+function Editor({ selected, team, accounts, choose }: {
+  selected?: Account;
+  team?: Team;
+  accounts: Account[];
+  choose: (id: string) => void;
+}) {
   const [roles, setRoles] = useState(selected?.roles ?? []);
   const [changed, setChanged] = useState(false);
+  const [first, setFirst] = useState("");
+  const [last, setLast] = useState("");
+  const [feedback, setFeedback] = useState<{ message: string; error: boolean; operation: string }>();
+  const save = !team ? manageManualAdmin : team.supervised ? manageSupervisedMember : manageOwnMember;
+  const [, action, pending] = useActionState(async (_: null, form: FormData) => {
+    const result = await save("", form);
+    const error = typeof result === "string";
+    const operation = error ? String(form.get("operation")) : result.operation;
+    setFeedback({ message: error ? result : result.message, error, operation });
+    if (!error && operation !== "rotate") {
+      if (operation === "create") {
+        setFirst("");
+        setLast("");
+        setRoles([]);
+      }
+      setChanged(false);
+    }
+    return null;
+  }, null);
+
   const keys = team ? roles : profileKeys(roles);
   if (!team && !changed && selected?.active)
     for (const e of selected.exceptions ?? []) {
       if (e.granted && !keys.includes(e.key)) keys.push(e.key);
       if (!e.granted && keys.includes(e.key)) keys.splice(keys.indexOf(e.key), 1);
     }
-  const pages = workspacePages(keys, team ? "associate" : "admin", true, roles);
+  const pages = roles.length ? workspacePages(keys, team ? "associate" : "admin", true, roles) : [];
   const toggle = (id: string) => {
     setChanged(true);
     setRoles((prev) => (prev.includes(id) ? prev.filter((k) => k !== id) : [...prev, id]));
@@ -203,186 +211,215 @@ function Editor({ selected, team }: { selected?: Account; team?: Team }) {
     </>
   );
   const keyField = (
-    <label>
-      Clé d’accès personnalisée
-      <input
-        name="accessKey"
-        type="password"
-        required
-        minLength={24}
-        maxLength={128}
-        autoComplete="new-password"
-      />
-      <small>De 24 à 128 caractères. La clé ne sera plus affichée après l’enregistrement.</small>
-    </label>
+    <div className="access-secret">
+      <AccessKeyField mode="create" />
+      <p>Choisis une clé unique et conserve-la avant de valider. Elle ne sera plus visible ensuite.</p>
+    </div>
   );
   const restore = selected && !team && !selected.active;
+  const operation = !selected ? "create" : restore ? "rotate" : team ? "update" : "roles";
+  const name = selected?.username ?? [first.trim(), last.trim()].filter(Boolean).join(" ");
+  const initials = name.split(/[ ·]+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
+  const title = selected ? "Modifier l’accès" : team ? "Nouveau membre" : "Nouvel administrateur";
+  const notice = feedback && !pending && (
+    <div className="access-notice" role={feedback.error ? "alert" : "status"}>
+      {feedback.error ? <CircleAlert size={17} /> : <CircleCheck size={17} />}
+      {feedback.message}
+    </div>
+  );
+
   return (
     <>
-      {selected?.active && !team && keys.includes("team.manage") && (
-        <Link className="rv-quiet" href={"/admin/mon-equipe?responsable=" + selected.user_id}>
-          <UsersRound size={16} />
-          Gérer l’équipe de {selected.username}
-          <ArrowUpRight size={15} />
-        </Link>
-      )}
       <form
+        className="access-grid"
         action={action}
-        className="grid gap-4"
+        onChange={() => setFeedback(undefined)}
         onSubmit={(e) => {
           if (
-            !team &&
-            selected?.active &&
+            !team && selected?.active &&
             !window.confirm(
               "Appliquer ces rôles, remplacer les exceptions individuelles et fermer les sessions de cette équipe ? Les droits retirés ne seront plus délégués.",
             )
-          )
-            e.preventDefault();
+          ) e.preventDefault();
         }}
       >
         {fields}
-        {!selected && (
-          <div className="grid gap-4 sm:grid-cols-2">
-            {[
-              ["lastName", "Nom"],
-              ["firstName", "Prénom"],
-            ].map(([name, label]) => (
-              <label key={name}>
-                {label}
-                <input name={name} minLength={2} maxLength={55} autoComplete="off" required />
-              </label>
-            ))}
+        <fieldset disabled={pending} className="access-panel access-main">
+          <div className="access-heading">
+            <h2>{title}</h2>
+            {accounts.length > 0 && (
+              <div className="access-picker">
+                <UsersRound size={16} />
+                <select
+                  aria-label={team ? "Membre de l’équipe" : "Compte administrateur"}
+                  value={selected?.user_id ?? ""}
+                  onChange={(e) => choose(e.target.value)}
+                >
+                  <option value="">{selected ? "Ajouter un compte" : "Compte existant"}</option>
+                  {accounts.map((a) => (
+                    <option key={a.user_id} value={a.user_id}>
+                      {a.username} · {a.active ? "Actif" : team ? "Suspendu" : "Révoqué"}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown size={15} />
+              </div>
+            )}
           </div>
-        )}
-        <fieldset className="rv-options">
-          <legend>{team ? "Droits de ce membre" : "Rôles cumulables"}</legend>
-          {team
-            ? DELEGABLE.filter(([id]) => team.allowed.includes(id)).map(([id, label]) => (
-                <label key={id}>
+          {!selected ? (
+            <div className="access-names">
+              <label>Prénom
+                <input name="firstName" minLength={2} maxLength={55} autoComplete="off" required
+                  placeholder="Ex. Aïcha" value={first} onChange={e => setFirst(e.target.value)} />
+              </label>
+              <label>Nom
+                <input name="lastName" minLength={2} maxLength={55} autoComplete="off" required
+                  placeholder="Ex. Diallo" value={last} onChange={e => setLast(e.target.value)} />
+              </label>
+            </div>
+          ) : (
+            <div className="access-existing">
+              <button type="button" onClick={() => choose("")}><UserRoundPlus size={16} />{team ? "Nouveau membre" : "Nouvel administrateur"}</button>
+              {selected.active && !team && keys.includes("team.manage") && (
+                <Link href={"/admin/mon-equipe?responsable=" + selected.user_id}>
+                  Gérer son équipe <ArrowUpRight size={15} />
+                </Link>
+              )}
+            </div>
+          )}
+          {(!selected || restore) && keyField}
+          <fieldset className="access-roles">
+            <legend>{team ? "Permissions du membre" : "Rôles et permissions"}</legend>
+            <p>{team ? "Choisis les droits à déléguer." : "Sélectionne un ou plusieurs rôles."}</p>
+            {(team
+              ? DELEGABLE.filter(([id]) => team.allowed.includes(id)).map(([id, label]) => ({ id, name: label, summary: "" }))
+              : PROFILES
+            ).map(({ id, name, summary }) => {
+              const Icon = icons[id] ?? ShieldCheck;
+              return (
+                <label key={id} data-role={id}>
                   <input
                     type="checkbox"
-                    name="permissions"
+                    name={team ? "permissions" : "workspaceRoles"}
                     value={id}
                     checked={roles.includes(id)}
                     onChange={() => toggle(id)}
                   />
-                  {label}
+                  <span className="access-symbol"><Icon size={19} /></span>
+                  <span>{name}{summary && <small>{summary}</small>}</span>
+                  <span className="access-check"><Check size={14} strokeWidth={3} /></span>
                 </label>
-              ))
-            : PROFILES.map(({ id, name, summary }, i) => {
-                const Icon = icons[i];
-                return (
-                  <label key={id}>
-                    <input
-                      type="checkbox"
-                      name="workspaceRoles"
-                      value={id}
-                      checked={roles.includes(id)}
-                      onChange={() => toggle(id)}
-                    />
-                    <Icon size={19} />
-                    <span>
-                      {name}
-                      <small>{summary}</small>
-                    </span>
-                  </label>
-                );
-              })}
-        </fieldset>
-        {!team && (
-          <RoleModels
-            roles={roles}
-            apply={(ids) => {
-              setRoles(ids);
-              setChanged(true);
-            }}
-          />
-        )}
-        <div className="rv-unlocked" aria-live="polite">
-          <strong>
-            {roles.length
-              ? pages.length + " pages accessibles"
-              : "Choisis les accès pour voir les pages disponibles"}
-          </strong>
-          {roles.length > 0 && (
-            <div>
-              {pages.map((page) => (
-                <span key={page.href}>
-                  <Check size={13} />
-                  {page.label}
-                </span>
-              ))}
-            </div>
+              );
+            })}
+          </fieldset>
+          {!team && (
+            <RoleModels
+              roles={roles}
+              apply={(ids) => {
+                setRoles(ids);
+                setChanged(true);
+                setFeedback(undefined);
+              }}
+            />
           )}
-          <small>
-            {team
-              ? "Les accès financiers et la gestion d’équipe restent réservés aux responsables habilités."
-              : "Les retraits restent bloqués. Les nouveaux rôles remplacent les exceptions individuelles."}
-          </small>
-        </div>
-        {(!selected || restore) && keyField}
-        <button
-          className="studio-action gap-2"
-          disabled={pending || !roles.length || (!team && selected?.active && !changed)}
-          name="operation"
-          value={!selected ? "create" : restore ? "rotate" : team ? "update" : "roles"}
-        >
-          {pending
-            ? "Enregistrement…"
-            : !selected
-              ? team
-                ? "Ajouter le membre"
-                : "Enregistrer l’administrateur"
-              : restore
-                ? "Réactiver avec cette clé"
-                : team
-                  ? selected.active
-                    ? "Enregistrer les droits"
-                    : "Réactiver avec ces droits"
+        </fieldset>
+
+        <div className="access-aside">
+          <aside className="access-panel" aria-label="Aperçu de l’accès">
+            <div className="access-pass">
+              <Wave />
+              <div className="access-brand"><i>R</i> Revant <span>Aperçu</span></div>
+              <div className="access-user">
+                <div aria-hidden="true">{initials || <UserRound size={24} />}</div>
+                <div>
+                  <strong>{name || "Prénom Nom"}</strong>
+                  <span><ShieldCheck size={15} />{team ? "Membre de l’équipe" : "Administrateur"}</span>
+                </div>
+              </div>
+            </div>
+            <div className="access-summary">
+              <h3>Résumé des accès</h3>
+              <div className="access-count" aria-live="polite">
+                <Layers3 size={16} />{team ? "Permissions" : "Rôles"}<b>{roles.length}</b>
+              </div>
+              {roles.length > 0 && !team && (
+                <ul className="access-tags">
+                  {PROFILES.filter(p => roles.includes(p.id)).map(p => <li key={p.id}>{p.name}</li>)}
+                </ul>
+              )}
+              <details className="access-pages" key={pages.length ? "granted" : "empty"}>
+                <summary className="access-count">
+                  <PanelsTopLeft size={16} />Pages accessibles <b>{pages.length}</b><ChevronDown size={14} />
+                </summary>
+                <ul>
+                  {pages.length ? pages.map(page => (
+                    <li key={page.href}><Check size={14} />{page.label}</li>
+                  )) : <li>Choisis les accès pour afficher les pages.</li>}
+                </ul>
+              </details>
+              <div className="access-lock"><LockKeyhole size={16} />
+                {team ? "Finances et gestion d’équipe réservées aux responsables." : "Retraits bloqués"}
+              </div>
+              {selected?.active && !team && <p>Enregistrer de nouveaux rôles remplace les exceptions individuelles.</p>}
+              <button
+                className="access-submit"
+                type="submit"
+                disabled={pending || !roles.length || (!team && selected?.active && !changed)}
+                name="operation" value={operation}
+              >
+                {pending ? <LoaderCircle size={18} className="animate-spin" /> : selected ? <Save size={18} /> : <UserRoundPlus size={18} />}
+                {pending ? "Enregistrement…" : !selected
+                  ? team ? "Ajouter le membre" : "Créer l’administrateur"
+                  : restore ? "Réactiver avec cette clé"
+                  : team ? selected.active ? "Enregistrer les droits" : "Réactiver avec ces droits"
                   : "Enregistrer les rôles"}
-        </button>
+              </button>
+              {(!selected || feedback?.operation === operation) && notice}
+            </div>
+          </aside>
+          {!team && (
+            <Link className="access-owner" href="/admin/equipe?vue=equipe" prefetch={false}>
+              <Crown size={19} />
+              <span><strong>Super Admin</strong>Compte unique et protégé</span>
+              <ArrowUpRight size={16} />
+            </Link>
+          )}
+        </div>
       </form>
-      {selected?.active && selected.manual !== false && (
-        <details>
-          <summary className="cursor-pointer py-2 text-sm font-semibold">Remplacer la clé</summary>
-          <form action={action} className="grid gap-3">
+      {selected && (team || selected.active) && (
+        <section className="access-panel access-controls">
+          <h3>Sécurité du compte</h3>
+          {selected.active && selected.manual !== false && (
+            <details>
+              <summary><KeyRound size={16} /> Remplacer la clé <ChevronDown size={16} /></summary>
+              <form action={action}>
+                {fields}
+                {keyField}
+                <button className="access-submit" name="operation" value="rotate" disabled={pending}>
+                  Remplacer la clé et fermer les sessions
+                </button>
+              </form>
+            </details>
+          )}
+          <form
+            action={action}
+            className="access-revoke"
+            onSubmit={(e) => {
+              if (!window.confirm("Confirmer la modification de l’accès de " + selected.username + " ?"))
+                e.preventDefault();
+            }}
+          >
             {fields}
-            {keyField}
-            <button className="rv-quiet" name="operation" value="rotate" disabled={pending}>
-              <KeyRound size={16} />
-              Remplacer la clé et fermer les sessions
+            {team && selected.active && (
+              <button name="operation" value="suspend" disabled={pending}>Suspendre l’accès</button>
+            )}
+            <button name="operation" value={team ? "remove" : "revoke"} disabled={pending}>
+              {team ? "Retirer de l’équipe" : "Révoquer l’accès"}
             </button>
           </form>
-        </details>
+        </section>
       )}
-      {selected && (team || selected.active) && (
-        <form
-          action={action}
-          className="flex flex-wrap gap-4"
-          onSubmit={(e) => {
-            if (!window.confirm("Confirmer la modification de l’accès de " + selected.username + " ?"))
-              e.preventDefault();
-          }}
-        >
-          {fields}
-          {team && selected.active && (
-            <button name="operation" value="suspend" disabled={pending}>
-              Suspendre l’accès
-            </button>
-          )}
-          <button
-            className="text-sm underline"
-            name="operation"
-            value={team ? "remove" : "revoke"}
-            disabled={pending}
-          >
-            {team ? "Retirer de l’équipe" : "Révoquer l’accès"}
-          </button>
-        </form>
-      )}
-      <strong role="status" className="text-sm">
-        {message}
-      </strong>
+      {selected && feedback?.operation !== operation && notice}
     </>
   );
 }

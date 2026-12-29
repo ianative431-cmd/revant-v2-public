@@ -1,3 +1,5 @@
+import AccessKeyField from "@/components/auth/AccessKeyField";
+
 export default function OwnerFields({ setup = false }: { setup?: boolean }) {
   return (
     <>
@@ -5,9 +7,11 @@ export default function OwnerFields({ setup = false }: { setup?: boolean }) {
         [
           ["lastName", "Nom", "family-name"],
           ["firstName", "Prénom", "given-name"],
-          ["accessKey", "Clé", setup ? "new-password" : "current-password"],
+          ["accessKey", "Clé", "current-password"],
         ] as const
-      ).map(([name, label, complete]) => (
+      ).map(([name, label, complete]) => setup && name === "accessKey" ? (
+        <AccessKeyField key={name} mode="owner-setup" />
+      ) : (
         <label key={name} className="block text-sm">
           {label}
           <input
