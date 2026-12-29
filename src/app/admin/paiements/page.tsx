@@ -57,6 +57,7 @@ export default async function AdminPaiementsPage() {
       <Estimate rate={rate} />
       <DeliveryAgreements />
       <AdminDataTable
+        emptyLabel="Aucun paiement enregistré. Les transactions apparaîtront ici avec leur commande et le statut du prestataire."
         rows={rows}
         columns={[
           { key: "id", label: "Paiement" },

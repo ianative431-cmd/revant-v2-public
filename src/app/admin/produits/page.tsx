@@ -1,64 +1,75 @@
-import Link from "next/link";
 import { getAllProductsForAdmin } from "@/server/admin/products-admin";
 import DeleteProductButton from "./DeleteProductButton";
 import ProductModerationActions from "./ProductModerationActions";
 import { hasPermission, requirePermission } from "@/server/auth/roles";
+import { getShopStatusLabel } from "@/lib/shop-status.mjs";
+import Activity from "../_components/Activity";
+import MarketplaceLink from "../_components/MarketplaceLink";
+
+const labels = {
+  draft: "Brouillon", pending: "En attente", active: "Actif", rejected: "Refusé", archived: "Archivé",
+};
 
 export default async function AdminProduitsPage() {
   await requirePermission("products.view");
-  const [products, canManageProducts] = await Promise.all([
+  const [products, canManageProducts, canViewShops] = await Promise.all([
     getAllProductsForAdmin(),
     hasPermission("products.manage"),
+    hasPermission("shops.view"),
   ]);
 
   return (
-    <div>
-      <h1 className="text-xl font-bold mb-1">Produits</h1>
-      <p className="text-sm text-black/60 mb-6">
-        {products.length} annonce{products.length > 1 ? "s" : ""}, toutes boutiques confondues
-        (200 plus récentes).
-      </p>
-
-      {products.length === 0 ? (
-        <p className="text-sm text-black/40 bg-white rounded-2xl p-6 text-center">
-          Aucun produit pour l&apos;instant.
-        </p>
-      ) : (
-        <div className="flex flex-col gap-3">
-          {products.map((p) => (
-            <div key={p.id} className="bg-white rounded-2xl p-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div className="min-w-0">
-                <p className="text-sm font-medium truncate">{p.name}</p>
-                <p className="text-xs text-black/50 mt-0.5">
-                  {p.shop?.name ?? "Boutique supprimée"}
-                  {p.categoryName ? ` · ${p.categoryName}` : ""} ·{" "}
-                  {p.base_price.toLocaleString("fr-FR")} {p.currency} · {p.status}
-                </p>
-                {p.shop && (
-                  <p className="mt-1 text-[10px] text-black/40">
-                    Boutique : {p.shop.status === "active" ? "publiée" : p.shop.status === "pending" ? "en validation" : p.shop.status === "suspended" ? "suspendue" : p.shop.status === "closed" ? "fermée" : "brouillon"}
-                  </p>
-                )}
-              </div>
-              <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">
-                <Link href={`/produit/${p.id}`} className="text-xs underline text-black/50">
-                  Voir
-                </Link>
-                {canManageProducts && (
-                  <>
-                    <ProductModerationActions
-                      productId={p.id}
-                      status={p.status}
-                      shopActive={p.shop?.status === "active"}
-                    />
-                    <DeleteProductButton productId={p.id} imageUrls={p.images} />
-                  </>
-                )}
-              </div>
+    <Activity
+      title="Produits"
+      description="Suivi des 200 annonces les plus récentes, toutes boutiques confondues."
+      shortcut={canViewShops ? { href: "/admin/boutiques", label: "Voir les boutiques" } : undefined}
+      metrics={[
+        { label: "Annonces chargées", value: products.length, icon: "products" },
+        { label: "Produits actifs", value: products.filter(p => p.status === "active").length, icon: "active" },
+        { label: "À examiner", value: products.filter(p => p.status === "pending").length, icon: "pending" },
+      ]}
+      empty={{
+        title: "Aucune annonce enregistrée",
+        description: "Les fiches des vendeurs apparaîtront ici dès leur création. Tu pourras suivre la publication de chaque produit et vérifier sa boutique.",
+      }}
+      searchLabel="Produit, boutique ou catégorie"
+      filterLabel="Tous les statuts"
+      entries={products.map(p => ({
+        id: p.id,
+        group: labels[p.status],
+        search: [p.name, p.shop?.name, p.categoryName].join(" "),
+        content: (
+          <>
+            <div>
+              <h2 className="font-semibold">{p.name}</h2>
+              <p className="mt-1 text-sm">
+                {p.base_price.toLocaleString("fr-FR")} {p.currency} · {labels[p.status]}
+                {p.categoryName && " · " + p.categoryName}
+              </p>
+              <p className="mt-1 text-sm">
+                {p.shop ? p.shop.name + " · " + getShopStatusLabel(p.shop.status) : "Boutique supprimée"}
+              </p>
+              {p.description && (
+                <details className="mt-2 text-sm">
+                  <summary>Description</summary>
+                  <p className="mt-2 whitespace-pre-line">{p.description}</p>
+                </details>
+              )}
             </div>
-          ))}
-        </div>
-      )}
-    </div>
+            <div className="flex items-center gap-2">
+              {p.status === "active" && p.shop?.status === "active" && (
+                <MarketplaceLink type="produit" reference={p.id} />
+              )}
+              {canManageProducts && (
+                <>
+                  <ProductModerationActions productId={p.id} status={p.status} shopActive={p.shop?.status === "active"} />
+                  <DeleteProductButton productId={p.id} imageUrls={p.images} />
+                </>
+              )}
+            </div>
+          </>
+        ),
+      }))}
+    />
   );
 }

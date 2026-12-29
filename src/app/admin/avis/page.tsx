@@ -36,8 +36,8 @@ export default async function AdminAvisPage() {
         <div className="revant-admin-review-stat rounded-2xl bg-white p-4"><p className="text-xs text-black/50">À traiter</p><p className="mt-1 text-2xl font-bold">{openCount}</p></div>
       </div>
       <section className="space-y-3">
-        <div><h2 className="text-base font-bold">Avis clients</h2><p className="text-xs text-black/50">Les avis sont associés à un produit et à une commande livrée par la règle RLS existante.</p></div>
-        {(reviews ?? []).length === 0 ? <p className="rounded-2xl border border-dashed border-black/15 bg-white p-6 text-center text-sm text-black/45">Aucun avis réel pour le moment.</p> : (reviews ?? []).map((review) => (
+        <div><h2 className="text-base font-bold">Avis clients</h2><p className="text-xs text-black/50">Vérifie les avis liés aux commandes livrées avant de les publier ou de les masquer.</p></div>
+        {(reviews ?? []).length === 0 ? <p className="rounded-2xl border border-dashed border-black/15 bg-white p-6 text-center text-sm text-black/45">Aucun avis reçu. Les acheteurs peuvent laisser un avis après la livraison.</p> : (reviews ?? []).map((review) => (
           <article key={review.id} className="revant-admin-review-card rounded-2xl border border-black/5 bg-white p-4">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0">
@@ -58,9 +58,9 @@ export default async function AdminAvisPage() {
           </article>
         ))}
       </section>
-      <section id="signalements" className="space-y-3">
-        <div><h2 className="text-base font-bold">Signalements</h2><p className="text-xs text-black/50">Les décisions passent par la fonction admin_update_report, qui enregistre les actions et le journal d&apos;audit.</p></div>
-        {(reports ?? []).length === 0 ? <p className="rounded-2xl border border-dashed border-black/15 bg-white p-6 text-center text-sm text-black/45">Aucun signalement réel pour le moment.</p> : (reports ?? []).map((report) => (
+      <section id="signalements" className="space-y-3 scroll-mt-28">
+        <div><h2 className="text-base font-bold">Signalements</h2><p className="text-xs text-black/50">Prends en charge un signalement, puis indique la décision et son motif. Chaque intervention est enregistrée.</p></div>
+        {(reports ?? []).length === 0 ? <p className="rounded-2xl border border-dashed border-black/15 bg-white p-6 text-center text-sm text-black/45">Aucun signalement reçu. Les demandes de modération apparaîtront ici.</p> : (reports ?? []).map((report) => (
           <article key={report.id} className="revant-admin-review-card rounded-2xl border border-black/5 bg-white p-4">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0">
