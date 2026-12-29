@@ -11,6 +11,8 @@ export default function ReferenceThemeBoundary({ children,mode,palette }: Initia
   const isExcluded =
     pathname === "/admin" ||
     pathname.startsWith("/admin/") ||
+    pathname === "/revant-gestion" ||
+    pathname.startsWith("/revant-gestion/") ||
     pathname === "/admin-connexion" ||
     pathname.startsWith("/admin-connexion/");
   const isReferencePage = pathname === "/" || pathname.startsWith("/produit/");

@@ -7,6 +7,14 @@
   --accent: #ceef96;
   color-scheme: dark;
   background: var(--bg) !important;
+  color: var(--ink) !important;
+  & a,
+  & a:hover {
+    color: var(--accent) !important;
+  }
+  & a[href="/admin"] {
+    color: var(--dim) !important;
+  }
   & .manual-title {
     padding: 24px 20px;
     margin-bottom: 16px;
@@ -59,6 +67,12 @@
   & form p,
   & button[type="button"] {
     color: var(--dim) !important;
+  }
+  & form p[role="alert"] {
+    color: var(--ink) !important;
+    background: color-mix(in srgb, #e35946 12%, var(--paper));
+    border-radius: 12px;
+    padding: 12px;
   }
   & button {
     touch-action: manipulation;

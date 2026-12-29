@@ -56,6 +56,7 @@ export async function generateViewport(): Promise<Viewport> {
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const [mode, palette, jar] = await Promise.all([getDisplayMode(), getSitePalette(), cookies()]);
   const region = parseRegion(jar.get(REGION_COOKIE)?.value);
+  const deployment = resolveDeploymentMode(process.env.REVANT_DEPLOYMENT_MODE, process.env.NODE_ENV);
   return (
     <html lang={region.language} className="h-full antialiased" data-theme-mode={mode} data-site-palette={palette}>
       <body className="min-h-full flex flex-col bg-brand-bg text-brand-text">
@@ -63,8 +64,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <DisplayPreferencesBootstrap />
         <TouchFeedback />
         <GlobalDismissibleDetails />
-        <ServiceWorkerRegister />
-        {resolveDeploymentMode(process.env.REVANT_DEPLOYMENT_MODE,process.env.NODE_ENV) === "marketplace" && <OfflineAccess />}
+        {(deployment === "marketplace" || deployment === "combined") && <ServiceWorkerRegister />}
+        {deployment === "marketplace" && <OfflineAccess />}
         <NativePushRegistration /><AndroidPushBridge />
         <NativeOAuthCallbackHandler />
 
@@ -74,7 +75,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           <Footer />
         </ReferenceThemeBoundary>
         <CookieConsentBanner />
-        {process.env.REVANT_NEXUS_ANALYTICS === "enabled" && resolveDeploymentMode(process.env.REVANT_DEPLOYMENT_MODE,process.env.NODE_ENV) === "marketplace" && <NexusEvents />}
+        {process.env.REVANT_NEXUS_ANALYTICS === "enabled" && deployment === "marketplace" && <NexusEvents />}
         </RegionalProvider>
       </body>
     </html>

@@ -4,16 +4,16 @@ import { readFileSync } from "node:fs";
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 
 test("Team login remains separate from owner credentials and cannot admit the owner", () => {
-  const source = read("../src/app/admin-connexion/actions.ts");
+  const source = read("../src/app/admin-connexion/login.ts");
   assert.doesNotMatch(source, /super_admin_identities/);
-  assert.match(source, /isSuperAdminUser\(memberIdentity.user_id\)/);
+  assert.match(source, /assigned\.includes\("super_admin"\)/);
   const owner = read("../src/app/super-admin-connexion/actions.ts");
   assert.match(owner, /readOwnerCredentials/);
   assert.match(owner, /issueOwnerProof/);
   assert.match(source, /admin_access_identities/);
   assert.match(source, /safeDigestEqual/);
-  assert.match(source, /generateLink\(\{type:\"magiclink\",email\}\)/);
-  assert.match(source, /verifyOtp\(\{token_hash:tokenHash,type:\"magiclink\"\}\)/);
+  assert.match(source, /generateLink\(\{ type: "magiclink", email \}\)/);
+  assert.match(source, /verifyOtp\(\{ token_hash: tokenHash, type: "magiclink" \}\)/);
   assert.match(source, /admin_access_sessions/);
   assert.match(owner, /signInWithPassword/);
   assert.doesNotMatch(source, /signInWithPassword/);

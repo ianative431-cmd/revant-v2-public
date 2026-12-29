@@ -1,18 +1,14 @@
 import { createHash, scrypt } from "node:crypto";
-import { readOwnerCredentials } from "./owner-credentials.mjs";
+import { readAdminNames } from "./owner-credentials.mjs";
 export function validAdminKey(key) {
-  return (
-    typeof key === "string" &&
-    key.length >= 24 &&
-    key.length <= 128 &&
-    key.trim() === key &&
-    !/[\p{C}]/u.test(key)
-  );
+  // Password inputs are single-line. Preserve the exact key, including spaces.
+  return typeof key === "string" && key.length > 0 && !/[\r\n]/.test(key);
 }
 export function manualIdentity(form) {
-  const parsed = readOwnerCredentials(form);
-  if (!parsed) return null;
-  const { last, first, key } = parsed;
+  const names = readAdminNames(form);
+  const key = form.get("accessKey");
+  if (!names || !validAdminKey(key)) return null;
+  const { last, first } = names;
   const label = last + " · " + first;
   if (label.length > 60) return null;
   const login =

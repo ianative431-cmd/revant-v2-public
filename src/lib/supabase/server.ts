@@ -5,13 +5,11 @@ import { withDeadline } from "./request-deadline";
  * de session de l'utilisateur courant — respecte donc les règles RLS
  * définies en base pour CET utilisateur, jamais un accès admin.
  */
-import { createServerClient, type CookieOptions } from "@supabase/ssr";
+import { createServerClient, type CookieMethodsServer, type CookieOptions } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import type { Database } from "@/types/database";
 
-export async function createSupabaseServerClient(signal?: AbortSignal) {
-  const cookieStore = await cookies();
-
+function serverClient(cookieMethods: CookieMethodsServer, signal?: AbortSignal) {
   // Utiliser les mêmes variables publiques que le navigateur en priorité :
   // une ancienne SUPABASE_ANON_KEY peut être obsolète ou pointer ailleurs.
   const supabaseUrl =
@@ -29,20 +27,39 @@ export async function createSupabaseServerClient(signal?: AbortSignal) {
 
   return createServerClient<Database>(supabaseUrl, supabaseKey, {
     ...withDeadline(signal),
-    cookies: {
-      getAll() {
-        return cookieStore.getAll();
-      },
-      setAll(cookiesToSet) {
-        try {
-          cookiesToSet.forEach(({ name, value, options }: { name: string; value: string; options: CookieOptions }) =>
-            cookieStore.set(name, value, options)
-          );
-        } catch {
-          // Appelé depuis un Server Component : ignorable si un middleware
-          // gère déjà le rafraîchissement de session (voir middleware.ts).
-        }
-      },
-    },
+    cookies: cookieMethods,
   });
+}
+
+export async function createSupabaseServerClient(signal?: AbortSignal) {
+  const store = await cookies();
+  return serverClient({
+    getAll: () => store.getAll(),
+    setAll(changes) {
+      try {
+        changes.forEach(({ name, value, options }) => store.set(name, value, options));
+      } catch {
+        // Les Server Components sont en lecture seule. Le proxy assure le rafraîchissement.
+      }
+    },
+  }, signal);
+}
+
+// Supabase emits cookies as soon as Auth succeeds. Keep them private to this
+// request until the corresponding admin authorization has been verified.
+export async function createSupabaseLoginClient(signal: AbortSignal) {
+  const store = await cookies();
+  const pending: { name: string; value: string; options: CookieOptions }[] = [];
+  const supabase = serverClient({
+    getAll: () => store.getAll(),
+    setAll(changes) {
+      pending.push(...changes);
+    },
+  }, signal);
+  function commitSession() {
+    signal.throwIfAborted();
+    if (!pending.length) throw new Error("Missing login cookies");
+    pending.forEach(({ name, value, options }) => store.set(name, value, options));
+  }
+  return { supabase, commitSession };
 }

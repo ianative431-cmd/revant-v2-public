@@ -95,7 +95,10 @@ export default function FloatingBackButton() {
       title={t("Retour")}
       className="absolute left-3 top-[calc(env(safe-area-inset-top,0px)+76px)] z-[45] flex h-11 w-11 items-center justify-center rounded-full border border-brand-border/80 text-brand-text shadow-[0_4px_18px_rgba(0,0,0,.12)] backdrop-blur-xl transition hover:-translate-x-0.5 hover:border-brand-accent/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent"
       style={{
-        ...(pathname.startsWith("/produit/") ? { top: "calc(env(safe-area-inset-top, 0px) + 18px)" } : {}),
+        ...(pathname.startsWith("/produit/") || pathname === "/revant-maitre/activation" ||
+          pathname === "/super-admin-connexion/activation"
+          ? { top: "calc(env(safe-area-inset-top, 0px) + 18px)" }
+          : {}),
         backgroundColor: "color-mix(in srgb, var(--brand-surface) 84%, transparent)",
       }}
     >

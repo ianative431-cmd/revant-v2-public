@@ -3,6 +3,9 @@ import { redirect } from "next/navigation";
 import { loadOwner } from "@/server/auth/owner";
 import { hasEnrollment } from "@/server/auth/owner-google";
 import Activation from "./Activation";
+import { Check, LockKeyhole } from "lucide-react";
+import GoogleMark from "@/components/auth/GoogleMark";
+import "./activation.css";
 export const dynamic = "force-dynamic";
 
 export default async function ActivateOwner({
@@ -15,30 +18,32 @@ export default async function ActivateOwner({
   const verified = await hasEnrollment(owner);
   const { google } = await searchParams;
   return (
-    <OwnerFrame title={verified ? "Créer mon accès" : "Activer mon accès"}>
+    <OwnerFrame title={verified ? "Créer ma clé" : "Activer mon accès"}>
+      <ol className="owner-steps" aria-label="Étapes d’activation">
+        <li aria-current={!verified ? "step" : undefined}>
+          <span>{verified ? <Check size={15} /> : 1}</span> Identité
+        </li>
+        <li aria-current={verified ? "step" : undefined}><span>2</span> Clé d’accès</li>
+      </ol>
       {verified ? (
         <Activation />
       ) : (
-        <div className="space-y-5 rounded-3xl border p-5">
-          <p>
-            Choisis le compte Google déjà associé à Revant. Cette vérification sert une seule fois à créer ta
-            clé.
-          </p>
+        <div className="owner-verify">
+          <p>Confirme ton identité avec le compte Google associé à Revant pour créer ta clé de Super Admin.</p>
           {google && (
-            <p className="text-sm" role="alert">
+            <p role="alert">
               {google === "limit"
                 ? "Trop de tentatives. Réessaie dans 15 minutes."
                 : "Vérification interrompue. Réessaie dans le même navigateur avec le compte Google associé."}
             </p>
           )}
-          <a
-            href="/revant-maitre/activation/google?start=1"
-            className="flex min-h-12 items-center justify-center gap-3 rounded-xl bg-white px-3 py-3 font-semibold"
-            style={{ color: "#191a19" }}
-          >
-            Continuer avec Google
+          <a href="/revant-maitre/activation/google?start=1">
+            <GoogleMark /> Continuer avec Google
           </a>
-          <p className="text-sm">Ensuite, connecte-toi avec ton nom, ton prénom et ta clé.</p>
+          <div className="owner-info">
+            <LockKeyhole size={18} />
+            <p><strong>Vérification unique</strong>Pour tes prochaines connexions, utilise ton nom, ton prénom et ta clé.</p>
+          </div>
         </div>
       )}
     </OwnerFrame>

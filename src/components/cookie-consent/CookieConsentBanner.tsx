@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   COOKIE_CONSENT_SHAPE_VERSION,
   COOKIE_CATEGORY_LABELS,
@@ -14,6 +15,11 @@ import {
 import { recordCookieConsentForAccount } from "@/server/legal/cookie-consent-actions";
 
 export default function CookieConsentBanner() {
+  const path = usePathname();
+  const inlineBanner = [
+    "/admin-connexion", "/revant-gestion", "/admin/equipe", "/admin/mon-equipe",
+    "/revant-maitre/activation", "/super-admin-connexion/activation",
+  ].includes(path);
   const [visible, setVisible] = useState(false);
   const [mode, setMode] = useState<"banner" | "customize">("banner");
   const [categories, setCategories] = useState<CookieCategories>(defaultCategories(false));
@@ -52,7 +58,9 @@ export default function CookieConsentBanner() {
   if (!visible) return null;
 
   return (
-    <div className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom,0px)+84px)] z-[90] flex justify-center px-3">
+    <div className={inlineBanner
+      ? "flex justify-center px-3 py-4"
+      : "fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom,0px)+84px)] z-[90] flex justify-center px-3"}>
       <div className="max-h-[calc(100dvh-env(safe-area-inset-bottom,0px)-112px)] w-full max-w-lg overflow-y-auto rounded-[22px] border border-brand-border bg-brand-surface p-3 text-brand-text shadow-2xl sm:p-5">
         {mode === "banner" ? (
           <>

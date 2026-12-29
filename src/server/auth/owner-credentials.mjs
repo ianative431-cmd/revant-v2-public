@@ -1,6 +1,6 @@
 import { scrypt, createHmac, timingSafeEqual } from "node:crypto";
 
-export function readOwnerCredentials(form) {
+export function readAdminNames(form) {
   const name = (field) =>
     String(form.get(field) ?? "")
       .normalize("NFKC")
@@ -8,9 +8,15 @@ export function readOwnerCredentials(form) {
       .replace(/\s+/gu, " ");
   const first = name("firstName");
   const last = name("lastName");
-  const key = form.get("accessKey");
   if (![first, last].every((value) => /^[\p{L}\p{M} .’'-]{2,60}$/u.test(value) && /\p{L}/u.test(value)))
     return null;
+  return { first, last };
+}
+
+export function readOwnerCredentials(form) {
+  const names = readAdminNames(form);
+  if (!names) return null;
+  const key = form.get("accessKey");
   if (
     typeof key !== "string" ||
     key.length < 24 ||
@@ -19,7 +25,7 @@ export function readOwnerCredentials(form) {
     /[\p{C}]/u.test(key)
   )
     return null;
-  return { first, last, key };
+  return { ...names, key };
 }
 
 export function ownerPassword({ first, last, key }, salt) {

@@ -1,6 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { runInNewContext } from "node:vm";
+import ts from "typescript";
+import * as react from "react";
+import * as jsx from "react/jsx-runtime";
+import { renderToStaticMarkup } from "react-dom/server";
 
 const store = readFileSync(new URL("../public/admin/offline-store.js", import.meta.url), "utf8");
 const worker = readFileSync(new URL("../public/admin/sw.js", import.meta.url), "utf8");
@@ -8,6 +13,25 @@ const page = readFileSync(new URL("../public/admin/offline.html", import.meta.ur
 const action = readFileSync(new URL("../src/app/admin/offline-actions.ts", import.meta.url), "utf8");
 const status = readFileSync(new URL("../src/app/admin/AdminOfflineStatus.tsx", import.meta.url), "utf8");
 const suspension = readFileSync(new URL("../src/app/admin/OfflineSuspensionButton.tsx", import.meta.url), "utf8");
+
+test("admin connectivity renders the same initial markup in Node and the browser", () => {
+  const js = ts.transpileModule(status, {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX },
+  }).outputText;
+  const icon = () => null;
+  const imports = {
+    react, "react/jsx-runtime": jsx, "next/navigation": { useRouter: () => ({}) },
+    "lucide-react": { Wifi: icon, WifiOff: icon, Lock: icon, LockOpen: icon, RefreshCw: icon },
+  };
+  function render(navigator) {
+    const exports = {};
+    runInNewContext(js, { exports, navigator, require: (name) => imports[name] });
+    return renderToStaticMarkup(react.createElement(exports.default));
+  }
+  const server = render({});
+  assert.equal(server, render({ onLine: true }));
+  assert.equal(server, render({ onLine: false }));
+});
 
 test("offline vault encrypts local data with PBKDF2 and AES-GCM and does not persist plaintext in localStorage", () => {
   assert.match(store, /PBKDF2/);

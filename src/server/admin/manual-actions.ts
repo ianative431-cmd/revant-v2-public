@@ -22,11 +22,11 @@ async function save(actor: string, form: FormData, owner?: string) {
     ).includes(operation)
   )
     return "Opération inconnue.";
-  if (operation === "create" && !identity)
-    return "Vérifie le nom, le prénom et la clé. Les deux noms doivent totaliser 57 caractères maximum.";
-  if (operation !== "create" && (!uuid.test(id) || id === actor)) return "Compte invalide.";
   if (["create", "rotate"].includes(operation) && !validAdminKey(key))
-    return "Choisis une clé de 24 à 128 caractères.";
+    return "Saisis une clé d’accès sur une seule ligne.";
+  if (operation === "create" && !identity)
+    return "Vérifie le nom et le prénom. Les deux noms doivent totaliser 57 caractères maximum.";
+  if (operation !== "create" && (!uuid.test(id) || id === actor)) return "Compte invalide.";
   if (["create", "update", "roles"].includes(operation) && !keys.length)
     return "Sélectionne au moins un rôle ou une permission.";
   if (member) {
@@ -82,7 +82,7 @@ async function save(actor: string, form: FormData, owner?: string) {
   }
   revalidatePath("/admin/equipe");
   revalidatePath("/admin/mon-equipe");
-  return operation === "rotate"
+  const message = operation === "rotate"
     ? "Nouvelle clé enregistrée. Les anciennes sessions sont fermées."
     : operation === "revoke"
       ? "Accès révoqué."
@@ -95,6 +95,7 @@ async function save(actor: string, form: FormData, owner?: string) {
             : member
               ? "Membre enregistré."
               : "Administrateur enregistré.";
+  return { message, operation };
 }
 export async function manageManualAdmin(_: string, form: FormData) {
   const user = await requireSuperAdmin();
