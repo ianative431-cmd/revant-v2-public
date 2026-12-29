@@ -1,0 +1,26 @@
+.revant-admin-shell.revant-super-admin-theme[data-super-admin-mode] .sa-page .team-sessions {
+  background: var(--paper);
+  box-shadow: var(--rv-shadow);
+  border: var(--rv-border);
+  border-radius: 18px;
+  padding: clamp(16px, 2cqi, 24px);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  & :is(h2,summary,form,label,button) { display: flex; gap: 12px; align-items: center; }
+  & h2 { font-size: 19px; font-weight: 680; letter-spacing: -.03em; }
+  & p, & small { display: block; margin-top: 8px; line-height: 1.55; color: var(--secondary) !important; }
+  & summary, & form { justify-content: space-between; flex-wrap: wrap; }
+  & summary { margin-top: 16px; padding-top: 16px; border-top: var(--rv-border); }
+  & summary > span:last-child { font-size: 13px; color: var(--tone); font-weight: 630; }
+  & summary > span:last-child:after { content: " ＋"; }
+  & details[open] summary > span:last-child:after { content: " −"; }
+  & small { margin-top: 3px; font-size: 13px; }
+  & form { margin-top: 14px; padding: 14px; background: var(--soft); border-radius: 12px; }
+  & label { cursor: pointer; }
+  & input { accent-color: var(--tone); width: 19px; height: 19px; flex-shrink: 0; }
+  & button { background: #922e2a !important; color: white !important; padding: 10px 14px; border-radius: 10px; min-height: 44px; }
+  & [role] { font-weight: 630; }
+  & summary { cursor: pointer; }
+  & button[data-approve=true] { background: #20533e !important; }
+  & button:disabled { opacity: .65; }
+}

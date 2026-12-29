@@ -27,6 +27,8 @@ export async function markNotificationRead(
   const { data, error } = await rpc.rpc("mark_notification_read", { p_notification_id: notificationId });
   if (error || data !== true) return { error: "Impossible de marquer cette notification comme lue." };
   revalidatePath("/compte/notifications");
+  revalidatePath("/messages");
+  revalidatePath("/messages/revant");
   return { error: null, success: true };
 }
 
@@ -37,5 +39,7 @@ export async function markAllNotificationsRead(): Promise<NotificationActionStat
   const { error } = await rpc.rpc("mark_all_notifications_read");
   if (error) return { error: "Impossible de mettre à jour les notifications." };
   revalidatePath("/compte/notifications");
+  revalidatePath("/messages");
+  revalidatePath("/messages/revant");
   return { error: null, success: true };
 }

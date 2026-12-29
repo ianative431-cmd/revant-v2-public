@@ -1,14 +1,77 @@
 import { redirect } from "next/navigation";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
-import { requireAdmin, getCurrentUserPermissions } from "@/server/auth/roles";
+import { randomUUID } from "node:crypto";
+import Link from "next/link";
+import { History, MessagesSquare, Send } from "lucide-react";
+import { messageAccess } from "@/server/admin/broadcast-access";
+import Broadcast from "./Broadcast";
+import "./messages.css";
 import Activity from "../_components/Activity";
 
 export const dynamic = "force-dynamic";
 
-export default async function AdminMessagesPage() {
-  await requireAdmin();
-  const keys = await getCurrentUserPermissions();
-  if (!keys.includes("messages.view") && !keys.includes("support.manage")) redirect("/admin");
+const tabs = [
+  { key: "diffusion", label: "Écrire", icon: Send },
+  { key: "historique", label: "Envois", icon: History },
+  { key: "suivi", label: "Conversations", icon: MessagesSquare },
+];
+
+export default async function AdminMessagesPage({ searchParams }: { searchParams: Promise<{ vue?: string }> }) {
+  const { actor, canSend, canView, owner, support } = await messageAccess();
+  if (!canView) redirect("/admin");
+  if (!canSend) return <Conversations support={support} />;
+  const { vue } = await searchParams;
+  const current = tabs.find(tab => tab.key === vue)?.key ?? "diffusion";
+  return (
+    <div className="direct-desk">
+      <h1>Messagerie</h1>
+      <nav aria-label="Messagerie">
+        {tabs.map(({ key, label, icon: Icon }) => (
+          <Link key={key} href={"/admin/messages?vue=" + key} prefetch={false}
+            aria-current={current === key ? "page" : undefined}>
+            <Icon size={17} aria-hidden />{label}
+          </Link>
+        ))}
+      </nav>
+      {current === "diffusion" ? <Compose /> : current === "historique"
+        ? <Sent actor={actor.id} owner={owner} /> : <Conversations support={support} />}
+    </div>
+  );
+}
+
+async function Compose() {
+  const { count, error } = await createSupabaseAdminClient()
+    .from("profiles").select("id", { count: "exact", head: true }).eq("is_suspended", false);
+  return <Broadcast initialId={randomUUID()} activeCount={error ? null : count} />;
+}
+
+const states: Record<string, string> = { sent: "Envoyé", sending: "En cours", partial: "Partiel", failed: "Échec" };
+async function Sent({ actor, owner }: { actor: string; owner: boolean }) {
+  let query = createSupabaseAdminClient().from("notification_campaigns")
+    .select("id,title,body,notification_type,status,recipient_count,created_at")
+    .eq("action_url", "/messages/revant").order("created_at", { ascending: false }).limit(40);
+  if (!owner) query = query.eq("created_by", actor);
+  const { data, error } = await query;
+  if (error) return <p role="alert">Historique indisponible. Vérifie l’envoi avant de le renouveler.</p>;
+  return (
+    <section className="direct-panel direct-history">
+      <h2>{owner ? "Dernières diffusions" : "Mes dernières diffusions"}</h2>
+      <p>Les compteurs indiquent le nombre de messages déposés. Ils ne mesurent pas les lectures.</p>
+      {!data.length && <p>Aucun envoi enregistré.</p>}
+      {data.map(item => (
+        <details key={item.id}>
+          <summary>
+            <span><strong>{item.title}</strong><small>{item.notification_type === "promotion" ? "Promotion" : "Information"} · {new Date(item.created_at).toLocaleString("fr-FR", { timeZone: "Africa/Niamey" })}</small></span>
+            <span>{states[item.status] ?? "À vérifier"} · {item.recipient_count.toLocaleString("fr-FR")}</span>
+          </summary>
+          <p className="whitespace-pre-wrap">{item.body}</p>
+        </details>
+      ))}
+    </section>
+  );
+}
+
+async function Conversations({ support }: { support: boolean }) {
   const { data, error } = await createSupabaseAdminClient()
     .from("conversations")
     .select("id, buyer_id, seller_id, shop_id, created_at, updated_at")
@@ -26,7 +89,7 @@ export default async function AdminMessagesPage() {
     <Activity
       title="Conversations"
       description="Activité des 100 dernières conversations, en heure de Niamey. Le contenu des échanges reste privé."
-      shortcut={keys.includes("support.manage") ? { label: "Centre de support", href: "/admin/support" } : undefined}
+      shortcut={support ? { label: "Centre de support", href: "/admin/support" } : undefined}
       metrics={[
         { label: "Conversations", value: items.length, icon: "messages" },
         { label: "Actives sur 7 jours", value: items.filter(active).length, icon: "active" },

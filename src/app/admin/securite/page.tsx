@@ -1,3 +1,4 @@
+import SessionRegistry from "./SessionRegistry";
 import Link from "next/link";
 import {createSupabaseAdminClient} from "@/lib/supabase/admin";
 import {getCurrentUserRole,requirePermission} from "@/server/auth/roles";
@@ -44,6 +45,7 @@ export default async function AdminSecuritePage(){
        {!error && !data.length && (
          <p role="status">Aucun appareil enregistré pour ce compte. Le registre ne recense pas les sessions en cours.</p>
        )}
+       <SessionRegistry ownerId={user.id} />
        <nav className="security-links" aria-label="Contrôles de sécurité">
          {links.map(({ title, href, icon: Icon, detail }) => (
            <Link href={href} prefetch={false} key={href}>
