@@ -1,0 +1,49 @@
+﻿N°;Domaine;Contrôle;Validation attendue;État;Preuve locale ou vérification restante
+1;Accès;Authentification serveur;Toute route privée exige une identité valide;Partiel;Supabase Auth et gardes serveur dans src/server/auth. Tester des comptes réels de préproduction.
+2;Accès;Hachage adaptatif des mots de passe;Aucun mot de passe en clair ou réversible;Partiel;Supabase Auth et scrypt pour les clés manuelles. Examiner séparément les anciens parcours.
+3;Accès;MFA Admin et Super Admin;Second facteur obligatoire y compris après récupération;Partiel;TOTP et AAL2 dans verification-admin, roles.ts et emergency.test.mjs. Recette Supabase à effectuer.
+4;Accès;Passkeys et clés physiques;Clé de secours enregistrée et testée;À réaliser;Prévoir enrôlement WebAuthn, clé de secours et procédure de perte.
+5;Accès;Mots de passe compromis;Refus des mots de passe connus comme compromis;Non vérifié;Vérifier le contrôle des mots de passe divulgués dans Supabase Auth.
+6;Accès;Nouvel appareil;Notification envoyée au titulaire;Non vérifié;Valider le canal indépendant et le déclenchement sur nouvel appareil.
+7;Accès;Sessions;Expiration sur inactivité et révocation à distance vérifiées;Partiel;Nouvelle vérification administrative après 15 minutes, révocation et reprise testées sur PostgreSQL isolé.
+8;Accès;Cookies;Secure HttpOnly et SameSite adaptés;Partiel;Cookie propriétaire HttpOnly, Secure en production et SameSite=Lax. Examiner les cookies SDK en préproduction.
+9;Accès;Réinitialisation;Lien à usage unique expirant;Non vérifié;Vérifier la durée et l’usage unique des liens Supabase.
+10;Accès;Récupération privilégiée;Identité vérifiée et événement journalisé;Non vérifié;Faire tester la récupération MFA et la perte des deux facteurs.
+11;Administration;Accès séparé et comptes individuels;Aucun accès partagé ou hérité du rôle client;Partiel;Tests admin-deployment-surface et owner-login. Vérifier les domaines réels.
+12;Administration;Privilèges minimaux;Contrôle serveur par opération et révocation immédiate;Partiel;Contrôles dans roles.ts et tests admin-direct. Revoir la matrice par rôle et les accès directs en préproduction.
+13;Administration;Actions sensibles;Authentification récente et double validation des opérations critiques hors arrêt immédiat;Partiel;Arrêt par Super Admin avec TOTP récent, double approbation SQL pour reprendre. Étendre aux autres opérations critiques.
+14;Entreprises;Cloisonnement en base;Deux entreprises fictives ne voient chacune que leurs données;Non vérifié;Tester des boutiques fictives distinctes, y compris les règles RLS et Realtime.
+15;Entreprises;Documents privés et exports;Factures fichiers clients produits et ventes soumis au même cloisonnement;Partiel;Politique restrictive Storage ajoutée. Tester les liens signés existants et les exports.
+16;Application;HTTPS;Trafic chiffré obligatoire;Partiel;HSTS vérifié sur serveur local. Tester TLS et redirection chez l’hébergeur.
+17;Application;Validation serveur;Rejet des formulaires et requêtes API invalides;Partiel;Validation des actions MFA et de la commande d’arrêt. Contrôler les autres formulaires.
+18;Application;XSS;Sorties encodées selon le contexte;Partiel;CSP avec nonce contrôlée sur les trois surfaces. Vérifier les contenus dynamiques.
+19;Application;SQL;Requêtes paramétrées;Partiel;RPC paramétrées et search_path fixé dans la nouvelle migration. Revoir les autres domaines.
+20;Application;CSRF;Écriture sans preuve valide refusée pour les sessions par cookie;Partiel;Origine et en-tête contrôlés sur la commande d’arrêt, tests de refus dans emergency.test.mjs.
+21;Application;Fichiers;Taille type contenu et autorisations contrôlés;Non vérifié;Vérifier les formats réels, les tailles et les accès KYC en préproduction.
+22;Production;Débogage;Aucune trace interne dans les erreurs publiques;Non vérifié;Vérifier les modes de diagnostic et les réponses d’erreur du déploiement.
+23;Production;Dépendances;Composants inutiles retirés et versions à risque mises à jour;Partiel;Verrou npm mis à jour. Audit sans alerte connue, revue des dépendances inutiles à poursuivre.
+24;Production;Secrets;Clés privées conservées côté serveur uniquement;Partiel;Client privilégié réservé au serveur. Vérifier les secrets des hébergeurs.
+25;Production;Historique Git;Détection des secrets et rotation vérifiée de toute clé exposée;Non vérifié;Examiner les alertes de secrets sur l’historique complet et traiter les révocations confirmées.
+26;Production;Environnements;Accès et secrets de test séparés de la production;Partiel;Tests sur données fictives sans trafic réel. Vérifier la séparation des projets hébergés.
+27;Périmètre;WAF et protection DDoS;Filtrage en amont vérifié;Non vérifié;Configurer filtrage et supervision chez le fournisseur après inventaire des domaines.
+28;Périmètre;Limites de débit et robots;Limites API et connexion par plusieurs signaux avec CAPTCHA adaptatif;Partiel;Limites serveur partagées sur connexions et MFA. CAPTCHA adaptatif à intégrer.
+29;Périmètre;Temporisation et blocages;Restrictions temporaires bornées sans immobiliser les serveurs;Partiel;Réponse 429 avec Retry-After pour les connexions privées limitées. Politique progressive à définir.
+30;Périmètre;Leurres isolés;Alerte sans collecte de mots de passe ni accès aux données;Partiel;Cinq leurres sans formulaire, compteurs agrégés testés. Transmission des alertes hors site à valider.
+31;Ventes;Prix remises taxes et totaux;Recalcul serveur et contrôle des remises exceptionnelles;Non vérifié;Vérifier les totaux par commande et les remises sur données fictives.
+32;Ventes;Paiements;Une seule opération par identifiant et notifications authentifiées;Partiel;Revant Pay en bac à sable. Nouvelle vérification avant appel, recettes prestataires à compléter.
+33;Ventes;Caisse;Corrections suppressions et annulations traçables;Non vérifié;Vérifier le rapprochement et la traçabilité des opérations disponibles.
+34;Ventes;Remboursements et coordonnées bancaires;Anomalies signalées et validation renforcée;Non vérifié;À valider avant activation des flux financiers réels.
+35;Surveillance;Connexions incohérentes;Vérification supplémentaire déclenchée;À réaliser;Définir une politique de détection adaptée aux utilisateurs mobiles.
+36;Surveillance;Exports et suppressions massives;Opération suspendue pour contrôle;Non vérifié;Valider les seuils et le contrôle des opérations groupées.
+37;Surveillance;Privilèges et protections;Alerte immédiate sur changement critique;Non vérifié;Brancher une alerte indépendante pour toute modification critique des droits.
+38;Surveillance;Journal protégé;Actions attribuables et traces protégées contre les modifications;Partiel;Journal des incidents privé avec test PostgreSQL des privilèges. Archivage indépendant à vérifier.
+39;Surveillance;Centre de sécurité;Alertes appareils sessions restrictions leurres fraudes sauvegardes et rapports consultables;Partiel;Page Sécurité avec sessions, compteurs et commande. Supervision externe à finaliser.
+40;Surveillance;Blocages;Motif durée origine approximative si utile et déblocage autorisé tracé;Partiel;Compteurs anonymes des limitations. Pas de liste de déblocage nominative.
+41;Confidentialité;Données personnelles;Chiffrement accès limités et durées de conservation documentées;Partiel;Événements agrégés sans identité du visiteur. Valider les durées de conservation sur chaque service.
+42;Continuité;Sauvegardes;Copies automatiques chiffrées immuables et indépendantes;Non vérifié;Faire confirmer automatisation, isolement, chiffrement et immutabilité des copies.
+43;Continuité;Restauration;Exercice de reprise à un instant précis chronométré;Non vérifié;Chronométrer une restauration de sauvegarde dans un projet isolé.
+44;Urgence;Bouton global;Un clic autorisé suspend tous les accès métier et révoque les sessions;Partiel;Contrôles serveur, refus et relecture après écriture testés. Installation et recette préproduction obligatoires.
+45;Urgence;Propagation;API connexions persistantes tâches files exports et paiements suspendus même après redémarrage;Partiel;Tests HTTP locaux et garde SQL. Vérifier Realtime, stockage public, files externes, caches et requêtes en vol.
+46;Urgence;Reprise indépendante;Accès de secours testé et reprise progressive sans double paiement;Partiel;Deux identités distinctes et invalidation des anciennes sessions testées en base isolée. Provisionner les accès réels.
+47;Urgence;Mode lecture seule;Mode distinct vérifié avant réouverture;À réaliser;Vérification SQL en lecture seule documentée. Pas de mode public en lecture seule.
+48;Qualité;Rapport de contrôle;Chaque correction possède un test de régression et une preuve datée;Partiel;Tests automatisés et procédure docs/emergency.md. Conserver les résultats de recette par version.

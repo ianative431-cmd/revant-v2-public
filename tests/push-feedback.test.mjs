@@ -28,7 +28,7 @@ test("le relais distingue alertes, tests personnels et préférences désactivé
   };
   const sent = [],
     receipts = [];
-  let handler;
+  let handler, gate = "open";
   const runtime = {
     env: { get: () => "https://example.invalid" },
     serve: (f) => {
@@ -37,7 +37,9 @@ test("le relais distingue alertes, tests personnels et préférences désactivé
   };
   function createClient() {
     return {
-      rpc: async () => ({ data: { revant_notification_push_secret: fixture } }),
+      rpc: name => name === "revant_access_state"
+        ? { abortSignal: () => ({ data: gate }) }
+        : { data: { revant_notification_push_secret: fixture } },
       from(name) {
         assert.ok(Object.hasOwn(data, name), "Source de notifications inattendue");
         const query = {
@@ -81,7 +83,7 @@ test("le relais distingue alertes, tests personnels et préférences désactivé
     "pushTestResult",
     src,
   )(runtime, createClient, relay, webpush, alertPolicy, lockScreenText, pushTestResult);
-  const run = async () => {
+  const run = async (expected = 200) => {
     const response = await handler(
       new Request("https://example.invalid", {
         method: "POST",
@@ -89,8 +91,12 @@ test("le relais distingue alertes, tests personnels et préférences désactivé
         body: JSON.stringify({ notification_id: id }),
       }),
     );
-    assert.equal(response.status, 200);
+    assert.equal(response.status, expected);
   };
+  gate = "stopped";
+  await run(503);
+  assert.equal(sent.length + relayCalls.length, 0);
+  gate = "open";
   await run();
   assert.equal(sent.length, 1);
   assert.doesNotMatch(sent[0].body, /privé/);

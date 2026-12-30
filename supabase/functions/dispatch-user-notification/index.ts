@@ -153,6 +153,8 @@ Deno.serve(async (request: Request) => {
       ...(actionLabel ? { actions: [{ action: "open", title: actionLabel }] } : {}),
     };
 
+    const gate = await admin.rpc("revant_access_state").abortSignal(AbortSignal.timeout(3500));
+    if (gate.error || gate.data !== "open") return json({ error: "Unavailable" }, 503);
     const nativePromise = fetch(NATIVE_RELAY_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: "Bearer " + expectedSecret },

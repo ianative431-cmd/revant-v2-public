@@ -1,3 +1,4 @@
+import { requireOpenService } from "@/server/security/gate";
 import { alertPolicy, lockScreenText } from "../../../../../../supabase/functions/_shared/alert-policy.mjs";
 import { sendAndroidPush } from "@/server/notifications/firebase";
 import { Buffer } from "node:buffer";
@@ -134,6 +135,7 @@ export async function POST(req: Request) {
       : {}),
   };
   if (!nativeOnly && subs?.length) {
+    await requireOpenService();
     const results = await Promise.allSettled(
       subs.map(async (row) => ({
         id: row.id,
@@ -160,6 +162,7 @@ export async function POST(req: Request) {
   if (img) appleData.imageUrl = img;
   if (typeof d.accent_color === "string") appleData.accentColor = d.accent_color;
   if (typeof d.action_label === "string") appleData.actionLabel = d.action_label;
+  await requireOpenService();
   const appleDispatch = sendApplePushAlertToUser(
     n.user_id,
     appleCategory,

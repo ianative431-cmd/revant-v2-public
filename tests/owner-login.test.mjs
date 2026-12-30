@@ -20,7 +20,7 @@ function fixture(login, { team = false, mode = team ? "admin-private" : "super-a
   const exports = {};
   const route = {};
   runInNewContext(shared, {
-    exports: route, require: () => deployment, AbortSignal, Response,
+    exports: route, require: key => key.endsWith("/signals") ? { recordSignal: async () => true } : deployment, AbortSignal, Response,
     process: { env: { NODE_ENV: "production", REVANT_DEPLOYMENT_MODE: mode } },
   });
   const mocks = {

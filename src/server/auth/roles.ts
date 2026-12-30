@@ -95,7 +95,21 @@ function adminDeploymentMode() {
   return mode;
 }
 
-export async function requireAdmin() {
+export const requireAdmin = cache(async function requireAdmin() {
+  const user = await requireAdminForMfa();
+  const client = await createSupabaseServerClient();
+  const { data, error } = await client.auth.getClaims();
+  if (error || data?.claims.sub !== user.id || data.claims.aal !== "aal2") {
+    redirect("/verification-admin");
+  }
+  const visit = await client.rpc("revant_admin_visit");
+  if (visit.error) throw new Error("Vérification de la session administrative indisponible.");
+  if (visit.data !== true) redirect("/verification-admin");
+  return user;
+});
+
+// Only the second-factor screen may use this first-stage guard.
+export async function requireAdminForMfa() {
   const mode = adminDeploymentMode();
   const login = mode === "super-admin-private" ? "/super-admin-connexion" : "/admin-connexion";
   const currentUser = await getCurrentUser();

@@ -1,5 +1,6 @@
 // Run after next build. Start a fresh loopback-only Next server per deployment mode.
 import assert from "node:assert/strict";
+import { createServer } from "node:http";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { createRequire } from "node:module";
@@ -40,7 +41,21 @@ async function getNonce(url) {
   return nonce;
 }
 
+// Isolated PostgREST fixture. No production endpoint or secret is used.
+let state;
+const gate = createServer((req, res) => {
+  if (req.method !== "POST" || req.url !== "/rest/v1/rpc/revant_access_state") {
+    res.writeHead(404).end();
+    return;
+  }
+  res.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify(state));
+});
+gate.listen(0, "127.0.0.1");
+await once(gate, "listening");
+gate.unref();
+
 for (const [mode, path] of pages) {
+  state = "open";
   const server = spawn(process.execPath, [cli, "start", "-H", "127.0.0.1", "-p", "0"], {
     stdio: ["ignore", "pipe", "inherit"],
     env: {
@@ -48,7 +63,7 @@ for (const [mode, path] of pages) {
       NODE_ENV: "production",
       NEXT_TELEMETRY_DISABLED: "1",
       REVANT_DEPLOYMENT_MODE: mode,
-      NEXT_PUBLIC_SUPABASE_URL: "https://example.supabase.co",
+      NEXT_PUBLIC_SUPABASE_URL: `http://127.0.0.1:${gate.address().port}`,
       NEXT_PUBLIC_SUPABASE_ANON_KEY: "test-placeholder",
       SUPABASE_SERVICE_ROLE_KEY: "test-placeholder",
     },
@@ -64,10 +79,24 @@ for (const [mode, path] of pages) {
     assert.ok(origin, "Next.js did not start for " + mode);
     const url = new URL(path, origin);
     assert.notEqual(await getNonce(url), await getNonce(url), "Each page load must use a fresh nonce");
-    console.log(mode, path, "OK");
+    assert.equal((await fetch(new URL("/legal/disponibilite", origin), { method: "HEAD" })).status, 204);
+    const action = mode === "marketplace" ? "/api/revant-pay/reconcile" : "/api/admin/urgence";
+    for (state of ["stopped", null]) {
+      for (const [pathname, method] of [["/legal/disponibilite","HEAD"],[path,"GET"],[path,"POST"],[action,"POST"]]) {
+        const unavailable = await fetch(new URL(pathname, origin), { method, redirect: "error" });
+        assert.equal(unavailable.status, 503);
+        assert.match(unavailable.headers.get("cache-control"), /no-store/);
+        assert.equal(unavailable.headers.get("x-revant-maintenance"), state ? "active" : null);
+      }
+    }
+    state = "open";
+    await getNonce(url);
+    console.log(mode, path, "headers + emergency gate OK");
   } finally {
     server.kill();
     await stopped;
     clearTimeout(timeout);
   }
 }
+
+gate.close();

@@ -1,3 +1,6 @@
+import Signals from "./Signals";
+import Emergency from "./Emergency";
+import { recentMfa } from "@/server/security/recent-mfa";
 import SessionRegistry from "./SessionRegistry";
 import Link from "next/link";
 import {createSupabaseAdminClient} from "@/lib/supabase/admin";
@@ -45,6 +48,8 @@ export default async function AdminSecuritePage(){
        {!error && !data.length && (
          <p role="status">Aucun appareil enregistré pour ce compte. Le registre ne recense pas les sessions en cours.</p>
        )}
+       <Emergency ready={Boolean(await recentMfa(user.id))} />
+       <Signals />
        <SessionRegistry ownerId={user.id} />
        <nav className="security-links" aria-label="Contrôles de sécurité">
          {links.map(({ title, href, icon: Icon, detail }) => (

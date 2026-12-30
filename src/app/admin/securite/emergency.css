@@ -1,0 +1,32 @@
+.revant-admin-shell .sa-page .emergency-panel {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  background: var(--paper);
+  padding: clamp(16px, 2cqi, 24px);
+  border: 1px solid #c74c56;
+  border-radius: 18px;
+  & div { flex: 1 1 310px; }
+  & h2 { display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 680; }
+  & h2 svg { color: #d84650; }
+  & p { margin-top: 8px; font-size: 14px; line-height: 1.55; }
+  & p[role] { font-weight: 650; }
+  & :is(a, button) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 12px 18px;
+    border-radius: 12px;
+    min-height: 48px;
+    font-weight: 650;
+    font-size: 15px;
+    cursor: pointer;
+  }
+  & a { border: var(--rv-border); }
+  & button { color: white !important; background: #b21d2d !important; }
+  & button:hover { background: #941628 !important; }
+  & button:disabled { opacity: .7; cursor: wait; }
+  & :focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+}

@@ -1,3 +1,4 @@
+import Availability from "@/components/layout/Availability";
 import RegionalProvider from "@/components/region/RegionalProvider";
 import { cookies } from "next/headers";
 import { REGION_COOKIE, parseRegion } from "../../public/offline/region.js";
@@ -61,6 +62,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     <html lang={region.language} className="h-full antialiased" data-theme-mode={mode} data-site-palette={palette}>
       <body className="min-h-full flex flex-col bg-brand-bg text-brand-text">
         <RegionalProvider initial={region}>
+        <Availability />
         <DisplayPreferencesBootstrap />
         <TouchFeedback />
         <GlobalDismissibleDetails />

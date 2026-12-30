@@ -1,3 +1,4 @@
+import { requireOpenService } from "@/server/security/gate";
 import "server-only";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import type { Tables } from "@/types/database";
@@ -58,6 +59,7 @@ export async function checkTrial(row: Trial, config: Config, create = false) {
     if (error) throw new Error("Check unavailable");
   }
 
+  await requireOpenService();
   const options = { config };
   const result =
     config.provider === "geniuspay"

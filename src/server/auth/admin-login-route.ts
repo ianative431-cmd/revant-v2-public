@@ -1,3 +1,4 @@
+import { recordSignal } from "@/server/security/signals";
 import "server-only";
 import { isAccessScopeAllowed, resolveDeploymentMode } from "@/server/deployment-surface.mjs";
 
@@ -46,8 +47,9 @@ export async function adminLoginRoute(request: Request, scope: "admin" | "super_
     result = "unavailable";
   }
   if (deadline.aborted) result = "timeout";
+  if (result === "invalid" || result === "limit") await recordSignal(result);
   if (request.headers.get("accept") === "application/json") {
-    return Response.json({ result }, { status: status[result], headers });
+    return Response.json({ result }, { status: status[result], headers: result === "limit" ? { ...headers, "Retry-After": "900" } : headers });
   }
   // Also support a normal form POST before hydration or with JavaScript disabled.
   const entry = scope === "super_admin" ? "/revant-maitre" : "/revant-gestion";

@@ -36,3 +36,11 @@ Toute validation faite côté frontend doit être dupliquée côté serveur. Le 
 Dans un environnement de test, installer les dépendances verrouillées avec `npm ci`, exécuter l’audit, `npm run lint`, `npm test`, puis `npm run build` et `node scripts/check-security-headers.mjs`. Ce dernier contrôle démarre trois serveurs locaux à tour de rôle et lit deux réponses par espace. Il vérifie notamment la protection contre l’encadrement et la correspondance entre le nonce des scripts et celui de la CSP.
 
 Après publication, vérifier également les réponses reçues par le navigateur sur le site public et les deux pages de connexion. Un test du serveur local ne garantit pas la conservation des en-têtes par les intermédiaires HTTP. Les tests sans session ne couvrent pas les opérations authentifiées.
+
+## Arrêt d’urgence et second facteur
+
+Consulter [la procédure de mise en service et de reprise](docs/emergency.md) avant tout déploiement. Cette version nécessite la migration isolée, le contrôle PostgREST, TOTP et deux identités de secours opérationnelles. Une configuration incomplète entraîne une indisponibilité volontaire des routes métier.
+
+Les contrôles de clé et de rôle existants précèdent la vérification TOTP Supabase. Le garde commun des espaces privés exige AAL2 et une activité administrative récente. Après quinze minutes sans requête administrative autorisée, un nouveau code est nécessaire. L’arrêt exige une preuve TOTP de moins de cinq minutes. Aucun écran web ne permet de rouvrir le service.
+
+Le [registre des 48 contrôles](docs/controles.csv) distingue les essais locaux des vérifications sur une installation réelle.

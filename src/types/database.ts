@@ -3115,6 +3115,11 @@ export type Database = {
       }
     }
     Functions: {
+      revant_admin_visit: { Args: Record<PropertyKey, never>; Returns: boolean }
+      revant_access_state: { Args: Record<PropertyKey, never>; Returns: string }
+      revant_security_signal: { Args: { p_kind: string }; Returns: undefined }
+      revant_security_summary: { Args: Record<PropertyKey, never>; Returns: { kind: string; hits: number }[] }
+      revant_emergency_stop: { Args: { p_actor: string; p_session: string }; Returns: string }
       reserve_revant_pay_sandbox: {
         Args: {
           p_order_id: string

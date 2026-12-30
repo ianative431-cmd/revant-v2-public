@@ -1,8 +1,8 @@
-const ADMIN_PREFIXES = ["/admin", "/admin-connexion", "/super-admin-connexion", "/revant-gestion", "/revant-maitre", "/admin-invitation", "/api/admin"];
+const ADMIN_PREFIXES = ["/verification-admin", "/admin", "/admin-connexion", "/super-admin-connexion", "/revant-gestion", "/revant-maitre", "/admin-invitation", "/api/admin"];
 const ADMIN_LOGIN_PREFIXES = ["/admin-connexion", "/revant-gestion", "/admin-invitation"];
 const SUPER_ADMIN_LOGIN_PREFIXES = ["/super-admin-connexion", "/revant-maitre"];
 const LEGACY_SUPER_ADMIN_RECOVERY_PREFIXES = ["/admin-connexion/reinitialiser-cle", "/revant-gestion/reinitialiser-cle"];
-const SHARED_PRIVATE_PREFIXES = ["/compte/notifications", "/auth/callback", "/legal", "/centre-juridique"];
+const SHARED_PRIVATE_PREFIXES = ["/verification-admin", "/compte/notifications", "/auth/callback", "/legal", "/centre-juridique"];
 const STATIC_PREFIXES = ["/_next/", "/images/", "/fonts/", "/icons/"];
 const STATIC_ROOT_FILES = new Set(["/favicon.ico", "/manifest.webmanifest", "/robots.txt"]);
 

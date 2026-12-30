@@ -1,7 +1,23 @@
+import { isDecoy, recordSignal } from "@/server/security/signals";
+import { accessState } from "@/server/security/gate";
 import { randomUUID } from "node:crypto";
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { resolveDeploymentMode, shouldBlockDeploymentPath } from "@/server/deployment-surface.mjs";
+
+function maintenance(stopped: boolean) {
+  return new NextResponse("Revant est temporairement indisponible. Merci de réessayer plus tard.", {
+    status: 503,
+    headers: {
+      "Cache-Control": "private, no-store",
+      "Content-Type": "text/plain; charset=utf-8",
+      "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",
+      "Retry-After": "60",
+      "X-Robots-Tag": "noindex",
+      ...(stopped ? { "X-Revant-Maintenance": "active" } : {}),
+    },
+  });
+}
 
 /**
  * Refreshes the Supabase session and creates a strict CSP with a per-request nonce.
@@ -14,6 +30,18 @@ export async function proxy(request: NextRequest) {
       status: 404,
       headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow" },
     });
+  }
+
+  const state = await accessState();
+  if (state !== "open") return maintenance(state === "stopped");
+
+  if (request.nextUrl.pathname === "/legal/disponibilite" && request.method === "HEAD") {
+    return new NextResponse(null, { status: 204, headers: { "Cache-Control": "no-store" } });
+  }
+
+  if (isDecoy(request.nextUrl.pathname)) {
+    await recordSignal("decoy");
+    return new NextResponse(null, { status: 404, headers: { "Cache-Control": "no-store" } });
   }
 
   const nonce = Buffer.from(randomUUID()).toString("base64");
@@ -76,7 +104,7 @@ export async function proxy(request: NextRequest) {
 
   if (!supabaseUrl || !supabaseKey) {
     console.error("[supabase-proxy] Supabase URL or public key missing");
-    return response;
+    return maintenance(false);
   }
 
   const supabase = createServerClient(supabaseUrl, supabaseKey, {
@@ -100,9 +128,24 @@ export async function proxy(request: NextRequest) {
   });
 
   try {
-    await supabase.auth.getUser();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (user) {
+      // Check the signed session, including tokens refreshed since an incident.
+      const { data, error } = await supabase.rpc("revant_access_state")
+        .abortSignal(AbortSignal.timeout(3500));
+      if (!error && data === "expired") {
+        const expired = new NextResponse("Session terminée. Recharge la page pour te reconnecter.", {
+          status: 401, headers: { "Cache-Control": "private, no-store" },
+        });
+        for (const cookie of request.cookies.getAll()) {
+          if (/^sb-.*-auth-token(\.\d+)?$/.test(cookie.name)) expired.cookies.delete(cookie.name);
+        }
+        return expired;
+      }
+      if (error || data !== "open") return maintenance(data === "stopped");
+    }
   } catch {
-    console.error("[supabase-proxy] Session refresh failed");
+    return maintenance(false);
   }
 
   return response;
@@ -110,6 +153,6 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|images/|fonts/|icons/).*)",
+    "/((?!_next/static/|favicon.ico|images/|fonts/|icons/).*)",
   ],
 };
