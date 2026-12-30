@@ -7,7 +7,7 @@ begin
     select 1 from pg_db_role_setting s, unnest(s.setconfig) setting
     where s.setrole in (0, 'authenticator'::regrole::oid)
       and split_part(setting,'=',1) = 'pgrst.db_pre_request'
-      and split_part(setting,'=',2) not in ('','revant_security.guard')
+      and split_part(setting,'=',2) not in ('','revant_security.guard','revant_security.check_lock')
   ) then
     raise exception 'Existing pre-request policy: review composition before installation';
   end if;

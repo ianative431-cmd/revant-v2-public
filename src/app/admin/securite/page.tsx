@@ -1,3 +1,4 @@
+import "./emergency.css";
 import Signals from "./Signals";
 import Emergency from "./Emergency";
 import { recentMfa } from "@/server/security/recent-mfa";
@@ -17,6 +18,7 @@ export default async function AdminSecuritePage(){
      .from("super_admin_devices")
      .select("status")
      .eq("user_id", user.id);
+   const recovery = await createSupabaseAdminClient(AbortSignal.timeout(3500)).rpc("revant_recovery_ready");
    const links = [
      { title: "Appareils enregistrés", href: "/admin/securite/appareils", icon: Smartphone,
        detail: "Consulter les appareils associés à ton compte et leur dernière activité." },
@@ -48,7 +50,17 @@ export default async function AdminSecuritePage(){
        {!error && !data.length && (
          <p role="status">Aucun appareil enregistré pour ce compte. Le registre ne recense pas les sessions en cours.</p>
        )}
-       <Emergency ready={Boolean(await recentMfa(user.id))} />
+       {!recovery.error && recovery.data === true
+         ? <Emergency ready={Boolean(await recentMfa(user.id))} />
+         : <section className="emergency-panel" aria-label="Arrêt d’urgence">
+             <div>
+               <h2>Arrêt d’urgence indisponible</h2>
+               <p role="status">{recovery.error
+                 ? "Impossible de vérifier les accès de secours. Contacte le responsable du service."
+                 : "Deux responsables doivent vérifier séparément leur accès de secours avant de pouvoir couper Revant."}</p>
+             </div>
+             <button type="button" disabled>Couper tous les accès</button>
+           </section>}
        <Signals />
        <SessionRegistry ownerId={user.id} />
        <nav className="security-links" aria-label="Contrôles de sécurité">

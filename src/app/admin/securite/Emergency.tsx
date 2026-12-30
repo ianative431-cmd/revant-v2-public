@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { Power, ShieldAlert } from "lucide-react";
-import "./emergency.css";
 
 export default function Emergency({ ready }: { ready: boolean }) {
   const [state, setState] = useState<"idle" | "pending" | "verify" | "unknown" | "stopped">(ready ? "idle" : "verify");

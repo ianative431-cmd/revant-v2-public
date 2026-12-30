@@ -4,6 +4,8 @@ create role operator_one login;
 create role operator_two login;
 grant usage on schema revant_security to operator_one, operator_two;
 grant execute on function revant_security.approve_resume(uuid) to operator_one, operator_two;
+grant select on revant_security.gate to operator_one, operator_two;
+grant execute on function revant_security.verify_recovery() to operator_one, operator_two;
 set local role anon;
 do $$
 begin
@@ -15,6 +17,7 @@ begin
   assert not has_function_privilege('anon','public.revant_security_signal(text)','execute');
   perform set_config('request.jwt.claims','{"role":"authenticated","aal":"aal1"}',true);
   perform set_config('request.path','/rpc/admin_operation',true);
+  perform revant_security.check_lock();
   begin
     perform revant_security.guard();
     raise exception 'accepted admin operation without MFA';
@@ -54,6 +57,27 @@ begin
   exception when insufficient_privilege then null; end;
   update public.user_roles set role='super_admin';
 end $$;
+do $$ begin
+  assert not public.revant_recovery_ready();
+  begin
+    perform public.revant_emergency_stop('10000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000001');
+    raise exception 'stop accepted without recovery';
+  exception when insufficient_privilege then null; end;
+end $$;
+set local session authorization operator_one;
+select revant_security.verify_recovery();
+select revant_security.verify_recovery();
+select set_config('session_authorization',current_setting('test.original'),true);
+reset role;
+do $$ begin assert not public.revant_recovery_ready(); end $$;
+set local session authorization operator_two;
+select revant_security.verify_recovery();
+select set_config('session_authorization',current_setting('test.original'),true);
+reset role;
+do $$ begin assert public.revant_recovery_ready(); end $$;
+revoke execute on function revant_security.approve_resume(uuid) from operator_two;
+do $$ begin assert not public.revant_recovery_ready(); end $$;
+grant execute on function revant_security.approve_resume(uuid) to operator_two;
 set local role service_role;
 do $$
 declare incident uuid;
@@ -78,6 +102,7 @@ begin
   perform revant_security.guard();
   assert public.revant_access_state() = 'stopped';
   assert (select count(*) from storage.objects) = 0;
+  assert (select count(*) from public.notifications) = 0;
 end $$;
 reset role;
 do $$ begin

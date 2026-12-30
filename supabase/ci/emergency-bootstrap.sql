@@ -21,3 +21,8 @@ insert into public.user_roles values ('10000000-0000-4000-8000-000000000001','su
 insert into auth.sessions(id,user_id,aal) values
   ('20000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000001','aal2'),
   ('20000000-0000-4000-8000-000000000002','10000000-0000-4000-8000-000000000001','aal1');
+create table public.notifications(id int);
+alter table public.notifications enable row level security;
+create policy fixture on public.notifications for select using (true);
+grant select on public.notifications to authenticated;
+insert into public.notifications values (1);
