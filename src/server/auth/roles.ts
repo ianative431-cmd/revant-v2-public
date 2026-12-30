@@ -95,7 +95,21 @@ function adminDeploymentMode() {
   return mode;
 }
 
-export async function requireAdmin() {
+export const requireAdmin = cache(async function requireAdmin() {
+  const user = await requireAdminForMfa();
+  // getCurrentUser() obtains this account from Supabase Auth, never from form data.
+  // During enrollment rollout, accounts without a confirmed TOTP keep their existing login.
+  if (!user.factors?.some(f => f.factor_type === "totp" && f.status === "verified")) return user;
+  const client = await createSupabaseServerClient();
+  const { data, error } = await client.auth.getClaims();
+  if (error || data?.claims.sub !== user.id || data.claims.aal !== "aal2") {
+    redirect("/verification-admin");
+  }
+  return user;
+});
+
+// Only the second-factor screen may use this first-stage guard.
+export async function requireAdminForMfa() {
   const mode = adminDeploymentMode();
   const login = mode === "super-admin-private" ? "/super-admin-connexion" : "/admin-connexion";
   const currentUser = await getCurrentUser();

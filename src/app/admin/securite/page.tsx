@@ -14,6 +14,7 @@ export default async function AdminSecuritePage(){
      .from("super_admin_devices")
      .select("status")
      .eq("user_id", user.id);
+   const enrolled = user.factors?.some(f => f.status === "verified" && f.factor_type === "totp");
    const links = [
      { title: "Appareils enregistrés", href: "/admin/securite/appareils", icon: Smartphone,
        detail: "Consulter les appareils associés à ton compte et leur dernière activité." },
@@ -45,6 +46,17 @@ export default async function AdminSecuritePage(){
        {!error && !data.length && (
          <p role="status">Aucun appareil enregistré pour ce compte. Le registre ne recense pas les sessions en cours.</p>
        )}
+       <section className="team-sessions">
+         <h2><ShieldCheck size={21} aria-hidden /> Vérification en deux étapes</h2>
+         {enrolled ? <p role="status">Ton application d’authentification est associée à ce compte.</p> : (
+           <>
+             <p>Ajoute un code à six chiffres à ta connexion Super Admin. Configure-le dans les dix minutes qui suivent ta connexion.</p>
+             <Link className="mt-3 inline-flex min-h-11 items-center gap-2 font-semibold underline" href="/verification-admin" prefetch={false}>
+               Configurer mon application <ArrowUpRight size={16} aria-hidden />
+             </Link>
+           </>
+         )}
+       </section>
        <SessionRegistry ownerId={user.id} />
        <nav className="security-links" aria-label="Contrôles de sécurité">
          {links.map(({ title, href, icon: Icon, detail }) => (

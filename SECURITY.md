@@ -36,3 +36,9 @@ Toute validation faite côté frontend doit être dupliquée côté serveur. Le 
 Dans un environnement de test, installer les dépendances verrouillées avec `npm ci`, exécuter l’audit, `npm run lint`, `npm test`, puis `npm run build` et `node scripts/check-security-headers.mjs`. Ce dernier contrôle démarre trois serveurs locaux à tour de rôle et lit deux réponses par espace. Il vérifie notamment la protection contre l’encadrement et la correspondance entre le nonce des scripts et celui de la CSP.
 
 Après publication, vérifier également les réponses reçues par le navigateur sur le site public et les deux pages de connexion. Un test du serveur local ne garantit pas la conservation des en-têtes par les intermédiaires HTTP. Les tests sans session ne couvrent pas les opérations authentifiées.
+
+## Première association du second facteur administratif
+
+Cette version préparatoire utilise Supabase Auth existant, sans migration. Après une connexion récente au domaine privé, ouvrir `/verification-admin` ou choisir **Sécurité → Configurer mon application** dans le Super Admin. Scanner le QR code directement sur son propre appareil. Saisir le code à six chiffres sur le site privé. Ne jamais envoyer de capture, de QR code, de clé ou de code temporaire dans un ticket.
+
+La première validation rend la vérification obligatoire pour les connexions administratives suivantes du compte concerné. Elle ne remplace ni la clé administrative, ni les rôles, ni les contrôles de session existants. Conserver une sauvegarde indépendante protégée de l’application d’authentification. En cas de perte, recourir au responsable Supabase habilité après vérification de l’identité. Le site ne permet ni le remplacement ni la suppression d’un facteur confirmé.
