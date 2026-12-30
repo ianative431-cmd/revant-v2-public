@@ -12,7 +12,7 @@ export default function Verification({ ids, emergency }: { ids: string[]; emerge
     <section className="mt-6 grid gap-5">
       {!ids.length && !setup.factorId ? (
         <form action={enroll} className="grid gap-4">
-          <p>Associe une application d’authentification à ton compte pour ouvrir l’administration.</p>
+          <p>Associe ton application d’authentification. Une fois le premier code validé, elle sera nécessaire à chaque nouvelle connexion administrative. Prévois une sauvegarde sécurisée de ton application.</p>
           <button className={button} disabled={preparing}>{preparing ? "Préparation…" : "Configurer mon application"}</button>
           {setup.error && <p role="alert">{setup.error}</p>}
         </form>

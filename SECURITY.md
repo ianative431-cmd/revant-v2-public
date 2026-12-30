@@ -37,6 +37,12 @@ Dans un environnement de test, installer les dépendances verrouillées avec `np
 
 Après publication, vérifier également les réponses reçues par le navigateur sur le site public et les deux pages de connexion. Un test du serveur local ne garantit pas la conservation des en-têtes par les intermédiaires HTTP. Les tests sans session ne couvrent pas les opérations authentifiées.
 
+## Première association du second facteur administratif
+
+La version préparatoire nº 392 permet de configurer le facteur avant toute migration. La version avec arrêt d’urgence nécessite en plus les prérequis décrits ci-dessous. Après une connexion récente au domaine privé, ouvrir `/verification-admin` ou choisir **Sécurité → Configurer mon application** dans le Super Admin. Scanner le QR code directement sur son propre appareil. Saisir le code à six chiffres sur le site privé. Ne jamais envoyer de capture, de QR code, de clé ou de code temporaire dans un ticket.
+
+La première validation rend la vérification obligatoire pour les connexions administratives suivantes du compte concerné. Elle ne remplace ni la clé administrative, ni les rôles, ni les contrôles de session existants. Conserver une sauvegarde indépendante protégée de l’application d’authentification. En cas de perte, recourir au responsable Supabase habilité après vérification de l’identité. Le site ne permet ni le remplacement ni la suppression d’un facteur confirmé.
+
 ## Arrêt d’urgence et second facteur
 
 Consulter [la procédure de mise en service et de reprise](docs/emergency.md) avant tout déploiement. Cette version nécessite la migration isolée, le contrôle PostgREST, TOTP et deux identités de secours opérationnelles. Une configuration incomplète entraîne une indisponibilité volontaire des routes métier.
