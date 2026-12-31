@@ -2,6 +2,8 @@
 
 import { useEffect } from "react";
 
+import { loadStore } from "./load-offline-store";
+
 type Campaign = RevantOfflineCampaign;
 
 export default function AdminNotificationsOfflineCache({ campaigns }: { campaigns: Campaign[] }) {
@@ -9,15 +11,12 @@ export default function AdminNotificationsOfflineCache({ campaigns }: { campaign
     let cancelled = false;
     async function save() {
       if (!navigator.onLine) return;
-      if (!window.RevantOfflineStore) {
-        const script = document.createElement("script");
-        script.src = "/admin/offline-store.js";
-        script.dataset.revantOfflineStore = "true";
-        script.onload = () => { if (!cancelled) void save(); };
-        document.head.appendChild(script);
-        return;
-      }
-      if (window.RevantOfflineStore.isUnlocked()) await window.RevantOfflineStore.saveNews(campaigns.filter((campaign) => campaign.notification_type === "system"));
+      try {
+        const store = await loadStore();
+        if (!cancelled && store.isUnlocked()) {
+          await store.saveNews(campaigns.filter(c => c.notification_type === "system"));
+        }
+      } catch { /* The online registry remains available if local storage is unavailable. */ }
     }
     const onUnlock = () => { void save(); };
     void save();

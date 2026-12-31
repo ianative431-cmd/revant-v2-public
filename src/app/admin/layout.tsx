@@ -29,7 +29,8 @@ export const metadata: Metadata = {
   title: "Revant — Super Admin",
   applicationName: "Revant Super Admin",
   manifest: "/admin/manifest.webmanifest",
-  appleWebApp: { capable: true, title: "Revant Admin", statusBarStyle: "black-translucent" },
+  icons: { apple: "/images/revant-box-mark-192.png" },
+  appleWebApp: { capable: true, title: "Super Admin", statusBarStyle: "black-translucent" },
 };
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const user = await requireAdmin();

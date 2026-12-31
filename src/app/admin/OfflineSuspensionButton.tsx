@@ -3,20 +3,7 @@
 import { useEffect, useState } from "react";
 import { Ban, CheckCircle2, Clock3 } from "lucide-react";
 
-type Store = RevantOfflineStoreAPI;
-
-async function getStore(): Promise<Store> {
-  if (window.RevantOfflineStore) return window.RevantOfflineStore;
-  await new Promise<void>((resolve, reject) => {
-    const script = document.createElement("script");
-    script.src = "/admin/offline-store.js";
-    script.onload = () => resolve();
-    script.onerror = () => reject(new Error("Le coffre local est indisponible."));
-    document.head.appendChild(script);
-  });
-  if (!window.RevantOfflineStore) throw new Error("Le coffre local n’a pas démarré.");
-  return window.RevantOfflineStore;
-}
+import { loadStore as getStore } from "./load-offline-store";
 
 export default function OfflineSuspensionButton({ userId, suspended }: { userId: string; suspended: boolean }) {
   const [queued, setQueued] = useState(false);

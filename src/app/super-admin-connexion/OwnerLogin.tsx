@@ -8,6 +8,7 @@ export default function OwnerLogin({ initialResult }: { initialResult?: string }
       <AdminLoginForm kind="owner" initialResult={initialResult}>
         <OwnerFields />
       </AdminLoginForm>
+      <a className="rv-local-entry" href="/admin/offline.html">Installer sur mon téléphone</a>
     </OwnerFrame>
   );
 }

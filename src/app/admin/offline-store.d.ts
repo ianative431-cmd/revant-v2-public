@@ -21,7 +21,17 @@ declare global {
     image_url: string | null;
     accent_color: string | null;
   }
+  interface RevantLocalDraft {
+    id: string;
+    title: string;
+    body: string;
+    category: "message" | "promotion";
+    updatedAt: number;
+  }
   interface RevantOfflineStoreAPI {
+    getDrafts(): RevantLocalDraft[];
+    saveDraft(draft: Omit<RevantLocalDraft, "updatedAt" | "id"> & { id?: string }): Promise<string>;
+    deleteDraft(id: string): Promise<void>;
     createVault(passphrase: string): Promise<boolean>;
     unlockVault(passphrase: string): Promise<boolean>;
     lockVault(): void;

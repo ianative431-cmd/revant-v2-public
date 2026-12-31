@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import Link from "next/link";
 import { BadgeCheck, CheckCircle2, Info, Megaphone, MessageSquareText, Send, UsersRound } from "lucide-react";
 import { sendDirectMessageAction } from "../notifications/actions";
+import LocalDrafts from "./LocalDrafts";
 import Wave from "../WorkspaceWave";
 
 export default function Broadcast({ initialId, activeCount }: { initialId: string; activeCount: number | null }) {
@@ -30,6 +31,15 @@ function Composer({ id, activeCount, restart }: { id: string; activeCount: numbe
   );
 
   return (
+    <>
+    <LocalDrafts disabled={pending} onChoose={draft => {
+      if ((title || body) && !window.confirm("Remplacer le message en cours par ce brouillon ?")) return false;
+      setConfirmed(false);
+      setTitle(draft.title);
+      setBody(draft.body);
+      setCategory(draft.category);
+      return true;
+    }} />
     <form action={action} className="direct-form">
       <input type="hidden" name="requestId" value={id} />
       <fieldset className="direct-panel" disabled={pending} onChange={() => setConfirmed(false)}>
@@ -86,5 +96,6 @@ function Composer({ id, activeCount, restart }: { id: string; activeCount: numbe
         {result.error && <p role="alert">{result.error}</p>}
       </aside>
     </form>
+    </>
   );
 }
