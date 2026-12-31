@@ -111,3 +111,18 @@
     & .direct-kind { grid-template-columns: 1fr; }
   }
 }
+.revant-admin-shell.revant-super-admin-theme[data-super-admin-mode] .sa-page .local-drafts {
+  margin: -6px 0 18px;
+  color: var(--tone);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  & summary, & button, & a { display: flex; align-items: center; gap: 8px; cursor: pointer; min-height: 44px; font-weight: 625; }
+  & summary::after { content: "+"; }
+  &[open] summary::after { content: "−"; }
+  &[open] { padding: 12px 18px; background: var(--paper); border: var(--rv-border); border-radius: 16px; }
+  & p { margin: 8px 0; color: var(--secondary) !important; }
+  & form, & label { display: grid; max-width: 400px; gap: 8px; }
+  & input { min-height: 46px; padding: 10px; width: 100%; background: var(--paper) !important; font-size: 16px; }
+  & button { background: var(--soft); color: var(--ink); padding: 10px 14px; border-radius: 10px; text-align: start; margin-bottom: 6px; }
+  & a { text-decoration: underline; }
+}

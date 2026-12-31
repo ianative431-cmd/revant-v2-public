@@ -5,19 +5,7 @@ import { useRouter } from "next/navigation";
 import { Lock, LockOpen, RefreshCw, Wifi, WifiOff } from "lucide-react";
 import { syncOfflineSuspensionRequests } from "./offline-actions";
 
-type OfflineStore = RevantOfflineStoreAPI;
-
-function loadStore(): Promise<OfflineStore> {
-  if (window.RevantOfflineStore) return Promise.resolve(window.RevantOfflineStore);
-  return new Promise((resolve, reject) => {
-    const existing = document.querySelector<HTMLScriptElement>('script[data-revant-offline-store="true"]');
-    const script = existing ?? document.createElement("script");
-    const done = () => window.RevantOfflineStore ? resolve(window.RevantOfflineStore) : reject(new Error("Le coffre local est indisponible."));
-    script.addEventListener("load", done, { once: true });
-    script.addEventListener("error", () => reject(new Error("Impossible de charger le coffre local.")), { once: true });
-    if (!existing) { script.src = "/admin/offline-store.js"; script.async = true; script.dataset.revantOfflineStore = "true"; document.head.appendChild(script); }
-  });
-}
+import { loadStore } from "./load-offline-store";
 
 export default function AdminOfflineStatus() {
   const router = useRouter();
@@ -74,10 +62,12 @@ export default function AdminOfflineStatus() {
     window.addEventListener("online", updateOnline);
     window.addEventListener("offline", updateOnline);
     window.addEventListener("revant:offline-queue-changed", onQueue);
+    const onLock = () => { setPassphrase(""); setUnlocked(false); setPendingCount(0); setMessage(""); };
+    window.addEventListener("revant:offline-vault-locked", onLock);
     window.addEventListener("revant:offline-vault-unlocked", onUnlock);
     const onVisibility = () => { if (document.visibilityState === "visible") { void refresh(); if (navigator.onLine) void syncQueue(); } };
     document.addEventListener("visibilitychange", onVisibility);
-    return () => { window.cancelAnimationFrame(initialRefresh); window.removeEventListener("online", updateOnline); window.removeEventListener("offline", updateOnline); window.removeEventListener("revant:offline-queue-changed", onQueue); window.removeEventListener("revant:offline-vault-unlocked", onUnlock); document.removeEventListener("visibilitychange", onVisibility); };
+    return () => { window.cancelAnimationFrame(initialRefresh); window.removeEventListener("online", updateOnline); window.removeEventListener("offline", updateOnline); window.removeEventListener("revant:offline-queue-changed", onQueue); window.removeEventListener("revant:offline-vault-unlocked", onUnlock); window.removeEventListener("revant:offline-vault-locked", onLock); document.removeEventListener("visibilitychange", onVisibility); };
   }, [refresh, syncQueue]);
 
   async function createOrUnlock() {
@@ -119,7 +109,7 @@ export default function AdminOfflineStatus() {
         <button type="button" className="sa-offline-lock-button" onClick={() => void lock()}>Verrouiller</button>
       </div>}
       {message && <p role="status" className="sa-offline-message">{message}</p>}
-      <a className="sa-offline-archive-link" href="/admin/offline.html">Ouvrir l’archive hors ligne</a>
+      <a className="sa-offline-archive-link" href="/admin/offline.html">Ouvrir l’espace local et installer l’application</a>
       {!online && <p className="sa-offline-note">Aucune décision globale n’est appliquée sans réponse du serveur. La synchronisation reprend lorsque la connexion revient et que l’espace est déverrouillé.</p>}
     </div>
   </details>;

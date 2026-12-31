@@ -203,3 +203,18 @@ main.revant-super-admin-auth.rv-owner-gate {
     }
   }
 }
+main.revant-super-admin-auth.rv-owner-gate .rv-keybox a.rv-local-entry {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 8px;
+  font-weight: 600;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  color: var(--gate-note) !important;
+}
+@media (display-mode: standalone) {
+  main.revant-super-admin-auth.rv-owner-gate .rv-keybox a.rv-local-entry { display: none; }
+}

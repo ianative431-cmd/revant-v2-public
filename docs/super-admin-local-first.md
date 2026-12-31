@@ -1,20 +1,18 @@
 # Super Admin Revant — local-first
 
-## Décisions
-- Connexion quotidienne indépendante de Google : nom d’utilisateur et clé secrète personnelle unique de 256 bits, sans mot de passe séparé à saisir.
-- Supabase Auth reste l'unique autorité d'authentification : la clé secrète aléatoire de 256 bits est utilisée comme mot de passe Supabase et son empreinte salée est conservée dans le registre privé d'identité pour lier le nom d’utilisateur au compte. Aucun mot de passe distinct n'est demandé à l'utilisateur au quotidien.
-- Première configuration : authentification temporaire avec le compte Supabase déjà doté du rôle `super_admin`, puis inscription et vérification d'un facteur TOTP. Google OAuth n'est pas proposé dans les écrans Super Admin.
-- MFA TOTP et appareil approuvé obligatoires pour le Super Admin ; les gardes serveur et la migration AAL2 doivent être actifs avant l'ouverture de la production.
-- Chaque navigateur possède un cookie de confiance HttpOnly, Secure en production, SameSite=Strict. Le premier appareil est approuvé pendant la configuration ; les suivants attendent une validation depuis un appareil déjà approuvé. Révocation disponible dans Sécurité → Appareils.
-- Les rôles acheteur/vendeur et leur connexion Google ne sont pas modifiés.
+## Installation sur le téléphone
 
-## Identité visuelle
-Palette issue du fichier Drive `Palette super admin` : `#171013`, `#203426`, `#485330`, `#687650`. Le logo dédié fourni dans Drive est utilisé pour l'espace privé et son manifeste installable.
+Depuis le téléphone, ouvrir [Revant Super Admin](https://revant-super-admin-private.onrender.com/admin/offline.html) en mode normal. Choisir « Installer sur ce téléphone ». Sur Android, suivre la demande de Chrome ou utiliser le menu ⋮ puis « Ajouter à l’écran d’accueil ». Sur iPhone, utiliser Safari, Partager, puis « Sur l’écran d’accueil ». Lancer une première fois depuis l’icône avec Internet et attendre « Prêt hors ligne ». Créer le coffre dans l’application installée, car le navigateur et l’application peuvent avoir des stockages distincts.
 
-## PWA dédiée
-- Manifeste `public/admin/manifest.webmanifest` et service worker `public/admin/sw.js`, portée limitée à `/admin/`.
-- Le service worker ne met jamais en cache les pages authentifiées, API, commandes, données personnelles ou réponses administratives. Il ne conserve qu'une page hors ligne générique et le logo.
-- Installation après déploiement et migration : ouvrir `/admin/`, puis utiliser « Installer l'application » dans le menu du navigateur sur Android/Chrome ou l'option d'installation de la barre d'adresse sur ordinateur.
+- Le bouton Tableau de bord ouvre le portail privé. La connexion et les autorisations sont contrôlées par le serveur. Un second facteur TOTP déjà associé reste obligatoire. Voir [les règles d’accès](../SECURITY.md).
+- Le coffre est facultatif. Sa phrase secrète (12 à 128 caractères) est indépendante de la clé de connexion. Le coffre se verrouille après dix minutes d’inactivité et quand l’application passe en arrière-plan. Sauvegarder le brouillon avant de quitter l’écran.
+- Hors connexion, créer, modifier ou supprimer des brouillons d’annonces et lire les informations déjà archivées. Utiliser uniquement des contenus non sensibles. Les modifications locales ne se synchronisent pas entre appareils.
+- En ligne, ouvrir Messages, choisir « Reprendre un brouillon », déverrouiller le coffre, sélectionner un texte puis vérifier la catégorie et les destinataires. Une confirmation explicite reste nécessaire, y compris après le retour du réseau. La copie locale reste disponible jusqu’à sa suppression.
+- Pour actualiser l’archive, ouvrir Notifications dans le portail, puis déverrouiller le coffre depuis le menu « En ligne ». Le stockage local peut disparaître en cas de nettoyage du navigateur ou de suppression de l’application.
+
+## Installation web
+
+Le manifeste conserve l’identité `/admin` sur le domaine privé et lance `/admin/offline.html`. Sa portée couvre le domaine privé pour que la connexion et la vérification en deux étapes restent dans la même fenêtre. Le service worker reste limité au préfixe `/admin`. Il ne conserve que les fichiers statiques de l’accueil, sans identifiants. Les pages privées et les réponses API ne sont jamais placées dans ce cache. Le portail applique les permissions habituelles à chaque requête.
 
 ## Tranche Android locale — implémentée dans la branche de fonctionnalité
 - L'application Super Admin Capacitor embarque maintenant son propre écran local ; elle n'attend plus le chargement initial de Render pour s'ouvrir.
@@ -39,7 +37,7 @@ Palette issue du fichier Drive `Palette super admin` : `#171013`, `#203426`, `#4
 
 ## PWA Super Admin — archive et file locale
 
-- Le service worker conserve uniquement l’écran statique hors ligne et les deux scripts nécessaires au coffre. Il ne met jamais en cache les pages authentifiées, les réponses API, les sessions ou les données administratives du serveur.
+- Le service worker conserve uniquement l’écran hors ligne, ses scripts, son style, le manifeste, les icônes et la police. Il ne met jamais en cache les pages authentifiées, les réponses API, les sessions ou les données administratives du serveur.
 - Le coffre local utilise IndexedDB avec chiffrement AES-256-GCM et une clé dérivée de la phrase secrète de l’appareil par PBKDF2-SHA-256 (310 000 itérations). La clé n’est conservée qu’en mémoire et le coffre se verrouille automatiquement après dix minutes sans accès.
 - L’archive hors ligne conserve au maximum 40 campagnes d’information (`notification_type = system`) déjà chargées en ligne : titre, texte, date, audience et métadonnées d’affichage. Les campagnes promotionnelles ne sont pas incluses. Aucune collecte nouvelle n’est possible hors connexion.
 - La file locale accepte les demandes de suspension/réactivation d’un compte. Elle ne contient que l’identifiant cible, l’état demandé, le motif et un identifiant d’action ; elle est chiffrée dans le coffre. L’interface précise que le compte n’est pas encore bloqué globalement.
