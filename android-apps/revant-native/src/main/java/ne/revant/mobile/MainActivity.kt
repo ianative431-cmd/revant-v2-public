@@ -1,6 +1,7 @@
 package ne.revant.mobile
 
 import android.os.Bundle
+import android.content.Intent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -32,7 +33,20 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         if (savedInstanceState == null || market.home.isEmpty()) market.fetch()
+        processLogin(intent)
         setContent { Revant(market) }
+    }
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        processLogin(intent)
+    }
+    private fun processLogin(intent: Intent?) {
+        if (intent?.action != Intent.ACTION_VIEW) return
+        val uri = intent.data ?: return
+        intent.data = null
+        market.mail.finishGoogle(uri) { chat ->
+            market.visit(if (chat) Page.Chat else Page.Messages)
+        }
     }
 }
 
@@ -75,7 +89,7 @@ internal fun Revant(m: Market) {
         surfaceTint = Color.Transparent
     )
     val tabs = mapOf(Page.Home to Icons.Default.Home, Page.Saved to Icons.Default.Favorite,
-        Page.Cart to Icons.Default.ShoppingCart, Page.Settings to Icons.Default.Person)
+        Page.Messages to Icons.Default.Email, Page.Cart to Icons.Default.ShoppingCart, Page.Settings to Icons.Default.Person)
     val homeScroll = rememberLazyGridState()
     val savedScroll = rememberLazyGridState()
     val cartScroll = androidx.compose.foundation.lazy.rememberLazyListState()
@@ -109,12 +123,12 @@ internal fun Revant(m: Market) {
                                 .heightIn(min=48.dp).widthIn(min=48.dp).padding(horizontal=12.dp),
                                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
                                 Icon(icon,p.title, tint = fg)
-                                if (active && androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 350 && androidx.compose.ui.platform.LocalDensity.current.fontScale < 1.25f) Text(when(p) {
+                                if (active && androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 380 && androidx.compose.ui.platform.LocalDensity.current.fontScale < 1.13f) Text(when(p) {
                                     Page.Home -> "Accueil"
                                     Page.Settings -> "Moi"
                                     else -> p.title
                                 },Modifier.padding(start=6.dp),color=fg,fontSize=13.sp,fontWeight=FontWeight.Bold)
-                                if (p == Page.Cart && m.lines.isNotEmpty())
+                                if (p == Page.Cart && m.lines.isNotEmpty() && androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 355)
                                     Text(m.lines.sumOf { it.qty }.let { if (it>99) "99+" else it.toString() },Modifier.padding(start=3.dp),fontSize=12.sp,color=fg)
                             }
                         }
@@ -128,9 +142,16 @@ internal fun Revant(m: Market) {
                     if (m.page !in tabs) IconButton(onClick={ m.back() }, enabled=!m.busy) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack,"Retour")
                     }
-                    Text(if (m.page == Page.Home) "Revant" else m.page.title,
-                        Modifier.weight(1f).padding(start=4.dp), fontSize=25.sp,letterSpacing=(-.8).sp,fontWeight=FontWeight.Black)
-                    if (m.page == Page.Home) IconButton(onClick={ m.fetch() }, enabled=!m.loading) {
+                    val thread = m.page == Page.Chat && m.mail.account != null
+                    Text(when {
+                            m.page == Page.Home -> "Revant"
+                            thread -> m.mail.contact?.name ?: m.page.title
+                            else -> m.page.title
+                        },Modifier.weight(1f).padding(start=4.dp),fontSize=if (thread) 20.sp else 25.sp,
+                        maxLines=1,overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                        letterSpacing=(-.6).sp,fontWeight=FontWeight.Black)
+                    if (m.page == Page.Messages || m.page == Page.Chat) MailActions(m)
+                    if (m.page == Page.Home) IconButton(onClick={ m.online() }, enabled=!m.loading) {
                         Icon(Icons.Default.Refresh,"Actualiser")
                     }
                 }
@@ -139,6 +160,7 @@ internal fun Revant(m: Market) {
                         Page.Home -> Catalog(m,homeScroll,false)
                         Page.Saved -> Catalog(m,savedScroll,true)
                         Page.Product -> m.selected?.let { Detail(m,it) }
+                        Page.Messages, Page.Chat -> MailScreen(m)
                         Page.Cart -> Basket(m,cartScroll)
                         Page.Checkout -> Form(m)
                         Page.Receipt, Page.Orders -> Orders(m)
@@ -173,7 +195,7 @@ private fun Settings(m: Market, swatch: Swatch) {
                     style=androidx.compose.ui.graphics.drawscope.Stroke(1.6.dp.toPx()))
             }
             Column(Modifier.padding(22.dp)) {
-                Text("REVANT   /   MOBILE",letterSpacing=2.sp,fontWeight=FontWeight.Bold,color=swatch.light,fontSize=11.sp)
+                Text("REVANT   /   LOCAL",letterSpacing=2.sp,fontWeight=FontWeight.Bold,color=swatch.light,fontSize=11.sp)
                 Spacer(Modifier.height(40.dp))
                 Text(swatch.label,color=Color.White,fontWeight=FontWeight.Black,fontSize=25.sp)
                 Text(m.mode,color=Color.White)
@@ -191,6 +213,7 @@ private fun Settings(m: Market, swatch: Swatch) {
                     }
                 }
             }
+            OfflineSettings(m)
             Caption("Les favoris, le panier et les commandes restent sur ce téléphone. Pour passer commande, connecte-toi à Internet.")
             Caption("Communes du Niger · IGNN / OCHA Niger, COD-AB v01 · CC BY 3.0 IGO")
             return@Column

@@ -40,8 +40,13 @@ private fun Favorite(m: Market, p: Product, modifier: Modifier = Modifier) {
 internal fun Picture(url: String?, desc: String, modifier: Modifier) {
     Box(modifier.clip(round).background(scheme.surfaceVariant), contentAlignment=Alignment.Center) {
         Icon(Icons.Default.ShoppingCart,null,tint=scheme.outline)
-        if (!url.isNullOrEmpty()) AsyncImage(model=url,contentDescription=desc,contentScale=ContentScale.Crop,
-            modifier=Modifier.fillMaxSize())
+        if (!url.isNullOrEmpty()) {
+            val ctx = LocalContext.current
+            val model by produceState<Any?>(null,url) {
+                value = withContext(Dispatchers.IO) { photoFile(ctx,url).takeIf { it.length() > 0L } ?: url }
+            }
+            AsyncImage(model=model,contentDescription=desc,contentScale=ContentScale.Crop,modifier=Modifier.fillMaxSize())
+        }
     }
 }
 
@@ -82,7 +87,12 @@ private fun PhotoSearch(m: Market) {
 
 @Composable
 internal fun Catalog(m: Market, state: LazyGridState, favorites: Boolean) {
-    val source = if (favorites) m.saved else m.results ?: m.home.filter { it.name.contains(m.query.trim(),true) }
+    val local = m.local || (m.offline && m.downloads.asOf.isNotEmpty())
+    val source = when {
+        favorites -> m.saved
+        local -> m.downloads.items.filter { matches(it,m.query) }
+        else -> m.results ?: m.home.filter { matches(it,m.query) }
+    }
     val list = if (favorites || m.category.isEmpty()) source else source.filter { it.category == m.category }
     if (!favorites) {
         OutlinedTextField(value=m.query, onValueChange={ m.query=it.take(80); m.fetch() }, singleLine=true,
@@ -103,12 +113,12 @@ internal fun Catalog(m: Market, state: LazyGridState, favorites: Boolean) {
     LazyVerticalGrid(GridCells.Adaptive(143.dp),state=state,contentPadding=PaddingValues(16.dp,6.dp),
         horizontalArrangement=Arrangement.spacedBy(12.dp),verticalArrangement=Arrangement.spacedBy(16.dp)) {
         if (!favorites) {
-            if (m.offline) item(span={ GridItemSpan(maxLineSpan) }) {
+            if (local || m.offline) item(span={ GridItemSpan(maxLineSpan) }) {
                 Surface(shape=round,color=scheme.secondaryContainer) {
                     Column(Modifier.padding(16.dp)) {
-                        Heading("Catalogue en mémoire")
-                        Text("Connexion indisponible. Prix et stocks à vérifier.")
-                        TextButton(onClick={ m.fetch() }) { Text("Réessayer",color=scheme.onSecondaryContainer) }
+                        Heading(if (local) "Catalogue hors ligne" else "Catalogue en mémoire")
+                        Text(if(local) "Copie du " + m.downloads.asOf + ". Prix et stocks à vérifier." else "Connexion indisponible. Prix et stocks à vérifier.")
+                        TextButton(onClick={ m.online() }) { Text(if (m.local) "Revenir en ligne" else "Réessayer",color=scheme.onSecondaryContainer) }
                     }
                 }
             }
@@ -145,7 +155,7 @@ internal fun Catalog(m: Market, state: LazyGridState, favorites: Boolean) {
                 }
             }
         }
-        if(!favorites && m.more && !m.loading && !m.offline) item(span={ GridItemSpan(maxLineSpan) }) {
+        if(!local && !favorites && m.more && !m.loading && !m.offline) item(span={ GridItemSpan(maxLineSpan) }) {
             OutlinedButton(onClick={ m.fetch(append=true) }) { Text("Afficher la suite") }
         }
     }
@@ -191,6 +201,12 @@ internal fun Detail(m: Market, p: Product) {
             }
             if(p.description.isNotBlank()) Caption(p.description)
             if (m.lines.isNotEmpty() && p.shop != m.lines.first().product.shop) Caption("Termine la commande de l’autre boutique avant d’ajouter cet article.")
+        }
+        OutlinedButton(onClick={ m.writeTo(Contact(p.shop,"Vendeur"),p.name) },
+            modifier=Modifier.fillMaxWidth().heightIn(min=49.dp)) {
+            Icon(Icons.Default.Email,null,modifier=Modifier.size(20.dp))
+            Spacer(Modifier.width(9.dp))
+            Text("Écrire au vendeur",fontWeight=FontWeight.Bold,fontSize=16.sp)
         }
         Primary(when {
             p.stock==0 -> "Épuisé"

@@ -11,15 +11,15 @@ android {
         applicationId 'ne.revant.marketplace'
         minSdk 26
         targetSdk 36
-        versionCode 3
-        versionName '1.1.0'
+        versionCode 4
+        versionName '1.2.0'
     }
     buildTypes {
-        debug { applicationIdSuffix '.mobile' }
+        debug { applicationIdSuffix '.mobile.local' }
         // ARM builds for direct testing. Keep the production signing identity separate.
         preview {
             initWith release
-            applicationIdSuffix '.mobile'
+            applicationIdSuffix '.mobile.local'
             signingConfig signingConfigs.debug
             debuggable false
             minifyEnabled true
@@ -46,6 +46,8 @@ android {
 
 dependencies {
     implementation platform('androidx.compose:compose-bom:2025.09.01')
+    implementation 'androidx.browser:browser:1.9.0'
+    implementation 'androidx.lifecycle:lifecycle-runtime-compose:2.9.4'
     implementation 'androidx.activity:activity-compose:1.11.0'
     implementation 'androidx.compose.material3:material3'
     implementation 'androidx.compose.material:material-icons-core'
